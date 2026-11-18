@@ -2171,7 +2171,7 @@ Condições comuns: firmware `bancada` (montagem alternada), alimentação USB e
 
 #### Resultados
 
-Estado em 15/11/2026. O CT70, o CT71, o CT74, o CT75, o CT76 e o CT78 foram executados no protótipo de 3 botões contra o EMQX Cloud, com a Serial, o MQTT Explorer e vídeos como instrumentos; o CT73 foi ensaiado no protótipo físico completo, e o CT72 e o CT77 ainda não foram executados.
+Estado em 15/11/2026. O CT70, o CT71, o CT74, o CT75, o CT76 e o CT78 foram executados no protótipo de 3 botões contra o EMQX Cloud, com a Serial, o MQTT Explorer e vídeos como instrumentos; o CT73 foi ensaiado no protótipo físico completo, e o CT72 e o CT77 também foram executados e aprovados (vídeos na tabela abaixo).
 
 | CT | Situação | Resultado observado | O que falta |
 |---|---|---|---|

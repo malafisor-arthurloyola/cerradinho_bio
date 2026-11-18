@@ -7,7 +7,7 @@
 > **Alimenta:** Artefato 10 (integração e uso do broker pelo painel), seções 3.3.1, 3.3.3 e 3.3.4.
 > **Implicação:** o painel pode assinar `status`, `evento`, `online` e `cmd/resposta` e publicar em `cmd` desde já; quem monta o Art. 10 não deve prometer confirmação de entrega de eventos, porque tudo usa QoS 0.
 
-Card: #126. Autor: Arthur Loyola. Revisor: Luiz Cazelatto. Data: 18/11/2026.
+Card: #126. Autor: Arthur Loyola. Revisor: Pablo Marchina. Data: 18/11/2026.
 
 ## Broker
 
