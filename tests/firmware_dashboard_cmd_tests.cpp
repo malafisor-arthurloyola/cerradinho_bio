@@ -239,6 +239,17 @@ int main() {
   assert(!cycleActive && contains(Serial.output, "\"type\":\"CICLO_ENCERRADO\""));
   hold(Config::CycleButtonPin, Config::LongPressMs + 200);
   assert(cycleActive && contains(Serial.output, "\"type\":\"CICLO_INICIADO\""));
+  // ---- `posicao` (pedir posicao na hora): atual, historica ou ausente; nunca coordenada zero ----
+  haveLatest = false; havePrevious = false;
+  std::string out = cmd("{\"id\":\"p1\",\"acao\":\"posicao\"}");
+  assert(contains(out, "\"acao\":\"posicao\",\"ok\":true"));
+  assert(contains(out, "\"posicao\":\"ausente\",\"latitude\":null,\"longitude\":null,\"idade_s\":null"));
+  previousLat = -23.5; previousLon = -46.6; havePrevious = true;
+  out = cmd("{\"acao\":\"posicao\"}");
+  assert(contains(out, "\"posicao\":\"historica\",\"latitude\":-23.500000,\"longitude\":-46.600000,\"idade_s\":null"));
+  latestLat = -22.9; latestLon = -47.1; haveLatest = true; latestAt = fakeMs - 5000;
+  out = cmd("{\"acao\":\"posicao\"}");
+  assert(contains(out, "\"posicao\":\"atual\",\"latitude\":-22.900000,\"longitude\":-47.100000,\"idade_s\":5"));
   std::puts("PASS: comandos do dashboard (cmd) e leitor de JSON");
   return 0;
 }

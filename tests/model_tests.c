@@ -9,6 +9,7 @@
 #include "../include/battery_rules.h"
 #include "../include/sim_clock.h"
 #include "../include/gnss_rules.h"
+#include "../include/power_rules.h"
 
 #define DAY_MS (24ULL * 60ULL * 60ULL * 1000ULL)
 
@@ -220,6 +221,112 @@ int main(void) {
   assert(gnssSample(&gnss, true, GNSS_REASON_NO_FIX, 151000) == GNSS_EVENT_NONE);
   assert(gnssSample(&gnss, false, GNSS_REASON_NO_FIX, 181000) == GNSS_EVENT_LOST);  // nova falha, novo evento
   assert(strcmp(gnssReasonName(GNSS_REASON_NO_DATA), "sem_dados") == 0);
-  puts("PASS: coordenadas, distancia, tolerancia, fronteiras NMEA, checksum, fix invalido e regras do ciclo, relogio, limiar, lacre, fila com resumo, bateria e falhas do GNSS");
+  // ---- Modo economia (card #153): prazos, tipo de janela, lacre e limites da janela ----
+  {
+    const uint64_t S = 1000000ULL, DAY = 86400ULL * S;
+    PowerRtc rtc = {0};
+    // Sem RTC valido (energia ligada): janela periodica, o prazo nasce agora.
+    assert(!powerRtcValid(&rtc) && powerSleptMs(&rtc, 5 * S) == 0);
+    assert(powerKind(&rtc, POWER_WAKE_RESET, 10 * S, 2 * S, false) == POWER_KIND_PERIODIC);
+    assert(powerKind(&rtc, POWER_WAKE_SEAL, 10 * S, 2 * S, false) == POWER_KIND_PERIODIC);
+    uint64_t sleep = powerSchedule(&rtc, POWER_KIND_PERIODIC, 10 * S, DAY, 0);
+    assert(powerRtcValid(&rtc) && rtc.nextPeriodicUs == 10 * S + DAY && sleep == DAY && rtc.wakeCount == 1);
+    // Lacre antes do prazo: janela do lacre; o prazo periodico NAO anda (RN-TEC06).
+    uint64_t t = 10 * S + 3600 * S;
+    assert(powerSleptMs(&rtc, t) == (t - 10 * S) / 1000ULL);
+    assert(powerKind(&rtc, POWER_WAKE_SEAL, t, 2 * S, false) == POWER_KIND_SEAL);
+    sleep = powerSchedule(&rtc, POWER_KIND_SEAL, t, DAY, 0);
+    assert(rtc.nextPeriodicUs == 10 * S + DAY && sleep == DAY - 3600 * S);
+    // Timer no prazo (com folga de 2 s para acordar antes): periodica; avanca exatamente 1 dia.
+    t = 10 * S + DAY - 1 * S;
+    assert(powerKind(&rtc, POWER_WAKE_TIMER, t, 2 * S, false) == POWER_KIND_PERIODIC);
+    sleep = powerSchedule(&rtc, POWER_KIND_PERIODIC, t, DAY, 0);
+    assert(rtc.nextPeriodicUs == 10 * S + 2 * DAY && sleep == DAY + 1 * S);
+    // Lacre depois do prazo vencido (janela perdida): vira periodica e atravessa dias sem acumular.
+    t = 10 * S + 5 * DAY + 100 * S;
+    assert(powerKind(&rtc, POWER_WAKE_SEAL, t, 2 * S, false) == POWER_KIND_PERIODIC);
+    powerSchedule(&rtc, POWER_KIND_PERIODIC, t, DAY, 0);
+    assert(rtc.nextPeriodicUs == 10 * S + 6 * DAY);
+    // Piso de 1 s no sono; relogio que voltou nao gera tempo dormido negativo.
+    PowerRtc late = rtc;
+    assert(powerSchedule(&late, POWER_KIND_SEAL, late.nextPeriodicUs + 5 * S, DAY, 0) >= 1000000ULL);
+    assert(powerSleptMs(&rtc, rtc.sleptAtUs - 1) == 0);
+    // Checagem rapida (opcional): timer fora do prazo periodico vira checagem; so ela anda.
+    PowerRtc chk = {0};
+    powerSchedule(&chk, POWER_KIND_PERIODIC, 0, DAY, 4 * 3600 * S);
+    assert(chk.nextCheckUs == 4 * 3600 * S);
+    t = 4 * 3600 * S;
+    assert(powerKind(&chk, POWER_WAKE_TIMER, t, 2 * S, true) == POWER_KIND_CHECK);
+    assert(powerKind(&chk, POWER_WAKE_TIMER, t, 2 * S, false) == POWER_KIND_PERIODIC);
+    sleep = powerSchedule(&chk, POWER_KIND_CHECK, t, DAY, 4 * 3600 * S);
+    assert(chk.nextCheckUs == 8 * 3600 * S && chk.nextPeriodicUs == DAY && sleep == 4 * 3600 * S);
+    // Nivel de despertar pelo lacre: o oposto do nivel atual, para nao acordar em loop.
+    assert(powerSealWakeLevel(false) == 1 && powerSealWakeLevel(true) == 0);
+
+    // Janela: GNSS -> rede -> assentar o lacre -> dormir.
+    const WindowBudget budget = {60000, 15000, 2, 3, 2500, 280};
+    WindowState w;
+    WindowInput in;
+    memset(&in, 0, sizeof(in));
+    in.queueEmpty = true; in.sealSettled = true;
+    windowInit(&w, 1000);
+    in.now = 5000;
+    assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_NONE && w.phase == WINDOW_GNSS);
+    in.gnssDone = true;  // coleta concluida (com fix ou por limite de tempo)
+    assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_START_NETWORK && w.phase == WINDOW_NETWORK);
+    // Caminho feliz: conecta, publica o status, fila vazia; ainda escuta o cmd por 2,5 s.
+    in.now = 8000; in.wifiUp = true; in.mqttUp = true; in.mqttAttempts = 1; in.statusSent = true;
+    assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_NONE && w.phase == WINDOW_NETWORK);
+    in.now = 10499;
+    assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_NONE && w.phase == WINDOW_NETWORK);
+    in.now = 10500;
+    assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_NONE && w.phase == WINDOW_SETTLE && w.end == WINDOW_END_COMPLETE);
+    in.sealSettled = false;  // borda do lacre ainda em debounce: espera, mas so ate settleMs
+    in.now = 10600;
+    assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_NONE);
+    in.now = 10500 + 280;
+    assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_SLEEP && w.phase == WINDOW_DONE);
+    // Fila nao vazia mantem a janela aberta ate o limite total da rede.
+    windowInit(&w, 0);
+    memset(&in, 0, sizeof(in));
+    in.sealSettled = true; in.gnssDone = true; in.now = 0;
+    windowStep(&budget, &w, &in);
+    in.now = 1000; in.wifiUp = in.mqttUp = in.statusSent = true; in.queueEmpty = false; in.mqttAttempts = 1;
+    windowStep(&budget, &w, &in);
+    assert(w.phase == WINDOW_NETWORK);
+    in.now = 60000;
+    windowStep(&budget, &w, &in);
+    assert(w.phase == WINDOW_SETTLE && w.end == WINDOW_END_TIMEOUT);
+    // Wi-Fi que nao conecta: 2 tentativas de 15 s e desiste, sem repetir sem limite.
+    windowInit(&w, 0);
+    memset(&in, 0, sizeof(in));
+    in.sealSettled = true; in.queueEmpty = true; in.gnssDone = true; in.now = 100;
+    assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_START_NETWORK && w.wifiAttempts == 1);
+    in.now = 15099;
+    assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_NONE);
+    in.now = 15100;
+    assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_RETRY_WIFI && w.wifiAttempts == 2);
+    in.now = 30100;
+    windowStep(&budget, &w, &in);
+    assert(w.phase == WINDOW_SETTLE && w.end == WINDOW_END_WIFI_FAILED);
+    assert(strcmp(windowEndName(w.end), "wifi_falhou") == 0);
+    // Wi-Fi ok, broker recusa 3 vezes: desiste.
+    windowInit(&w, 0);
+    memset(&in, 0, sizeof(in));
+    in.sealSettled = true; in.queueEmpty = true; in.gnssDone = true; in.now = 0;
+    windowStep(&budget, &w, &in);
+    in.now = 4000; in.wifiUp = true; in.mqttAttempts = 2;
+    windowStep(&budget, &w, &in);
+    assert(w.phase == WINDOW_NETWORK);
+    in.mqttAttempts = 3;
+    windowStep(&budget, &w, &in);
+    assert(w.phase == WINDOW_SETTLE && w.end == WINDOW_END_MQTT_FAILED);
+    // Checagem rapida pula o GNSS.
+    windowInit(&w, 0);
+    memset(&in, 0, sizeof(in));
+    in.skipGnss = true; in.now = 10;
+    assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_START_NETWORK);
+  }
+  puts("PASS: coordenadas, distancia, tolerancia, fronteiras NMEA, checksum, fix invalido e regras do ciclo, relogio, limiar, lacre, fila com resumo, bateria e falhas do GNSS e modo economia (prazos, tipo de janela, lacre, limites)");
   return 0;
 }

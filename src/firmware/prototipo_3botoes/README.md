@@ -40,3 +40,38 @@ Os GND dos três pares são unidos por jumpers. Na placa real os trilhos são di
 ## Controles simulados
 
 Nesta montagem, lacre, rede, autorização e ciclo são simulados pelos comandos MQTT descritos na seção 3.4.3 da documentação. Os três botões físicos são ON/OFF, AVANÇAR e VOLTAR. A violação é indicada no LCD e pelo buzzer no GPIO13, sem LED externo; o resistor de 100 Ω do buzzer foi retirado na Sprint 3. Esses comandos permitem exercitar as regras do protótipo, mas não validam um sensor de lacre definitivo nem a autenticação do operador.
+
+## Modo economia (deep sleep entre janelas)
+
+O firmware tem dois modos de energia, escolhidos **na hora de gravar**, pelo ambiente do PlatformIO:
+
+| Modo | Ambiente | Comportamento |
+|---|---|---|
+| Normal / bancada (padrão) | `bancada-3botoes` | Tudo sempre ligado, como antes. Use em testes e na demonstração. |
+| Economia, teste | `economia-3botoes` | Deep sleep; janela a cada 120 s (GNSS até 45 s, rede até 45 s). |
+| Economia, produção | `economia-3botoes-diario` | Deep sleep; 1 janela por dia (GNSS até 90 s, rede até 60 s). |
+
+**Como trocar (placa na COM5):**
+
+```powershell
+# modo economia (teste)
+pio run -e economia-3botoes -t upload
+# voltar ao modo normal
+pio run -e bancada-3botoes -t upload
+```
+
+Alternativa sem env novo: `#define POWER_MODE_ECONOMY 1` no `include/secrets.h` (ou `config.local.h`) com um env que não defina a flag. Use um lugar só: env **ou** secrets.
+
+**O que acontece em economia:** acorda por timer (prazo absoluto no RTC) ou pelo lacre (GPIO27, nível oposto ao atual). Na janela: coleta GNSS com limite de tempo; liga Wi-Fi e MQTT com limite de tentativas; publica o `status` retido e a fila de eventos; lê o comando retido em `cmd`; desliga o rádio e dorme. Fila, ciclo e última posição ficam na NVS; só os prazos ficam no RTC. Falta de energia zera o RTC: a próxima janela abre na hora.
+
+**Ligações específicas do modo economia:**
+
+- **Lacre real no GPIO27:** ligado ao GND = íntegro; solto = violação e acorda o ESP32. Sem esse fio o pino lê nível alto (pull-up) e conta como lacre aberto.
+- Os botões **não** acordam o dispositivo e o ON/OFF é ignorado (ele dorme sozinho). O LCD só acende dentro da janela.
+- Sem chave de alimentação do GNSS (`GNSS_POWER_PIN`, -1 por padrão), o módulo fica alimentado durante o sono: só o ESP32 dorme. A chave externa ainda precisa ser definida na placa.
+
+**Pedir posição na hora:** o dashboard publica um comando **retido** em `guaratracking/<id>/cmd`, por exemplo `{"id":"p1","acao":"posicao"}`. A tag responde em `cmd/resposta` na próxima janela (campo `posicao`: `atual`, `historica` ou `ausente`) e limpa o retido. Comando não retido só é visto se a tag estiver acordada.
+
+**Opcional, desligado por padrão:** `-DECONOMY_CHECK_INTERVAL_S=14400` acorda a cada ~4 h só para checar Wi-Fi/MQTT e ler um comando, sem GNSS.
+
+O NVS é compartilhado com o modo normal. Como o modo economia usa `DEMO_MODE=0` (um dia do ciclo = um dia real), o contexto salvo no modo demo não é restaurado: o ciclo recomeça sem vínculo.

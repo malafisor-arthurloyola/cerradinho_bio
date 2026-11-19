@@ -30,6 +30,39 @@
 #include "config.local.h"
 #endif
 
+// Modo de energia (card #153). Escolha UM lugar para ligar o modo economia:
+//   - env do PlatformIO: `pio run -e economia-3botoes -t upload` (traz -DPOWER_MODE_ECONOMY=1); ou
+//   - secrets.h / config.local.h: `#define POWER_MODE_ECONOMY 1` (so se o env nao definir).
+// 0 = normal/bancada: tudo sempre ligado, como antes (padrao, usado em testes e na demonstracao).
+// 1 = economia: deep sleep entre janelas; GNSS e Wi-Fi/MQTT so ligam dentro da janela.
+#ifndef POWER_MODE_ECONOMY
+#define POWER_MODE_ECONOMY 0
+#endif
+// Janelas periodicas por dia (producao: 1; 2 = a cada 12 h). Ignorado se ECONOMY_WAKE_INTERVAL_S > 0.
+#ifndef ECONOMY_WINDOWS_PER_DAY
+#define ECONOMY_WINDOWS_PER_DAY 1
+#endif
+// Intervalo entre janelas em segundos; 0 = 86400 / ECONOMY_WINDOWS_PER_DAY. Teste: 60 a 120.
+#ifndef ECONOMY_WAKE_INTERVAL_S
+#define ECONOMY_WAKE_INTERVAL_S 0
+#endif
+// Checagem rapida de comando (so Wi-Fi/MQTT, sem GNSS) a cada N segundos; 0 = desligada (padrao).
+#ifndef ECONOMY_CHECK_INTERVAL_S
+#define ECONOMY_CHECK_INTERVAL_S 0
+#endif
+// Limites da janela (PENDENTE DE VALIDACAO com o parceiro e no CT26/CT28).
+#ifndef ECONOMY_GNSS_TIMEOUT_S
+#define ECONOMY_GNSS_TIMEOUT_S 90
+#endif
+#ifndef ECONOMY_NETWORK_TIMEOUT_S
+#define ECONOMY_NETWORK_TIMEOUT_S 60
+#endif
+// Pino que liga a alimentacao do GNSS (chave externa). -1 = sem chave: o modulo fica alimentado
+// durante o sono e so o ESP32 dorme (o prototipo atual nao tem essa chave).
+#ifndef GNSS_POWER_PIN
+#define GNSS_POWER_PIN -1
+#endif
+
 // Padrao: broker local (EMQX no Docker), porta 1883, sem TLS. MQTT_TLS 1 = EMQX Cloud (8883).
 #ifndef MQTT_TLS
 #define MQTT_TLS 0
@@ -123,6 +156,22 @@ constexpr double MovementThresholdM = 100.0;  // Hipotese inicial, validar em ca
 // Registro local de diagnostico na NVS (q0..q15): amostras de GPS e seal_changed
 // (CT18-CT22). Separado da fila de eventos de negocio (event_queue.h, RN09).
 constexpr uint8_t QueueCapacity = 16;
+// Modo economia: janelas, limites e orcamento de tentativas (power_rules.h).
+constexpr bool EconomyMode = POWER_MODE_ECONOMY;
+constexpr uint32_t EconomyIntervalS =
+    ECONOMY_WAKE_INTERVAL_S > 0 ? ECONOMY_WAKE_INTERVAL_S : 86400UL / ECONOMY_WINDOWS_PER_DAY;
+constexpr uint32_t EconomyCheckIntervalS = ECONOMY_CHECK_INTERVAL_S;
+constexpr uint32_t EconomyGnssTimeoutMs = ECONOMY_GNSS_TIMEOUT_S * 1000UL;
+constexpr uint32_t EconomyNetworkTimeoutMs = ECONOMY_NETWORK_TIMEOUT_S * 1000UL;
+constexpr uint32_t EconomyWifiAttemptMs = 15000;   // espera por tentativa de Wi-Fi
+constexpr uint8_t EconomyWifiAttempts = 2;
+constexpr uint8_t EconomyMqttAttempts = 3;
+constexpr uint32_t EconomyCommandListenMs = 2500;  // escuta do cmd retido depois de conectar
+constexpr uint32_t EconomyToleranceMs = 2000;      // despertar um pouco antes do prazo ainda o cumpre
+constexpr int GnssPowerPin = GNSS_POWER_PIN;
+static_assert(ECONOMY_WINDOWS_PER_DAY >= 1, "ECONOMY_WINDOWS_PER_DAY precisa ser >= 1");
+// Lacre lido no GPIO27 mesmo no ambiente de botoes: o lacre e o que acorda o deep sleep.
+constexpr bool SealIsButton = SWITCH_BUTTONS && !POWER_MODE_ECONOMY;
 // Ciclo de manutencao (CT02-CT04). No demo, 1 s real = 1 dia; valores de teste.
 constexpr uint32_t DayMs = DEMO_MODE ? 1000UL : 24UL * 60UL * 60UL * 1000UL;
 constexpr uint32_t StatusIntervalDays = 7;
