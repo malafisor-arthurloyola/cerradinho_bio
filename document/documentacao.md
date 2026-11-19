@@ -2375,6 +2375,79 @@ Tudo do MQTT fica em `src/firmware/main.cpp`, dentro de `#if MQTT_ENABLED`; sem 
 | `handleDashboardCommand()` | Valida e executa o comando de `cmd` e responde em `cmd/resposta` com `{id,acao,ok[,erro]}` |
 | `dashboard_cmd.h` | Lê o JSON do comando (id, ação, valor e segundos) e os limites do payload, testado no host por `scripts/verify-host.sh` |
 
+#### Planejamento da case e do lacre
+
+Esta subseção registra um **planejamento**, e não um protótipo construído: a case do dispositivo de campo e o lacre de fita condutiva foram modelados numa prévia 3D, para discutir com o parceiro antes de imprimir ou montar qualquer peça. Nada aqui foi fabricado ou ensaiado, e nenhum CT da 3.4.3 depende dela. A prévia interativa, em que dá para girar o modelo, abrir a tampa, trocar a bateria, abrir o fecho e cortar o lacre, está em [prévia 3D da case e do lacre](https://claude.ai/artifact/CTM5yGoxRUnEzvGQbZfsoz).
+
+**Por que existe.** O protótipo da bancada usa um botão (ou um comando MQTT) no lugar do lacre, um potenciômetro no lugar da bateria e uma case de demonstração (seção 3.4.2), que não foi pensada para ficar presa a um equipamento. A prévia antecipa o dispositivo de campo: onde cada componente fica, como a bateria é trocada sem abrir a eletrônica, como o lacre denuncia a retirada (RF006, RN05) e como a case se prende ao equipamento (RNF08.4).
+
+![Case fechada com o lacre de fita íntegro](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/case-lacre/caseFechada.png)
+
+*Figura 3.4.3-8 — Case fechada, com o LCD e os botões Voltar e Avançar na tampa, a antena de rede atrás e o lacre de fita à esquerda. O LCD mostra "LACRE: OK / GPIO27 = LOW". Fonte: captura da prévia 3D do grupo, 19/11/2026.*
+
+**A case.** A case tem dois andares e uma só tampa, em cima:
+
+- **Tampa:** LCD 16x2, botões Voltar (GPIO26) e Avançar (GPIO25) e a antena GNSS cerâmica por dentro. A antena de rede fica do lado de fora, ligada ao módulo SIM.
+- **Andar de cima:** a bateria, que sai por cima abrindo só a tampa, sem mexer na eletrônica.
+- **Andar de baixo (área de controle):** ESP32, módulo SIM, módulo GNSS, buzzer atrás da grade da frente e o botão ON/OFF. Fica atrás de uma porta com parafusos de segurança, que só a manutenção abre.
+
+| Medida | Valor (mm) |
+|---|---|
+| Externa | 117 × 87 × 51 |
+| Interna | 112 × 82 × 46 |
+| Parede | 2,5 |
+| Altura da área de controle | 17 |
+| Altura do compartimento da bateria | 26,5 |
+
+![Case em raio-X, com os componentes internos](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/case-lacre/caseRaioX.png)
+
+*Figura 3.4.3-9 — Raio-X da case: bateria no andar de cima, área de controle embaixo, porta da área de controle e o fio de cobre que atravessa a fita do lacre. Fonte: captura da prévia 3D do grupo, 19/11/2026.*
+
+![Case com a tampa aberta para a troca da bateria](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/case-lacre/caseTampaAberta.png)
+
+*Figura 3.4.3-10 — Tampa aberta: a bateria sai por cima, e a área de controle continua fechada. Fonte: captura da prévia 3D do grupo, 19/11/2026.*
+
+**O lacre.** É uma fita com um fio de cobre por dentro, presa à case e fechada por um fecho. O fio fecha o circuito entre o GPIO27 e o GND. Abrir o fecho ou cortar a fita interrompe o circuito, e o firmware usa a mesma leitura que já existe hoje: `INPUT_PULLUP`, interrupção em `CHANGE` e debounce de 60 ms (`SealDebounceMs`).
+
+| Situação | Circuito | GPIO27 | Lacre |
+|---|---|---|---|
+| Lacre fechado | Fechado ao GND | LOW | Íntegro |
+| Fecho aberto | Aberto | HIGH | Rompido |
+| Fita cortada | Aberto | HIGH | Rompido |
+
+![Lacre cortado, com o LCD indicando o rompimento](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/case-lacre/lacreRompido.png)
+
+*Figura 3.4.3-11 — Fita cortada: o circuito abre, o GPIO27 vai a HIGH e o LCD passa a "LACRE: ROMPIDO". Fonte: captura da prévia 3D do grupo, 19/11/2026.*
+
+**Três propostas de fixação.** A forma de prender a case ao equipamento ainda não foi escolhida e depende do parceiro:
+
+| Proposta | Como prende | Como o lacre denuncia a retirada |
+|---|---|---|
+| A · Abraçadeiras | Duas abraçadeiras passam pelos canais de uma base em sela, com borracha embaixo | As duas pontas da fita ficam presas no mesmo lado da case, e a alça passa pelo anel do equipamento, como um chaveiro |
+| B · Garra no olhal | Uma garra com dois grampos U aperta o olhal num canal em V, e a case se parafusa na garra por dentro | A fita sai de uma lateral, passa por dentro do olhal e volta pela outra |
+| C · Case sobre o olhal | A case fica 22 mm mais comprida, o olhal entra numa câmara fechada e um pino M6 atravessa a ponta da case | Um laço de cabo condutor passa pelo furo do olhal dentro da câmara, escondido |
+
+![Propostas de fixação A, B e C](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/case-lacre/fixacoesABC.png)
+
+*Figura 3.4.3-12 — As três propostas de fixação em raio-X: A, com abraçadeiras numa base em sela; B, com garra no olhal; C, com o olhal dentro de uma câmara da case. Fonte: capturas da prévia 3D do grupo, 19/11/2026.*
+
+**Conferência de encaixe.** O modelo testa cada componente, com as medidas levantadas na bancada, contra o volume interno da case e contra as outras peças:
+
+| Componente | Medidas (mm) | Onde fica | Folga lateral mínima | Situação |
+|---|---|---|---|---|
+| Bateria | 75,9 × 40,75 × 20,6 | Sobre a porta | encostada | Cabe |
+| ESP32 | 48 × 28 × 13 | Área de controle | 2,0 mm | Cabe |
+| Módulo SIM/celular | 25 × 23 × 9 (estimado) | Área de controle | 1,5 mm | Cabe |
+| Módulo GNSS (com pinos) | 35,7 × 26,53 × 11,2 | Área de controle | 1,7 mm | Cabe |
+| Buzzer | Ø 11,95 × 9,5 | Parede frontal | encostado | Cabe |
+| Transistor (com pinos) | 18,54 × 4,7 × 3,45 | Área de controle | 12,6 mm | Cabe |
+| Botão ON/OFF | 6 × 6 | Área de controle | 7,0 mm | Cabe |
+| LCD 16x2 | 79,8 × 36,25 × 18,2 | Tampa | 2,6 mm | Cabe |
+| Antena GNSS cerâmica | 25 × 25 × 8 | Tampa | 3,5 mm | Cabe |
+| Botões Voltar e Avançar | 6 × 6 | Tampa | 14,0 mm | Cabe |
+
+**Limitações.** As posições internas são uma proposta de arranjo, e cada peça é tratada como uma caixa com as medidas da lista; jumpers e cabos não entram na conta. As medidas do módulo SIM são estimadas, a antena cerâmica é provisória e a bateria e o lacre de fita ainda não foram montados na bancada; o lacre definitivo e a bateria real ficam para a próxima sprint. A case não foi impressa nem ensaiada quanto a fixação, vedação, impacto ou temperatura.
+
 ### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)	
 
 _Aqui você deve registrar diversas situações de uso de seu sistema como um todo, indicando exemplos de ação do usuário e resposta do sistema, apontando como o ambiente deverá estar configurado para receber a ação e produzir a resposta. Estes registros serão utilizados para testar seu sistema, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de falha nos comportamentos do sistema. <br>
