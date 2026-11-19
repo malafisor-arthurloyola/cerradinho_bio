@@ -28,6 +28,8 @@
 
 [5. Referências](#c5)
 
+[6. Anexos](#c6)
+
 <br>
 
 
@@ -53,7 +55,38 @@ A centralização das informações pode facilitar a consulta da situação de c
 
 # <a name="c2"></a>2. Metodologia (sprint 3)
 
-_Descreva as etapas da metodologia RM-ODP que foram utilizadas para o desenvolvimento, citando o referencial teórico. Você deve apenas enunciar os métodos, sem dizer ainda como ele foi aplicado e quais resultados obtidos._
+## 2.1. Referencial teórico
+
+O RM-ODP (*Reference Model for Open Distributed Processing*, ou Modelo de Referência para Processamento Distribuído Aberto) fornece uma estrutura conceitual para especificar sistemas distribuídos. Seu referencial reúne conceitos de modelagem, pontos de vista, transparências de distribuição e avaliação de conformidade, permitindo tratar diferentes interesses de um mesmo sistema [[64]](#ref-64). A recomendação ITU-T X.903, publicada também como ISO/IEC 10746-3, define a arquitetura desse modelo e as regras de consistência entre suas especificações [[65]](#ref-65).
+
+Os pontos de vista são perspectivas complementares de descrição. Sua organização não determina fases sequenciais obrigatórias: especificações podem ser desenvolvidas em paralelo e relacionadas por verificações de consistência [[64, seção 9.5]](#ref-64). Neste documento, cada ponto de vista é tratado como uma etapa de especificação; a ordem de apresentação abaixo organiza o texto, sem prescrever um ciclo de desenvolvimento.
+
+## 2.2. Pontos de vista do RM-ODP
+
+A metodologia adota os cinco pontos de vista do RM-ODP — empresarial, de informação, computacional, de engenharia e de tecnologia —, que a norma considera um conjunto necessário e suficiente para especificar um sistema distribuído [[65, seção 4.1]](#ref-65). Cada ponto de vista tem uma linguagem própria, com conceitos e regras de estruturação, descrita a seguir [[65, seção 4.2.2]](#ref-65).
+
+**Ponto de vista empresarial** (*enterprise*). Define o propósito, o escopo e as políticas do sistema em seu ambiente. O sistema e o ambiente são representados como uma **comunidade**: um conjunto de objetos reunidos para atingir um objetivo, expresso em um contrato. A especificação identifica os **papéis** desempenhados pelo sistema e pelos demais participantes, as **atividades** realizadas e as **políticas** que regem as interações, o uso de recursos e as obrigações do ambiente. Cada papel é caracterizado por permissões, obrigações, proibições e comportamento esperado; requisitos legais, de segurança e códigos de prática entram como contratos de ambiente [[65, seções 5.1–5.2]](#ref-65).
+
+**Ponto de vista de informação** (*information*). Define o significado das informações tratadas pelo sistema e de seu processamento, independentemente de como são representadas ou armazenadas. A especificação descreve **objetos de informação**, seus relacionamentos e três tipos de esquema: o **invariante**, com as condições que devem ser sempre verdadeiras; o **estático**, com o estado dos objetos em um instante; e o **dinâmico**, com as mudanças de estado permitidas [[65, seções 6, 6.1 e 6.2]](#ref-65).
+
+**Ponto de vista computacional** (*computational*). Decompõe funcionalmente o sistema em **objetos computacionais** que interagem por **interfaces**, sem fixar ainda onde cada objeto será executado. As interfaces podem ser de **sinal**, de **operação** (anúncios, sem resposta, ou interrogações, com resposta) ou de **fluxo** (*stream*), e cada uma tem uma assinatura que define as interações aceitas. Ligações entre interfaces podem ser representadas por **objetos de ligação** (*binding objects*) [[65, seções 7.1–7.2]](#ref-65).
+
+**Ponto de vista de engenharia** (*engineering*). Descreve os mecanismos e funções de infraestrutura que permitem a interação distribuída entre os objetos computacionais. Sua linguagem organiza o sistema em **nós** (unidades localizadas no espaço que reúnem funções de processamento, armazenamento e comunicação), **cápsulas**, **clusters** e **objetos básicos de engenharia**. A comunicação entre objetos de nós diferentes ocorre por **canais**, compostos por *stubs*, *binders*, objetos de protocolo e, quando há fronteiras entre domínios, interceptadores. Cabe também à engenharia descrever como são realizadas as transparências de distribuição. Essas transparências, que ocultam dos usuários aspectos como localização e falhas, são exigidas nas especificações empresarial, de informação e computacional [[65, seções 4.4 e 8.1–8.2]](#ref-65).
+
+**Ponto de vista de tecnologia** (*technology*). Define as tecnologias escolhidas para implementar o sistema. A especificação apresenta **objetos de tecnologia** que representam os componentes de hardware e software e os enlaces de comunicação entre eles; associa cada objeto a um **padrão implementável**; e indica as informações adicionais que a implementação deve fornecer para teste (IXIT) [[65, seções 9.1–9.2]](#ref-65).
+
+Uma especificação pode reunir um ou mais pontos de vista, mantendo coerência entre os termos e as restrições compartilhadas [[65, seção 4.2.2]](#ref-65). A norma define correspondências de consistência entre as especificações computacional e de informação, de engenharia e computacional, e de tecnologia e de engenharia [[65, seção 10]](#ref-65).
+
+## 2.3. Métodos e atividades de trabalho
+
+Os procedimentos registrados na documentação compreendem análise documental e levantamento de requisitos, especificação de regras e comportamentos, prototipação e testes. Suas finalidades metodológicas seguem a caracterização do SWEBOK Guide [[66, capítulos 1, 5 e 18]](#ref-66):
+
+- **Análise documental e levantamento de requisitos:** identificar necessidades, objetivos e restrições a partir de documentos e do diálogo com as partes interessadas; organizar requisitos funcionais e de qualidade para orientar a especificação [[66, capítulo 1, seções 2–4]](#ref-66).
+- **Especificação de regras e comportamentos:** enunciar condições, ações, estados e respostas esperadas em linguagem natural estruturada, tornando explícitas as restrições do domínio e o comportamento requerido [[66, capítulo 1, seções 4.1–4.2]](#ref-66).
+- **Prototipação em simulação e bancada:** construir representações parciais e executáveis para examinar hipóteses de comportamento e viabilidade e apoiar o refinamento da especificação [[66, capítulo 1, seções 5.2–5.3; capítulo 18, seções 6.2–6.3]](#ref-66).
+- **Testes orientados por requisitos:** definir condições de execução e resultados esperados, exercitar comportamentos e comparar as observações com os critérios especificados, preservando a relação entre requisito e caso de teste [[66, capítulo 5, seções 5.2.2 e 5.2.4; capítulo 1, seção 7.3]](#ref-66).
+
+Essas atividades admitem retomadas para detalhar ou corrigir especificações. O refinamento acrescenta detalhes à descrição, enquanto a verificação de consistência examina a compatibilidade entre descrições do mesmo sistema [[64, seções 9.1, 9.2 e 9.5]](#ref-64).
 
 # <a name="c3"></a>3. Desenvolvimento e Resultados 
 
@@ -400,7 +433,7 @@ Os requisitos abaixo saem do TAPI (MVP 1 a 7 e fluxo básico), da avaliação do
 | RF006 | O sistema deve monitorar o lacre e detectar sua abertura ou rompimento. | TAPI MVP 5 | Alta | Parcialmente simulado (reteste de 05/11 aprovado; ver RTM) | Verificado em parte no simulador Wokwi V2 (CT05, CT07, CT38); CT18 reprovado na rodada de 02 e 03/11/2026 e aprovado no reteste de 05/11/2026, depois da correção do debounce; Verificado no protótipo físico (CT50); CT61/CT65 ampliam detecção e CT69 verifica violação com ciclo ativo; contato definitivo ainda não ensaiado |
 | RF007 | O sistema deve registrar a retirada autorizada e a reaplicação do lacre sem gerar alerta de violação. | TAPI MVP 5 | Alta | Simulado no Wokwi | Verificado no simulador Wokwi V2 (CT06, CT07, CT11; CT38 e CT42 para a retirada autorizada sem alarme e a mensagem de lacre reaplicado); Verificado no protótipo físico (CT49); CT49 sem ciclo ativo, complementado por CT53/CT57 com ciclo |
 | RF008 | O sistema deve conectar-se à rede Wi‑Fi e reconectar automaticamente quando a conexão cair. | Avaliação do protótipo | Alta | Parcialmente simulado | Sem CT de Wi‑Fi real no V2 (CT08 e CT09 usam chave de rede simulada); Verificado no protótipo físico de 3 botões (CT70: Wi‑Fi e conexão TLS ao broker em cerca de 7 s depois do boot; CT72: com o Wi‑Fi ou o broker fora, a tela de conexão mostra o MQTT sem sinal e, ao voltar, a conexão é retomada e a fila enviada; CT77: rede desligada por comando e retomada ao fim do prazo); tempo de reconexão e política de tentativas não medidos |
-| RF009 | O sistema deve publicar status e eventos no broker MQTT, em JSON, no tópico do dispositivo. | TAPI MVP 6 | Alta | Parcialmente simulado | No V2, só a saída Serial (CT01, CT02), sem MQTT; Verificado no protótipo físico de 3 botões contra o EMQX Cloud com TLS (CT70: `online` e `status` retidos; CT71: `VIOLACAO_LACRE` em `evento` e `status` com o lacre violado; CT73: Last Will `offline` cerca de 34 s depois da queda de energia; CT74 a CT78 e CT83: resposta de cada comando em `cmd/resposta`); QoS 0, sem confirmação do broker ao dispositivo; CT84 e CT85 planejados; leitura pelo painel não verificada |
+| RF009 | O sistema deve publicar status e eventos no broker MQTT, em JSON, no tópico do dispositivo. | TAPI MVP 6 | Alta | Parcialmente simulado | No V2, só a saída Serial (CT01, CT02), sem MQTT; Verificado no protótipo físico de 3 botões contra o EMQX Cloud com TLS (CT70: `online` e `status` retidos; CT71: `VIOLACAO_LACRE` em `evento` e `status` com o lacre violado; CT73: Last Will `offline` cerca de 34 s depois da queda de energia; CT74 a CT78 e CT83: resposta de cada comando em `cmd/resposta`); QoS 0, sem confirmação do broker ao dispositivo; CT84 e CT85 parciais; leitura pelo painel verificada só em parte (CT84 e CT85 pelo dashboard) |
 | RF010 | O sistema deve guardar os eventos gerados sem conexão e enviá-los na ordem em que ocorreram quando a conexão voltar. | TAPI MVP 5 | Alta | Parcialmente simulado | Verificado em parte no simulador Wokwi V2 (CT08, CT10, CT42); no CT08 a violação foi guardada na fila, mas a tela "Sem sinal" não foi executada; CT09 bloqueado; Verificado no protótipo físico (CT63, CT64: fila e reenvio local, sem confirmação do servidor); Cobertura física parcial: CT63/CT64 verificam fila/reenvio na Serial; com o MQTT, CT72 e CT77 mostram os eventos chegando ao broker na ordem e a fila zerando (conferido no MQTT Explorer); sem ACK do broker ao dispositivo (QoS 0), CT09 continua bloqueado no simulador |
 | RF011 | O sistema deve enviar um status periódico, semanal por padrão e configurável. | TAPI MVP 4 | Alta | Simulado no Wokwi | Verificado no simulador Wokwi V2 (CT02); protótipo físico pendente |
 | RF012 | O sistema deve calcular os dias fora a partir da data de emissão da NF de remessa. | TAPI MVP 4; Kick-off com a Cerradinho (16/10/2026) | Alta | Planejado | Sem CT no V2; protótipo físico pendente |
@@ -676,7 +709,7 @@ A Matriz de Rastreabilidade (RTM) relaciona os requisitos funcionais (RF), as re
 | P1 Geraldo — P1-C3 Lacre aberto | RF006 | RN05 | CT05, CT07, CT18, CT38; CT50 (físico), CT61 (físico), CT65 (físico), CT69 (físico) | [CT05](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct05Evento.png), [CT07](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct07.png); [CT18](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct18Original.png) — **REPROVADO**: quatro de 20 transições estáveis de 200 ms perdidas sem rede ([log original](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT18-original.serial.txt)); repetido no V2 também REPROVADO, com pulsos curtos lidos como abertura sem rede ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct18.serial.txt); rodada de 02 e 03/11/2026); [CT38](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct38Violacao.png) — APROVADO no simulador: alarme local na violação; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. CT18 APROVADO nas contagens no reteste de 05/11/2026 ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct18-reteste.serial.txt)), sem apagar as reprovações históricas. |
 | P1 Geraldo — P1-C3 Lacre aberto | RF007 | RN06 | CT06, CT07, CT11, CT38, CT42; CT49 (físico), CT53 (físico), CT57 (físico) | [CT06](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct06Retirada.png), [CT11](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct11.png); [CT38](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct38RetiradaAutorizada.png) e [CT42](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct42Reaplicado.png) — APROVADOS no simulador: retirada autorizada sem alarme e mensagem de lacre reaplicado; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. |
 | P2 Clarice — P2-C4 Falha (associação direta) | RF008 | RN a definir — política de reconexão Wi-Fi | CT08, CT09; CT70, CT72, CT77 (físico, MQTT); CT-F08 (planejado) | [CT08](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct08.png), [CT09](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct09.png) (BLOQUEADO para confirmação do servidor); CT-F08 não executado. CT08/CT09 são apoio sobre fila e rede simulada, sem comprovação de conexão ou reconexão Wi-Fi real. Conexão ao Wi-Fi e ao broker e retomada depois da queda: CT70, CT72 e CT77 (físico, seção 3.4.3), sem medir o tempo de reconexão. |
-| P1 Geraldo — P1-C2 Acompanhamento | RF009 | RN05 (envio imediato da violação); RN a definir — contrato de publicação e confirmação MQTT | CT01, CT02; CT70, CT71, CT73, CT74, CT75, CT76, CT77, CT78, CT83 (físico, MQTT); CT84, CT85 (planejados); CT-F09 (planejado) | [CT01](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct01.png), [CT02](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct02.png) — diagnóstico e saída Serial observados; publicação MQTT não comprovada no simulador; no protótipo físico, a publicação em `status`, `evento`, `online` e `cmd/resposta` foi observada no MQTT Explorer (seção 3.4.3), com QoS 0 e sem ACK; CT-F09 não executado. |
+| P1 Geraldo — P1-C2 Acompanhamento | RF009 | RN05 (envio imediato da violação); RN a definir — contrato de publicação e confirmação MQTT | CT01, CT02; CT70, CT71, CT73, CT74, CT75, CT76, CT77, CT78, CT83 (físico, MQTT); CT84, CT85 (parciais); CT-F09 (planejado) | [CT01](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct01.png), [CT02](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct02.png) — diagnóstico e saída Serial observados; publicação MQTT não comprovada no simulador; no protótipo físico, a publicação em `status`, `evento`, `online` e `cmd/resposta` foi observada no MQTT Explorer (seção 3.4.3), com QoS 0 e sem ACK; CT-F09 não executado. |
 | P2 Clarice — P2-C4 Falha | RF010 | RN09, RN22 | CT08, CT09, CT10, CT21, CT22, CT42; CT63 (físico), CT64 (físico), CT65 (físico), CT72 (físico, MQTT), CT77 (físico, MQTT), CT67 (planejado), CT68 (planejado) | [CT08](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct08.png), [CT09](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct09.png) (BLOQUEADO para confirmação do servidor), [CT10](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct10.png); [CT21](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct21.png) — APROVADO no limite de 16 diagnósticos NVS ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT21.serial.txt)); [CT22](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct22.png) — **REPROVADO (parcial: uptime)** no critério de reinício de `uptime_ms`, com retenção das filas verificada ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT22.serial.txt)); [CT42](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct42SemSinal.png) — APROVADO no simulador: mensagens "Sem sinal / na fila" e "Sinal ok / enviados" (reenvio simulado); no CT08 a tela "Sem sinal" não foi executada, e a captura mostra a mesma tela do CT05; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. |
 | P1 Geraldo — P1-C2 Acompanhamento | RF011 | RN07 | CT02 | [CT02](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct02.png) |
 | P1 Geraldo — P1-C2 Acompanhamento; P2 Clarice — P2-C3 Prazo legal; P3 Izidio — P3-C2 ICMS por safra | RF012 | RN12, RN13 | CT03, CT04; CT-F12 (planejado) | [CT03](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct03.png), [CT04](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct04.png); CT-F12 não executado. CT03/CT04 usam relógio acelerado e não comprovam cálculo a partir da emissão da NF. |
@@ -792,8 +825,8 @@ Os casos abaixo estão na seção 3.4.3 e usam o protótipo de 3 botões ligado 
 | CT77 | RF008, RF010 | RN09 | RNF05.3 | APROVADO | Rede desligada por comando por tempo definido; fila enviada ao fim; sem ACK |
 | CT78 | RF009, RF034 | RN a definir — contrato MQTT | — | APROVADO | `desligar`, `ligar` e recusa `dispositivo_desligado`; sem medir consumo |
 | CT83 | RF002, RF009, RF016, RF033 | RN02, RN11, RN21 | — | APROVADO | `remessa`, `nf_retorno` e `ciclo_encerrar` por comando; NF sem integração fiscal |
-| CT84 | RF009, RF016 | RN11 | — | PLANEJADO — NÃO EXECUTADO | Coberto só por testes no computador; falta execução no protótipo |
-| CT85 | RF007, RF009 | RN06 | — | PLANEJADO — NÃO EXECUTADO | Janela de autorização coberta só por testes no computador; falta execução no protótipo |
+| CT84 | RF009, RF016 | RN11 | — | PARCIAL | Pelo dashboard e no ESP32 físico: ciclo, recusa sem NF de retorno e encerramento aceito; faltam JSON inválido, recusa com lacre aberto e o roteiro completo com vídeo |
+| CT85 | RF007, RF009 | RN06 | — | PARCIAL | `autorizar` respondeu com sucesso no ESP32 físico e apareceu no dashboard; falta abrir o lacre dentro e fora da janela e conferir evento, LCD e buzzer |
 
 <a name="rtm-cobertura-fisica"></a>
 
@@ -834,19 +867,93 @@ Os CT24–CT34 continuam planejados. A aprovação do CT62 não reclassifica ret
 
 ### 3.3.5. Arquitetura da Solução (sprint 3)
 
-_Vídeo de explicação sobre a arquitetura da solução: (coloque aqui o link do vídeo)_
+#### Visão geral
 
-_Descreva a arquitetura técnica da solução de forma detalhada (visão de arquitetura).
+A arquitetura do protótipo da Sprint 3 organiza o GuaráTracking em três partes: **dispositivo**, responsável pela aquisição e pelas decisões locais; **rede**, que dará acesso à plataforma por Wi-Fi; e **plataforma**, responsável por receber mensagens MQTT, preservar o histórico e apresentar os dados ao usuário. O ESP32 mantém a lógica do lacre, do ciclo e da interface local mesmo sem acesso à plataforma. A comunicação MQTT permitirá distribuir status e eventos aos serviços interessados sem acoplar os sensores ao dashboard.
 
-Justifique como a arquitetura suporta os requisitos funcionais e não funcionais.
+A Figura 1 representa o hardware de bancada e o caminho previsto para sua integração online. Os blocos verdes indicam implementação local existente; os cinza identificam alimentação, diagnóstico e entradas de teste; os âmbar tracejados indicam integrações planejadas. Há código de conexão e retentativa Wi-Fi, mas publicação/assinatura MQTT, processamento remoto, banco e dashboard ainda precisam ser implementados e verificados. As tecnologias da plataforma não foram escolhidas; os blocos definem responsabilidades, sem atribuir serviços ou fornecedores ao projeto.
 
-O diagrama de arquitetura deve:_
-- _Mostrar microcontroladores, incluindo descrições de sua função no sistema (por exemplo: "Irá processar o sinal dos sensores a cada X minutos")_
-- _Mostrar sensores, incluindo descrição de função e especificações técnicas do tipo de informação que será coletada_
-- _Mostrar apresentadores de informação (displays), incluindo descrição de que tipo de informação será apresentada (por exemplo, "Mostrar temperatura dos sensores")_
-- _Mostrar atuadores, caso existam na solução, incluindo descrições do que irão acionar (por exemplo, "Ligar motor de irrigação durante x minutos")_
-- _Mostrar o broker MQTT e o dashboard que é a interface do usuário_
-- _Mostrar ligações entre os elementos (com fio ou sem fio) – incluindo conexões com sensores e atuadores, conexão com WiFi, entre outros_
+![Arquitetura do protótipo da Sprint 3: entradas e saídas ligadas ao ESP32, armazenamento local e integração planejada com broker MQTT e dashboard](../assets/3-desenvolvimento-resultados/3.3.5-arquitetura-solucao/arquiteturaSprint3.svg)
+
+*Figura 1 — Arquitetura do protótipo GuaráTracking da Sprint 3. Linhas contínuas representam ligações locais existentes; linhas tracejadas representam o caminho de comunicação planejado. Fonte: elaboração do grupo, com base no firmware, na configuração e na montagem descrita na seção 3.4.2. Os IDs indicam requisitos apoiados pela arquitetura, sem comprovar seu atendimento integral.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.3.5-arquitetura-solucao/arquiteturaSprint3.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.3.5-arquitetura-solucao/arquiteturaSprint3.mmd).
+
+#### Componentes e conexões
+
+O controlador físico é um ESP32-DevKitC; no Wokwi, o circuito usa um ESP32 DevKit v1. Ambos executam o firmware Arduino com os mesmos sinais definidos em `include/config.h`. O firmware usa TinyGPSPlus para interpretar o GNSS, LiquidCrystal_I2C para o LCD e Preferences para acesso à memória não volátil (NVS). A tabela detalha as conexões do protótipo; os intervalos são parâmetros configurados, e não medições de latência ou consumo.
+
+| Elemento e situação | Função e informação | Interface e ligação | Parâmetros e limites |
+|---|---|---|---|
+| ESP32 — existente | Processar posição, lacre, bateria simulada, ciclo, comandos locais, LCD e alarmes; guardar contexto e eventos. | GPIO, ADC1, UART2, I2C e NVS; Wi-Fi em modo estação. | O laço principal atende as entradas enquanto ligado logicamente; o lacre também captura bordas por interrupção. Coleta GNSS e status têm temporizadores distintos, detalhados abaixo. |
+| GPS GY-GPS6MV2 com NEO-6M e antena — existente na bancada | Receber posição GPS: latitude/longitude em graus decimais, data/hora e indicadores de recepção/fix. | UART2, NMEA, 9.600 bit/s, 8N1; TX do módulo → RX do ESP32/GPIO16; RX do módulo ← TX/GPIO17, opcional na montagem. | O firmware aceita posição com coordenadas válidas, idade de até 3 s e contagem válida de satélites maior que zero. A idade da última posição é apresentada no LCD; a precisão física ainda não foi medida. |
+| Entrada de lacre — simulada por botão na bancada e por chave no Wokwi | Representar abertura/fechamento; classificar retirada autorizada, violação e reaplicação. | GPIO27 como entrada digital com pull-up interno; contato/botão ligado ao GND. Na bancada, cada toque alterna o estado lógico. | Debounce de 60 ms; captura de bordas separada do processamento. O botão não valida a fixação nem o contato definitivo do lacre. |
+| Potenciômetro de 10 kΩ — simulação de bateria | Produzir percentual sintético de 0 a 100% e permitir testar bateria baixa e falha de entrada. | Extremidades em 3,3 V e GND; cursor → GPIO34/ADC1; leitura de 12 bits (0–4.095). | Verificação a cada 200 ms, com média de 16 leituras. Limiares configurados: alerta abaixo de 20% e rearme acima de 25%, ainda sujeitos a validação; ADC zero representa falha da entrada. Não mede carga ou autonomia de bateria real. |
+| LCD 16×2 — existente | Mostrar NF de remessa, prazo/dias fora, existência e idade da última posição, bateria e estado do lacre; apresentar confirmações e contagem dos gestos. | I2C, endereço `0x27`; SDA/GPIO21 e SCL/GPIO22; barramento configurado em 50 kHz. | Cinco telas com navegação circular. A tela de posição mostra disponibilidade/idade, sem coordenadas. Apaga visor e luz de fundo após 15 s sem interação; o primeiro toque apenas desperta o visor. |
+| Botões AVANÇAR e VOLTAR — existentes | Consultar a tela seguinte ou anterior, sem alterar o ciclo. | GPIO25 e GPIO26, respectivamente; entradas com pull-up e fechamento ao GND. | Debounce de 50 ms. A interface distingue navegação de comandos de alteração. |
+| Botões CICLO e AUTORIZAR — existentes | Iniciar/tentar encerrar ciclo e registrar autorização local de retirada do lacre. | GPIO14 e GPIO33, respectivamente; entradas com pull-up e fechamento ao GND. | Exigem 3 s pressionados; soltar antes cancela a ação. A janela de autorização usa 3 dias do relógio do ciclo como valor de teste, pendente de validação. Esses botões não autenticam um usuário. |
+| Controles REDE e ON/OFF — simulação de bancada | Alternar disponibilidade de rede simulada e ligar/desligar logicamente as tarefas do protótipo. | GPIO18 e GPIO19; botões na bancada, chaves no Wokwi. | REDE alterna a cada toque na bancada; ON/OFF exige 3 s. A rede simulada não desliga o rádio Wi-Fi. ON/OFF não corta a alimentação USB nem equivale a deep sleep. |
+| LED vermelho com resistor de 220 Ω — existente | Sinalizar visualmente a violação do lacre. | GPIO13 → resistor → anodo; catodo no GND. | Pulso configurado de 150 ms a cada 1 s enquanto o lacre estiver violado e o dispositivo ligado logicamente. |
+| Buzzer — existente | Emitir alarme sonoro de violação; é uma saída informacional, sem acionar equipamento externo. | GPIO23, PWM pelo periférico LEDC; retorno ao GND. | Frequência configurada de 2.700 Hz; alternância de 500 ms ligado/500 ms desligado, por até 30 s ou até o lacre fechar. O limite de 30 s permanece pendente de validação; não representa medição nesta entrega. |
+| NVS — existente | Manter contexto de ciclo/lacre/NF, referência de posição, fila de eventos e registros de diagnóstico. | Memória flash interna, acessada por Preferences. | Fila de negócio de 8 eventos, separada dos 16 registros de diagnóstico. Capacidades, descarte e limites de restauração são descritos no fluxo. |
+| Alimentação e diagnóstico — existentes | Energizar a bancada e permitir observar registros JSON e estado de execução. | USB do computador; UART0/Serial a 115.200 bit/s. GND comum entre placa e periféricos. | Na montagem documentada, 5 V alimentam placa, LCD e breakout GPS; 3,3 V alimentam o potenciômetro. Essa alimentação do breakout não especifica a tensão do componente NEO-6M isolado. Não ligar uma célula diretamente ao GPIO34. |
+
+A [folha de dados oficial do NEO-6](https://content.u-blox.com/sites/default/files/products/documents/NEO-6_DataSheet_%28GPS.G6-HW-09005%29.pdf), seções 1.12 e 1.15, fundamenta o uso de NMEA sobre UART e a configuração de 9.600 bit/s. Data/hora e qualidade de recepção disponíveis no receptor não significam que o protótipo já persista todos esses campos. O código atual não aplica o limite de HDOP nem a validação de data/hora exigidos pela RN08; essa diferença permanece como pendência de RF005/RNF01.1. O uso do GPIO34/ADC1 evita a disputa do ADC2 com o Wi-Fi, descrita na [documentação oficial do ADC do ESP32](https://docs.espressif.com/projects/esp-idf/en/v4.2.1/esp32/api-reference/peripherals/adc.html). As demais ligações e configurações foram conferidas no firmware e na montagem física da seção 3.4.2.
+
+#### Fluxo de funcionamento
+
+**Inicialização e escalas de tempo.** Ao iniciar, o ESP32 configura os periféricos, tenta restaurar o contexto e a referência de posição na NVS e inicia a conexão Wi-Fi. Sem contexto anterior válido, inicia sem ciclo ativo. O GNSS é lido continuamente pelo laço principal, enquanto a rotina de coleta fecha amostras na inicialização e, depois, conforme o intervalo configurado. O status periódico é gerado pelo relógio do ciclo, separadamente da amostra GNSS.
+
+| Tarefa | `demo` e `bancada` | `weekly` | Implicação |
+|---|---|---|---|
+| Coleta GNSS | Na inicialização e intervalo de 30 s após a coleta anterior. | Na inicialização e intervalo de 7 dias após a coleta anterior. | Em cada solicitação, usa fix recente ou aguarda até 10 s; o tempo de espera pode ampliar o intervalo observado. |
+| Relógio do ciclo | 1 s real representa 1 dia do ciclo. | 1 dia corresponde a 24 h de execução. | O ensaio acelerado não mede passagem de dias reais nem comprova cálculo pela data de emissão da NF. |
+| Status periódico | A cada 7 dias simulados, cerca de 7 s de execução com ciclo ativo. | A cada 7 dias do ciclo ativo. | Não deve ser confundido com a coleta GNSS de 30 s na demonstração. |
+| Lacre e bateria | Lacre por transição; bateria verificada a cada 200 ms. | Mesma lógica local. | A violação é processada sem esperar o status semanal; a chegada remota ainda depende da integração. |
+| Retentativa Wi-Fi | A cada 30 s enquanto desconectado, no código atual. | Mesma configuração. | A existência da chamada de reconexão não comprova recuperação física nem entrega MQTT. |
+
+**Aquisição, ciclo e apresentação.** Uma coleta válida estabelece ou atualiza a referência; coletas seguintes podem calcular deslocamento entre posições válidas. Sem fix recente, o registro indica ausência de posição atual e preserva a referência anterior, sem substituí-la por coordenadas zero. A referência restaurada após reinício é histórica e tem idade desconhecida; o LCD mostra “salva, sem idade”. O relógio atual usa tempo de execução e contexto salvo; não reconstitui o tempo transcorrido com a alimentação removida. Assim, a data/hora fiscal da NF e o horário absoluto do evento ainda exigem integração e validação.
+
+As regras locais emitem eventos de atraso, permanência, bateria baixa e lacre. O gesto de autorização registra uma janela de teste; uma abertura dentro dessa janela gera retirada autorizada e a reaplicação não gera violação. Abertura sem autorização gera evento e ativa LED/buzzer, independentemente da disponibilidade simulada de rede. O encerramento exige ciclo ativo, lacre fechado e indicação local de NF de retorno. LCD e alarmes informam o operador na bancada; a consulta ao mapa, ao histórico completo e ao tratamento de alertas caberá ao dashboard.
+
+**Persistência e operação sem conexão.** Existem dois armazenamentos distintos. O diagnóstico GNSS e de transições usa até 16 registros (`q0` a `q15`); ao esgotar esse espaço, preserva os anteriores e imprime os novos apenas na Serial. Ele não é uma fila de telemetria com entrega remota. Já a fila de negócio usa 8 posições (`p0` a `p7`) para eventos gerados quando a chave de rede simulada indica indisponibilidade. Quando cheia, descarta o evento não crítico mais antigo para admitir o próximo; se todas as posições forem críticas, rejeita novos não críticos e agrega as violações excedentes em um resumo com quantidade e instantes da primeira/última ocorrência. O resumo não preserva o detalhe individual de cada violação excedente.
+
+Na volta da disponibilidade simulada, o firmware imprime os eventos preservados na ordem e depois o resumo. O envio atual usa `Serial.println`, retira itens da fila e não aguarda confirmação externa. A decisão de enfileirar depende da entrada simulada, não da sessão Wi-Fi/MQTT real. Portanto, nem “rede disponível” nem JSON na Serial comprovam RF009 ou entrega ao servidor. A persistência tenta repetir gravações com falha, mas a atualização da fila envolve várias chaves NVS e não é transacional; corte durante a gravação pode produzir restauração parcial. Os ensaios existentes e suas ressalvas constam das seções 3.3.4 e 3.4.2.
+
+**Caminho online planejado.** O ESP32 publicará status/eventos JSON em tópicos associados ao dispositivo e assinará um canal de comandos. O ponto de acesso Wi-Fi de teste fornecerá a conexão IP; o broker distribuirá as mensagens aos assinantes. O serviço de aplicação consumirá a telemetria, validará identidade e vínculo com o ciclo e persistirá os dados. O dashboard consultará esse serviço para apresentar última posição e idade, dias fora, prazo, bateria, lacre, mapa e histórico. O canal web previsto é HTTPS, com autenticação e permissões por perfil. Os tópicos, o formato final das mensagens, o QoS, as credenciais e as interfaces de persistência ainda precisam ser definidos; os nomes do JSON de diagnóstico atual não constituem um contrato MQTT homologado.
+
+No sentido inverso, uma ação autenticada no dashboard será validada pelo serviço, publicada como comando no broker e recebida pela assinatura do ESP32, pela mesma conexão Wi-Fi. Esse caminho permitirá encaminhar vínculo/configuração e autorização de retirada ao dispositivo, com validação de dispositivo, ciclo, prazo e permissão. O botão local e os comandos da Serial apenas exercitam comportamentos de bancada. A [especificação MQTT da OASIS](https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html), seções 3.3, 3.4 e 3.8, fundamenta publicação, confirmação e assinatura; a confirmação do protocolo, quando usada, não demonstra por si só gravação no banco nem atualização do painel. A integração deverá verificar esses pontos separadamente, inclusive em reconexões e reenvios.
+
+#### Suporte aos requisitos
+
+As tabelas relacionam mecanismos arquiteturais aos requisitos das seções 3.3.1 e 3.3.3. **Suporte** significa que existe uma responsabilidade atribuída ao componente; a situação de atendimento continua sendo a registrada na RTM. Recursos planejados não passam a implementados pela presença no diagrama.
+
+| Requisitos funcionais | Mecanismo e justificativa | Limitação atual |
+|---|---|---|
+| RF001–RF004, RF016–RF017, RF020, RF029 | O serviço e o armazenamento previstos manterão cadastro, vínculo único, estados de retorno e histórico entre reutilizações. O ESP32 já mantém contexto e recusas locais de vínculo/encerramento. | Cadastro completo, concorrência na plataforma, credenciais por dispositivo, distinção fiscal do retorno e consulta ao histórico integral ainda dependem da plataforma. |
+| RF005, RF031 | GPS, validação local e referência NVS permitem distinguir fix novo, referência histórica e indisponibilidade; eventos registram perda/recuperação de posição. | Precisão em percurso, critério completo da RN08, data/hora e integração remota ainda não comprovados integralmente. |
+| RF006–RF007, RF032 | Entrada de lacre com debounce, janela de autorização, LED e buzzer permitem detectar e sinalizar transições sem depender do painel. | Contato definitivo e autorização remota segura ainda exigem implementação/ensaios; o gesto local não comprova identidade. |
+| RF008–RF010 | Wi-Fi previsto para bancada, publicação/assinatura MQTT e fila local separam conexão, transporte e armazenamento temporário. | Código de Wi-Fi e fila existentes; MQTT e confirmação de persistência remota pendentes. A perda real da rede ainda não governa a fila. |
+| RF011–RF014, RF019, RF027 | Temporizadores, regras de prazo/permanência e ADC permitem exercitar status periódico, atraso e bateria baixa localmente. | Data de emissão da NF como origem dos dias fora e bateria real pendentes; intervalo ajustável em configuração não comprova configuração remota. |
+| RF015, RF021–RF023, RF033–RF035 | LCD e botões permitem consulta e confirmação local; dashboard e serviço previstos oferecerão consultas consolidadas e tratamento autenticado. | NF chega hoje pela Serial; mapa, gráficos, login, ciência de alertas e trilha do tratamento ainda não existem no painel. |
+| RF018, RF024–RF026, RF028, RF030 | A evolução do serviço prevê API autenticada para BI, notificações e regras de ausência de comunicação, vencimento, antecipação e escalonamento. | São extensões além da integração básica da Sprint 3; canais, parâmetros fiscais e escalonamento ainda dependem de definição/validação. |
+
+| Requisito não funcional | Mecanismo arquitetural e justificativa | Evidência necessária e limite |
+|---|---|---|
+| RNF01 — Adequação funcional | Validação de posição, estados do lacre e regras locais de ciclo evitam tratar ausência de fix como posição atual e permitem aplicar as condições de abertura/encerramento. | Ensaiar RN08 completa e ciclo de ponta a ponta; os cenários locais não comprovam todas as funções da plataforma. |
+| RNF02 — Eficiência de desempenho | Processamento do lacre por evento evita aguardar a semana; temporizadores limitam espera por fix e apagamento do LCD reduz seu tempo aceso. | Medir latência até o painel, carga e consumo. O limite provisório de p95 ≤30 min para alerta com conexão e a autonomia estimada de 365 dias da seção 3.3.3 são metas, não resultados. O GNSS/rádio continuam alimentados e não há deep sleep no firmware atual. |
+| RNF03 — Compatibilidade | MQTT desacoplará produtores e consumidores; serviço/API previstos permitirão consulta estruturada dos ciclos por BI sem acoplar a ferramenta ao hardware. | Contrato, datas, autenticação e preservação de vínculos na API ainda precisam ser implementados e ensaiados; JSON Serial não comprova interoperabilidade. |
+| RNF04 — Usabilidade | LCD com cinco telas, idade da posição, mensagens e gestos de confirmação oferece consulta local; dashboard previsto concentrará mapa, alertas e histórico por perfil. | Executar os ensaios com usuários e verificar estados atuais/históricos/ausentes. Funcionamento do LCD não valida compreensão ou operação do painel. |
+| RNF05 — Confiabilidade | NVS, contexto restaurável e fila por criticidade permitem recuperar parte do estado e preservar eventos durante a indisponibilidade simulada. | Validar falha real da conexão, corte durante gravação e entrega remota. Limite de 8 eventos, resumo de violações, descarte não crítico e gravação não transacional impedem afirmar histórico integral ou entrega garantida. |
+| RNF06 — Segurança | Serviço, credenciais individuais de dispositivo, autenticação do usuário, permissões e TLS em trânsito são responsabilidades previstas para proteger telemetria e comandos. | Esses mecanismos ainda não foram implementados/validados; botão não autentica operador. Validar autorização, rejeição de credenciais, auditoria e política de privacidade antes do uso de dados reais. |
+| RNF07 — Manutenibilidade | Regras locais separadas em cabeçalhos, configuração central e diagnóstico Serial permitem testar lógica em computador e reproduzir cenários no Wokwi/bancada. | Manter versão, configuração e registros de ensaio; os testes isolados não substituem a integração. Logs e evidências devem seguir os critérios de reprodução da seção 3.3.3. |
+| RNF08 — Portabilidade | A separação de regras de ciclo, leitura GNSS e futuro transporte permite concentrar trocas de módulo/canal nos adaptadores, sem deslocar a lógica de negócio ao dashboard. | A substituição de transporte/GNSS ainda exige implementação e regressão; montagem, contato, antena e invólucro exigem ensaios físicos próprios. A estrutura atual não comprova essas trocas. |
+
+#### Limitações e evolução
+
+O Wi-Fi representa uma rede controlada para integração do protótipo; não se pressupõe acesso à rede corporativa nem cobertura nas oficinas. O canal de comunicação para uso externo permanece em avaliação. O NEO-6M é o módulo de bancada; o Quectel LC76G-PA previsto na BOM e eventual modem celular não integram o circuito aqui descrito. Alimentação USB, potenciômetro, botão de lacre e ON/OFF lógico não comprovam autonomia, sensor definitivo ou suspensão de baixo consumo. Também permanece necessária a validação elétrica dos periféricos e dos níveis de sinal na evolução da montagem.
+
+Para completar o caminho online, será necessário implementar o transporte MQTT e sua integração com a fila, o consumidor de mensagens, a persistência e o dashboard; validar o canal de comandos e distinguir confirmação de transporte de confirmação de aplicação. O recebimento remoto de coordenadas precisa ser ligado à coleta GNSS: os registros locais de posição e os eventos de negócio seguem hoje caminhos distintos. Depois, a evolução da plataforma deverá incorporar API/BI, notificações, cadastro completo, conciliação fiscal e histórico de reutilização. Essas dependências não alteram os estados de atendimento já registrados nas seções 3.3.1 a 3.3.4.
 
 
 ### 3.3.6. Arquitetura do Protótipo(sprint 4)	
@@ -2171,7 +2278,7 @@ Condições comuns: firmware `bancada` (montagem alternada), alimentação USB e
 
 #### Resultados
 
-Estado em 15/11/2026. O CT70, o CT71, o CT74, o CT75, o CT76 e o CT78 foram executados no protótipo de 3 botões contra o EMQX Cloud, com a Serial, o MQTT Explorer e vídeos como instrumentos; o CT73 foi ensaiado no protótipo físico completo, e o CT72 e o CT77 também foram executados e aprovados (vídeos na tabela abaixo).
+Estado em 18/11/2026. O CT70, o CT71, o CT72, o CT73, o CT74, o CT75, o CT76, o CT77, o CT78 e o CT83 foram executados no protótipo de 3 botões contra o EMQX Cloud. Na rodada física da issue #131, partes dos CT84 e CT85 foram repetidas pelo dashboard com o dispositivo `prototipo-001-rachel`; os passos não executados continuam indicados na coluna “O que falta”.
 
 | CT | Situação | Resultado observado | O que falta |
 |---|---|---|---|
@@ -2185,8 +2292,10 @@ Estado em 15/11/2026. O CT70, o CT71, o CT74, o CT75, o CT76 e o CT78 foram exec
 | CT77 | Aprovado | `rede` desligada por tempo com `ok:true`; a fila subiu durante o prazo e, ao fim, os eventos foram enviados na ordem e a fila zerou (vídeo) | — |
 | CT78 | Aprovado | `desligar` e `ligar` com `ok:true` e `avancar` desligado recusado com `dispositivo_desligado`; pelo botão ON/OFF o `evento` também muda, e o tipo observado foi `STATUS_SEMANAL` (vídeo) | — |
 | CT83 | Aprovado | Executado conforme o roteiro: `remessa` e `nf_retorno` recusados sem ciclo (`sem_ciclo_ativo`); com ciclo, NF inválida recusada (`nf_invalida`) e válida exibida no LCD; NF de retorno aceita uma vez (`nf_ja_lancada` na segunda); ciclo encerrado (vídeo) | — |
-| CT84 | Planejado | Fluxo coberto pelos testes host, sem execução registrada no protótipo físico | Executar no protótipo, gravar vídeo e salvar Serial e respostas MQTT |
-| CT85 | Planejado | Janela e expiração cobertas pelos testes host, sem execução registrada no protótipo físico | Executar no protótipo, gravar vídeo e confirmar ausência/presença do buzzer |
+| CT84 | Parcial | Pelo dashboard e no ESP32 físico: ciclo iniciado; encerramento sem NF de retorno recusado; NF de retorno registrada; encerramento aceito e ciclo finalizado. As respostas positivas e a abertura do ciclo têm captura; a recusa e o encerramento foram observados durante o ensaio da #131. | Executar JSON inválido/chave repetida, recusa com lacre aberto, botão físico, vídeo e Serial do roteiro completo |
+| CT85 | Parcial | O comando `autorizar` recebeu resposta positiva correlacionada do ESP32 físico e apareceu como “Executado pelo ESP32” no dashboard. | Abrir o lacre dentro e fora da janela, comprovar `RETIRADA_AUTORIZADA`/`VIOLACAO_LACRE`, LCD e buzzer |
+
+O relatório da rodada física da #131, com ambiente, resultados, limites e links para as capturas, está em [`issue-131-integracao-dashboard-fisica.md`](outros/reports/Sprint03/issue-131-integracao-dashboard-fisica.md). Ele também registra bateria por potenciômetro, inspeção do `status` no MQTTX, Last Will e reconexão, sem usar esses resultados para aprovar os passos do lacre que não foram executados.
 
 
 <a name="evidencias-ct70"></a>
@@ -2356,5 +2465,304 @@ _Escreva, de forma resumida, sobre os principais resultados do seu projeto e fa�
 58. SENAC SÃO PAULO. *Técnico em Logística*. Disponível em: https://www.sp.senac.br/cursos-tecnicos/curso-tecnico-em-logistica-presencial-ead. Acesso em: 4 nov. 2026.
 59. BRASILAGRO. *CerradinhoBio ampliou lucro em 90% em 2025/26 e aposta em etanol de milho*. Disponível em: https://www.brasilagro.com.br/conteudo/cerradinhobio-ampliou-lucro-em-90-em-202526-e-aposta-grao.html. Acesso em: 4 nov. 2026.
 60. AGÊNCIA NACIONAL DO PETRÓLEO, GÁS NATURAL E BIOCOMBUSTÍVEIS. *Revendedores de combustíveis: ANP divulga orientações devido à chegada do E30 e B15*. Disponível em: https://www.gov.br/anp/pt-br/canais_atendimento/imprensa/noticias-comunicados/revendedores-de-combustiveis-anp-divulga-orientacoes-devido-a-chegada-do-e30-e-b15/. Acesso em: 4 nov. 2026.
-
 61. ISO/IEC. *ISO/IEC 25010:2023 — Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Product quality model*. 2ª ed., 2023 (nove características). Disponível em: https://www.iso.org/standard/78176.html. Acesso em: 6 nov. 2026.
+62. OPENSTAX. *University Physics Volume 2: 10.5 RC Circuits*. Disponível em: https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits. Acesso em: 11 nov. 2026.
+63. INTELI. *Artefato de Física: Análise Experimental de Circuito RC*. Módulo 2025.2B.IN04, nov. 2025. Material da disciplina. Disponível em: https://drive.google.com/file/d/1tWtIaKf3IM3JIPH30g9S8Dw9lX_doyTs/view?usp=sharing.
+64. <a name="ref-64"></a>INTERNATIONAL TELECOMMUNICATION UNION. *Information technology — Open Distributed Processing — Reference Model: Overview*. Recomendação ITU-T X.901 (08/1997), também publicada como ISO/IEC 10746-1. Genebra: ITU, 1997. Disponível em: [ITU-T X.901](https://www.itu.int/rec/T-REC-X.901-199708-I/en). Acesso em: 10 nov. 2026.
+65. <a name="ref-65"></a>INTERNATIONAL TELECOMMUNICATION UNION. *Information technology — Open distributed processing — Reference model: Architecture*. Recomendação ITU-T X.903 (10/2009), também publicada como ISO/IEC 10746-3. Genebra: ITU, 2009. Disponível em: [ITU-T X.903](https://www.itu.int/rec/T-REC-X.903-200910-I/en). Acesso em: 10 nov. 2026.
+66. <a name="ref-66"></a>WASHIZAKI, Hironori (ed.). *Guide to the Software Engineering Body of Knowledge (SWEBOK Guide)*. Versão 4.0a, lançamento de agosto de 2026. IEEE Computer Society, 2026. Disponível em: [SWEBOK Guide — PDF](https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf). Acesso em: 10 nov. 2026.
+67. <a name="ref-67"></a>NICHICON. *Aluminum electrolytic capacitors: UVR series, miniature sized*. Catálogo CAT.8100M. Disponível em: https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-uvr.pdf. Acesso em: 18 nov. 2026.
+68. <a name="ref-68"></a>MINIPA DO BRASIL. *Multímetro digital modelo ET-1002: proposta técnica*. 2012. Disponível em: https://global.cdn.magazord.com.br/casadainstrumentacao/img/2022/11/produto/180/et-1002-minipa-proposta-tecnica.pdf. Acesso em: 18 nov. 2026.
+69. <a name="ref-69"></a>NIPPON CHEMI-CON. *Technical note: judicious use of aluminum electrolytic capacitors*. CAT. No. E1001A, 2026. Disponível em: https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-technote-e.pdf. Acesso em: 18 nov. 2026.
+
+## <a name="c6"></a>6. Anexos
+
+### 6.1. Artefato de Física — Circuito RC
+
+#### 6.1.1. Fundamentação teórica
+
+No circuito proposto, apresentado na Figura 6.1-1, R1 e R2 estão em paralelo, e essa associação está em série com o capacitor e a fonte de 5 V.
+
+![Esquema do circuito RC: resistores R1 e R2 em paralelo, em série com o capacitor C e uma fonte de 5 V](../assets/6-anexos/6.1-circuito-rc/circuitoRC.png)
+
+*Figura 6.1-1 — Circuito proposto para o experimento. Fonte: Inteli [63].*
+
+A resistência usada no modelo de carga é a equivalente da associação:
+
+$$
+R_{\mathrm{eq}}=\frac{R_1R_2}{R_1+R_2}
+$$
+
+Ao ligar a fonte, o capacitor inicialmente descarregado acumula cargas opostas em suas placas. Sua tensão cresce rapidamente no início e depois mais lentamente; a corrente diminui à medida que a tensão no capacitor se aproxima da alimentação [62].
+
+Para componentes ideais, alimentação constante e condição inicial $V_C(0)=0$, o modelo é [62]:
+
+$$
+V_C(t)=V_f\left(1-e^{-t/\tau}\right),\qquad \tau=R_{\mathrm{eq}}C
+$$
+
+| Símbolo | Grandeza | Unidade |
+|---|---|---|
+| $V_C(t)$ | Tensão no capacitor no instante $t$ | volt (V) |
+| $V_f$ | Tensão final, igual à alimentação no modelo ideal | volt (V) |
+| $t$ | Tempo desde o início da carga | segundo (s) |
+| $\tau$ | Constante de tempo | segundo (s) |
+| $R_{\mathrm{eq}}$ | Resistência equivalente | ohm (Ω) |
+| $C$ | Capacitância | farad (F) |
+
+O número $e$ é a base do logaritmo natural. A constante $\tau$ caracteriza a rapidez da carga: aumentar a resistência equivalente ou a capacitância aumenta o tempo necessário para atingir a mesma fração da tensão final [62].
+
+Substituindo $t=\tau$:
+
+$$
+\frac{V_C(\tau)}{V_f}=1-e^{-1}\approx0{,}632
+$$
+
+Logo, após uma constante de tempo, a tensão atinge aproximadamente **63,2% do valor final**. Como $Q=CV_C$, a carga atinge a mesma porcentagem [62]. Para a alimentação nominal de 5 V deste experimento, isso corresponde a aproximadamente **3,16 V**, valor teórico, não medido. O capacitor ainda não está totalmente carregado: no modelo ideal, sua tensão se aproxima assintoticamente da alimentação.
+
+#### 6.1.2. Projeto e cálculo
+
+O circuito proposto deve apresentar uma constante de tempo próxima de 60 s, dentro do intervalo de 50 a 70 s. Para o grupo 1, o dimensionamento considera $R_1=68\,\mathrm{k\Omega}$ e $C=2200\,\mathrm{\mu F}$. Os valores disponíveis para R2 são 33 kΩ, 39 kΩ, 43 kΩ e 47 kΩ. Os cálculos abaixo utilizam valores nominais; não representam medições dos componentes ou resultados experimentais.
+
+**Conversão das unidades e resistência equivalente desejada**
+
+Para aplicar $\tau=R_{\mathrm{eq}}C$, convertem-se a resistência para ohms e a capacitância para farads:
+
+$$
+R_1=68\,000\,\Omega,\qquad C=2200\times10^{-6}\,\mathrm{F}=0{,}0022\,\mathrm{F}
+$$
+
+Com a meta de $\tau_{\mathrm{alvo}}=60\,\mathrm{s}$:
+
+$$
+R_{\mathrm{eq,alvo}}=\frac{\tau_{\mathrm{alvo}}}{C}
+=\frac{60}{0{,}0022}\,\Omega
+\approx27\,272{,}73\,\Omega=27{,}27\,\mathrm{k\Omega}
+$$
+
+**Determinação de R2**
+
+Como R1 e R2 estão em paralelo, a resistência equivalente é:
+
+$$
+R_{\mathrm{eq}}=\frac{R_1R_2}{R_1+R_2}
+$$
+
+Isolando R2, passo a passo:
+
+$$
+R_{\mathrm{eq}}(R_1+R_2)=R_1R_2
+$$
+
+$$
+R_{\mathrm{eq}}R_1=R_2(R_1-R_{\mathrm{eq}})
+$$
+
+$$
+R_2=\frac{R_{\mathrm{eq}}R_1}{R_1-R_{\mathrm{eq}}}
+=\frac{(60/0{,}0022)\times68\,000}{68\,000-(60/0{,}0022)}\,\Omega
+\approx45\,535{,}71\,\Omega=45{,}54\,\mathrm{k\Omega}
+$$
+
+**Escolha entre os valores disponíveis**
+
+A tabela compara cada opção com o valor calculado, mantendo a precisão nos cálculos e arredondando somente os resultados apresentados.
+
+| R2 disponível | Diferença absoluta em relação a 45,54 kΩ, aproximadamente |
+|---|---|
+| 33 kΩ | 12,54 kΩ |
+| 39 kΩ | 6,54 kΩ |
+| 43 kΩ | 2,54 kΩ |
+| **47 kΩ** | **1,46 kΩ** |
+
+Seleciona-se **R2 = 47 kΩ**, pois apresenta a menor diferença em relação ao valor necessário para atingir a meta de 60 s.
+
+**Resistência equivalente e constante de tempo finais**
+
+Substituindo os valores nominais escolhidos:
+
+$$
+R_{\mathrm{eq,final}}=\frac{68\,000\times47\,000}{68\,000+47\,000}\,\Omega
+=\frac{3\,196\,000\,000}{115\,000}\,\Omega
+\approx27\,791{,}30\,\Omega=27{,}79\,\mathrm{k\Omega}
+$$
+
+A constante de tempo teórica final é:
+
+$$
+\tau_{\mathrm{teorico}}=R_{\mathrm{eq,final}}C
+=\frac{68\,000\times47\,000}{68\,000+47\,000}\times0{,}0022\,\mathrm{s}
+\approx61{,}14\,\mathrm{s}
+$$
+
+O resultado fica aproximadamente 1,14 s acima da meta de 60 s e atende ao intervalo exigido:
+
+$$
+50\,\mathrm{s}\leq61{,}14\,\mathrm{s}\leq70\,\mathrm{s}
+$$
+
+Assim, o dimensionamento seleciona **R1 = 68 kΩ, R2 = 47 kΩ e C = 2200 µF**, com **τ teórico ≈ 61,14 s**. Esse valor será a referência para comparar o comportamento experimental com o modelo de carga.
+
+#### 6.1.3. Montagem do Circuito
+
+O circuito foi montado em protoboard com os componentes definidos na seção 6.1.2: R1 = 68 kΩ e R2 = 47 kΩ ligados em paralelo, formando R_eq, em série com um capacitor eletrolítico de 2200 µF / 10 V (105 °C). A alimentação vem do pino 5V de uma ESP32 conectada ao computador por USB, e o GND da placa fecha o circuito. O terminal negativo do capacitor, marcado pela faixa no corpo do componente, fica ligado ao GND. A carga começa quando o jumper de alimentação é encaixado no pino 5V. Para descarregar o capacitor antes de cada ensaio, o mesmo jumper é passado para o GND, e o capacitor se descarrega pelos próprios resistores.
+
+A tensão no capacitor (Vc) foi medida com um multímetro digital Minipa ET-1002 ligado em paralelo com ele. Os resistores também foram medidos fora do circuito e deram R1 = 67,3 kΩ e R2 = 47,1 kΩ. As Figuras 6.1-2 e 6.1-3 mostram o circuito montado, visto de cima e em detalhe.
+
+![Circuito RC montado na protoboard, visto de cima: ESP32 alimentada por USB, resistores R1 e R2 em paralelo e capacitor de 2200 µF](../assets/6-anexos/6.1-circuito-rc/montagemVistaSuperior.png)
+
+*Figura 6.1-2 — Circuito RC montado na protoboard, visto de cima. Fonte: foto do grupo, 2026.*
+
+![Detalhe do capacitor eletrolítico de 2200 µF / 10 V e dos resistores R1 e R2 em paralelo na protoboard](../assets/6-anexos/6.1-circuito-rc/montagemDetalhe.png)
+
+*Figura 6.1-3 — Detalhe do capacitor de 2200 µF e dos resistores R1 e R2 em paralelo. Fonte: foto do grupo, 2026.*
+
+#### 6.1.4. Coleta de Dados
+
+Antes do ensaio, o capacitor foi descarregado até o multímetro indicar 0,00 V. O multímetro ficou na escala de 20 V DC, com resolução de 0,01 V. A impedância de entrada dele na tensão DC é de pelo menos 1 MΩ [68], cerca de 36 vezes R_eq. Como ele ficou em paralelo com o capacitor durante todo o ensaio, esse efeito é considerado na seção 6.1.7. Todo o ensaio foi filmado com o display do multímetro enquadrado, e o instante t = 0 é o quadro em que o jumper encosta no pino 5V, quando a leitura deixa de ser 0,00 V.
+
+Os valores da Tabela 6.1-2 foram lidos depois, quadro a quadro, nos tempos pedidos no roteiro: o ponto inicial, 20 pontos a cada 3 s no primeiro minuto, 20 pontos a cada 6 s entre 1 e 3 min e 10 pontos a cada 12 s entre 3 e 5 min, num total de 51 medições. Depois da carga, foram medidas a tensão da fonte, V₀ = 4,60 V (do pino 5V ao GND), e a tensão em que o capacitor se estabilizou, V∞ = 4,37 V. A Tabela 6.1-1 reúne os parâmetros do circuito.
+
+| Grandeza | Nominal | Medido |
+|---|---|---|
+| R1 | 68 kΩ | 67,3 kΩ |
+| R2 | 47 kΩ | 47,1 kΩ |
+| R_eq = R1 ∥ R2 | 27,8 kΩ | 27,7 kΩ |
+| C | 2200 µF (±20 %) | não medido (o multímetro não mede capacitância) |
+| V₀ (pino 5V até GND) | 5,00 V | 4,60 V |
+| V∞ (tensão final no capacitor) | igual a V₀ | 4,37 V |
+| τ = R_eq · C | 61,1 s | 61,0 s (com os R medidos) |
+
+*Tabela 6.1-1 — Parâmetros nominais e medidos do circuito RC. Fonte: medições do grupo, 16/11/2026.*
+
+| n | Tempo t (s) | Tensão no capacitor Vc (V) |
+|---|---|---|
+| 0 | 0 | 0,00 |
+| 1 | 3 | 0,22 |
+| 2 | 6 | 0,41 |
+| 3 | 9 | 0,60 |
+| 4 | 12 | 0,77 |
+| 5 | 15 | 0,95 |
+| 6 | 18 | 1,09 |
+| 7 | 21 | 1,26 |
+| 8 | 24 | 1,39 |
+| 9 | 27 | 1,53 |
+| 10 | 30 | 1,65 |
+| 11 | 33 | 1,79 |
+| 12 | 36 | 1,89 |
+| 13 | 39 | 2,01 |
+| 14 | 42 | 2,11 |
+| 15 | 45 | 2,22 |
+| 16 | 48 | 2,31 |
+| 17 | 51 | 2,41 |
+| 18 | 54 | 2,49 |
+| 19 | 57 | 2,58 |
+| 20 | 60 | 2,65 |
+| 21 | 66 | 2,80 |
+| 22 | 72 | 2,92 |
+| 23 | 78 | 3,04 |
+| 24 | 84 | 3,13 |
+| 25 | 90 | 3,22 |
+| 26 | 96 | 3,29 |
+| 27 | 102 | 3,36 |
+| 28 | 108 | 3,43 |
+| 29 | 114 | 3,49 |
+| 30 | 120 | 3,54 |
+| 31 | 126 | 3,59 |
+| 32 | 132 | 3,64 |
+| 33 | 138 | 3,69 |
+| 34 | 144 | 3,73 |
+| 35 | 150 | 3,76 |
+| 36 | 156 | 3,81 |
+| 37 | 162 | 3,84 |
+| 38 | 168 | 3,87 |
+| 39 | 174 | 3,90 |
+| 40 | 180 | 3,93 |
+| 41 | 192 | 3,98 |
+| 42 | 204 | 4,03 |
+| 43 | 216 | 4,07 |
+| 44 | 228 | 4,10 |
+| 45 | 240 | 4,13 |
+| 46 | 252 | 4,16 |
+| 47 | 264 | 4,18 |
+| 48 | 276 | 4,20 |
+| 49 | 288 | 4,22 |
+| 50 | 300 | 4,24 |
+
+*Tabela 6.1-2 — Tensão no capacitor durante a carga. Fonte: leitura quadro a quadro do vídeo da coleta, 16/11/2026.*
+
+A incerteza de leitura é de ±0,01 V na tensão (resolução do multímetro) e de cerca de ±0,5 s no tempo, por causa da taxa de atualização do display e da marcação do instante em que o jumper encosta no pino. O vídeo da coleta está disponível em [Vídeo](../assets/6-anexos/6.1-circuito-rc/coletaRc.mp4). Ele foi acelerado 8 vezes até os 5 minutos e 32 vezes depois disso, e tem um cronômetro sobreposto que marca o tempo real do ensaio.
+
+#### 6.1.5. Gráfico Teórico × Experimental
+
+Os 51 pares de tempo e tensão da Tabela 6.1-2 foram plotados no Microsoft Excel como um gráfico de dispersão. O tempo $t$, em segundos, está no eixo horizontal, e a tensão no capacitor $V_C$, em volts, no eixo vertical. Cada ponto é uma leitura do multímetro. Os pontos não foram ligados por linhas, porque não há medições entre eles. A mesma figura traz a curva teórica $V_C(t)$, descrita na seção 6.1.6, para que medida e modelo possam ser comparados diretamente.
+
+![Gráfico de dispersão da tensão no capacitor em função do tempo, de 0 a 300 s: os pontos experimentais sobem de 0 a 4,24 V, e a curva teórica com V_f = 4,60 V e τ = 61,14 s fica acima deles a partir de cerca de 30 s](../assets/6-anexos/6.1-circuito-rc/graficoRC.png)
+
+*Figura 6.1-4 — Carga do capacitor no circuito RC: dados experimentais (pontos) e curva teórica (linha). Fonte: elaborado pelo grupo a partir da Tabela 6.1-2, 2026.*
+
+#### 6.1.6. Análise Comparativa
+
+A curva teórica da Figura 6.1-4 usa a equação da seção 6.1.1, $V_C(t)=V_f\left(1-e^{-t/\tau}\right)$, com dois parâmetros:
+
+- **$\tau = 61{,}14\ \text{s}$**, a constante de tempo teórica calculada na seção 6.1.2 com os valores nominais de R1, R2 e C.
+- **$V_f = 4{,}60\ \text{V}$**, a tensão medida no pino 5V da ESP32 (Tabela 6.1-1).
+
+O valor de 5 V é só o nominal do pino. A tensão que de fato carregou o capacitor foi 4,60 V, por causa da queda no circuito de alimentação da placa. Com 5 V, boa parte da distância entre a curva e os pontos viria de uma fonte que não existiu no ensaio. Ela não diria nada sobre o comportamento do circuito. A tensão final do capacitor, $V_\infty = 4{,}37\ \text{V}$, também não entra na curva: ela é um resultado do experimento, e usá-la seria ajustar o modelo aos próprios dados. Como $V_0$ foi medido uma vez, depois da carga, e variou entre 4,40 V e 4,60 V de um ensaio para outro, a curva tem uma incerteza da mesma ordem na tensão final.
+
+A Tabela 6.1-3 compara alguns instantes da Tabela 6.1-2 com os valores da curva teórica.
+
+| Tempo t (s) | Vc teórico (V) | Vc medido (V) | Diferença (V) | Diferença relativa ao teórico |
+|---|---|---|---|---|
+| 3 | 0,22 | 0,22 | 0,00 | 0 % |
+| 30 | 1,78 | 1,65 | 0,13 | 7 % |
+| 60 | 2,88 | 2,65 | 0,23 | 8 % |
+| 120 | 3,95 | 3,54 | 0,41 | 10 % |
+| 180 | 4,36 | 3,93 | 0,43 | 10 % |
+| 300 | 4,57 | 4,24 | 0,33 | 7 % |
+
+*Tabela 6.1-3 — Tensão teórica ($V_f$ = 4,60 V, τ = 61,14 s) e medida em instantes selecionados. Fonte: elaborado pelo grupo a partir da Tabela 6.1-2, 2026.*
+
+Os pontos experimentais têm a mesma forma da curva teórica: sobem rápido no início e desaceleram conforme o capacitor carrega. Nos primeiros segundos, medida e teoria coincidem. A partir de cerca de 30 s, os pontos ficam sempre abaixo da curva. A diferença chega a cerca de 0,4 V entre 120 s e 180 s e diminui um pouco até 300 s. A seção 6.1.7 determina a constante de tempo experimental e discute as causas dessa diferença.
+
+#### 6.1.7. Interpretação e Conclusão
+
+O gráfico da seção 6.1.5 mostra que os pontos experimentais seguem a forma exponencial prevista pelo modelo: a tensão sobe rápido no início e desacelera conforme o capacitor se aproxima da carga máxima. Nos primeiros segundos, medida e teoria praticamente coincidem. Em t = 3 s, a tensão medida (0,22 V) é igual à teórica, e o capacitor carregou no início a cerca de 0,073 V/s, contra os 0,075 V/s previstos por V₀/τ = 4,60 V / 61,1 s.
+
+A partir de uns 30 s, os pontos passam a ficar sempre abaixo da curva teórica. A diferença cresce até cerca de 0,4 V (10 %) entre 120 s e 180 s e cai um pouco no fim do intervalo, chegando a 0,33 V em t = 300 s. A tensão no capacitor também nunca chegou à da fonte: ela subiu devagar até se estabilizar em V∞ = 4,37 V, enquanto a fonte media V₀ = 4,60 V. Num circuito RC ideal, a corrente zera ao fim da carga e o capacitor atinge V₀, então essa diferença indica que alguma corrente continuou saindo do nó do capacitor para o GND.
+
+Parte dessa corrente passa pelo próprio multímetro. Na tensão DC, o ET-1002 tem impedância de entrada de pelo menos 1 MΩ [68], e ele ficou em paralelo com o capacitor durante todo o ensaio. O resto é corrente de fuga do capacitor eletrolítico, cujo dielétrico não isola perfeitamente. Os dois efeitos podem ser representados por uma única resistência R_p em paralelo com o capacitor, que forma um divisor de tensão com R_eq. Para a tensão final ser 4,37 V, essa resistência precisa valer:
+
+$$R_{p} = R_{eq} \cdot \frac{V_\infty}{V_0 - V_\infty} = 27{,}7\ \text{k}\Omega \cdot \frac{4{,}37\ \text{V}}{4{,}60\ \text{V} - 4{,}37\ \text{V}} \approx 526\ \text{k}\Omega$$
+
+Só o multímetro já levaria a tensão final para cerca de 4,48 V. O restante corresponde a uma fuga do capacitor da ordem de 1,1 MΩ.
+
+Pelo teorema de Thévenin, essa resistência em paralelo também muda a constante de tempo: o capacitor passa a carregar por R_eq ∥ R_p ≈ 26,3 kΩ, o que dá τ ≈ 57,9 s. A carga fica um pouco mais rápida, mas tende a uma tensão menor que V₀, e por isso a curva medida fica abaixo da teórica. A inclinação inicial não muda, porque a razão entre a tensão final e τ continua igual a V₀/(R_eq·C), o que bate com a concordância dos primeiros segundos.
+
+Esse modelo, porém, não explica a curva inteira. Com uma resistência fixa, a tensão já estaria em cerca de 4,35 V aos 300 s, mas o valor medido foi 4,24 V, e o capacitor ainda subiu devagar até 4,37 V por volta dos 9 minutos. Uma única exponencial também não se ajusta a todos os pontos: usando só os primeiros 120 s, o ajuste dá τ ≈ 56 s e tensão final de 4,02 V; usando os 300 s, dá τ ≈ 60 s e 4,17 V. Essa cauda lenta é compatível com dois comportamentos de eletrolíticos: a corrente de fuga diminui aos poucos depois que a tensão é aplicada, e o dielétrico continua absorvendo carga lentamente (absorção dielétrica) [69].
+
+Por causa disso, o τ experimental depende da tensão final adotada. A Tabela 6.1-4 reúne as três estimativas calculadas a partir da Tabela 6.1-2.
+
+| Método | Tensão final usada | τ experimental | Desvio em relação a 61,1 s |
+|---|---|---|---|
+| 63,2 % da tensão em que o capacitor se estabilizou | 4,37 V (medida) | 64,5 s | +5,5 % |
+| 63,2 % da tensão da fonte | 4,60 V (medida) | 71,4 s | +16,9 % |
+| Ajuste por mínimos quadrados dos 51 pontos, com tensão final e τ livres | 4,17 V (ajustada) | 60,4 ± 0,5 s | −1,1 % |
+
+*Tabela 6.1-4 — Estimativas do τ experimental. Fonte: cálculos do grupo a partir da Tabela 6.1-2.*
+
+A estimativa principal usa V∞ = 4,37 V, porque é a tensão em que o capacitor de fato se estabilizou. Com o multímetro e a fuga em paralelo, ele nunca chegaria a 4,60 V, então 63,2 % de V₀ não corresponde a nenhum ponto característico da carga real e superestima τ. Com 0,632 × 4,37 V ≈ 2,76 V, o valor fica entre t = 60 s (2,65 V) e t = 66 s (2,80 V) na Tabela 6.1-2. Interpolando linearmente:
+
+$$\tau_{exp} \approx 60\ \text{s} + \frac{2{,}76 - 2{,}65}{2{,}80 - 2{,}65} \cdot 6\ \text{s} \approx 64{,}5\ \text{s}$$
+
+Em relação ao valor teórico da seção 6.1.2 (τ ≈ 61,1 s), o desvio é de:
+
+$$\frac{64{,}5 - 61{,}1}{61{,}1} \times 100\% \approx 5{,}5\%$$
+
+O ajuste de curva, que usa os 51 pontos de uma vez, dá uma segunda estimativa de 60,4 s, cerca de 1 % abaixo do teórico. As duas ficam dentro da faixa de projeto de 60 ± 10 s. A diferença de uns 4 s entre elas vem da cauda lenta: o V∞ de 4,37 V inclui a subida que aconteceu depois dos 5 minutos, e o ajuste de 0 a 300 s não chega a vê-la.
+
+A maior incerteza do valor teórico é a tolerância do capacitor. Eletrolíticos de alumínio costumam ter ±20 % de tolerância na capacitância [67], o que, sozinho, permite τ entre aproximadamente 49 s e 73 s e cobre as três estimativas da Tabela 6.1-4. Não deu para medir a capacitância real, porque o multímetro usado não tem essa função. Os resistores pesam bem menos: medidos fora do circuito, deram R1 = 67,3 kΩ e R2 = 47,1 kΩ, no máximo 1 % longe dos valores nominais. Com eles, R_eq = 27,7 kΩ e τ = 61,0 s, uma diferença desprezível em relação ao τ nominal.
+
+O multímetro e a corrente de fuga, discutidos acima, baixam a tensão final e deixam a curva medida abaixo da teórica a partir dos 30 s. A fonte também contribui: o pino 5V da ESP32 recebe a tensão da porta USB através de um diodo de proteção, por isso ficou abaixo de 5 V (4,60 V), e variou entre os ensaios, de 4,40 V a 4,60 V. Por fim, o multímetro tem resolução de 0,01 V e atualiza o display poucas vezes por segundo. Junto com a marcação do instante t = 0 (o contato do jumper), isso dá uma incerteza de cerca de ±0,5 s nos tempos, que pesa mais nos primeiros pontos, quando a tensão muda mais rápido.
+
+Em resumo, o experimento reproduziu a carga exponencial de um capacitor num circuito RC. O τ experimental ficou entre 60,4 s (ajuste de curva) e 64,5 s (63,2 % da tensão final medida), no máximo 5,5 % longe do teórico de 61,1 s, dentro da margem de projeto e da tolerância do capacitor. O modelo ideal descreve bem o início da carga, mas não o final: o multímetro em paralelo e a fuga do eletrolítico fazem a tensão se estabilizar abaixo da fonte, e a fuga que diminui com o tempo e a absorção dielétrica deixam uma cauda lenta que uma única exponencial não acompanha. Para uma comparação mais precisa, o próximo passo seria medir a capacitância real com um capacímetro, usar uma fonte regulada e medir a tensão com um instrumento de impedância de entrada maior (de 10 MΩ, por exemplo).
