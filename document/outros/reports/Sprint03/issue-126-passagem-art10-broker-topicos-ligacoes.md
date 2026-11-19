@@ -5,7 +5,7 @@
 > **Evidência:** seção 3.4.3 da `documentacao.md` (Comunicação MQTT, Montagem, Casos de teste e Resultados, estado de 15/11/2026) e RTM da 3.3.4, tabela "Protótipo físico com MQTT (CT70 a CT85)".
 > **Em aberto:** ACK de entrega ao dispositivo (QoS 1 ou resposta própria); leitura dos tópicos pelo painel; CT84 e CT85 no protótipo; credenciais do broker, que só o Arthur repassa fora do repositório.
 > **Alimenta:** Artefato 10 (integração e uso do broker pelo painel), seções 3.3.1, 3.3.3 e 3.3.4.
-> **Implicação:** o painel pode assinar `status`, `evento`, `online` e `cmd/resposta` e publicar em `cmd` desde já; quem monta o Art. 10 não deve prometer confirmação de entrega de eventos, porque tudo usa QoS 0.
+> **Implicação:** o contrato de tópicos está disponível para a implementação do painel, mas o consumo pelo painel e o WSS do EMQX Cloud ainda não foram validados. Quem monta o Art. 10 não deve prometer confirmação de entrega de eventos.
 
 Card: #126. Autor: Arthur Loyola. Revisor: Pablo Marchina. Data: 18/11/2026.
 
@@ -18,14 +18,14 @@ Card: #126. Autor: Arthur Loyola. Revisor: Pablo Marchina. Data: 18/11/2026.
 
 ## Tópicos
 
-Prefixo `guaratracking/<device_id>/`; no protótipo, o `device_id` é o `MQTT_DEVICE_ID` do `secrets.h` (padrão `prototipo-001`). Tudo em QoS 0.
+Prefixo `guaratracking/<device_id>/`; no protótipo, o `device_id` é o `MQTT_DEVICE_ID` do `secrets.h` (padrão `prototipo-001`). As publicações normais do dispositivo usam QoS 0; o Last Will retido de `online` é registrado com QoS 1. Isso não fornece ACK de entrega dos eventos ao dispositivo.
 
 | Tópico | Quem publica | Retido | Conteúdo |
 |---|---|---|---|
 | `status` | dispositivo | sim | Retrato do estado (lacre, bateria, ciclo, NF, fila); ao conectar, a cada 60 s e após evento que muda o estado |
 | `evento` | dispositivo | não | Um JSON por acontecimento, igual ao da Serial |
 | `online` | dispositivo / broker | sim | `online` ao conectar; `offline` pelo Last Will, cerca de 34 a 47 s depois da queda |
-| `cmd` | painel | não | Comando em JSON (`avancar`, `voltar`, `lacre`, `rede`, `remessa`, `nf_retorno`, `autorizar`, ciclo, `ligar`, `desligar`) |
+| `cmd` | painel | não | Comando em JSON (`avancar`, `voltar`, `lacre`, `rede`, `remessa`, `nf_retorno`, `autorizar`, `ciclo_iniciar`, `ciclo_encerrar`, `ligar`, `desligar`) |
 | `cmd/resposta` | dispositivo | não | Resultado de cada comando, com `id` e `ok` ou `erro` |
 
 Quem não está assinando na hora perde `evento` e `cmd/resposta`; só `status` e `online` chegam a quem assina depois.
