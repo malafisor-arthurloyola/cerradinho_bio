@@ -1,20 +1,24 @@
-# MANUAL DE INSTRUÇÕES — [NOME DO PROJETO]
+# MANUAL DE INSTRUÇÕES — GuaráTracking
 <br><br>
-**Parceiro de Negócio:** [Nome do Parceiro]<br>
-**Grupo:** [Nome do Grupo] <br>
+**Parceiro de Negócio:** CerradinhoBio<br>
+**Grupo:** G01<br>
 **Instituição:** Inteli - Instituto de Tecnologia e Liderança
 <br><br>
+
+O GuaráTracking foi projetado para acompanhar equipamentos enviados à manutenção externa, informar a última localização válida, monitorar o prazo de retorno e identificar a abertura do lacre de fixação.
+
+Este manual apresenta os materiais e recursos para reproduzir o protótipo de bancada com três botões. A alimentação é por USB, e a bateria e o lacre são simulados. O painel web oferece demonstração com dados simulados e comunicação MQTT com o protótipo. As seções a partir de 1.2 mantêm as orientações e os exemplos do template para preenchimento nas próximas versões.
+
 ---
 
 ## 📋 Controle do Documento & Histórico de Revisões
 
-> **Orientação:** Esta tabela deve ser atualizada ao longo de todo o módulo a cada revisão realizada pelo grupo.
-
 | Data | Versão | Autor | Resumo da Atividade / Alterações |
 | :---: | :---: | :--- | :--- |
-| DD/MM/AAAA | 0.1 | [Nome] | Preenchimento inicial das seções preparatórias (Sprint 3) |
-| DD/MM/AAAA | 1.0 | [Nome] | Primeira versão completa do manual (Sprint 4) |
-| DD/MM/AAAA | 2.0 | [Nome] | Reversão/Refinamento final do manual pós-testes (Sprint 5) |
+| 18/11/2026 | 0.1 | Grupo G01 | Identificação do projeto e levantamento dos componentes, quantidades e recursos da seção 1.1, com separação entre a montagem atual e os itens previstos. |
+| 18/11/2026 | 0.2 | Grupo G01 | Revisão da redação para simplificar as descrições e reduzir repetições na apresentação e na seção 1.1. |
+| 18/11/2026 | 0.3 | Grupo G01 | Atualização dos componentes e medidas, separação da antena GNSS e conferência de 29 jumpers no diagrama. Registro das pendências de bancada e atualização dos recursos do painel. |
+| 18/11/2026 | 0.4 | Grupo G01 | Confirmação da retirada do resistor do buzzer na Sprint 3 e remoção dessa pendência da lista de componentes. |
 
 ---
 
@@ -26,24 +30,83 @@
 > * **Refinamento Final:** Sprint 5.
 
 ### 1.1. Componentes Externos
-*Liste e descreva todos os componentes físicos, hardware, dispositivos complementares (microcontroladores, computadores, tablets, smartphones) e serviços em nuvem / softwares / IDEs utilizados na solução.*
 
-*Figura 1: Exemplo de representação gráfica dos componentes fornecidos no kit da solução.*
-![Figura 1 - Componentes Incluídos no Kit](templates/M04/images/imagem1.JPG)
-*Fonte: Exemplo, 2026.*
+Para reproduzir **um protótipo de bancada**, separe os componentes da Tabela 1 e os recursos de apoio da Tabela 2. A Tabela 3 apresenta os itens previstos para a versão autônoma e as alternativas em avaliação. Esses itens serão definidos antes de sua incorporação à montagem.
 
-**Tabela de Componentes Incluídos no Kit (Exemplo de Preenchimento):**
+A Figura 1 mostra a disposição dos principais componentes no simulador. A Tabela 1 descreve a função e a quantidade de cada componente da montagem física, incluindo o módulo GNSS.
+
+![Diagrama do protótipo com ESP32 sobre duas protoboards, três botões, potenciômetro, buzzer e LCD 16×2 ligado por I2C](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/diagramaWokwi3Botoes.png)
+
+*Figura 1 — Componentes do protótipo de três botões representados no Wokwi. O módulo GNSS não aparece na captura. Fonte: captura do simulador pelo grupo G01, 15/11/2026.*
+
+**Tabela 1 — Componentes da montagem atual, por protótipo.**
 
 | Item | Componente / Descrição | Quantidade | Observações / Especificações |
 | :---: | :--- | :---: | :--- |
-| **1** | Manual de Instruções (Guias A e B) | 1 conj. | Instruções de montagem e segurança. |
-| **2** | Spot de Iluminação / Luminária IoT | 3x | Unidades principais de iluminação/sensoriamento. |
-| **3** | Estaca de Fixação para Solo | 3x | Para instalação física no solo/jardim. |
-| **4** | Base Circular para Suporte / Superfície | 3x | Para fixação em piso ou superfície plana. |
-| **5** | Fonte de Alimentação / Transformador de Rede | 1x | Com cabo, tomada e conector rápido. |
-| **6** | Cabo de Extensão / Conexão | 3x | Cabos de interconexão selados. |
-| **7** | Conectores / Divisores T de Conexão Rápida | 2x | Para ramificação da rede de alimentação/sinal. |
-| **8** | Adaptador de Plugs (UK / Swiss) | 1x | Adaptador de tomada específico para a região. |
+| **1** | ESP32 DevKitC V4 (38 pinos) | 1 unidade | 48 × 28 × 13 mm. |
+| **2** | Botão tátil (ON/OFF, AVANÇAR e VOLTAR) | 3 unidades | 6 × 6 mm. Um botão por função. |
+| **3** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Quatro fios: VCC, GND, SDA e SCL. Endereço I2C: 0x27. |
+| **4** | Módulo GNSS GY-GPS6MV2 (NEO-6M) | 1 unidade | Placa: 35,7 × 26,53 ± 0,05 mm. Altura: 3,6 ± 0,05 mm sem pinos e 11,2 mm com pinos. Quatro fios: VCC, GND, TX e RX. |
+| **5** | Antena GNSS cerâmica, provisória | 1 unidade | Comprimento e largura: 25 ± 0,25 × 25 ± 0,25 mm. Altura: 8 mm. Fornecida com o módulo GNSS do item 4. |
+| **6** | Buzzer (avisador sonoro) | 1 unidade | Diâmetro: 11,95 ± 0,05 mm. Altura do corpo: 9,50 ± 0,5 mm. Altura com a perna longa: 15,95 mm; com a curta: 14,35 ± 0,05 mm. |
+| **7** | Potenciômetro B10K | 1 unidade | Simula a bateria no GPIO34. Dimensões: —. |
+| **8** | Protoboard de 830 furos | 2 unidades | Bases de montagem sem solda. Dimensões: —. |
+| **9** | Cabo USB | 1 unidade | Alimentação do protótipo. Para gravar o firmware, use um cabo que também transmita dados. Dimensões: —. |
+| **10** | Jumper macho-macho | 21 unidades | Botões (6), potenciômetro (3), buzzer (2), alimentação do ESP32 (3), união dos GND (2) e pontes dos trilhos divididos (5). Dimensões: —. |
+| **11** | Jumper macho-fêmea | 8 unidades | LCD (4) e GNSS (4). Dimensões: —. |
+
+*Fonte: medidas informadas pelo grupo; quantidades conferidas no [diagrama de três botões](../src/firmware/prototipo_3botoes/diagram.json) e na [descrição da montagem](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3). Lista consolidada na aba “Protótipo atual” da [BOM, revisada em 18/11/2026](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx).*
+
+O símbolo **—** indica uma medida ainda não registrada. Os **29 jumpers** foram contados no diagrama, excluindo os encaixes dos componentes na protoboard e as conexões virtuais do monitor serial. Confira a quantidade na bancada antes de reproduzir a montagem; fios adicionais ou ausentes devem ser refletidos nesta lista.
+
+O resistor de 100 Ω do buzzer foi retirado na Sprint 3. Na montagem atual, o buzzer está ligado diretamente ao GPIO13, conforme o diagrama.
+
+**Próxima sprint:** esta lista será revisada com a entrada prevista da bateria real, do lacre definitivo e do módulo de rede. A Tabela 3 apresenta os componentes e as alternativas já levantados para essa evolução.
+
+Na montagem atual, comandos MQTT simulam a abertura e o fechamento do lacre. O LCD e o buzzer sinalizam a violação. O LED externo e seu resistor de sinalização foram retirados. O botão ON/OFF desliga o funcionamento lógico, mantendo a placa alimentada pelo USB.
+
+**Tabela 2 — Equipamentos, programas e serviços de apoio.**
+
+| Item | Componente / Descrição | Quantidade | Observações / Especificações |
+| :---: | :--- | :---: | :--- |
+| **1** | Computador com porta USB e navegador | 1 equipamento compartilhado | Alimenta e grava o ESP32, permite consultar mensagens e executa o painel web. |
+| **2** | Acesso a rede Wi-Fi de 2,4 GHz com internet | 1 acesso compartilhado | Conecta o ESP32 ao servidor de mensagens em nuvem. Use um roteador ou ponto de acesso de celular. |
+| **3** | Broker MQTT EMQX (servidor de mensagens) | 1 serviço compartilhado | Recebe e distribui mensagens. Use EMQX Cloud Serverless, testado com o protótipo, ou EMQX 5.8.9 local com Docker e Docker Compose, em um computador da mesma rede. |
+| **4** | VS Code com extensão PlatformIO IDE | 1 instalação por computador de gravação | Prepara e grava o programa do ESP32. Também é possível usar o PlatformIO pela linha de comando. |
+| **5** | Firmware GuaráTracking e bibliotecas | 1 programa gravado por ESP32 | Use o ambiente `bancada-3botoes`. O PlatformIO instala o framework Arduino e as bibliotecas TinyGPSPlus, LiquidCrystal_I2C e PubSubClient. |
+| **6** | Driver USB compatível com o ESP32 | 1 instalação, se necessária | Se o computador não reconhecer a porta serial, instale o driver do conversor USB da placa, como CP210x ou CH340. |
+| **7** | Git | 1 instalação por computador de preparação | Obtém os arquivos do projeto. Opcional ao receber um pacote completo dos arquivos. |
+| **8** | MQTT Explorer | 1 instalação por computador de diagnóstico, opcional | Consulta mensagens no broker e envia comandos de teste ao dispositivo. |
+| **9** | Wokwi | 1 ambiente de simulação, opcional | Permite inspecionar e simular o circuito. A simulação local inclui o GNSS customizado. |
+| **10** | Node.js 22.16 ou superior e npm | 1 instalação por computador que executa o painel | Prepara e executa o painel web. |
+| **11** | Painel web GuaráTracking | 1 instância | Oferece modo de demonstração e modo MQTT para trocar mensagens e comandos com o protótipo. A posição GNSS ainda não é enviada pelo firmware ao painel. |
+
+*Fonte: [configuração de compilação do firmware](../platformio.ini), [guia de comunicação MQTT](outros/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/orientacao-grupo-mqtt.md), [broker local](../docker/emqx/README.md) e [guia do painel de demonstração](../src/frontend/README.md).*
+
+**Tabela 3 — Componentes previstos e alternativas em avaliação.**
+
+Os itens da Tabela 3 ainda dependem de definição ou testes. As quantidades são indicadas por dispositivo, ciclo de manutenção, pacote para o piloto ou linha de comunicação. **As alternativas de ESP32 e GNSS substituem os componentes correspondentes da Tabela 1.**
+
+| Item | Componente / Descrição | Quantidade | Observações / Especificações |
+| :---: | :--- | :---: | :--- |
+| **1** | ESP32 DevKit V1, referência inicial da BOM | 1 unidade por dispositivo | Alternativa à DevKitC. Confira a disposição dos pinos e a compatibilidade antes da troca. |
+| **2** | Receptor GNSS Quectel LC76G-PA / LC76GPATA | 1 unidade por dispositivo | Alternativa ao NEO-6M. Modelo, disponibilidade e compatibilidade a confirmar. |
+| **3** | Antena GNSS ativa de 28 dB, conector SMA | 1 unidade por dispositivo com o GNSS alternativo | Prevista para o receptor Quectel. Conector e alimentação a confirmar. |
+| **4** | Bateria LiPo de 3,7 V e 2000 mAh, com proteção | 1 unidade por dispositivo | Capacidade de referência. Autonomia e circuito de alimentação dependem de testes. |
+| **5** | Módulo carregador TP4056 com proteção | 1 unidade por dispositivo | Previsto para carregar a bateria. Compatibilidade do conjunto de carga e alimentação a validar. |
+| **6** | Sensor magnético de lacre MC-38, com contato reed e ímã | 1 conjunto por dispositivo | Detecta a abertura do lacre físico. Instalação e fixação a validar. |
+| **7** | Gabinete de proteção | 1 unidade por dispositivo | Referência: caixa ABS de 100 × 68 × 50 mm, anunciada como IP65. Dimensões, vedação e condições de uso a validar; avaliar IP67/IP68. |
+| **8** | Abraçadeira de nylon de 300 mm | 4 unidades por equipamento e por ciclo | Consumível de fixação. Embalagem comercial: 100 unidades. |
+| **9** | Placa de fenolite perfurada de 10 × 10 cm | 1 unidade por dispositivo | Prevista para substituir as protoboards após a definição do circuito. |
+| **10** | Módulo SIM7080G LTE-M/NB-IoT | 1 unidade por dispositivo | Opção de comunicação celular. Cobertura, alimentação, antena e consumo a avaliar. |
+| **11** | Chip M2M/IoT e ativação | 1 linha por dispositivo com comunicação celular | Depende da escolha do modem e da operadora. |
+| **12** | Plano de dados M2M/IoT | 6 mensalidades por linha no piloto previsto | Contratação prevista para seis meses. Franquia e cobertura a definir. |
+| **13** | Lacre numerado de 30 cm | 1 pacote de 100 unidades para o piloto | Referência de aquisição da BOM. Consumo por ciclo e integração com o sensor a definir. |
+| **14** | Chave liga/desliga | 1 unidade por dispositivo | Prevista para interromper a alimentação. Instalação elétrica a definir. |
+| **15** | Fonte de alimentação de 5 V e 2 A | 1 unidade para avaliação na bancada | Alternativa ainda não testada para reduzir os reinícios na partida do Wi-Fi. |
+| **16** | Capacitor de 470 a 1000 µF | 1 unidade para avaliação na bancada | Alternativa ainda não testada para estabilizar a alimentação. Valor, tensão nominal e instalação a definir. |
+
+*Fonte: proposta de campo de 04/11/2026 preservada nas abas de planejamento da [BOM](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) e [registro das limitações de alimentação](outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md#7-problemas-encontrados).*
 
 ### 1.2. Requisitos de Conectividade
 *Liste as redes, protocolos de comunicação (ex.: Wi-Fi 2.4GHz, MQTT, ESP-NOW, Bluetooth, HTTP/REST), portas e especificações de back-end/broker necessários para o funcionamento contínuo da solução.*

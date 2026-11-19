@@ -268,9 +268,11 @@ Encarregado e contato indicados pela CerradinhoBio (**a confirmar**), sem divulg
 
 ### 3.1.7. Bill of Material (BOM) (sprint 1)
 
-A [planilha oficial](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [42], revisada em 04/11/2026, distingue itens de campo, bancada, consumíveis, conectividade e serviços. Inclui LCD, buzzer, chaves de simulação, lacres, chip e plano de dados. O pacote de lacres tem preço indicativo de R$ 95,58 [55]. A [memória inicial](outros/3-desenvolvimento-resultados/3.1.7-bom/bom-detalhamento-sprint1.md) registra a estimativa anterior; a planilha contém a versão vigente.
+A [planilha oficial](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [42] apresenta, na aba **“Protótipo atual”**, a lista revisada em 18/11/2026 para a montagem de três botões da seção 3.4.3. São 11 itens, com antena GNSS separada e 29 jumpers contados no diagrama: 21 macho-macho e 8 macho-fêmea. As dimensões foram informadas pelo grupo; medidas ausentes e a contagem física dos fios dependem de conferência na bancada. O resistor de 100 Ω do buzzer foi retirado na Sprint 3. A mesma lista está na [seção 1.1 do manual](manual-de-instrucoes.md#11-componentes-externos).
 
-| Parcela | Estimativa de referência | Limitação |
+As demais abas preservam a proposta de campo e as estimativas de 04/11/2026, incluindo bateria, sensor de lacre e comunicação celular ainda previstos. O pacote de lacres tem preço indicativo de R$ 95,58 [55]. A [memória inicial](outros/3-desenvolvimento-resultados/3.1.7-bom/bom-detalhamento-sprint1.md) registra a estimativa anterior. Os valores abaixo pertencem ao planejamento de campo, não ao custo confirmado da montagem atual.
+
+| Parcela | Estimativa de referência (04/11/2026) | Limitação |
 |---|---:|---|
 | Materiais e itens de bancada já precificados | **R$ 828,97** | Parcial; quatro preços dos itens ainda faltam |
 | Trabalho técnico (7 pessoas, 80 h por pessoa) | **R$ 34.105,60** | Simulação salarial, não desembolso nem proposta comercial |
