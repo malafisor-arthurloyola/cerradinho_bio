@@ -2004,9 +2004,9 @@ Os casos de teste da 3.4.3 rodam em duas montagens da bancada. Elas usam os mesm
 | Bateria (ADC) | 34 | leitura do potenciômetro |
 | Buzzer | 12 | o GPIO12 não pode ser puxado a 3,3 V no boot |
 
-*Figura 3.4.3-1 — Protótipo de 3 botões montado na protoboard, visto de cima, com o ESP32, o LCD, o GNSS, os botões e o buzzer ligados. Fonte: foto do grupo.*
+![Protótipo de 3 botões montado na protoboard, visto de cima](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/prototipo3Botoes.jpg)
 
-> **IMAGEM A INCLUIR:** `prototipo3Botoes.jpg`, protótipo de 3 botões montado na protoboard, visto de cima.
+*Figura 3.4.3-1 — Protótipo de 3 botões montado na protoboard, visto de cima, com o ESP32, o LCD, o GNSS, os botões, o buzzer e o potenciômetro ligados. O LCD mostra a tela da NF da remessa. Fonte: foto do grupo, 19/11/2026.*
 
 ![Diagrama do protótipo de 3 botões no Wokwi](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/diagramaWokwi3Botoes.png)
 
