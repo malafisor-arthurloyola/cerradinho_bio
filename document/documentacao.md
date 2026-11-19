@@ -2262,26 +2262,28 @@ As figuras abaixo são do ensaio de 18/11/2026, com o protótipo de 3 botões li
 
 #### Casos de teste
 
-Condições comuns: firmware `bancada` (montagem alternada), alimentação USB estável, Serial a 115200 baud, Wi-Fi de 2,4 GHz com a porta 8883 liberada, EMQX Cloud no ar, `secrets.h` preenchido com nomes únicos e MQTT Explorer assinando `guaratracking/#`. Os CT70 em diante não alteram os CTs anteriores.
+Condições comuns: firmware `bancada-3botoes` (protótipo de 3 botões), alimentação USB estável, Serial a 115200 baud, Wi-Fi de 2,4 GHz com a porta 8883 liberada, EMQX Cloud no ar, `secrets.h` preenchido com nomes únicos e MQTT Explorer assinando `guaratracking/#`. Os CT70 em diante não alteram os CTs anteriores.
 
-| CT | Configuração do ambiente | Ação do usuário | Resposta esperada do sistema |
-|---|---|---|---|
-| CT70 | Broker no ar; dispositivo sem energia | Ligar o protótipo | O LCD mostra "MQTT ok" por 2 s; o broker recebe `online = online` e o `status` retidos |
-| CT71 | CT70 aprovado; lacre fechado | Abrir o lacre (violação) | O evento `VIOLACAO_LACRE` chega em `evento` no mesmo segundo; o `status` retido passa a mostrar o lacre violado; o LCD mostra "VIOLACAO registrada" e o buzzer toca |
-| CT72 | CT70 aprovado; fila zerada | Desligar o Wi-Fi ou o broker, gerar eventos, restabelecer | A tela de conexão do LCD mostra `MQTT: sem sinal` e a fila subindo; ao voltar, os eventos chegam ao broker na ordem em que ocorreram e a fila zera (RN09) |
-| CT73 | CT70 aprovado | Cortar a alimentação do protótipo | Em até 45 s o broker publica `offline` em `online`; ao religar, volta a `online` |
-| CT74 | CT70 aprovado; dispositivo ligado | Publicar `{"id":"1","acao":"avancar"}` em `cmd`, e depois `voltar` | `cmd/resposta` devolve `ok:true` com o mesmo `id`; o LCD troca para a tela seguinte e depois volta |
-| CT75 | CT74 aprovado; lacre fechado | Publicar `{"id":"2","acao":"lacre","valor":"aberto"}` e depois `"fechado"` | `ok:true` nas duas; o lacre abre e fecha como pelo botão, com o `evento` e o `status` correspondentes |
-| CT76 | CT74 aprovado | Publicar `{"id":"3","acao":"abrir"}`, depois o mesmo `lacre` aberto duas vezes, e um Publish sem texto | `ok:false` com `acao_desconhecida`, `lacre_ja_aberto` e `json_vazio`; nada muda no dispositivo |
-| CT77 | CT74 aprovado | Publicar `{"id":"4","acao":"rede","valor":"desligada","segundos":60}` | `ok:true`; o dispositivo fica sem rede simulada e os eventos entram na fila; ao fim dos 60 s a rede volta sozinha e a fila é enviada |
-| CT78 | CT74 aprovado | Publicar `desligar` e, em seguida, `avancar` e `ligar` | `desligar` e `ligar` respondem `ok:true`; `avancar` com o dispositivo desligado responde `ok:false` com `dispositivo_desligado` |
-| CT83 | CT74 aprovado; sem ciclo ativo | Publicar `remessa` e `nf_retorno` sem ciclo; iniciar o ciclo (`ciclo_iniciar`); publicar `remessa` com um número válido e um inválido; `nf_retorno` duas vezes; `ciclo_encerrar` | Sem ciclo, `remessa` e `nf_retorno` respondem `sem_ciclo_ativo`; com ciclo, a NF aparece na tela de NF do LCD, o número inválido responde `nf_invalida`, a NF de retorno é aceita uma vez (`nf_ja_lancada` na segunda) e o ciclo encerra |
-| CT84 | CT74 aprovado; lacre fechado; sem ciclo ativo; dashboard no modo "Dispositivo real" | Pelo dashboard: abrir o ciclo; lançar a NF da remessa; tentar encerrar sem NF de retorno; lançar a NF de retorno; encerrar o ciclo | Cada comando aparece como "Executado pelo ESP32" a partir da resposta em `cmd/resposta`; o encerramento sem NF de retorno é recusado com `nf_retorno_ausente`; com a NF de retorno, o ciclo é encerrado e o dispositivo volta a ficar sem ciclo ativo |
-| CT85 | CT74 aprovado; lacre fechado | Publicar `{"id":"129-a1","acao":"autorizar"}` em `cmd` (pelo dashboard ou pelo MQTT Explorer) | `cmd/resposta` devolve `ok:true` com `janela_dias:3` e `valida_ate_ms`; o `evento` traz `AUTORIZACAO_REGISTRADA`; enquanto a autorização vale, o `status` mostra o lacre como `indeterminado` |
+Os casos cobrem o acompanhamento remoto por Geraldo (P1-C2: CT70, CT74 e CT78), a violação e a retirada autorizada do lacre (P1-C3: CT71, CT75 e CT85), falhas de comunicação e de comando que não podem se passar por estado normal (P1-C4: CT72, CT73, CT76 e CT77) e o ciclo com as NF de remessa e de retorno acompanhado por Clarice (P2-C2: CT83 e CT84). A coluna "RF / RN" indica os requisitos funcionais e as regras de negócio de cada caso, da seção 3.3.
+
+| CT | RF / RN | Configuração do ambiente | Ação do usuário | Resposta esperada do sistema |
+|---|---|---|---|---|
+| CT70 | RF008, RF009 | Broker no ar; dispositivo sem energia | Ligar o protótipo | O LCD mostra "MQTT ok" por 2 s; o broker recebe `online = online` e o `status` retidos |
+| CT71 | RF006, RF009, RF032; RN05 | CT70 aprovado; lacre fechado | Abrir o lacre por comando (`lacre` `aberto`, sem autorização vigente) | O evento `VIOLACAO_LACRE` chega em `evento` no mesmo segundo; o `status` retido passa a mostrar o lacre violado; o LCD mostra "VIOLACAO registrada" e o buzzer toca |
+| CT72 | RF010; RN09 | CT70 aprovado; fila zerada | Desligar o Wi-Fi ou o broker, gerar eventos, restabelecer | A tela de conexão do LCD mostra `MQTT: sem sinal` e a fila subindo; ao voltar, os eventos chegam ao broker na ordem em que ocorreram e a fila zera (RN09) |
+| CT73 | RF008; apoio a RF025 | CT70 aprovado | Cortar a alimentação do protótipo | Em até 45 s o broker publica `offline` em `online`; ao religar, volta a `online` |
+| CT74 | RF034 | CT70 aprovado; dispositivo ligado | Publicar `{"id":"1","acao":"avancar"}` em `cmd`, e depois `voltar` | `cmd/resposta` devolve `ok:true` com o mesmo `id`; o LCD troca para a tela seguinte e depois volta |
+| CT75 | RF006, RF009; RN05 | CT74 aprovado; lacre fechado | Publicar `{"id":"2","acao":"lacre","valor":"aberto"}` e depois `"fechado"` | `ok:true` nas duas; o lacre abre e fecha como pelo botão, com o `evento` e o `status` correspondentes |
+| CT76 | RF009; RNF06 | CT74 aprovado | Publicar `{"id":"3","acao":"abrir"}`, depois o mesmo `lacre` aberto duas vezes, e um Publish sem texto | `ok:false` com `acao_desconhecida`, `lacre_ja_aberto` e `json_vazio`; nada muda no dispositivo |
+| CT77 | RF010; RN09 | CT74 aprovado | Publicar `{"id":"4","acao":"rede","valor":"desligada","segundos":60}` | `ok:true`; o dispositivo fica sem rede simulada e os eventos entram na fila; ao fim dos 60 s a rede volta sozinha e a fila é enviada |
+| CT78 | RF034 | CT74 aprovado | Publicar `desligar` e, em seguida, `avancar` e `ligar` | `desligar` e `ligar` respondem `ok:true`; `avancar` com o dispositivo desligado responde `ok:false` com `dispositivo_desligado` |
+| CT83 | RF033, RF016; RN11, RN21 | CT74 aprovado; sem ciclo ativo | Publicar `remessa` e `nf_retorno` sem ciclo; iniciar o ciclo (`ciclo_iniciar`); publicar `remessa` com um número válido e um inválido; `nf_retorno` duas vezes; `ciclo_encerrar` | Sem ciclo, `remessa` e `nf_retorno` respondem `sem_ciclo_ativo`; com ciclo, a NF aparece na tela de NF do LCD, o número inválido responde `nf_invalida`, a NF de retorno é aceita uma vez (`nf_ja_lancada` na segunda) e o ciclo encerra |
+| CT84 | RF003, RF016, RF033; RN11, RN21 | CT74 aprovado; lacre fechado; sem ciclo ativo; dashboard no modo "Dispositivo real" | Pelo dashboard: abrir o ciclo; lançar a NF da remessa; tentar encerrar sem NF de retorno; lançar a NF de retorno; encerrar o ciclo | Cada comando aparece como "Executado pelo ESP32" a partir da resposta em `cmd/resposta`; o encerramento sem NF de retorno é recusado com `nf_retorno_ausente`; com a NF de retorno, o ciclo é encerrado e o dispositivo volta a ficar sem ciclo ativo |
+| CT85 | RF007; RN06 | CT74 aprovado; lacre fechado | Publicar `{"id":"129-a1","acao":"autorizar"}` em `cmd` (pelo dashboard ou pelo MQTT Explorer) | `cmd/resposta` devolve `ok:true` com `janela_dias:3` e `valida_ate_ms`; o `evento` traz `AUTORIZACAO_REGISTRADA`; enquanto a autorização vale, o `status` mostra o lacre como `indeterminado` |
 
 #### Resultados
 
-Estado em 18/11/2026. O CT70, o CT71, o CT72, o CT73, o CT74, o CT75, o CT76, o CT77, o CT78 e o CT83 foram executados no protótipo de 3 botões contra o EMQX Cloud. O CT84 e o CT85 foram executados pelo dashboard com o ESP32 físico em 18/11/2026, e o CT85 foi repetido pelo MQTT Explorer em 19/11/2026. Os fluxos que não foram executados nesta sprint estão em "Casos planejados para a próxima sprint", logo abaixo.
+Estado em 18/11/2026. O CT70, o CT71, o CT72, o CT73, o CT74, o CT75, o CT76, o CT77, o CT78 e o CT83 foram executados no protótipo de 3 botões contra o EMQX Cloud. O CT84 e o CT85 foram executados pelo dashboard com o ESP32 físico em 18/11/2026, e o CT85 foi repetido pelo MQTT Explorer em 19/11/2026. Os fluxos que não foram executados nesta sprint estão em "Casos planejados para a próxima sprint", logo abaixo. A numeração pula do CT78 para o CT83: os números CT79 a CT82 foram reservados no planejamento para casos de hardware (debounce, LCD sem LED, lacre em anel e bateria real). O debounce e a sinalização sem LED estão cobertos pelas exceções do início da seção e pelo CT71; o lacre em anel e a bateria real ficam para a próxima sprint.
 
 | CT | Situação | Resultado observado | O que falta |
 |---|---|---|---|
@@ -2304,11 +2306,11 @@ O relatório da rodada física da #131, com ambiente, resultados, limites e link
 
 Os casos abaixo estão **PLANEJADOS** e **NÃO EXECUTADOS**; nenhuma linha é resultado de teste. Eles completam o CT84 e o CT85 com fluxos que dependem de lacre físico e do botão de ciclo, que o protótipo de 3 botões não tem.
 
-| CT | Configuração do ambiente | Ação do usuário | Resposta esperada do sistema |
-|---|---|---|---|
-| CT86 | Lacre fechado; sem ciclo ativo | Publicar em `cmd` um JSON incompleto e outro com a chave `acao` repetida | Os dois respondem `ok:false` com `json_invalido`, sem abrir ciclo nem registrar autorização |
-| CT87 | Montagem com o botão CICLO e a chave do lacre; ciclo ativo com NF de retorno | Abrir o lacre e pedir o encerramento; fechar o lacre e encerrar segurando CICLO por 3 s | Com o lacre aberto, recusa com `lacre_aberto`; fechado, `CICLO_ENCERRADO` e "Ciclo encerrado" no LCD; o comando e o botão usam o mesmo estado do ciclo |
-| CT88 | Lacre fechado; modo demo (1 s = 1 dia) | Autorizar e abrir o lacre dentro da janela de 3 dias; fechar; autorizar de novo e abrir depois do vencimento | Dentro da janela, `RETIRADA_AUTORIZADA` e "Retirada autorizada" no LCD, sem buzzer; depois do vencimento, `VIOLACAO_LACRE`, "VIOLACAO registrada" e buzzer (RN06) |
+| CT | RF / RN | Configuração do ambiente | Ação do usuário | Resposta esperada do sistema |
+|---|---|---|---|---|
+| CT86 | RF009; RNF06 | Lacre fechado; sem ciclo ativo | Publicar em `cmd` um JSON incompleto e outro com a chave `acao` repetida | Os dois respondem `ok:false` com `json_invalido`, sem abrir ciclo nem registrar autorização |
+| CT87 | RF016, RF035; RN11 | Montagem com o botão CICLO e a chave do lacre; ciclo ativo com NF de retorno | Abrir o lacre e pedir o encerramento; fechar o lacre e encerrar segurando CICLO por 3 s | Com o lacre aberto, recusa com `lacre_aberto`; fechado, `CICLO_ENCERRADO` e "Ciclo encerrado" no LCD; o comando e o botão usam o mesmo estado do ciclo |
+| CT88 | RF006, RF007, RF032; RN05, RN06 | Lacre fechado; modo demo (1 s = 1 dia) | Autorizar e abrir o lacre dentro da janela de 3 dias; fechar; autorizar de novo e abrir depois do vencimento | Dentro da janela, `RETIRADA_AUTORIZADA` e "Retirada autorizada" no LCD, sem buzzer; depois do vencimento, `VIOLACAO_LACRE`, "VIOLACAO registrada" e buzzer (RN06) |
 
 
 <a name="evidencias-ct70"></a>
