@@ -2219,7 +2219,7 @@ Um JSON por acontecimento. Todos começam com os mesmos campos:
 - Assine `status`, `evento`, `online` e `cmd/resposta` **antes** de publicar o primeiro comando, para não perder a resposta.
 - Gere um `id` novo a cada comando e case a resposta pelo `id`. Como o QoS é 0, a mensagem pode se perder; vale um tempo de espera (por exemplo 5 s) antes de tentar de novo.
 - Trate o `status` como o retrato atual e o `evento` como o histórico; o `online` diz se o dispositivo está presente (`offline` chega cerca de 40 a 47 s depois de a energia cair).
-- O dashboard roda no navegador e usa MQTT por WebSocket (`ws://<broker>:8083/mqtt` no broker local de desenvolvimento; a porta do WebSocket seguro do EMQX Cloud ainda não foi testada). Usuário e senha do broker nunca entram no repositório.
+- O dashboard roda no navegador e usa MQTT por WebSocket (`ws://<broker>:8083/mqtt` no broker local de desenvolvimento; com o EMQX Cloud, o dashboard usou WebSocket seguro (WSS) no ensaio de 18/11/2026, descrito em "Dashboard"). Usuário e senha do broker nunca entram no repositório.
 
 **Pré-requisitos.** Wi-Fi de **2,4 GHz** (o ESP32 não usa 5 GHz), sem login por navegador e com a porta **8883** liberada; a rede do Inteli provavelmente não serve, e o hotspot do celular costuma servir. Cada placa precisa de `MQTT_CLIENT_ID` e `MQTT_DEVICE_ID` próprios no `secrets.h`, senão duas placas se derrubam no mesmo broker. Os pinos 12, 5 e 15 são pinos de boot: não segurar CICLO nem AUTORIZAR ao ligar.
 
@@ -2236,7 +2236,29 @@ Um JSON por acontecimento. Todos começam com os mesmos campos:
 
 #### Dashboard
 
-<!-- Telas do dashboard como figuras, com o que cada uma mostra. -->
+O dashboard é a interface web do sistema. Ele assina `status`, `evento`, `online` e `cmd/resposta` e publica em `cmd`, sempre sob `guaratracking/<device_id>/`, pelo mesmo broker do ESP32. Uma chave no topo alterna entre **Demonstração**, com dados fictícios para apresentar ao parceiro, e **Dispositivo real**, que lê a telemetria e envia os comandos ao protótipo pelo MQTT.
+
+O menu muda conforme a persona: Geraldo (PCM) vê o painel, os novos envios, as trajetórias dos ativos, o calendário de prazos e onde os ativos estão; Clarice (Fiscal) vê as pendências, os prazos fiscais e a consulta de ativo; Izidio (Logística) vê os gargalos, o transporte e as oficinas. As telas técnicas da TAG (equipamentos, alertas, ciclos e retornos, dispositivos e relatórios) ficam num grupo à parte.
+
+As figuras abaixo são do ensaio de 18/11/2026, com o protótipo de 3 botões ligado ao EMQX Cloud (TLS no ESP32 e WebSocket seguro no dashboard).
+
+![Protótipo e dashboard mostrando a mesma bateria de 32%](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131PrototipoDashboardBateria.png)
+
+*Figura 3.4.3-4 — Protótipo e dashboard lado a lado: o potenciômetro em 32% aparece no LCD ("Bateria: 32% normal") e no quadro de bateria do dashboard. Fonte: foto do grupo, 18/11/2026.*
+
+![Tela do equipamento no modo MQTT com o ESP32 físico](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131DashboardEstadoFisico.png)
+
+*Figura 3.4.3-5 — Tela do equipamento no modo "MQTT · ESP32 físico": lacre íntegro, bateria em 32%, conexão com o broker e fila local em 0/8, com o horário do último contato. Fonte: captura do dashboard, 18/11/2026.*
+
+![Comando Abrir ciclo executado pelo ESP32](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131CmdAbrirCiclo.png)
+
+*Figura 3.4.3-6 — Comando "Abrir ciclo" enviado pelo dashboard, com as três etapas registradas: criado, publicado no broker e executado pelo ESP32, a partir da resposta em `cmd/resposta`. Fonte: captura do dashboard, 18/11/2026.*
+
+![Quadro de comunicação com conexão perdida pelo LWT](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131DashboardOfflineLwt.png)
+
+*Figura 3.4.3-7 — Depois de tirar o USB do protótipo, o quadro de comunicação passa a "Conexão perdida (LWT)", pela mensagem `offline` que o broker publica em `online`. Fonte: captura do dashboard, 18/11/2026.*
+
+**Limitações.** O firmware ainda não publica coordenadas no MQTT, então o mapa no modo "Dispositivo real" não é evidência de GNSS físico. O estado recebido fica só na memória do navegador: não há backend, autenticação de usuários nem histórico persistido. As telas por persona usam dados de demonstração. O ensaio também não executou a abertura física do lacre dentro e fora da janela de autorização (ver CT84 e CT85).
 
 #### Casos de teste
 
