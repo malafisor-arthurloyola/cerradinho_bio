@@ -782,7 +782,12 @@ void updateNetwork() {
   }
 }
 
-// Retorna true na borda de pressao (apos debounce).
+// Debounce por firmware, no lugar do capacitor (secao 3.4.3). Vale para todos os botoes,
+// inclusive o AVANCAR (GPIO25). O contato repica por alguns ms ao ser tocado e solto, entao:
+// - raw guarda a ultima leitura, e changedAt, quando ela mudou; cada repique reinicia a contagem;
+// - pressed (o estado aceito) so muda depois de ButtonDebounceMs (50 ms) com a leitura parada;
+// - retorna true uma vez, na borda de pressao; segurar ou soltar nao gera outro evento.
+// Um toque so conta se ficar 50 ms pressionado e 50 ms solto, o que cobre toques rapidos.
 bool updateButton(Button &button, uint32_t now) {
   const bool value = digitalRead(button.pin) == LOW;
   if (value != button.raw) { button.raw = value; button.changedAt = now; }
