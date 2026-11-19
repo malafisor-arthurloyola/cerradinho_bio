@@ -268,9 +268,9 @@ Encarregado e contato indicados pela CerradinhoBio (**a confirmar**), sem divulg
 
 ### 3.1.7. Bill of Material (BOM) (sprint 1)
 
-A [planilha oficial](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [42] apresenta, na aba **“Protótipo atual”**, a lista revisada em 18/11/2026 para a montagem de três botões da seção 3.4.3. São 11 itens, com antena GNSS separada e 29 jumpers contados no diagrama: 21 macho-macho e 8 macho-fêmea. As dimensões foram informadas pelo grupo; medidas ausentes e a contagem física dos fios dependem de conferência na bancada. O resistor de 100 Ω do buzzer foi retirado na Sprint 3. A mesma lista está na [seção 1.1 do manual](manual-de-instrucoes.md#11-componentes-externos).
+Na [planilha oficial](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [42], a aba **“Protótipo atual”** (18/11/2026) lista 11 itens da montagem de três botões, incluindo antena GNSS e 29 jumpers, sendo 21 macho-macho e 8 macho-fêmea. A [seção 1.1 do manual](manual-de-instrucoes.md#11-componentes-externos) detalha a composição. Dimensões foram informadas pelo grupo; medidas ausentes e contagem física dos fios aguardam conferência.
 
-As demais abas preservam a proposta de campo e as estimativas de 04/11/2026, incluindo bateria, sensor de lacre e comunicação celular ainda previstos. O pacote de lacres tem preço indicativo de R$ 95,58 [55]. A [memória inicial](outros/3-desenvolvimento-resultados/3.1.7-bom/bom-detalhamento-sprint1.md) registra a estimativa anterior. Os valores abaixo pertencem ao planejamento de campo, não ao custo confirmado da montagem atual.
+As demais abas preservam a proposta de campo de 04/11/2026, incluindo bateria, sensor de lacre e comunicação celular previstos. O pacote de lacres tem preço indicativo de R$ 95,58 [55]. A [memória inicial](outros/3-desenvolvimento-resultados/3.1.7-bom/bom-detalhamento-sprint1.md) registra a estimativa anterior. Os valores abaixo são de planejamento, não custos confirmados da montagem atual.
 
 | Parcela | Estimativa de referência (04/11/2026) | Limitação |
 |---|---:|---|
