@@ -1977,9 +1977,7 @@ Os casos abaixo estão **PLANEJADOS** e **NÃO EXECUTADOS**; nenhuma linha é re
 
 ### 3.4.3. Protótipo do Projeto com MQTT e I2C (sprint 3)	
 
-O protótipo da seção 3.4.2 passa a se comunicar por MQTT: publica o estado e os eventos do lacre num broker e recebe comandos do dashboard. O LCD 16x2 continua no barramento I2C, e a Serial segue disponível para diagnóstico.
-
-<!-- Esqueleto da 3.4.3. Cada subseção abaixo recebe o conteúdo da fatia correspondente do plano do Art. 8. -->
+O protótipo da seção 3.4.2 passa a se comunicar por MQTT: publica o estado e os eventos do lacre num broker e recebe comandos do dashboard e do MQTT Explorer. O LCD 16x2 continua no barramento I2C, e a Serial segue disponível para diagnóstico.
 
 #### Exceções ao enunciado
 
@@ -2011,7 +2009,24 @@ Os casos de teste da 3.4.3 rodam em duas montagens da bancada. Elas usam os mesm
 | LCD I2C (SDA / SCL) | 21 / 22 | VCC no 5 V e GND comum |
 | GNSS | 36 (RX do ESP32) e 17 (TX do ESP32) | TX do módulo no GPIO36 e RX do módulo no GPIO17; alimentação de 5 V |
 
-**Montagem alternada**
+<table>
+<tr>
+<td align="center" valign="top" width="45%"><a href="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/prototipo3Botoes.jpg"><img src="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/prototipo3Botoes.jpg" alt="Protótipo de 3 botões montado na protoboard, visto de cima" width="100%"></a><br><em>Figura 3.4.3-1 — Protótipo de 3 botões montado na protoboard, visto de cima, com o ESP32, o LCD, o GNSS, os botões, o buzzer e o potenciômetro ligados. O LCD mostra a tela da NF da remessa. Fonte: foto do grupo, 19/11/2026.</em></td>
+<td align="center" valign="top" width="55%"><a href="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/diagramaWokwi3Botoes.png"><img src="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/diagramaWokwi3Botoes.png" alt="Diagrama do protótipo de 3 botões no Wokwi" width="100%"></a><br><em>Figura 3.4.3-2 — Diagrama do protótipo de 3 botões no Wokwi, com os GPIO da tabela acima (VOLTAR no 4, buzzer no 13 e SCL no 22). O chip do GNSS simulado só existe no Wokwi local e não aparece nesta captura do Wokwi online. Fonte: captura do simulador Wokwi, 15/11/2026.</em></td>
+</tr>
+</table>
+
+**O que mudou desde a 3.4.2:**
+
+- o LCD ganhou uma sexta tela, "Conexão" (depois da tela do lacre), com o estado do MQTT (`MQTT: conectado` ou `MQTT: sem sinal`) e a quantidade de eventos na fila;
+- entraram a montagem de 3 botões e a montagem alternada;
+- o LED de violação foi retirado (ver "Exceções ao enunciado");
+- o Wi-Fi e o MQTT são configurados pelo `include/secrets.h`; no boot, o dispositivo conecta ao Wi-Fi de 2,4 GHz e depois ao broker.
+
+Duas observações de montagem: o USB do notebook pode não sustentar o pico de corrente do rádio com o GNSS ligado (*brownout* em loop; ver Resultados), e o contato do conector de 4 vias do módulo GNSS é frágil.
+
+<details>
+<summary>Pinos da montagem alternada</summary>
 
 | Função | GPIO | Observação |
 |---|---|---|
@@ -2027,35 +2042,41 @@ Os casos de teste da 3.4.3 rodam em duas montagens da bancada. Elas usam os mesm
 | Bateria (ADC) | 34 | leitura do potenciômetro |
 | Buzzer | 12 | o GPIO12 não pode ser puxado a 3,3 V no boot |
 
-![Protótipo de 3 botões montado na protoboard, visto de cima](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/prototipo3Botoes.jpg)
-
-*Figura 3.4.3-1 — Protótipo de 3 botões montado na protoboard, visto de cima, com o ESP32, o LCD, o GNSS, os botões, o buzzer e o potenciômetro ligados. O LCD mostra a tela da NF da remessa. Fonte: foto do grupo, 19/11/2026.*
-
-![Diagrama do protótipo de 3 botões no Wokwi](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/diagramaWokwi3Botoes.png)
-
-*Figura 3.4.3-2 — Diagrama do protótipo de 3 botões no Wokwi, com os GPIO da tabela acima (VOLTAR no 4, buzzer no 13 e SCL no 22). O chip do GNSS simulado só existe no Wokwi local e não aparece nesta captura do Wokwi online. Fonte: captura do simulador Wokwi, 15/11/2026.*
-
-**O que mudou desde a 3.4.2:** o LCD ganhou uma sexta tela, "Conexão" (depois da tela do lacre), com o estado do MQTT (`MQTT: conectado` ou `MQTT: sem sinal`) e a quantidade de eventos na fila; montagem de 3 botões e montagem alternada; LED de violação retirado (ver "Exceções ao enunciado"); Wi-Fi e MQTT ligados pelo `include/secrets.h`; no boot, o dispositivo conecta ao Wi-Fi de 2,4 GHz e depois ao broker. Duas observações de montagem: o USB do notebook pode não sustentar o pico de corrente do rádio com o GNSS ligado (*brownout* em loop; ver Resultados), e o contato do conector de 4 vias do módulo GNSS é frágil.
+</details>
 
 #### Comunicação MQTT
 
 **Plataforma.** O broker é o **EMQX Cloud Serverless**, com TLS na porta 8883, usuário e senha, escolhido pelo grupo porque funciona fora da rede do Inteli, aceita WebSocket seguro (para o dashboard) e foi testado com o ESP32. Para desenvolvimento há um **EMQX 5.8.9 local no Docker** (`docker/emqx`), na porta 1883, sem TLS nem login, que só deve receber dados fictícios. O firmware usa a biblioteca PubSubClient, com a CA pública do EMQX embutida (`include/mqtt_ca_emqx.h`). As credenciais ficam só no `include/secrets.h` de cada pessoa, que o Git ignora; nunca vão para o repositório, para prints ou para a documentação. A cota do plano gratuito do EMQX é limitada, e por isso o `status` não sai a cada heartbeat.
 
-##### Mapa dos tópicos
-
-Todo tópico começa com o prefixo `guaratracking/<device_id>/` (no protótipo, `<device_id>` é o `MQTT_DEVICE_ID` do `secrets.h`; o padrão é `prototipo-001`). Tudo usa **QoS 0**. O dashboard **assina** `status`, `evento`, `online` e `cmd/resposta`, e **publica** em `cmd`. O broker recusa assinar `#` e `$SYS/#`.
+**Tópicos.** Todo tópico começa com o prefixo `guaratracking/<device_id>/` (no protótipo, `<device_id>` é o `MQTT_DEVICE_ID` do `secrets.h`; o padrão é `prototipo-001`). Tudo usa **QoS 0**. O dashboard **assina** `status`, `evento`, `online` e `cmd/resposta`, e **publica** em `cmd`. O broker recusa assinar `#` e `$SYS/#`.
 
 | Tópico | Quem publica | Retido | O que vem nele |
 |---|---|---|---|
 | `status` | dispositivo | sim | Retrato do estado atual (lacre, bateria, ciclo, NF, fila). Sai ao conectar, a cada 60 s e logo depois de um evento que muda o estado (no mínimo 1 s entre dois) |
 | `evento` | dispositivo | não | Um JSON por acontecimento (violação, ciclo, autorização, bateria, GNSS, energia). É o mesmo JSON que sai na Serial |
-| `online` | dispositivo / broker | sim | Texto puro: `online` ao conectar e `offline` quando o broker perde o dispositivo (Last Will, cerca de 40 a 47 s depois da queda) |
+| `online` | dispositivo / broker | sim | Texto puro: `online` ao conectar e `offline` quando o broker perde o dispositivo (Last Will, em até cerca de 45 s depois da queda: 1,5 vez o keepalive de 30 s) |
 | `cmd` | dashboard | não | O comando a executar, em JSON |
 | `cmd/resposta` | dispositivo | não | O resultado de **cada** comando, em JSON |
 
-> ⚠️ **Retido** quer dizer que o broker guarda a última mensagem e a entrega a quem assinar depois. Por isso o dashboard já abre com o `status` e o `online` mais recentes. O `evento` e a `cmd/resposta` **não** são guardados: quem não estava assinando na hora perde a mensagem.
+**Retido** quer dizer que o broker guarda a última mensagem e a entrega a quem assinar depois. Por isso o dashboard já abre com o `status` e o `online` mais recentes. O `evento` e a `cmd/resposta` **não** são guardados: quem não estava assinando na hora perde a mensagem.
 
-##### Anatomia de um comando (tópico `cmd`)
+**Exemplo de um comando do começo ao fim.**
+
+```text
+1. dashboard    → cmd           {"id":"10","acao":"lacre","valor":"aberto"}
+2. dispositivo  → cmd/resposta  {"id":"10","acao":"lacre","ok":true}
+3. dispositivo  → evento        {"type":"VIOLACAO_LACRE","critico":true,...}
+4. dispositivo  → status        {"lacre":"violado",...}          (retido)
+```
+
+![MQTT Explorer com online e status](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct70ExplorerOnlineStatus3Botoes.png)
+
+*Figura 3.4.3-3 — MQTT Explorer assinando `guaratracking/#`, com `online` e o `status` retidos logo depois de ligar o protótipo. Fonte: captura do MQTT Explorer, 15/11/2026.*
+
+<details>
+<summary>Referência do protocolo: comandos, respostas, erros, <code>status</code> e eventos</summary>
+
+**Anatomia de um comando (tópico `cmd`)**
 
 O comando é um JSON plano (sem objetos dentro de objetos), de até **256 bytes**, sem a barra invertida `\`. A ordem dos campos não importa, e campos que o firmware não conhece são ignorados.
 
@@ -2070,7 +2091,7 @@ O comando é um JSON plano (sem objetos dentro de objetos), de até **256 bytes*
 | `valor` | texto | só em `lacre`, `rede` e `remessa` | O argumento do comando: `aberto` ou `fechado` (`lacre`), `ligada` ou `desligada` (`rede`) e o número da NF (`remessa`) | até 24 caracteres |
 | `segundos` | número inteiro | só em `rede` com `desligada` | Por quanto tempo a rede simulada fica desligada. Depois disso ela volta sozinha | de 1 a 3600, sem aspas |
 
-##### Todos os comandos, prontos para copiar
+**Todos os comandos, prontos para copiar**
 
 Os comandos que mexem no lacre, na rede simulada e no desligamento (`lacre`, `rede`, `ligar` e `desligar`) só valem no modo com chaves, que é o do protótipo de 3 botões. Com o dispositivo desligado, **só** `ligar` é aceito.
 
@@ -2102,9 +2123,9 @@ Os comandos que mexem no lacre, na rede simulada e no desligamento (`lacre`, `re
 | `{"id":"12","acao":"rede","valor":"desligada","segundos":60}` | Tira a rede simulada por 60 s: os eventos ficam na fila e saem sozinhos quando a rede volta | `status.fila` sobe; no fim do prazo os eventos chegam em ordem | `segundos_invalido`, `valor_invalido`, `somente_modo_botoes` |
 | `{"id":"13","acao":"rede","valor":"ligada"}` | Religa a rede simulada na hora e cancela o prazo | a fila é enviada | `valor_invalido`, `somente_modo_botoes` |
 
-> ⚠️ **Atenção:** com a rede desligada o broker **não entrega** comandos ao dispositivo. Por isso o `segundos` é obrigatório: é ele que faz a rede voltar.
+**Atenção:** com a rede desligada o broker **não entrega** comandos ao dispositivo. Por isso o `segundos` é obrigatório: é ele que faz a rede voltar.
 
-##### A resposta (tópico `cmd/resposta`)
+**A resposta (tópico `cmd/resposta`)**
 
 Cada comando validado gera uma resposta lógica, mesmo quando é recusado. Se a publicação falhar,
 o mesmo JSON fica salvo para reenvio; por isso o dashboard correlaciona e deduplica pelo `id`.
@@ -2118,7 +2139,7 @@ o mesmo JSON fica salvo para reenvio; por isso o dashboard correlaciona e dedupl
 |---|---|---|---|
 | `id` | texto | sempre | O mesmo `id` do pedido. Vazio se o JSON era ilegível |
 | `acao` | texto | sempre | A mesma `acao` do pedido. Vazia se não deu para lê-la |
-| `ok` | verdadeiro/falso | sempre | ✅ `true` = o comando foi **aceito, executado e, quando altera o contexto, persistido**; o efeito aparece depois em `evento` e `status`. ❌ `false` = não há sucesso confirmado; consulte `erro`, `status` e `evento` |
+| `ok` | verdadeiro/falso | sempre | `true` = o comando foi **aceito, executado e, quando altera o contexto, persistido**; o efeito aparece depois em `evento` e `status`. `false` = não há sucesso confirmado; consulte `erro`, `status` e `evento` |
 | `erro` | texto | só quando `ok` é `false` | O motivo da recusa ou a indicação de persistência pendente, conforme a tabela abaixo |
 | `pendente` | verdadeiro | quando a NVS falha após a ação | A ação ocorreu em RAM e o firmware continuará tentando salvar; não repetir o comando |
 | `motivo` | texto | encerramento recusado com ciclo ativo | Distingue `lacre_aberto` de `nf_retorno_ausente` |
@@ -2159,7 +2180,7 @@ prioriza o reenvio e suspende a leitura de outro comando. Como `cmd/resposta` us
 dashboard mantém timeout, deduplica pelo `id` e consulta `status`/`evento` antes de repetir uma
 ação que altera estado.
 
-##### O `status` (retido)
+**O `status` (retido)**
 
 Um retrato do dispositivo, para o dashboard desenhar o estado atual sem esperar um evento.
 
@@ -2170,7 +2191,7 @@ Um retrato do dispositivo, para o dashboard desenhar o estado atual sem esperar 
 | Campo | Tipo | Significado |
 |---|---|---|
 | `device_id` | texto | Qual dispositivo é (o mesmo `<device_id>` do tópico) |
-| `lacre` | texto | `integro` ou `violado` |
+| `lacre` | texto | `integro`, `violado` ou `indeterminado` (enquanto há autorização de retirada vigente) |
 | `bateria_pct` | inteiro 0 a 100 | Nível da bateria (no protótipo, o potenciômetro) |
 | `ciclo_ativo` | verdadeiro/falso | Há um ciclo de remessa em andamento |
 | `nf` | texto | Número da NF de remessa do ciclo; vazio (`""`) se não foi informada |
@@ -2178,7 +2199,7 @@ Um retrato do dispositivo, para o dashboard desenhar o estado atual sem esperar 
 | `gnss_fix` | verdadeiro/falso | O GNSS tem posição válida agora |
 | `fila` | inteiro | Quantos eventos estão guardados esperando a conexão (RN09). Como a fila sai **antes** de o `status` ser publicado, quase sempre chega `0` |
 
-##### Os eventos (tópico `evento`)
+**Os eventos (tópico `evento`)**
 
 Um JSON por acontecimento. Todos começam com os mesmos campos:
 
@@ -2203,7 +2224,7 @@ Um JSON por acontecimento. Todos começam com os mesmos campos:
 | `dia_ocorrencia` | inteiro | Dia do relógio em que o evento aconteceu |
 | `atraso` | verdadeiro/falso | O ciclo já passou do prazo (RN04) |
 | `permanencia` | verdadeiro/falso | O ciclo passou do limiar de permanência (RN04) |
-| `critico` | verdadeiro/falso | 🚨 `true` nos eventos que pedem aviso imediato (violação do lacre) |
+| `critico` | verdadeiro/falso | `true` nos eventos que pedem aviso imediato (violação do lacre) |
 
 | `type` | Quando acontece | Campos a mais |
 |---|---|---|
@@ -2229,26 +2250,18 @@ Um JSON por acontecimento. Todos começam com os mesmos campos:
 | `GNSS_RECUPERADO` | A posição GNSS voltou | — |
 | `DISPOSITIVO_DESLIGADO` | Dispositivo desligado logicamente | — |
 
-##### Um exemplo do começo ao fim
-
-```text
-1. dashboard    → cmd           {"id":"10","acao":"lacre","valor":"aberto"}
-2. dispositivo  → cmd/resposta  {"id":"10","acao":"lacre","ok":true}
-3. dispositivo  → evento        {"type":"VIOLACAO_LACRE","critico":true,...}
-4. dispositivo  → status        {"lacre":"violado",...}          (retido)
-```
-
 **Dicas para quem for integrar o dashboard**
 - Assine `status`, `evento`, `online` e `cmd/resposta` **antes** de publicar o primeiro comando, para não perder a resposta.
 - Gere um `id` novo a cada comando e case a resposta pelo `id`. Como o QoS é 0, a mensagem pode se perder; vale um tempo de espera (por exemplo 5 s) antes de tentar de novo.
-- Trate o `status` como o retrato atual e o `evento` como o histórico; o `online` diz se o dispositivo está presente (`offline` chega cerca de 40 a 47 s depois de a energia cair).
+- Trate o `status` como o retrato atual e o `evento` como o histórico; o `online` diz se o dispositivo está presente (`offline` chega em até cerca de 45 s depois de a energia cair).
 - O dashboard roda no navegador e usa MQTT por WebSocket (`ws://<broker>:8083/mqtt` no broker local de desenvolvimento; com o EMQX Cloud, o dashboard usou WebSocket seguro (WSS) no ensaio de 18/11/2026, descrito em "Dashboard"). Usuário e senha do broker nunca entram no repositório.
 
+</details>
+
+<details>
+<summary>Como reproduzir os ensaios no MQTT Explorer</summary>
+
 **Pré-requisitos.** Wi-Fi de **2,4 GHz** (o ESP32 não usa 5 GHz), sem login por navegador e com a porta **8883** liberada; a rede do Inteli provavelmente não serve, e o hotspot do celular costuma servir. Cada placa precisa de `MQTT_CLIENT_ID` e `MQTT_DEVICE_ID` próprios no `secrets.h`, senão duas placas se derrubam no mesmo broker. Os pinos 12, 5 e 15 são pinos de boot: não segurar CICLO nem AUTORIZAR ao ligar.
-
-![MQTT Explorer com online e status](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct70ExplorerOnlineStatus3Botoes.png)
-
-*Figura 3.4.3-3 — MQTT Explorer assinando `guaratracking/#`, com `online` e o `status` retidos logo depois de ligar o protótipo. Fonte: captura do MQTT Explorer, 15/11/2026.*
 
 **Como acompanhar no MQTT Explorer.**
 
@@ -2256,6 +2269,8 @@ Um JSON por acontecimento. Todos começam com os mesmos campos:
 2. Em *Advanced*, retirar `#` e `$SYS/#` da lista de assinaturas e assinar `guaratracking/#`; o EMQX recusa a assinatura de `#`.
 3. Ligar o protótipo: devem aparecer `online = online` e o `status` retidos, e o LCD mostra "MQTT ok / TLS" por 2 s.
 4. Para enviar um comando, publicar em `guaratracking/<device_id>/cmd` um JSON como os acima, com texto no corpo (um Publish sem texto chega vazio e recebe `json_vazio`), e ler a resposta em `cmd/resposta`.
+
+</details>
 
 #### Dashboard
 
@@ -2265,21 +2280,19 @@ O menu muda conforme a persona: Geraldo (PCM) vê o painel, os novos envios, as 
 
 As figuras abaixo são do ensaio de 18/11/2026, com o protótipo de 3 botões ligado ao EMQX Cloud (TLS no ESP32 e WebSocket seguro no dashboard).
 
-![Protótipo e dashboard mostrando a mesma bateria de 32%](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131PrototipoDashboardBateria.png)
+<table>
+<tr>
+<td align="center" valign="top" width="34%"><a href="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131PrototipoDashboardBateria.png"><img src="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131PrototipoDashboardBateria.png" alt="Protótipo e dashboard mostrando a mesma bateria de 32%" width="100%"></a><br><em>Figura 3.4.3-4 — Protótipo e dashboard lado a lado: o potenciômetro em 32% aparece no LCD ("Bateria: 32% normal") e no quadro de bateria do dashboard. Fonte: foto do grupo, 18/11/2026.</em></td>
+<td align="center" valign="top" width="66%"><a href="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131DashboardEstadoFisico.png"><img src="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131DashboardEstadoFisico.png" alt="Tela do equipamento no modo MQTT com o ESP32 físico" width="100%"></a><br><em>Figura 3.4.3-5 — Tela do equipamento no modo "MQTT · ESP32 físico": lacre íntegro, bateria em 32%, conexão com o broker e fila local em 0/8, com o horário do último contato. Fonte: captura do dashboard, 18/11/2026.</em></td>
+</tr>
+</table>
 
-*Figura 3.4.3-4 — Protótipo e dashboard lado a lado: o potenciômetro em 32% aparece no LCD ("Bateria: 32% normal") e no quadro de bateria do dashboard. Fonte: foto do grupo, 18/11/2026.*
-
-![Tela do equipamento no modo MQTT com o ESP32 físico](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131DashboardEstadoFisico.png)
-
-*Figura 3.4.3-5 — Tela do equipamento no modo "MQTT · ESP32 físico": lacre íntegro, bateria em 32%, conexão com o broker e fila local em 0/8, com o horário do último contato. Fonte: captura do dashboard, 18/11/2026.*
-
-![Comando Abrir ciclo executado pelo ESP32](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131CmdAbrirCiclo.png)
-
-*Figura 3.4.3-6 — Comando "Abrir ciclo" enviado pelo dashboard, com as três etapas registradas: criado, publicado no broker e executado pelo ESP32, a partir da resposta em `cmd/resposta`. Fonte: captura do dashboard, 18/11/2026.*
-
-![Quadro de comunicação com conexão perdida pelo LWT](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131DashboardOfflineLwt.png)
-
-*Figura 3.4.3-7 — Depois de tirar o USB do protótipo, o quadro de comunicação passa a "Conexão perdida (LWT)", pela mensagem `offline` que o broker publica em `online`. Fonte: captura do dashboard, 18/11/2026.*
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131CmdAbrirCiclo.png"><img src="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131CmdAbrirCiclo.png" alt="Comando Abrir ciclo executado pelo ESP32" width="100%"></a><br><em>Figura 3.4.3-6 — Comando "Abrir ciclo" enviado pelo dashboard, com as três etapas registradas: criado, publicado no broker e executado pelo ESP32, a partir da resposta em <code>cmd/resposta</code>. Fonte: captura do dashboard, 18/11/2026.</em></td>
+<td align="center" valign="top" width="50%"><a href="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131DashboardOfflineLwt.png"><img src="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131DashboardOfflineLwt.png" alt="Quadro de comunicação com conexão perdida pelo LWT" width="100%"></a><br><em>Figura 3.4.3-7 — Depois de tirar o USB do protótipo, o quadro de comunicação passa a "Conexão perdida (LWT)", pela mensagem <code>offline</code> que o broker publica em <code>online</code>. Fonte: captura do dashboard, 18/11/2026.</em></td>
+</tr>
+</table>
 
 **Limitações.** O firmware ainda não publica coordenadas no MQTT, então o mapa no modo "Dispositivo real" não é evidência de GNSS físico. O estado recebido fica só na memória do navegador: não há backend, autenticação de usuários nem histórico persistido. As telas por persona usam dados de demonstração. O ensaio também não executou a abertura física do lacre dentro e fora da janela de autorização (planejada como CT88).
 
@@ -2306,7 +2319,7 @@ Os casos cobrem o acompanhamento remoto por Geraldo (P1-C2: CT70, CT74 e CT78), 
 
 #### Resultados
 
-Estado em 18/11/2026. O CT70, o CT71, o CT72, o CT73, o CT74, o CT75, o CT76, o CT77, o CT78 e o CT83 foram executados no protótipo de 3 botões contra o EMQX Cloud. O CT84 e o CT85 foram executados pelo dashboard com o ESP32 físico em 18/11/2026, e o CT85 foi repetido pelo MQTT Explorer em 19/11/2026. Os fluxos que não foram executados nesta sprint estão em "Casos planejados para a próxima sprint", logo abaixo. A numeração pula do CT78 para o CT83: os números CT79 a CT82 foram reservados no planejamento para casos de hardware (debounce, LCD sem LED, lacre em anel e bateria real). O debounce e a sinalização sem LED estão cobertos pelas exceções do início da seção e pelo CT71; o lacre em anel e a bateria real ficam para a próxima sprint.
+Estado em 19/11/2026. O CT70, o CT71, o CT72, o CT73, o CT74, o CT75, o CT76, o CT77, o CT78 e o CT83 foram executados no protótipo de 3 botões contra o EMQX Cloud. O CT84 e o CT85 foram executados pelo dashboard com o ESP32 físico em 18/11/2026, e o CT85 foi repetido pelo MQTT Explorer em 19/11/2026. Os fluxos que não foram executados nesta sprint estão em "Casos planejados para a próxima sprint", no fim desta parte. A numeração pula do CT78 para o CT83: os números CT79 a CT82 foram reservados no planejamento para casos de hardware (debounce, LCD sem LED, lacre em anel e bateria real). O debounce e a sinalização sem LED estão cobertos pelas exceções do início da seção e pelo CT71; o lacre em anel e a bateria real ficam para a próxima sprint.
 
 | CT | Situação | Resultado observado | O que falta |
 |---|---|---|---|
@@ -2323,18 +2336,7 @@ Estado em 18/11/2026. O CT70, o CT71, o CT72, o CT73, o CT74, o CT75, o CT76, o 
 | CT84 | Aprovado, com ressalva | Pelo dashboard e no ESP32 físico (18/11/2026): ciclo aberto e NF da remessa com "Executado pelo ESP32" (Figura 3.4.3-6); encerramento sem NF de retorno recusado; NF de retorno lançada; ciclo encerrado. Ressalva: a recusa e o encerramento foram conferidos durante o ensaio, sem captura própria. | Casos complementares planejados (CT86 e CT87) |
 | CT85 | Aprovado | Pelo dashboard (18/11/2026), o `autorizar` apareceu como "Executado pelo ESP32". Pelo MQTT Explorer (19/11/2026), a resposta trouxe `ok:true`, `janela_dias:3` e `valida_ate_ms`; o `evento` trouxe `AUTORIZACAO_REGISTRADA`; e o `status` passou a `indeterminado` enquanto a autorização valia. | Caso complementar planejado (CT88) |
 
-O relatório da rodada física da #131, com ambiente, resultados, limites e links para as capturas, está em [`issue-131-integracao-dashboard-fisica.md`](outros/reports/Sprint03/issue-131-integracao-dashboard-fisica.md). Ele também registra bateria por potenciômetro, inspeção do `status` no MQTTX, Last Will e reconexão, sem usar esses resultados para aprovar os passos do lacre que não foram executados.
-
-#### Casos planejados para a próxima sprint
-
-Os casos abaixo estão **PLANEJADOS** e **NÃO EXECUTADOS**; nenhuma linha é resultado de teste. Eles completam o CT84 e o CT85 com fluxos que dependem de lacre físico e do botão de ciclo, que o protótipo de 3 botões não tem.
-
-| CT | RF / RN | Configuração do ambiente | Ação do usuário | Resposta esperada do sistema |
-|---|---|---|---|---|
-| CT86 | RF009; RNF06 | Lacre fechado; sem ciclo ativo | Publicar em `cmd` um JSON incompleto e outro com a chave `acao` repetida | Os dois respondem `ok:false` com `json_invalido`, sem abrir ciclo nem registrar autorização |
-| CT87 | RF016, RF035; RN11 | Montagem com o botão CICLO e a chave do lacre; ciclo ativo com NF de retorno | Abrir o lacre e pedir o encerramento; fechar o lacre e encerrar segurando CICLO por 3 s | Com o lacre aberto, recusa com `lacre_aberto`; fechado, `CICLO_ENCERRADO` e "Ciclo encerrado" no LCD; o comando e o botão usam o mesmo estado do ciclo |
-| CT88 | RF006, RF007, RF032; RN05, RN06 | Lacre fechado; modo demo (1 s = 1 dia) | Autorizar e abrir o lacre dentro da janela de 3 dias; fechar; autorizar de novo e abrir depois do vencimento | Dentro da janela, `RETIRADA_AUTORIZADA` e "Retirada autorizada" no LCD, sem buzzer; depois do vencimento, `VIOLACAO_LACRE`, "VIOLACAO registrada" e buzzer (RN06) |
-
+O relatório da rodada física do dashboard, com ambiente, resultados, limites e links para as capturas, está em [`issue-131-integracao-dashboard-fisica.md`](outros/reports/Sprint03/issue-131-integracao-dashboard-fisica.md). Ele também registra bateria por potenciômetro, inspeção do `status` no MQTTX, Last Will e reconexão, sem usar esses resultados para aprovar os passos do lacre que não foram executados.
 
 <a name="evidencias-ct70"></a>
 <details>
@@ -2384,7 +2386,24 @@ Vídeos do ensaio, com o Explorer, o protótipo e o LCD: CT74 [Vídeo](../assets
 
 </details>
 
-**Anomalias encontradas.** (1) *Brownout* em loop no boot do rádio, três vezes no dia, com o 5 V do USB do notebook, o LCD e o GNSS; recolocar o 5 V do GNSS resolveu, e a correção definitiva é uma fonte de 5 V e 2 A ou um capacitor de 470 a 1000 µF perto do ESP32. (2) No demo (1 s = 1 dia), o `STATUS_SEMANAL` sai a cada 7 s e cobre o último `evento` no Explorer; o `status` deixou de ser republicado por eventos periódicos, mas o evento continua saindo. (3) O boot imprimia que o envio ao broker estava pendente; a mensagem foi corrigida. (4) A NF de retorno era aceita sem ciclo ativo e repetida; agora é recusada sem ciclo e lançada uma vez por ciclo (RN11). (5) O firmware agora registra se a assinatura de `cmd` foi enviada, mas, com o PubSubClient, não sabe se a ACL do broker a aceitou. (6) Em uma das montagens, o GNSS só recebe caracteres quando se mexe nos fios, por mau contato no conector de 4 vias.
+**Anomalias encontradas.**
+
+1. *Brownout* em loop no boot do rádio, três vezes no dia, com o 5 V do USB do notebook, o LCD e o GNSS; recolocar o 5 V do GNSS resolveu, e a correção definitiva é uma fonte de 5 V e 2 A ou um capacitor de 470 a 1000 µF perto do ESP32.
+2. No demo (1 s = 1 dia), o `STATUS_SEMANAL` sai a cada 7 s e cobre o último `evento` no Explorer; o `status` deixou de ser republicado por eventos periódicos, mas o evento continua saindo.
+3. O boot imprimia que o envio ao broker estava pendente; a mensagem foi corrigida.
+4. A NF de retorno era aceita sem ciclo ativo e repetida; agora é recusada sem ciclo e lançada uma vez por ciclo (RN11).
+5. O firmware agora registra se a assinatura de `cmd` foi enviada, mas, com o PubSubClient, não sabe se a ACL do broker a aceitou.
+6. Em uma das montagens, o GNSS só recebe caracteres quando se mexe nos fios, por mau contato no conector de 4 vias.
+
+#### Casos planejados para a próxima sprint
+
+Os casos abaixo estão **PLANEJADOS** e **NÃO EXECUTADOS**; nenhuma linha é resultado de teste. Eles completam o CT84 e o CT85 com fluxos que dependem de lacre físico e do botão de ciclo, que o protótipo de 3 botões não tem.
+
+| CT | RF / RN | Configuração do ambiente | Ação do usuário | Resposta esperada do sistema |
+|---|---|---|---|---|
+| CT86 | RF009; RNF06 | Lacre fechado; sem ciclo ativo | Publicar em `cmd` um JSON incompleto e outro com a chave `acao` repetida | Os dois respondem `ok:false` com `json_invalido`, sem abrir ciclo nem registrar autorização |
+| CT87 | RF016, RF035; RN11 | Montagem com o botão CICLO e a chave do lacre; ciclo ativo com NF de retorno | Abrir o lacre e pedir o encerramento; fechar o lacre e encerrar segurando CICLO por 3 s | Com o lacre aberto, recusa com `lacre_aberto`; fechado, `CICLO_ENCERRADO` e "Ciclo encerrado" no LCD; o comando e o botão usam o mesmo estado do ciclo |
+| CT88 | RF006, RF007, RF032; RN05, RN06 | Lacre fechado; modo demo (1 s = 1 dia) | Autorizar e abrir o lacre dentro da janela de 3 dias; fechar; autorizar de novo e abrir depois do vencimento | Dentro da janela, `RETIRADA_AUTORIZADA` e "Retirada autorizada" no LCD, sem buzzer; depois do vencimento, `VIOLACAO_LACRE`, "VIOLACAO registrada" e buzzer (RN06) |
 
 #### Organização do firmware
 
@@ -2422,13 +2441,12 @@ Esta subseção registra um **planejamento**, e não um protótipo construído: 
 | Altura da área de controle | 17 |
 | Altura do compartimento da bateria | 26,5 |
 
-![Case em raio-X, com os componentes internos](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/case-lacre/caseRaioX.png)
-
-*Figura 3.4.3-9 — Raio-X da case: bateria no andar de cima, área de controle embaixo, porta da área de controle e o fio de cobre que atravessa a fita do lacre. Fonte: captura da prévia 3D do grupo, 19/11/2026.*
-
-![Case com a tampa aberta para a troca da bateria](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/case-lacre/caseTampaAberta.png)
-
-*Figura 3.4.3-10 — Tampa aberta: a bateria sai por cima, e a área de controle continua fechada. Fonte: captura da prévia 3D do grupo, 19/11/2026.*
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><a href="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/case-lacre/caseRaioX.png"><img src="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/case-lacre/caseRaioX.png" alt="Case em raio-X, com os componentes internos" width="100%"></a><br><em>Figura 3.4.3-9 — Raio-X da case: bateria no andar de cima, área de controle embaixo, porta da área de controle e o fio de cobre que atravessa a fita do lacre. Fonte: captura da prévia 3D do grupo, 19/11/2026.</em></td>
+<td align="center" valign="top" width="50%"><a href="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/case-lacre/caseTampaAberta.png"><img src="../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/case-lacre/caseTampaAberta.png" alt="Case com a tampa aberta para a troca da bateria" width="100%"></a><br><em>Figura 3.4.3-10 — Tampa aberta: a bateria sai por cima, e a área de controle continua fechada. Fonte: captura da prévia 3D do grupo, 19/11/2026.</em></td>
+</tr>
+</table>
 
 **O lacre.** É uma fita com um fio de cobre por dentro, presa à case e fechada por um fecho. O fio fecha o circuito entre o GPIO27 e o GND. Abrir o fecho ou cortar a fita interrompe o circuito, e o firmware usa a mesma leitura que já existe hoje: `INPUT_PULLUP`, interrupção em `CHANGE` e debounce de 60 ms (`SealDebounceMs`).
 
@@ -2454,7 +2472,10 @@ Esta subseção registra um **planejamento**, e não um protótipo construído: 
 
 *Figura 3.4.3-12 — As três propostas de fixação em raio-X: A, com abraçadeiras numa base em sela; B, com garra no olhal; C, com o olhal dentro de uma câmara da case. Fonte: capturas da prévia 3D do grupo, 19/11/2026.*
 
-**Conferência de encaixe.** O modelo testa cada componente, com as medidas levantadas na bancada, contra o volume interno da case e contra as outras peças:
+**Conferência de encaixe.** O modelo testa cada componente, com as medidas levantadas na bancada, contra o volume interno da case e contra as outras peças: Todos os componentes cabem; a tabela mostra a folga de cada um.
+
+<details>
+<summary>Conferência de encaixe por componente</summary>
 
 | Componente | Medidas (mm) | Onde fica | Folga lateral mínima | Situação |
 |---|---|---|---|---|
@@ -2468,6 +2489,8 @@ Esta subseção registra um **planejamento**, e não um protótipo construído: 
 | LCD 16x2 | 79,8 × 36,25 × 18,2 | Tampa | 2,6 mm | Cabe |
 | Antena GNSS cerâmica | 25 × 25 × 8 | Tampa | 3,5 mm | Cabe |
 | Botões Voltar e Avançar | 6 × 6 | Tampa | 14,0 mm | Cabe |
+
+</details>
 
 **Limitações.** As posições internas são uma proposta de arranjo, e cada peça é tratada como uma caixa com as medidas da lista; jumpers e cabos não entram na conta. As medidas do módulo SIM são estimadas, a antena cerâmica é provisória e a bateria e o lacre de fita ainda não foram montados na bancada; o lacre definitivo e a bateria real ficam para a próxima sprint. A case não foi impressa nem ensaiada quanto a fixação, vedação, impacto ou temperatura.
 
