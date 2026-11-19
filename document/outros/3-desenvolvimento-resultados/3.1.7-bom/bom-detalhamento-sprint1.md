@@ -2,7 +2,7 @@
 
 > Valores de referência, não pedido de compra ou orçamento homologado. Fonte primária: [planilha editável](../../../../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx). Conferir preços, disponibilidade, frete, impostos, consumíveis, compatibilidade e quantidade do piloto antes de adquirir.
 
-> **Registro histórico de 23/10/2026.** Os valores e números de fontes abaixo pertencem à estimativa inicial. A planilha revisada em 04/11/2026 é a versão vigente: subtotal conhecido de R$ 34.934,57, ainda sem preço completo de conectividade, frete e tributos. Não usar o total histórico como custo do piloto.
+> **Registro histórico de 23/10/2026.** Os valores e números de fontes abaixo pertencem à estimativa inicial. A planilha preserva o planejamento de campo de 04/11/2026, com subtotal conhecido de R$ 34.934,57, ainda sem preço completo de conectividade, frete e tributos. Para os componentes da montagem de três botões, consulte a aba **“Protótipo atual”**, revisada em 18/11/2026. Os totais históricos não representam o custo confirmado dessa montagem.
 
 ### 3.1.7. Bill of Material (BOM) (sprint 1)
 
