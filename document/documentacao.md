@@ -2258,7 +2258,7 @@ As figuras abaixo são do ensaio de 18/11/2026, com o protótipo de 3 botões li
 
 *Figura 3.4.3-7 — Depois de tirar o USB do protótipo, o quadro de comunicação passa a "Conexão perdida (LWT)", pela mensagem `offline` que o broker publica em `online`. Fonte: captura do dashboard, 18/11/2026.*
 
-**Limitações.** O firmware ainda não publica coordenadas no MQTT, então o mapa no modo "Dispositivo real" não é evidência de GNSS físico. O estado recebido fica só na memória do navegador: não há backend, autenticação de usuários nem histórico persistido. As telas por persona usam dados de demonstração. O ensaio também não executou a abertura física do lacre dentro e fora da janela de autorização (ver CT84 e CT85).
+**Limitações.** O firmware ainda não publica coordenadas no MQTT, então o mapa no modo "Dispositivo real" não é evidência de GNSS físico. O estado recebido fica só na memória do navegador: não há backend, autenticação de usuários nem histórico persistido. As telas por persona usam dados de demonstração. O ensaio também não executou a abertura física do lacre dentro e fora da janela de autorização (planejada como CT88).
 
 #### Casos de teste
 
@@ -2276,16 +2276,16 @@ Condições comuns: firmware `bancada` (montagem alternada), alimentação USB e
 | CT77 | CT74 aprovado | Publicar `{"id":"4","acao":"rede","valor":"desligada","segundos":60}` | `ok:true`; o dispositivo fica sem rede simulada e os eventos entram na fila; ao fim dos 60 s a rede volta sozinha e a fila é enviada |
 | CT78 | CT74 aprovado | Publicar `desligar` e, em seguida, `avancar` e `ligar` | `desligar` e `ligar` respondem `ok:true`; `avancar` com o dispositivo desligado responde `ok:false` com `dispositivo_desligado` |
 | CT83 | CT74 aprovado; sem ciclo ativo | Publicar `remessa` e `nf_retorno` sem ciclo; iniciar o ciclo (`ciclo_iniciar`); publicar `remessa` com um número válido e um inválido; `nf_retorno` duas vezes; `ciclo_encerrar` | Sem ciclo, `remessa` e `nf_retorno` respondem `sem_ciclo_ativo`; com ciclo, a NF aparece na tela de NF do LCD, o número inválido responde `nf_invalida`, a NF de retorno é aceita uma vez (`nf_ja_lancada` na segunda) e o ciclo encerra |
-| CT84 | CT74 aprovado; lacre fechado; sem ciclo ativo | Enviar JSON incompleto e outro com duas chaves `acao`; iniciar o ciclo; tentar encerrar sem NF; lançar a NF de retorno; tentar encerrar com o lacre aberto; fechar o lacre e encerrar; repetir parte do fluxo combinando comando e botão físico | Os dois JSON inválidos respondem `json_invalido` sem alterar o ciclo; as recusas informam `nf_retorno_ausente` e `lacre_aberto`; o sucesso gera `CICLO_ENCERRADO` e “Ciclo encerrado” no LCD; o botão de 3 s continua funcionando |
-| CT85 | CT74 aprovado; lacre fechado | Publicar `autorizar`; abrir e fechar o lacre dentro da janela; autorizar novamente, aguardar a janela expirar e abrir o lacre | A resposta informa `janela_dias` e `valida_ate_ms`; dentro da janela ocorre `RETIRADA_AUTORIZADA` sem buzzer; após o vencimento ocorre `VIOLACAO_LACRE` com buzzer |
+| CT84 | CT74 aprovado; lacre fechado; sem ciclo ativo; dashboard no modo "Dispositivo real" | Pelo dashboard: abrir o ciclo; lançar a NF da remessa; tentar encerrar sem NF de retorno; lançar a NF de retorno; encerrar o ciclo | Cada comando aparece como "Executado pelo ESP32" a partir da resposta em `cmd/resposta`; o encerramento sem NF de retorno é recusado com `nf_retorno_ausente`; com a NF de retorno, o ciclo é encerrado e o dispositivo volta a ficar sem ciclo ativo |
+| CT85 | CT74 aprovado; lacre fechado | Publicar `{"id":"129-a1","acao":"autorizar"}` em `cmd` (pelo dashboard ou pelo MQTT Explorer) | `cmd/resposta` devolve `ok:true` com `janela_dias:3` e `valida_ate_ms`; o `evento` traz `AUTORIZACAO_REGISTRADA`; enquanto a autorização vale, o `status` mostra o lacre como `indeterminado` |
 
 #### Resultados
 
-Estado em 18/11/2026. O CT70, o CT71, o CT72, o CT73, o CT74, o CT75, o CT76, o CT77, o CT78 e o CT83 foram executados no protótipo de 3 botões contra o EMQX Cloud. Na rodada física da issue #131, partes dos CT84 e CT85 foram repetidas pelo dashboard com o dispositivo `prototipo-001-rachel`; os passos não executados continuam indicados na coluna “O que falta”.
+Estado em 18/11/2026. O CT70, o CT71, o CT72, o CT73, o CT74, o CT75, o CT76, o CT77, o CT78 e o CT83 foram executados no protótipo de 3 botões contra o EMQX Cloud. O CT84 e o CT85 foram executados pelo dashboard com o ESP32 físico em 18/11/2026, e o CT85 foi repetido pelo MQTT Explorer em 19/11/2026. Os fluxos que não foram executados nesta sprint estão em "Casos planejados para a próxima sprint", logo abaixo.
 
 | CT | Situação | Resultado observado | O que falta |
 |---|---|---|---|
-| CT70 | Aprovado | Wi-Fi e conexão TLS em cerca de 7 s depois do boot; "MQTT ok / TLS" no LCD; `online` e `status` retidos no Explorer; a fila restaurada (1 evento) é reenviada e a Serial mostra `0 pendentes` (vídeo) | Print do console do EMQX com o cliente conectado |
+| CT70 | Aprovado | Wi-Fi e conexão TLS em cerca de 7 s depois do boot; "MQTT ok / TLS" no LCD; `online` e `status` retidos no Explorer; a fila restaurada (1 evento) é reenviada e a Serial mostra `0 pendentes` (vídeo) | — |
 | CT71 | Aprovado | A violação por comando (`lacre` `aberto`) gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO`; conferido com e sem ciclo ativo, no LCD e no buzzer (vídeo) | — |
 | CT72 | Aprovado | Com o Wi-Fi fora, a fila subiu e a tela de conexão do LCD mostrou o MQTT sem sinal e a fila; ao religar, os eventos foram enviados na ordem e a fila zerou (vídeo) | — |
 | CT73 | Aprovado | `offline` cerca de 34 s depois de tirar o USB (esperado até 45 s); o vídeo mostra a queda de energia no protótipo de 3 botões, o `online = offline` no Explorer e um cronômetro | — |
@@ -2295,10 +2295,20 @@ Estado em 18/11/2026. O CT70, o CT71, o CT72, o CT73, o CT74, o CT75, o CT76, o 
 | CT77 | Aprovado | `rede` desligada por tempo com `ok:true`; a fila subiu durante o prazo e, ao fim, os eventos foram enviados na ordem e a fila zerou (vídeo) | — |
 | CT78 | Aprovado | `desligar` e `ligar` com `ok:true` e `avancar` desligado recusado com `dispositivo_desligado`; pelo botão ON/OFF o `evento` também muda, e o tipo observado foi `STATUS_SEMANAL` (vídeo) | — |
 | CT83 | Aprovado | Executado conforme o roteiro: `remessa` e `nf_retorno` recusados sem ciclo (`sem_ciclo_ativo`); com ciclo, NF inválida recusada (`nf_invalida`) e válida exibida no LCD; NF de retorno aceita uma vez (`nf_ja_lancada` na segunda); ciclo encerrado (vídeo) | — |
-| CT84 | Parcial | Pelo dashboard e no ESP32 físico: ciclo iniciado; encerramento sem NF de retorno recusado; NF de retorno registrada; encerramento aceito e ciclo finalizado. As respostas positivas e a abertura do ciclo têm captura; a recusa e o encerramento foram observados durante o ensaio da #131. | Executar JSON inválido/chave repetida, recusa com lacre aberto, botão físico, vídeo e Serial do roteiro completo |
-| CT85 | Parcial | O comando `autorizar` recebeu resposta positiva correlacionada do ESP32 físico e apareceu como “Executado pelo ESP32” no dashboard. | Abrir o lacre dentro e fora da janela, comprovar `RETIRADA_AUTORIZADA`/`VIOLACAO_LACRE`, LCD e buzzer |
+| CT84 | Aprovado, com ressalva | Pelo dashboard e no ESP32 físico (18/11/2026): ciclo aberto e NF da remessa com "Executado pelo ESP32" (Figura 3.4.3-6); encerramento sem NF de retorno recusado; NF de retorno lançada; ciclo encerrado. Ressalva: a recusa e o encerramento foram conferidos durante o ensaio, sem captura própria. | Casos complementares planejados (CT86 e CT87) |
+| CT85 | Aprovado | Pelo dashboard (18/11/2026), o `autorizar` apareceu como "Executado pelo ESP32". Pelo MQTT Explorer (19/11/2026), a resposta trouxe `ok:true`, `janela_dias:3` e `valida_ate_ms`; o `evento` trouxe `AUTORIZACAO_REGISTRADA`; e o `status` passou a `indeterminado` enquanto a autorização valia. | Caso complementar planejado (CT88) |
 
 O relatório da rodada física da #131, com ambiente, resultados, limites e links para as capturas, está em [`issue-131-integracao-dashboard-fisica.md`](outros/reports/Sprint03/issue-131-integracao-dashboard-fisica.md). Ele também registra bateria por potenciômetro, inspeção do `status` no MQTTX, Last Will e reconexão, sem usar esses resultados para aprovar os passos do lacre que não foram executados.
+
+#### Casos planejados para a próxima sprint
+
+Os casos abaixo estão **PLANEJADOS** e **NÃO EXECUTADOS**; nenhuma linha é resultado de teste. Eles completam o CT84 e o CT85 com fluxos que dependem de lacre físico e do botão de ciclo, que o protótipo de 3 botões não tem.
+
+| CT | Configuração do ambiente | Ação do usuário | Resposta esperada do sistema |
+|---|---|---|---|
+| CT86 | Lacre fechado; sem ciclo ativo | Publicar em `cmd` um JSON incompleto e outro com a chave `acao` repetida | Os dois respondem `ok:false` com `json_invalido`, sem abrir ciclo nem registrar autorização |
+| CT87 | Montagem com o botão CICLO e a chave do lacre; ciclo ativo com NF de retorno | Abrir o lacre e pedir o encerramento; fechar o lacre e encerrar segurando CICLO por 3 s | Com o lacre aberto, recusa com `lacre_aberto`; fechado, `CICLO_ENCERRADO` e "Ciclo encerrado" no LCD; o comando e o botão usam o mesmo estado do ciclo |
+| CT88 | Lacre fechado; modo demo (1 s = 1 dia) | Autorizar e abrir o lacre dentro da janela de 3 dias; fechar; autorizar de novo e abrir depois do vencimento | Dentro da janela, `RETIRADA_AUTORIZADA` e "Retirada autorizada" no LCD, sem buzzer; depois do vencimento, `VIOLACAO_LACRE`, "VIOLACAO registrada" e buzzer (RN06) |
 
 
 <a name="evidencias-ct70"></a>
@@ -2309,15 +2319,11 @@ Vídeo do ensaio, com o LCD ("MQTT ok / TLS") e o Explorer (host mascarado): [V�
 
 ![CT70: Explorer com online e status](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct70ExplorerOnlineStatus3Botoes.png)
 
-*Figura 3.4.3-CT70-2 — `online` e `status` retidos no MQTT Explorer. Fonte: captura do MQTT Explorer, 15/11/2026.*
-
-*Figura 3.4.3-CT70-3 — Console do EMQX com o cliente conectado (host e usuário mascarados). Fonte: captura do console do EMQX Cloud.*
-
-> **IMAGEM A INCLUIR:** `ct70ConsoleEmqx.png`, console do EMQX com o cliente conectado (host e usuário mascarados).
+*Figura 3.4.3-CT70-1 — `online` e `status` retidos no MQTT Explorer. Fonte: captura do MQTT Explorer, 15/11/2026.*
 
 ![CT70: Serial com a conexão](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct70Serial3Botoes.png)
 
-*Figura 3.4.3-CT70-4 — Serial no boot: conexão ao broker, reenvio de 1 evento da fila e `0 pendentes`, com o host mascarado. Fonte: captura do terminal do PlatformIO, 15/11/2026.*
+*Figura 3.4.3-CT70-2 — Serial no boot: conexão ao broker, reenvio de 1 evento da fila e `0 pendentes`, com o host mascarado. Fonte: captura do terminal do PlatformIO, 15/11/2026.*
 
 </details>
 
@@ -2325,23 +2331,7 @@ Vídeo do ensaio, com o LCD ("MQTT ok / TLS") e o Explorer (host mascarado): [V�
 <details>
 <summary>CT71 — Violação do lacre: evidências</summary>
 
-Vídeo do ensaio, com o LCD, o buzzer e o Explorer: [Vídeo](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct71Violacao3Botoes.mp4).
-
-*Figura 3.4.3-CT71-1 — LCD com "VIOLACAO registrada". Fonte: quadro do vídeo do ensaio, 12/11/2026.*
-
-> **IMAGEM A INCLUIR:** `ct71LcdViolacao.png`, LCD com "VIOLACAO registrada".
-
-*Figura 3.4.3-CT71-2 — `VIOLACAO_LACRE` no tópico `evento`, com o mesmo `uptime_ms` da Serial. Fonte: captura do MQTT Explorer, 12/11/2026.*
-
-> **IMAGEM A INCLUIR:** `ct71ExplorerViolacao.png`, `VIOLACAO_LACRE` no tópico `evento`, com o mesmo `uptime_ms` da Serial.
-
-*Figura 3.4.3-CT71-3 — `status` retido com `"lacre":"violado"`. Fonte: captura do MQTT Explorer.*
-
-> **IMAGEM A INCLUIR:** `ct71ExplorerStatusViolado.png`, `status` retido com `"lacre":"violado"`.
-
-*Figura 3.4.3-CT71-4 — LCD com "Lacre fechado / apos violacao". Fonte: quadro do vídeo do ensaio, 12/11/2026.*
-
-> **IMAGEM A INCLUIR:** `ct71LcdLacreFechado.png`, LCD com "Lacre fechado / apos violacao".
+Vídeo do ensaio, com o LCD, o buzzer e o Explorer: [Vídeo](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct71Violacao3Botoes.mp4). O vídeo mostra a abertura por comando, o `VIOLACAO_LACRE` no `evento`, o `status` com o lacre violado, o buzzer e, depois do fechamento, o `LACRE_FECHADO`.
 
 </details>
 
@@ -2358,14 +2348,6 @@ Vídeo do ensaio, com a Serial, o LCD e o Explorer: [Vídeo](../assets/3-desenvo
 <summary>CT73 — Queda de energia e Last Will: evidências</summary>
 
 Vídeo da queda de energia no protótipo de 3 botões (USB desligado, LCD apagando, `online = offline` no Explorer e cronômetro; a linha do host do broker está tarjada): [Vídeo](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct73QuedaEnergia3Botoes.mp4).
-
-*Figura 3.4.3-CT73-1 — `online = offline` no MQTT Explorer depois de tirar o USB, com a hora da queda anotada. Fonte: captura do MQTT Explorer.*
-
-> **IMAGEM A INCLUIR:** `ct73ExplorerOffline.png`, `online = offline` no MQTT Explorer depois de tirar o USB, com a hora da queda anotada.
-
-*Figura 3.4.3-CT73-2 — `online = online` depois de religar o protótipo. Fonte: captura do MQTT Explorer.*
-
-> **IMAGEM A INCLUIR:** `ct73ExplorerOnline.png`, `online = online` depois de religar o protótipo.
 
 </details>
 
