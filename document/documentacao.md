@@ -2044,6 +2044,8 @@ Duas observações de montagem: o USB do notebook pode não sustentar o pico de 
 
 </details>
 
+**Modo de energia.** O firmware tem dois modos, escolhidos pelo ambiente do PlatformIO: o **normal/bancada** (`bancada-3botoes`), com tudo sempre ligado, e o **economia** (`economia-3botoes` e `economia-3botoes-diario`), em que o ESP32 dorme entre janelas, liga GNSS e Wi-Fi/MQTT somente dentro da janela, publica o status e a fila e volta a dormir. O protótipo atual tem somente os botões ON/OFF, AVANÇAR e VOLTAR: não há LED nem botão de lacre, e o lacre é simulado pelo dashboard. Os ambientes atuais de economia acordam apenas pelo timer; o código mantém suporte opcional ao contato futuro no GPIO27 e ao despertar ext0, desabilitado até existir montagem física e ensaio. Um comando retido `posicao` em `cmd` pede a melhor posição disponível na janela seguinte. O modo economia tem regras testadas em computador, mas **não foi ensaiado na placa nem teve a corrente medida**: os CT24 a CT34 do [planejamento de energia e GNSS](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/planejamento-energia-gnss.md) continuam planejados para a Sprint 4, e a autonomia permanece sem comprovação.
+
 #### Comunicação MQTT
 
 **Plataforma.** O broker é o **EMQX Cloud Serverless**, com TLS na porta 8883, usuário e senha, escolhido pelo grupo porque funciona fora da rede do Inteli, aceita WebSocket seguro (para o dashboard) e foi testado com o ESP32. Para desenvolvimento há um **EMQX 5.8.9 local no Docker** (`docker/emqx`), na porta 1883, sem TLS nem login, que só deve receber dados fictícios. O firmware usa a biblioteca PubSubClient, com a CA pública do EMQX embutida (`include/mqtt_ca_emqx.h`). As credenciais ficam só no `include/secrets.h` de cada pessoa, que o Git ignora; nunca vão para o repositório, para prints ou para a documentação. A cota do plano gratuito do EMQX é limitada, e por isso o `status` não sai a cada heartbeat.
@@ -2052,13 +2054,13 @@ Duas observações de montagem: o USB do notebook pode não sustentar o pico de 
 
 | Tópico | Quem publica | Retido | O que vem nele |
 |---|---|---|---|
-| `status` | dispositivo | sim | Retrato do estado atual (lacre, bateria, ciclo, NF, fila). Sai ao conectar, a cada 60 s e logo depois de um evento que muda o estado (no mínimo 1 s entre dois) |
+| `status` | dispositivo | sim | Retrato do estado atual (lacre, bateria, ciclo, NF, fila). No modo normal, sai ao conectar, a cada 60 s e após mudança relevante; no modo economia, sai em cada janela |
 | `evento` | dispositivo | não | Um JSON por acontecimento (violação, ciclo, autorização, bateria, GNSS, energia). É o mesmo JSON que sai na Serial |
-| `online` | dispositivo / broker | sim | Texto puro: `online` ao conectar e `offline` quando o broker perde o dispositivo (Last Will, em até cerca de 45 s depois da queda: 1,5 vez o keepalive de 30 s) |
-| `cmd` | dashboard | não | O comando a executar, em JSON |
+| `online` | dispositivo / broker | sim | Texto puro: `online` ao conectar; `offline` é publicado antes do deep sleep ou pelo Last Will quando a conexão cai de forma anormal |
+| `cmd` | dashboard | somente `posicao` em economia | O comando a executar, em JSON. `posicao` deve ser retido no modo economia para chegar na próxima janela |
 | `cmd/resposta` | dispositivo | não | O resultado de **cada** comando, em JSON |
 
-**Retido** quer dizer que o broker guarda a última mensagem e a entrega a quem assinar depois. Por isso o dashboard já abre com o `status` e o `online` mais recentes. O `evento` e a `cmd/resposta` **não** são guardados: quem não estava assinando na hora perde a mensagem.
+**Retido** quer dizer que o broker guarda a última mensagem e a entrega a quem assinar depois. Por isso o dashboard já abre com o `status` e o `online` mais recentes. No modo economia, `posicao` fica retido em `cmd` até ser tratado; o firmware tenta publicar um payload vazio para apagar o retido e repete a tentativa enquanto o cliente MQTT recusar o envio. Como o transporte usa QoS 0, o retorno de `mqtt.publish()` não confirma persistência no broker. O `evento` e a `cmd/resposta` **não** são guardados: quem não estava assinando na hora perde a mensagem.
 
 **Exemplo de um comando do começo ao fim.**
 
@@ -2093,7 +2095,7 @@ O comando é um JSON plano (sem objetos dentro de objetos), de até **256 bytes*
 
 **Todos os comandos, prontos para copiar**
 
-Os comandos que mexem no lacre, na rede simulada e no desligamento (`lacre`, `rede`, `ligar` e `desligar`) só valem no modo com chaves, que é o do protótipo de 3 botões. Com o dispositivo desligado, **só** `ligar` é aceito.
+No protótipo de 3 botões, `lacre` é uma simulação enviada pelo dashboard; não existe um botão físico de lacre. Os comandos de rede simulada e desligamento (`rede`, `ligar` e `desligar`) usam os controles de bancada. Com o dispositivo desligado, **só** `ligar` é aceito.
 
 **Tela e energia**
 
@@ -2103,6 +2105,7 @@ Os comandos que mexem no lacre, na rede simulada e no desligamento (`lacre`, `re
 | `{"id":"2","acao":"voltar"}` | Volta uma tela do LCD e acende o visor (como o botão VOLTAR) | só a resposta; nenhum evento | `dispositivo_desligado` |
 | `{"id":"3","acao":"desligar"}` | Desliga logicamente: o LCD apaga, mas a placa continua ouvindo o `cmd` | evento `DISPOSITIVO_DESLIGADO` | `somente_modo_botoes` |
 | `{"id":"4","acao":"ligar"}` | Liga de novo o dispositivo | evento `STATUS` | `somente_modo_botoes` |
+| `{"id":"p1","acao":"posicao"}` | Responde com a melhor posição disponível; no modo economia deve ser publicado como retido | resposta com `posicao` igual a `atual`, `historica` ou `ausente` | `dispositivo_desligado` |
 
 **Ciclo, autorização e NF**
 
@@ -2145,6 +2148,9 @@ o mesmo JSON fica salvo para reenvio; por isso o dashboard correlaciona e dedupl
 | `motivo` | texto | encerramento recusado com ciclo ativo | Distingue `lacre_aberto` de `nf_retorno_ausente` |
 | `janela_dias` | inteiro | autorização aceita | Duração da autorização segundo a RN06 |
 | `valida_ate_ms` | inteiro | autorização aceita | Limite no relógio acumulado do dispositivo; não é uma data UTC |
+| `posicao` | texto | comando `posicao` aceito | `atual`, `historica` ou `ausente` |
+| `latitude` / `longitude` | número ou nulo | comando `posicao` | Coordenadas atuais ou históricas; `null` quando ausentes |
+| `idade_s` | inteiro ou nulo | comando `posicao` | Idade da posição atual; `null` para posição histórica sem horário confiável ou posição ausente |
 
 | `erro` | O que aconteceu |
 |---|---|
@@ -2185,7 +2191,7 @@ ação que altera estado.
 Um retrato do dispositivo, para o dashboard desenhar o estado atual sem esperar um evento.
 
 ```json
-{"device_id":"prototipo-001","lacre":"integro","bateria_pct":68,"ciclo_ativo":false,"nf":"","dias_fora":0,"gnss_fix":false,"fila":0}
+{"device_id":"prototipo-001","lacre":"integro","bateria_pct":68,"ciclo_ativo":false,"nf":"","dias_fora":0,"gnss_fix":false,"fila":0,"modo":"economia","janela_s":86400}
 ```
 
 | Campo | Tipo | Significado |
@@ -2198,6 +2204,10 @@ Um retrato do dispositivo, para o dashboard desenhar o estado atual sem esperar 
 | `dias_fora` | inteiro | Dias fora, contados desde a remessa (no demo, 1 s = 1 dia) |
 | `gnss_fix` | verdadeiro/falso | O GNSS tem posição válida agora |
 | `fila` | inteiro | Quantos eventos estão guardados esperando a conexão (RN09). Como a fila sai **antes** de o `status` ser publicado, quase sempre chega `0` |
+| `modo` | texto | Presente no modo economia, com o valor `economia` |
+| `janela_s` | inteiro | Presente no modo economia; intervalo configurado entre janelas periódicas |
+
+`modo` e `janela_s` permitem ao dashboard contextualizar o `offline` esperado entre janelas. Eles descrevem a configuração, mas não provam sozinhos que toda ausência de conexão é sono normal; se o dispositivo não voltar dentro da janela esperada, a ausência continua sendo tratada como falta de comunicação.
 
 **Os eventos (tópico `evento`)**
 
@@ -2309,7 +2319,7 @@ Os casos cobrem o acompanhamento remoto por Geraldo (P1-C2: CT70, CT74 e CT78), 
 | CT72 | RF008, RF010; RN09 | CT70 aprovado; fila zerada | Desligar o Wi-Fi ou o broker, gerar eventos, restabelecer | A tela de conexão do LCD mostra `MQTT: sem sinal` e a fila subindo; ao voltar, os eventos chegam ao broker na ordem em que ocorreram e a fila zera (RN09) |
 | CT73 | RF009 | CT70 aprovado | Cortar a alimentação do protótipo | Em até 45 s o broker publica `offline` em `online`; ao religar, volta a `online` |
 | CT74 | RF009, RF034 | CT70 aprovado; dispositivo ligado | Publicar `{"id":"1","acao":"avancar"}` em `cmd`, e depois `voltar` | `cmd/resposta` devolve `ok:true` com o mesmo `id`; o LCD troca para a tela seguinte e depois volta |
-| CT75 | RF006, RF009; RN05 | CT74 aprovado; lacre fechado | Publicar `{"id":"2","acao":"lacre","valor":"aberto"}` e depois `"fechado"` | `ok:true` nas duas; o lacre abre e fecha como pelo botão, com o `evento` e o `status` correspondentes |
+| CT75 | RF006, RF009; RN05 | CT74 aprovado; lacre fechado | Publicar `{"id":"2","acao":"lacre","valor":"aberto"}` e depois `"fechado"` | `ok:true` nas duas; o estado simulado do lacre abre e fecha, com o `evento` e o `status` correspondentes |
 | CT76 | RF009 | CT74 aprovado | Publicar `{"id":"3","acao":"abrir"}`, depois o mesmo `lacre` aberto duas vezes, e um Publish sem texto | `ok:false` com `acao_desconhecida`, `lacre_ja_aberto` e `json_vazio`; nada muda no dispositivo |
 | CT77 | RF008, RF010; RN09 | CT74 aprovado | Publicar `{"id":"4","acao":"rede","valor":"desligada","segundos":60}` | `ok:true`; o dispositivo fica sem rede simulada e os eventos entram na fila; ao fim dos 60 s a rede volta sozinha e a fila é enviada |
 | CT78 | RF009, RF034 | CT74 aprovado | Publicar `desligar` e, em seguida, `avancar` e `ligar` | `desligar` e `ligar` respondem `ok:true`; `avancar` com o dispositivo desligado responde `ok:false` com `dispositivo_desligado` |

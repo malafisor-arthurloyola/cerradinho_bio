@@ -1,14 +1,14 @@
 # Planejamento de energia e GNSS
 
-**Situação: proposta para as próximas sprints, ainda não implementada.** Este documento preserva o estudo de baixo consumo, os critérios mensuráveis e os testes futuros. As seções das Sprints 2 a 5 da [documentação principal](../../../documentacao.md) permanecem no template original; o conteúdo abaixo deve ser revisado antes de incorporá-lo às respectivas entregas.
+**Situação: proposta para as próximas sprints. O modo economia já existe no firmware do protótipo de 3 botões (seção 7), mas nenhum caso de teste de energia foi executado.** Este documento preserva o estudo de baixo consumo, os critérios mensuráveis e os testes futuros. As seções das Sprints 2 a 5 da [documentação principal](../../../documentacao.md) permanecem no template original; o conteúdo abaixo deve ser revisado antes de incorporá-lo às respectivas entregas.
 
 **Decisões e pendências de 21/10/2026:** o módulo de referência é o Quectel LC76G-PA. A adaptação do chip Wokwi está pendente. Autonomia, latência de alerta, tempo de chegada da autorização e duração máxima sem conexão continuam **PENDENTE DE VALIDAÇÃO** com o parceiro. A possibilidade de autorização antecipada não foi aprovada.
 
 ## 1. Máquina de estados proposta
 
-**Estado atual.** O [firmware principal](../../../../src/firmware/main.cpp) mantém o ESP32 ativo, recebe NMEA continuamente, verifica o lacre por polling, tenta reconectar o Wi-Fi e mantém LEDs de diagnóstico conforme as entradas. Há JSON na Serial e fila em NVS, sem entrega ao servidor. Ainda não há suspensão, controle de alimentação do GNSS, confirmação de entrega ou lógica de autorização/ciclo. Os valores atuais estão em [`include/config.h`](../../../../include/config.h).
+**Estado atual.** O [firmware principal](../../../../src/firmware/main.cpp) mantém o comportamento contínuo no modo normal e implementa deep sleep nos ambientes de economia descritos na seção 7. Há ciclo, autorização, fila em NVS e transporte MQTT; o envio usa QoS 0 e, portanto, não comprova persistência no servidor. O protótipo de 3 botões não tem LED nem botão de lacre: o lacre é simulado pelo dashboard. Os ambientes atuais de economia acordam por timer; o código mantém suporte opcional ao contato no GPIO27 e ao despertar ext0, desabilitado até existir uma montagem física e um ensaio. O corte da alimentação do GNSS continua dependendo de uma chave externa que o protótipo atual não possui. Os valores atuais estão em [`include/config.h`](../../../../include/config.h).
 
-O diagrama mostra quatro estados principais do gerenciamento de energia. As ações e as condições de saída ficam nas tabelas, evitando cruzamentos de setas. Lacre, autorização, ciclo e fila têm seus próprios estados de negócio. Esta visão não descreve uma funcionalidade já presente no firmware.
+O diagrama mostra quatro estados principais do gerenciamento de energia. As ações e as condições de saída ficam nas tabelas, evitando cruzamentos de setas. Lacre, autorização, ciclo e fila têm seus próprios estados de negócio. A implementação atual segue esse fluxo em parte; as diferenças deliberadas e as pendências estão registradas na seção 7.
 
 ![Ciclo proposto: preparar tarefas, executar, preparar suspensão e suspender; despertar por temporizador ou lacre](../../../../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/estadosEnergia.svg)
 
@@ -33,7 +33,7 @@ O diagrama mostra quatro estados principais do gerenciamento de energia. As aç�
 
 ## 2. Integração elétrica proposta
 
-**Integração elétrica proposta.** Avaliar chave de alimentação do GNSS, backup opcional, regulador de baixo consumo e LEDs usados por tempo limitado. Um contato mecânico pode despertar o ESP32; a detecção deve continuar disponível enquanto os demais blocos dormem. Aumentar resistores dos LEDs trata somente essa parcela do consumo. A escolha depende do CT27; os resistores atuais de 220 Ω permanecem no circuito de bancada.
+**Integração elétrica proposta.** Avaliar chave de alimentação do GNSS, backup opcional e regulador de baixo consumo. Não há LED nem botão de lacre no protótipo de 3 botões. O firmware deixa preparado um contato no GPIO27 para despertar o ESP32 no modo economia; a montagem e o ensaio desse contato continuam pendentes. A escolha final depende do CT27 e da nova placa.
 
 No ESP32 clássico, o GPIO27 do lacre é elegível para despertar por RTC; o GPIO18 da chave de rede não é. O despertar externo é por nível, exigindo rearme com lacre aberto. Os botões nos GPIO33/13 exigem estratégia compatível com as polaridades: EXT1 oferece `ANY_HIGH` ou `ALL_LOW`, não qualquer botão ativo em LOW. A polarização deve permanecer válida na suspensão. [Documentação de suspensão do ESP32](https://docs.espressif.com/projects/esp-idf/en/v4.4.3/esp32/api-reference/system/sleep_modes.html).
 
@@ -160,3 +160,21 @@ Não foi encontrado GPS nativo com esses recursos no [catálogo oficial do Wokwi
 | CT32 | Com relógios sincronizados, gerar abertura de lacre e emitir autorização em momentos distintos do ciclo de escuta. Repetir com dispositivo ativo, suspenso, sem GNSS, com rede e após interrupção de rede. | Medir separadamente `L_det`, `L_alerta` e `L_aut`, p95, máximo e perdas. Em indisponibilidade, registrar duração sem rede e tempo desde reconexão até entrega, sem esconder atraso total. Interface distingue posição histórica e atual. | Limites com parceiro, transporte, observabilidade e política de escuta. Não assumir autorização previamente salva nem prometer resposta em segundos com rádio desligado. |
 | CT33 | Acumular eventos mistos e apenas críticos; exceder capacidade; restaurar rede; perder confirmações e reiniciar durante reenvio. | Dentro da capacidade acordada, eventos são entregues sem perda; registros saem da fila somente após confirmação definida. Retransmissões mantêm ID e não duplicam ocorrência no servidor. Saturação segue política aprovada e expõe perdas por classe. | Definir o que a confirmação garante (broker ou persistência da aplicação), IDs, prioridade, política de saturação e `D_offline`. |
 | CT34 | Enviar comando válido, expirado, adulterado, repetido e destinado a outro dispositivo/ciclo; testar reinício, relógio incerto e revogação com dispositivo desconectado. | Rejeitar comandos inválidos e registrar motivo. Para comando válido, respeitar janela e vínculo aprovados; reenvio não deve ampliar validade. Operação offline/revogação deve seguir regra expressamente acordada. | Autenticação, autorização, armazenamento e relógio ainda pendentes. Um botão local de diagnóstico não substitui este ensaio. |
+
+## 7. Modo economia no firmware do protótipo
+
+**Situação: implementado no firmware e compilado; testes de lógica em computador executados; CT24–CT34 planejados para a Sprint 04, não executados; nenhuma corrente medida.**
+
+O firmware tem dois modos, escolhidos ao gravar, pelo ambiente do PlatformIO: **normal/bancada** (`bancada-3botoes`, tudo ligado, padrão de testes e demonstração) e **economia** (`economia-3botoes`, com janela a cada 120 s para teste, e `economia-3botoes-diario`, com uma janela por dia). O procedimento de troca está no [README do protótipo de 3 botões](../../../../src/firmware/prototipo_3botoes/README.md).
+
+| Aspecto | O que o firmware faz | Fica pendente |
+|---|---|---|
+| Despertar | Timer com prazo absoluto no RTC (janelas por dia configuráveis). O suporte opcional ao lacre no GPIO27 (ext0) arma o nível oposto ao atual, mas fica desabilitado nos ambientes do protótipo enquanto não houver contato físico. Quando habilitado, um despertar pelo lacre não adia o próximo prazo periódico (RN-TEC06). | Botões não acordam o dispositivo. Contato físico, pulso mínimo detectável e tolerância do relógio ainda precisam de ensaio. |
+| Janela | GNSS com limite de tempo, depois Wi-Fi + MQTT com limite de tentativas (2 de Wi-Fi, 3 de broker, teto de tempo da rede); publica `status` retido e a fila de eventos (RN09); lê o `cmd` retido; desliga e dorme. | Valores dos limites (90 s de GNSS e 60 s de rede são provisórios). Política de coleta extra por violação. |
+| Estado | Contexto do ciclo, fila e última posição na NVS; só os prazos no RTC. O tempo dormido entra no relógio do ciclo. | Falta de energia zera o RTC: o tempo desligado não é contado. Política de falha de gravação (CT29). |
+| Posição sob demanda | O dashboard publica um comando retido `{"acao":"posicao"}` em `cmd`; a tag responde na próxima janela e limpa o retido. | Latência depende do intervalo entre janelas, não é imediata. |
+| GNSS | Chave de alimentação opcional (`GNSS_POWER_PIN`). | O protótipo não tem a chave: o módulo continua alimentado e só o ESP32 dorme. |
+
+**Efeito sobre os requisitos.** O status periódico passa a sair a cada janela (diária ou duas por dia em produção), dentro do intervalo que a RN07 já permite ("até diária"); o evento `STATUS_SEMANAL` do ciclo continua semanal. A faixa de 10 a 30 minutos para a violação do lacre (RNF02.1) só vale com rede: no modo economia o aviso sai logo depois do despertar pelo lacre, limitado pela coleta de posição e pelas tentativas de rede.
+
+**Casos de teste.** CT24 a CT34 seguem como descritos na seção 6, **planejados para a Sprint 04**. O CT27 (corrente) exige a placa alimentada pela bateria, sem USB em paralelo, e é o que valida a autonomia; a simulação e os testes em computador não a comprovam.

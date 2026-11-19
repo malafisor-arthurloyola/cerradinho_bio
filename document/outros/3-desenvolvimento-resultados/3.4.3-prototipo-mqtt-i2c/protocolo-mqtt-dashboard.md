@@ -6,14 +6,14 @@ Contrato entre o dashboard e o firmware do protótipo (comandos implementados em
 
 ## 1. Tópicos
 
-Prefixo: `guaratracking/<device_id>/` (protótipo: `guaratracking/prototipo-001/`). QoS 0. Só `status` e `online` são retidos; as demais mensagens não.
+Prefixo: `guaratracking/<device_id>/` (protótipo: `guaratracking/prototipo-001/`). QoS 0. `status` e `online` são retidos. No modo economia, o comando `posicao` também deve ser publicado como retido para permanecer disponível até a próxima janela; o firmware tenta apagar esse retido depois de tratá-lo. As demais mensagens não são retidas.
 
 | Tópico | Sentido | Conteúdo |
 |---|---|---|
-| `status` | dispositivo → dashboard | Estado atual (JSON), a cada 60 s e na conexão |
+| `status` | dispositivo → dashboard | Estado atual (JSON). No modo normal, sai na conexão, a cada 60 s e após mudança relevante; no modo economia, sai em cada janela |
 | `evento` | dispositivo → dashboard | Um JSON por evento do dispositivo (lacre, autorização, ciclo, rede, energia) |
-| `online` | dispositivo → dashboard | Presença do dispositivo (conexão e last will) |
-| `cmd` | dashboard → dispositivo | Comando (JSON) |
+| `online` | dispositivo → dashboard | `online` ao conectar; `offline` pelo Last Will em queda anormal ou publicado pelo firmware antes do deep sleep |
+| `cmd` | dashboard → dispositivo | Comando (JSON); `posicao` é retido no modo economia |
 | `cmd/resposta` | dispositivo → dashboard | Resultado de cada comando (JSON) |
 
 O dashboard assina `status`, `evento`, `online` e `cmd/resposta`, e publica em `cmd`. O broker recusa assinar `#` e `$SYS/#`.
@@ -48,10 +48,13 @@ JSON plano, até 256 bytes, sem escapes (`\`) nos textos:
 | `nf_retorno` | | Lança a NF de retorno do ciclo ativo, uma vez por ciclo (equivale a `NF` na Serial) |
 | `lacre` | `aberto` ou `fechado` | Simula o lacre aberto ou fechado |
 | `rede` | `ligada` ou `desligada` | Liga ou desliga a rede simulada; `desligada` exige `segundos` e volta sozinha ao fim do prazo |
+| `posicao` | | Responde com a posição atual, a última posição histórica ou a ausência de posição; no modo economia é lido na próxima janela |
 
 Observações:
 
-- `lacre` e `rede` (e `ligar`/`desligar`) só valem no modo com chaves (`Config::SwitchButtons`), que é o do protótipo de 3 botões.
+- O protótipo de 3 botões não tem botão de lacre: `lacre` é a simulação feita pelo dashboard. Os três botões físicos são ON/OFF, AVANÇAR e VOLTAR.
+- `rede`, `ligar` e `desligar` só valem no modo de bancada com controles simulados (`Config::SwitchButtons`).
+- No modo economia, publique `posicao` com a flag MQTT `retain`. A resposta traz `posicao` igual a `atual`, `historica` ou `ausente`, além de latitude, longitude e `idade_s` quando disponíveis.
 - Com a rede desligada o broker não entrega comandos, por isso o prazo em `segundos` é obrigatório: a rede volta sozinha.
 - Com o dispositivo desligado, só `ligar` é aceito.
 - `remessa` e `nf_retorno` só valem com ciclo ativo (RN02 e RN11); a NF de retorno é lançada uma vez por ciclo, e o mesmo vale para o comando `NF` da Serial.
@@ -102,6 +105,19 @@ acumulado do dispositivo (`sim_clock.h`). Esse relógio sobrevive ao reinício q
 Quando `ciclo_encerrar` é recusado com um ciclo ativo, `motivo` distingue `lacre_aberto` de
 `nf_retorno_ausente`. Sem ciclo ativo, o próprio `erro` é `sem_ciclo_ativo`.
 
+Em `posicao`, a resposta informa `posicao:"atual"` quando houve fix nesta execução,
+`posicao:"historica"` quando existe somente a última referência válida da NVS e
+`posicao:"ausente"` quando não existe posição. A idade histórica é `null`, pois o firmware
+ainda não persiste um horário civil confiável para essa referência.
+
+### Campos adicionais do `status` no modo economia
+
+O `status` mantém os campos do modo normal e acrescenta `modo:"economia"` e `janela_s`, que
+informa o intervalo configurado entre janelas periódicas. Esses campos permitem ao dashboard
+contextualizar o `offline` publicado antes do deep sleep. Eles informam a configuração do
+dispositivo, mas não provam sozinhos que toda ausência de conexão é sono normal; uma ausência
+além da janela esperada continua sendo tratada como falta de comunicação.
+
 ### Falha ao publicar a resposta
 
 O firmware valida o objeto JSON inteiro antes de executar a ação. Uma mensagem incompleta, como
@@ -150,6 +166,9 @@ cmd/resposta  {"id":"3","acao":"abrir","ok":false,"erro":"acao_desconhecida"}
 
 cmd           {"id":"4","acao":"autorizar"}
 cmd/resposta  {"id":"4","acao":"autorizar","ok":true,"janela_dias":3,"valida_ate_ms":123456}
+
+cmd (retido)  {"id":"5","acao":"posicao"}
+cmd/resposta  {"id":"5","acao":"posicao","ok":true,"posicao":"historica","latitude":-23.5,"longitude":-46.6,"idade_s":null}
 ```
 
 ## 5. Fora do protocolo

@@ -70,6 +70,7 @@ struct FakeSerial {
  template<typename T>void println(const T&)const{}
  template<typename T>void print(const T&)const{}
  template<typename ...Args>void printf(const char*,Args...)const{}
+ void flush() const {}
 };
 extern FakeSerial Serial,Serial2;
 unsigned long millis();
