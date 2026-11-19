@@ -884,6 +884,8 @@ A Figura 1 representa o hardware de bancada e as integrações da seção 3.4.3.
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.3.5-arquitetura-solucao/arquiteturaSprint3.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.3.5-arquitetura-solucao/arquiteturaSprint3.mmd).
 
+**Vídeo da arquitetura:** [assistir no Google Drive](https://drive.google.com/file/d/1o7DMobg5slM26jW1unEiCeWyBaeCpksg/view?usp=drivesdk) · [cópia versionada no repositório](../assets/3-desenvolvimento-resultados/3.3.5-arquitetura-solucao/arquiteturaSprint3Narrada.mp4). Produzido no HyperFrames, o vídeo apresenta a solução em 16 capítulos, detalhando pinagem, cadências do microcontrolador, sensores, display e atuadores, ligações físicas e sem fio, persistência local, fluxos MQTT bidirecionais e suporte causal aos requisitos funcionais e não funcionais. Evidências reais do protótipo, do broker e do dashboard distinguem recursos comprovados de integrações futuras.
+
 #### Componentes e conexões
 
 O protótipo de três botões usa um ESP32-DevKitC V4 de 38 pinos, também representado no seu diagrama Wokwi. A montagem alternada utiliza outra distribuição de GPIOs. Os sinais são definidos em `include/config.h` e sobrescritos por ambiente no `platformio.ini`. O firmware usa TinyGPSPlus para o GNSS, LiquidCrystal_I2C para o LCD, Preferences para a memória não volátil (NVS) e PubSubClient para MQTT. A tabela distingue as duas montagens atuais; os parâmetros não representam medições de latência ou consumo. A pinagem antiga da seção 3.4.2 permanece apenas como referência dos ensaios históricos.
