@@ -10,6 +10,17 @@
 #define SWITCH_BUTTONS 0
 #endif
 
+// Entrada local do lacre. As bancadas legadas usam um botao que alterna o estado;
+// o prototipo de 3 botoes nao tem esse botao e simula o lacre pelo dashboard.
+// O suporte ao contato no GPIO27/ext0 permanece disponivel, mas deve ficar
+// desabilitado nos ambientes do prototipo enquanto o lacre for so simulado.
+#ifndef SEAL_INPUT_ENABLED
+#define SEAL_INPUT_ENABLED 1
+#endif
+#ifndef SEAL_INPUT_BUTTON
+#define SEAL_INPUT_BUTTON SWITCH_BUTTONS
+#endif
+
 // secrets.h (ignorado pelo Git; modelo em secrets.example.h) traz Wi-Fi e broker MQTT.
 // MQTT so liga com secrets.h e PubSubClient presentes; os testes em computador e o
 // Wokwi sem secrets.h continuam sem rede real.
@@ -30,11 +41,11 @@
 #include "config.local.h"
 #endif
 
-// Modo de energia (card #153). Escolha UM lugar para ligar o modo economia:
-//   - env do PlatformIO: `pio run -e economia-3botoes -t upload` (traz -DPOWER_MODE_ECONOMY=1); ou
-//   - secrets.h / config.local.h: `#define POWER_MODE_ECONOMY 1` (so se o env nao definir).
+// Modo de energia (card #153). Use os ambientes do PlatformIO para que modo, escala do ciclo e
+// pinagem mudem juntos: `economia-3botoes` ou `economia-3botoes-diario`.
 // 0 = normal/bancada: tudo sempre ligado, como antes (padrao, usado em testes e na demonstracao).
 // 1 = economia: deep sleep entre janelas; GNSS e Wi-Fi/MQTT so ligam dentro da janela.
+// Nao definir isoladamente em secrets.h: um ambiente DEMO_MODE=1 usaria a escala errada do ciclo.
 #ifndef POWER_MODE_ECONOMY
 #define POWER_MODE_ECONOMY 0
 #endif
@@ -141,8 +152,10 @@ static_assert(hasPullUp(SealPin) && hasPullUp(NextButtonPin) && hasPullUp(Previo
               hasPullUp(AuthorizeButtonPin) && hasPullUp(CycleButtonPin) &&
               hasPullUp(NetworkSwitchPin) && hasPullUp(PowerSwitchPin),
               "Botao em GPIO34-39, que nao tem pull-up interno");
-// Botoes no lugar das chaves: toque alterna lacre e rede; ON/OFF exige LongPressMs.
+// Botoes no lugar das chaves: toque alterna entradas habilitadas; ON/OFF exige LongPressMs.
 constexpr bool SwitchButtons = SWITCH_BUTTONS;
+constexpr bool SealInputEnabled = SEAL_INPUT_ENABLED;
+constexpr bool SealIsButton = SEAL_INPUT_ENABLED && SEAL_INPUT_BUTTON && !POWER_MODE_ECONOMY;
 constexpr uint32_t GpsBaud = 9600;
 constexpr uint32_t ConsoleBaud = 115200;
 constexpr uint32_t WeekMs = 7UL * 24UL * 60UL * 60UL * 1000UL;
@@ -157,6 +170,8 @@ constexpr double MovementThresholdM = 100.0;  // Hipotese inicial, validar em ca
 // (CT18-CT22). Separado da fila de eventos de negocio (event_queue.h, RN09).
 constexpr uint8_t QueueCapacity = 16;
 // Modo economia: janelas, limites e orcamento de tentativas (power_rules.h).
+static_assert(ECONOMY_WINDOWS_PER_DAY >= 1 && ECONOMY_WINDOWS_PER_DAY <= 86400,
+              "ECONOMY_WINDOWS_PER_DAY precisa ficar entre 1 e 86400");
 constexpr bool EconomyMode = POWER_MODE_ECONOMY;
 constexpr uint32_t EconomyIntervalS =
     ECONOMY_WAKE_INTERVAL_S > 0 ? ECONOMY_WAKE_INTERVAL_S : 86400UL / ECONOMY_WINDOWS_PER_DAY;
@@ -169,9 +184,6 @@ constexpr uint8_t EconomyMqttAttempts = 3;
 constexpr uint32_t EconomyCommandListenMs = 2500;  // escuta do cmd retido depois de conectar
 constexpr uint32_t EconomyToleranceMs = 2000;      // despertar um pouco antes do prazo ainda o cumpre
 constexpr int GnssPowerPin = GNSS_POWER_PIN;
-static_assert(ECONOMY_WINDOWS_PER_DAY >= 1, "ECONOMY_WINDOWS_PER_DAY precisa ser >= 1");
-// Lacre lido no GPIO27 mesmo no ambiente de botoes: o lacre e o que acorda o deep sleep.
-constexpr bool SealIsButton = SWITCH_BUTTONS && !POWER_MODE_ECONOMY;
 // Ciclo de manutencao (CT02-CT04). No demo, 1 s real = 1 dia; valores de teste.
 constexpr uint32_t DayMs = DEMO_MODE ? 1000UL : 24UL * 60UL * 60UL * 1000UL;
 constexpr uint32_t StatusIntervalDays = 7;

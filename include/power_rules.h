@@ -9,7 +9,7 @@
 // Prazos sao absolutos (relogio RTC em microssegundos, que sobrevive ao deep sleep): um despertar
 // pelo lacre nao adia o proximo status periodico (RN-TEC06, RNF-REST01).
 
-#define POWER_RTC_MAGIC 0x47535052UL  // "GSPR": o RTC_DATA_ATTR so vale com este valor (falta de energia zera)
+#define POWER_RTC_MAGIC 0x47535053UL  // "GSPS": muda quando o formato de PowerRtc muda
 
 typedef struct {
   uint32_t magic;
@@ -17,6 +17,7 @@ typedef struct {
   uint64_t nextPeriodicUs;   // proxima janela periodica (GNSS + Wi-Fi/MQTT)
   uint64_t nextCheckUs;      // proxima checagem rapida de comando; so vale com a checagem ligada
   uint32_t wakeCount;
+  bool sleepPending;         // o intervalo desde sleptAtUs ainda nao entrou no relogio do ciclo
 } PowerRtc;
 
 typedef enum {
@@ -37,8 +38,25 @@ static inline bool powerRtcValid(const PowerRtc *rtc) {
 
 // Tempo dormido (ms) desde o ultimo deep sleep; 0 sem RTC valido ou com relogio que voltou.
 static inline uint64_t powerSleptMs(const PowerRtc *rtc, uint64_t nowUs) {
-  if (!powerRtcValid(rtc) || nowUs < rtc->sleptAtUs) return 0;
+  if (!powerRtcValid(rtc) || !rtc->sleepPending || nowUs < rtc->sleptAtUs) return 0;
   return (nowUs - rtc->sleptAtUs) / 1000ULL;
+}
+
+// Consome o tempo dormido uma unica vez. Um reset durante a janela nao pode somar novamente o
+// mesmo sono ao relogio do ciclo.
+static inline uint64_t powerConsumeSleptMs(PowerRtc *rtc, uint64_t nowUs) {
+  const uint64_t sleptMs = powerSleptMs(rtc, nowUs);
+  rtc->sleepPending = false;
+  return sleptMs;
+}
+
+// Reset, botao EN ou nova gravacao abre uma janela imediata e reancora os prazos. Isso evita
+// reutilizar o prazo diario antigo depois de gravar o ambiente de teste (ou vice-versa).
+static inline void powerPrepareWake(PowerRtc *rtc, PowerWake cause) {
+  if (cause == POWER_WAKE_RESET) {
+    rtc->magic = 0;
+    rtc->sleepPending = false;
+  }
 }
 
 static inline bool powerPeriodicDue(const PowerRtc *rtc, uint64_t nowUs, uint64_t toleranceUs) {
@@ -72,6 +90,7 @@ static inline uint64_t powerSchedule(PowerRtc *rtc, PowerKind kind, uint64_t now
     rtc->nextPeriodicUs = nowUs;  // primeira janela: o prazo nasce agora
     rtc->nextCheckUs = 0;
     rtc->wakeCount = 0;
+    rtc->sleepPending = false;
     kind = POWER_KIND_PERIODIC;
   }
   if (kind == POWER_KIND_PERIODIC) {
@@ -87,8 +106,25 @@ static inline uint64_t powerSchedule(PowerRtc *rtc, PowerKind kind, uint64_t now
   uint64_t sleepUs = target > nowUs ? target - nowUs : 0;
   if (sleepUs < 1000000ULL) sleepUs = 1000000ULL;
   rtc->sleptAtUs = nowUs;
+  rtc->sleepPending = true;
   rtc->wakeCount++;
   return sleepUs;
+}
+
+// ---- Limpeza do comando retido ---------------------------------------------------------------
+
+static inline void powerRetainedCommandSeen(bool *clearPending) {
+  *clearPending = true;
+}
+
+// QoS 0 nao confirma persistencia no broker. `accepted` significa apenas que o cliente MQTT
+// aceitou a publicacao vazia; em falha local, a limpeza continua pendente para nova tentativa.
+static inline void powerRetainedClearResult(bool *clearPending, bool accepted) {
+  if (accepted) *clearPending = false;
+}
+
+static inline bool powerNetworkWorkDone(bool queueEmpty, bool clearPending) {
+  return queueEmpty && !clearPending;
 }
 
 // Nivel que acorda pelo lacre (ext0): o oposto do nivel estavel atual. Com o lacre fechado (LOW)

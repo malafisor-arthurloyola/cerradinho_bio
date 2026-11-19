@@ -37,9 +37,3 @@
 // #define MQTT_CA_CERT MQTT_CA_EMQX
 // So para depurar o TLS: aceita qualquer certificado do servidor.
 // #define MQTT_TLS_INSECURE 1
-
-// --- Modo de energia (opcional) ---
-// Normalmente escolhido pelo env do PlatformIO: `bancada-3botoes` (normal) ou `economia-3botoes`.
-// So defina aqui se o env nao definir -DPOWER_MODE_ECONOMY. 1 = deep sleep entre janelas.
-// #define POWER_MODE_ECONOMY 1
-// #define ECONOMY_WINDOWS_PER_DAY 1   // janelas periodicas por dia (producao: 1 ou 2)

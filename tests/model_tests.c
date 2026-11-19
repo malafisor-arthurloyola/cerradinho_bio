@@ -234,6 +234,8 @@ int main(void) {
     // Lacre antes do prazo: janela do lacre; o prazo periodico NAO anda (RN-TEC06).
     uint64_t t = 10 * S + 3600 * S;
     assert(powerSleptMs(&rtc, t) == (t - 10 * S) / 1000ULL);
+    assert(powerConsumeSleptMs(&rtc, t) == (t - 10 * S) / 1000ULL);
+    assert(powerConsumeSleptMs(&rtc, t) == 0);  // o mesmo sono nao entra duas vezes no ciclo
     assert(powerKind(&rtc, POWER_WAKE_SEAL, t, 2 * S, false) == POWER_KIND_SEAL);
     sleep = powerSchedule(&rtc, POWER_KIND_SEAL, t, DAY, 0);
     assert(rtc.nextPeriodicUs == 10 * S + DAY && sleep == DAY - 3600 * S);
@@ -260,6 +262,14 @@ int main(void) {
     assert(powerKind(&chk, POWER_WAKE_TIMER, t, 2 * S, false) == POWER_KIND_PERIODIC);
     sleep = powerSchedule(&chk, POWER_KIND_CHECK, t, DAY, 4 * 3600 * S);
     assert(chk.nextCheckUs == 8 * 3600 * S && chk.nextPeriodicUs == DAY && sleep == 4 * 3600 * S);
+    // Reset/regravacao reancora o prazo. Trocar diario por teste nao pode conservar um dia de espera.
+    PowerRtc changed = {0};
+    powerSchedule(&changed, POWER_KIND_PERIODIC, 10 * S, DAY, 0);
+    powerConsumeSleptMs(&changed, 20 * S);
+    powerPrepareWake(&changed, POWER_WAKE_RESET);
+    assert(!powerRtcValid(&changed));
+    sleep = powerSchedule(&changed, POWER_KIND_PERIODIC, 20 * S, 120 * S, 0);
+    assert(changed.nextPeriodicUs == 140 * S && sleep == 120 * S);
     // Nivel de despertar pelo lacre: o oposto do nivel atual, para nao acordar em loop.
     assert(powerSealWakeLevel(false) == 1 && powerSealWakeLevel(true) == 0);
 
@@ -279,12 +289,22 @@ int main(void) {
     assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_NONE && w.phase == WINDOW_NETWORK);
     in.now = 10499;
     assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_NONE && w.phase == WINDOW_NETWORK);
-    in.now = 10500;
+    // Um comando retido mantem a janela aberta se a publicacao vazia falhar e libera depois
+    // que o cliente MQTT aceita uma nova tentativa.
+    bool clearPending = false;
+    powerRetainedCommandSeen(&clearPending);
+    powerRetainedClearResult(&clearPending, false);
+    assert(clearPending && !powerNetworkWorkDone(true, clearPending));
+    in.now = 10500; in.queueEmpty = powerNetworkWorkDone(true, clearPending);
+    assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_NONE && w.phase == WINDOW_NETWORK);
+    powerRetainedClearResult(&clearPending, true);
+    assert(!clearPending && powerNetworkWorkDone(true, clearPending));
+    in.now = 10501; in.queueEmpty = powerNetworkWorkDone(true, clearPending);
     assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_NONE && w.phase == WINDOW_SETTLE && w.end == WINDOW_END_COMPLETE);
     in.sealSettled = false;  // borda do lacre ainda em debounce: espera, mas so ate settleMs
     in.now = 10600;
     assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_NONE);
-    in.now = 10500 + 280;
+    in.now = 10501 + 280;
     assert(windowStep(&budget, &w, &in) == WINDOW_ACTION_SLEEP && w.phase == WINDOW_DONE);
     // Fila nao vazia mantem a janela aberta ate o limite total da rede.
     windowInit(&w, 0);

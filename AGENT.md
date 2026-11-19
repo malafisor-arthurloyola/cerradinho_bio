@@ -252,11 +252,6 @@ Corpo opcional explicando o porquê da mudança, não o como.
   de fix não vira coordenada zero nem apaga a referência. Preserve as chaves NVS
   e a fila local, sem afirmar envio ao servidor antes de transporte e confirmação.
 - `demo` usa 30 s; `weekly`, sete dias. O intervalo não valida autonomia.
-- Modo economia (deep sleep entre janelas, `POWER_MODE_ECONOMY`): ambientes `economia-3botoes`
-  (janela a cada 120 s, para teste) e `economia-3botoes-diario` (1 por dia). O modo normal
-  (`bancada-3botoes`) continua sendo o padrão de testes e demonstração. As regras ficam em
-  `include/power_rules.h` e são testadas em `tests/model_tests.c`; o lacre vem do GPIO27 também
-  no ambiente de botões. Não confunda com `demo`/`weekly`: DEMO_MODE=0 nos ambientes de economia.
 - Execute `scripts/setup.ps1`, compile ambos os ambientes com `scripts/build.ps1`
   e rode `scripts/verify.ps1`. Ao descrever os resultados, diferencie compilação,
   testes de lógica, execução no Wokwi e validação física.
