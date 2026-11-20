@@ -1,0 +1,16 @@
+{
+  "name": "hyperframes-arquitetura-sprint3",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.79.0"
+  },
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.9.68 preview",
+    "check": "npx --yes hyperframes@0.9.68 check",
+    "render": "npx --yes hyperframes@0.9.68 render",
+    "publish": "npx --yes hyperframes@0.9.68 publish",
+    "voice:elevenlabs": "node --env-file=.env.local generate_voice_elevenlabs.mjs",
+    "voice:conform": "node conform_voice_tracks.mjs"
+  }
+}

@@ -1,0 +1,13 @@
+.hf-python/
+node_modules/
+.hyperframes/
+.media/
+.omx/
+.thumbnails/
+.waveform-cache/
+renders/
+teste-voz.wav
+AGENTS.md
+CLAUDE.md
+audio_meta.json
+assets/voice/

@@ -1,0 +1,9 @@
+GOAL: tornar o nível Avançado verificável: o avaliador acompanha um evento do lacre ao broker e vê, sem inferência, componentes, especificações, conexões, requisitos, evidências e limites.
+OUTPUT: HyperFrames, 1920 × 1080, 30 fps, aproximadamente 4 minutos.
+TIME: 16 capítulos guiados pela voz; cada capítulo dura a locução mais 0,7 s; música documental a 12% abaixo da voz.
+LOOK: papel técnico #F4F1E8; tinta #12231B; verde #14825F = implementado; azul #327A88 = transporte; âmbar #D99A27 = futuro; vermelho #C6453D = crítico/lacuna. Outfit 900 em títulos, Inter em informação e IBM Plex Mono em interfaces.
+OBJECTS: evento vermelho como condutor; ESP32; GPS NEO-6M; potenciômetro; contato de lacre; LCD 16×2; buzzer; NVS; ponto de acesso; EMQX; payloads MQTT; captura real do dashboard; serviço/API, banco e autenticação futuros.
+MOTION: sem quadros vazios. Uma trilha arquitetural persiste no topo; o pulso vermelho progride pela trilha. Componentes entram quando nomeados; conexões são desenhadas no sentido do fluxo. Títulos pousam e ficam imóveis.
+SHOTS: evento → legenda → ESP32/tempos → GPS/ADC → variantes de lacre → LCD → buzzer/LED ausente → topologia → NVS → MQTT bidirecional → dashboard real/futuro → fluxo completo → RF causal → RNF causal → evidências → fechamento no limite do broker.
+BANNED: slide vazio entre cenas; cartão genérico sem ligação; tela LCD híbrida; RF008 associado à fila; CT70–CT83 como faixa contínua; dashboard desenhado quando há captura real; promessa de entrega garantida; texto abaixo de 28 px; três cartões decorativos sem causalidade.
+QA: todas as conexões têm meio e interface; todos os componentes têm função; sensores têm dado coletado e especificação; LCD informa seis telas reais; buzzer e lacuna do LED são explícitos; broker e dashboard aparecem; RF/RNF são ligados a mecanismos; CT70–CT78 e CT83 são nomeados; a última cena para visualmente no broker.
