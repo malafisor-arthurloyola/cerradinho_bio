@@ -14,7 +14,7 @@ Este documento preserva o formato expandido proposto para uma evolução futura 
 - `cmd`;
 - `cmd/resposta`.
 
-Este não é o contrato vigente da integração física da Sprint 3. O firmware e o dashboard implementam o protocolo compacto documentado em `protocolo-mqtt-dashboard.md`, com `id`, `acao`, `ok` e `erro`. Migrar para `command_id`, `ciclo_id`, `status`, `motivo`, `estado` e presença em objeto JSON exige alteração coordenada dos dois lados. Até essa migração incluir o RNF06.3, o formato expandido não deve ser usado para testar nem declarar a integração atual.
+Este não é o contrato vigente da integração física da Sprint 3. O firmware e o dashboard implementam o protocolo compacto documentado em `protocolo-mqtt-dashboard.md`, com `id`, `acao`, `ok` e `erro`. A resposta confirma o tratamento do comando pelo dispositivo, mas não comprova, por si só, persistência no backend. Migrar para `command_id`, `ciclo_id`, `status`, `motivo`, `estado` e presença em objeto JSON exige alteração coordenada dos dois lados. Até essa migração incluir o RNF06.3, o formato expandido não deve ser usado para testar nem declarar a integração atual.
 
 O ESP32 não é a fonte de nome do equipamento, fornecedor, responsável, prazo comercial, situação fiscal ou tratamento administrativo de alertas. Esses dados pertencem ao backend. O dispositivo informa somente seu estado físico, contexto local, posição, fila e resultado dos comandos que executa.
 
@@ -438,10 +438,10 @@ Reconhecer ou resolver um alerta não é comando MQTT nesta versão. Essa ação
 |---|---|---|
 | `status` | Publicado e retido com campos resumidos | Acrescentar schema, tempo, ciclo, posição e detalhamento da fila sem ultrapassar o buffer |
 | `online` | Strings `online` e `offline` retidas | Trocar por JSON; manter Last Will retido |
-| `cmd` | Assinado, mas apenas registrado na Serial | Validar JSON, validade e `ciclo_id`; preservar e republicar o resultado original de `command_id` repetido; executar comandos permitidos |
+| `cmd` | Assinado e tratado pelo firmware; comandos reconhecidos, inválidos e repetidos foram exercitados nos CT74–CT83 | Conciliar os campos e a validade do contrato alvo com o parser atual; integrar autorização do operador e ciclo ao serviço de aplicação |
 | `evento` | Publicado no tópico; falhas ficam na fila local e são reenviadas na ordem | Adequar o payload ao schema, incluindo identidade e tempos previstos neste contrato |
-| `cmd/resposta` | Não implementado | Publicar uma resposta final correlacionada por `command_id` |
-| Dashboard | Mock visual estático | Consumir WebSocket e confirmar os campos deste contrato |
+| `cmd/resposta` | Publicado pelo firmware com identificação da solicitação e resultado; respostas pendentes podem ser retidas para reenvio local | Conciliar o identificador e o schema final com o contrato; confirmar recebimento e persistência pela aplicação |
+| Dashboard | Frontend React com modo MSW e modo MQTT por WebSocket; a rodada física da #131 comprovou telemetria, presença e comandos nos cenários registrados | Completar os passos físicos pendentes, integrar backend e autenticação e migrar coordenadamente para os campos deste contrato expandido |
 
 Mudanças incompatíveis depois da aprovação desta versão devem atualizar `schema_version`, este documento, os exemplos e os testes do dashboard e do firmware.
 
