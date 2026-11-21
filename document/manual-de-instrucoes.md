@@ -7,7 +7,7 @@
 
 O GuaráTracking foi projetado para acompanhar equipamentos enviados à manutenção externa, informar a última localização válida, monitorar o prazo de retorno e identificar a abertura do lacre de fixação.
 
-Este manual apresenta os materiais e recursos para reproduzir o protótipo de bancada com três botões. A alimentação é por USB, e a bateria e o lacre são simulados. O painel web oferece demonstração com dados simulados e comunicação MQTT com o protótipo. A seção 6 traz orientações iniciais de descarte. As seções ainda não preenchidas mantêm as orientações e os exemplos do template para as próximas versões.
+Este manual apresenta os materiais e recursos para reproduzir o protótipo de bancada com três botões. A alimentação é por USB, e a bateria e o lacre são simulados. O painel web oferece demonstração com dados simulados e comunicação MQTT com o protótipo. A seção 6 traz orientações iniciais de descarte. Esta é a versão inicial do manual: as instruções completas de montagem, instalação, configuração e operação serão incluídas somente depois da validação da montagem de campo; por isso, elas não devem ser inferidas dos exemplos do template.
 
 ---
 
@@ -20,6 +20,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de ba
 | 18/11/2026 | 0.3 | Grupo G01 | Atualização dos componentes e medidas, separação da antena GNSS e conferência de 29 jumpers no diagrama. Registro das pendências de bancada e atualização dos recursos do painel. |
 | 18/11/2026 | 0.4 | Grupo G01 | Confirmação da retirada do resistor do buzzer na Sprint 3 e remoção dessa pendência da lista de componentes. |
 | 19/11/2026 | 0.5 | Grupo G01 | Preenchimento inicial da seção 6 com orientações de reaproveitamento, manuseio e descarte dos componentes atuais e nota sobre a bateria prevista. |
+| 20/11/2026 | 0.6 | Grupo G01 | Revisão de entrega: substituição de exemplos genéricos do template pelos requisitos reais de conectividade e delimitação explícita das seções ainda previstas. |
 
 ---
 
@@ -110,11 +111,18 @@ Os itens da Tabela 3 ainda dependem de definição ou testes. As quantidades sã
 *Fonte: proposta de campo de 04/11/2026 preservada nas abas de planejamento da [BOM](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) e [registro das limitações de alimentação](outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md#7-problemas-encontrados).*
 
 ### 1.2. Requisitos de Conectividade
-*Liste as redes, protocolos de comunicação (ex.: Wi-Fi 2.4GHz, MQTT, ESP-NOW, Bluetooth, HTTP/REST), portas e especificações de back-end/broker necessários para o funcionamento contínuo da solução.*
 
-* **Protocolos de Rede:** [ex.: Wi-Fi 802.11 b/g/n (2.4 GHz)]
-* **Protocolos de Aplicação:** [ex.: MQTT, HTTP/REST]
-* **Especificações do Back-end / Broker:** [ex.: Endereço/Porta do Broker MQTT HiveMQ/Mosquitto para envio e recebimento de dados]
+O protótipo de bancada conecta-se a uma rede Wi-Fi de 2,4 GHz com acesso à internet. Ele usa MQTT para publicar o estado e os eventos e para receber comandos. A demonstração validada usa o EMQX Cloud com TLS na porta 8883; para desenvolvimento, há um EMQX local na porta 1883, sem TLS e somente com dados fictícios. As credenciais de Wi-Fi e do broker são parâmetros privados do arquivo `include/secrets.h`, que não deve ser distribuído nem registrado no repositório.
+
+| Item | Requisito para a versão de bancada |
+|---|---|
+| Rede | Wi-Fi 2,4 GHz em modo estação; o ESP32 não oferece ponto de acesso para configuração. |
+| Protocolo de aplicação | MQTT 3.1.1; tópicos sob `guaratracking/<device_id>/`. |
+| Broker validado | EMQX Cloud, TLS/porta 8883, usuário e senha; WebSocket seguro para o painel. |
+| Alternativa de desenvolvimento | EMQX 5.8.9 local com Docker, porta 1883, sem TLS e sem autenticação; não usar para dados reais. |
+| Interface do usuário | Painel GuaráTracking ou MQTT Explorer, ambos configurados com o mesmo `device_id` do ESP32. |
+
+O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [seção 3.4.3 da documentação](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3). A operação do painel em modo MQTT não substitui autenticação de usuário, serviço de aplicação ou histórico persistente; esses elementos ainda estão previstos.
 
 ---
 
@@ -124,29 +132,8 @@ Os itens da Tabela 3 ainda dependem de definição ou testes. As quantidades sã
 > * **Entrega Oficial e Consolidada:** Sprint 4 — O protótipo físico estará montado e integrado.
 > * **Refinamento Final:** Sprint 5.
 
-Descreva passo a passo como montar fisicamente os dispositivos IoT de sua solução, mencionando os componentes listados na Seção 1. Utilize diagramas, esquemáticos elétricos (Fritzing/Wokwi) e fotografias para ilustrar o processo de montagem. Liste também todas as ferramentas necessárias.
+**Prevista para a Sprint 4.** A versão inicial não inclui um guia reproduzível passo a passo, pois a versão de campo (bateria, lacre definitivo, gabinete e alimentação) ainda não foi validada. A figura e a lista de componentes da seção 1.1 descrevem apenas a montagem de bancada atualmente evidenciada. Não use exemplos de fixação, ferramentas ou ligação elétrica de outros projetos para montar o GuaráTracking.
 
-*Figura 2: Exemplo de representação das ferramentas e insumos necessários para a montagem (Excl.).*
-![Figura 2 - Ferramentas e Insumos Não Incluídos](templates/M04/images/imagem2.JPG)  
-*Fonte: Exemplo, 2026.*
-
-**Tabela de Ferramentas e Insumos Exclusos (Exemplo de Preenchimento):**
-
-| Item | Ferramenta / Insumo | Quantidade Recomendada | Aplicação no Processo de Montagem |
-| :---: | :--- | :---: | :--- |
-| **1** | Furadeira Elétrica | 1x | Perfuração da superfície para fixação das bases. |
-| **2** | Buchas de Fixação | Conforme necessidade | Suporte de fixação em paredes ou pisos rígidos. |
-| **3** | Parafusos Phillips | Conforme necessidade | Fixação física do suporte. |
-| **4** | Lápis de Marcação | 1x | Demarcação dos pontos de furação na superfície. |
-| **5** | Chave de Fenda Plana ($\ominus$) | 1x | Ajuste e aperto de parafusos de fenda simples. |
-| **6** | Chave de Fenda Cruzada ($\oplus$ / Phillips) | 1x | Ajuste de parafusos de cabeça cruzada. |
-| **7** | Punção / Perfurador Guia | 1x | Marcação inicial de centro antes de furar. |
-
-### Passo a Passo para Montagem Física:
-1. **Etapa 1:** Marque o local de fixação utilizando o lápis de marcação.
-2. **Etapa 2:** Realize a perfuração na superfície com a furadeira e insira as buchas de fixação.
-3. **Etapa 3:** Fixe a base circular alinhando os parafusos e utilizando a chave de fenda adequada ($\oplus$ ou $\ominus$).
-4. **Etapa 4:** Faça as conexões elétricas e encaixe os módulos nos divisores de sinal/alimentação.
 
 ---
 
@@ -156,11 +143,7 @@ Descreva passo a passo como montar fisicamente os dispositivos IoT de sua soluç
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-Descreva passo a passo como instalar os dispositivos IoT no espaço físico adequado, conectando-os à rede, de acordo com o que foi levantado com seu parceiro de projeto.
-
-* **Posicionamento e Alcance:** Especifique propriedades, limites e alcance do dispositivo em relação ao espaço destinado (ex.: distância máxima do roteador, altura de fixação).
-* **Grau de Proteção e Ambiente:** Especificações de proteção elétrica/invólucro (ex.: grau IP contra água e poeira em ambiente externo).
-* **Instalação do Firmware/Software:** Especifique como gravar ou atualizar os softwares no microcontrolador/dispositivo.
+**Prevista para a Sprint 4.** Não há procedimento de instalação em equipamento real nesta versão. O protótipo não tem bateria, gabinete homologado, grau de proteção, fixação definitiva ou canal de comunicação de campo validados; portanto, não deve ser instalado em ambiente industrial.
 
 ---
 
@@ -170,12 +153,7 @@ Descreva passo a passo como instalar os dispositivos IoT no espaço físico adeq
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-Descreva passo a passo como configurar os dispositivos IoT utilizando os equipamentos devidos (ex.: smartphone/computador acessando o servidor embarcado ou a página na nuvem). Utilize fotografias, prints de tela e/ou desenhos técnicos para ilustrar o processo de configuração.
-
-1. **Passo 1:** Energizar o dispositivo no local de instalação.
-2. **Passo 2:** Conectar-se ao Access Point gerado pelo dispositivo (ex.: via Wi-Fi Manager).
-3. **Passo 3:** Inserir credenciais da rede local Wi-Fi e configurações do Broker MQTT (Endereço, Porta, Tópicos).
-4. **Passo 4:** Validar o recebimento dos primeiros pacotes no Dashboard/Servidor NUVEM.
+**Prevista para a Sprint 4.** Na bancada, a configuração é feita por pessoa técnica antes da gravação do firmware, por meio de parâmetros privados que não podem aparecer neste manual. O ESP32 não cria um ponto de acesso nem possui tela de configuração. A versão para usuário final deverá definir um fluxo seguro de credenciais, permissões e recuperação de falhas antes de ser documentada.
 
 ---
 
@@ -185,12 +163,7 @@ Descreva passo a passo como configurar os dispositivos IoT utilizando os equipam
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-Descreva os fluxos de operação entre interface e dispositivos IoT. Utilize fotografias, prints de tela e/ou desenhos técnicos para ilustrar os processos.
-
-* **Leitura de Sensores:** Indique o funcionamento das telas e como fazer a leitura dos dados coletados pelos sensores em tempo real.
-* **Acionamento de Atuadores:** Descreva como disparar ações no ambiente através dos atuadores (ex.: botões no dashboard, regras automáticas).
-* **Reconhecimento de Estados do Sistema:** Explique os sinalizadores do sistema (ex.: LEDs de status indicando conexão Wi-Fi, erros ou transmissão de dados).
-* **Tratamento de Imprecisões e Erros:** Indique informações relacionadas à imprecisão de leituras/localizações e como o usuário deve contornar tais situações.
+**Prevista para a Sprint 4.** Os fluxos do dashboard e os comandos MQTT existentes são roteiros de demonstração e teste, não instruções de operação em campo. Eles usam lacre e bateria simulados e não validam autorização de usuário, precisão de localização, histórico persistente ou alertas de produção. Os cenários reproduzíveis e seus limites estão registrados na [seção 3.4.3](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3).
 
 ---
 
@@ -238,14 +211,6 @@ Consulte as orientações do [SINIR para pilhas e baterias](https://sinir.gov.br
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5 — Atualização com base nos problemas encontrados durante os testes de guerrilha com usuários.
 
-Liste as situações de falha mais comuns da sua solução (tais como falta de conectividade, falta de bateria, componente inoperante etc.) e indique ações para solução desses problemas.
-
-| # | Problema | Possível Solução |
-| :---: | :--- | :--- |
-| **1** | Falta de conectividade com a rede Wi-Fi | Verificar se as credenciais cadastradas estão corretas e aproximar o dispositivo do roteador. |
-| **2** | Perda de comunicação com o Broker MQTT | Checar o endereço e porta do servidor broker na Seção 4 e reiniciar o microcontrolador. |
-| **3** | Sensor apresentando dados zerados ou inconsistentes | Verificar se há jumpers soltos no circuito conforme o Guia de Montagem (Seção 2). |
-| **4** | Atuador não responde aos comandos da interface | Confirmar se a alimentação do módulo atuador está ligada e se os tópicos MQTT estão alinhados. |
-| **5** | Dispositivo não liga / Ausência de energia | Verificar a integridade dos cabos de alimentação, tomada ou nível de carga da bateria. |
+**Prevista para a Sprint 4.** O guia de tratamento de falhas será elaborado com base em testes do dispositivo integrado e em validação com usuários. Nesta versão, não é seguro orientar usuários a alterar credenciais, reiniciar o microcontrolador ou modificar a fiação: essas ações são de bancada e exigem pessoa técnica. Os cenários de conexão, fila, queda de energia e comandos recusados, com seus resultados e limites, estão disponíveis na [seção 3.4.3](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3).
 
 <br><br>
