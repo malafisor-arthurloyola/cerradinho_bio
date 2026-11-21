@@ -1,9 +1,11 @@
 #include <Arduino.h>
+#include <cstddef>
 #include <cstring>
 #include <driver/gpio.h>
 #include <esp_system.h>
 #include <TinyGPS++.h>
 #include <WiFi.h>
+#include <time.h>
 #include <Preferences.h>
 #include <LiquidCrystal_I2C.h>
 #include <Wire.h>
@@ -17,6 +19,21 @@
 #include "sim_clock.h"
 #include "screen_controller.h"
 #include "seal_debounce.h"
+#include "dashboard_cmd.h"
+#include "power_rules.h"
+#if POWER_MODE_ECONOMY
+#include <driver/rtc_io.h>
+#include <esp_private/esp_clk.h>  // esp_clk_rtc_time: contador RTC que sobrevive ao deep sleep
+#include <esp_sleep.h>
+#endif
+#if MQTT_ENABLED
+#include <PubSubClient.h>
+#if MQTT_TLS
+#include <WiFiClientSecure.h>
+// Certificados raiz embutidos no core do ESP32 (cobrem a CA usada pelo EMQX Cloud).
+extern const uint8_t rootca_crt_bundle_start[] asm("_binary_x509_crt_bundle_start");
+#endif
+#endif
 
 namespace {
 TinyGPSPlus gps;
@@ -47,7 +64,31 @@ int batteryPct = 0;  // ultima leitura, usada pelo LCD sem ler o ADC a cada volt
 int wakeReferencePct = -100;  // bateria no ultimo despertar do LCD; -100 = sem referencia
 bool poweredOn = true;
 bool networkWasAvailable = true;
+// Modo economia (card #153). As variaveis existem nos dois modos para o codigo comum compilar sem #if.
+[[maybe_unused]] bool economyStatusSent = false;   // `status` retido publicado nesta janela
+[[maybe_unused]] bool economyCmdClearPending = false;  // publicacao vazia ainda nao aceita pelo cliente MQTT
+[[maybe_unused]] uint8_t economyMqttAttempts = 0;  // chamadas a mqtt.connect() nesta janela
+#if POWER_MODE_ECONOMY
+RTC_DATA_ATTR PowerRtc powerRtc = {};  // sobrevive ao deep sleep; zera com a energia desligada
+WindowState economyWindow;
+PowerKind economyKind = POWER_KIND_PERIODIC;
+PowerWake economyWake = POWER_WAKE_RESET;
+constexpr WindowBudget EconomyBudget = {
+    Config::EconomyNetworkTimeoutMs, Config::EconomyWifiAttemptMs, Config::EconomyWifiAttempts,
+    Config::EconomyMqttAttempts,     Config::EconomyCommandListenMs, 3 * Config::SealDebounceMs + 100};
+#endif
 String serialLine;
+constexpr uint8_t CmdResponseRegularCapacity = 4;
+constexpr uint8_t CmdResponseCapacity = CmdResponseRegularCapacity + 1;  // ultima vaga: saturacao
+constexpr size_t CmdResponseTextMax = 320;
+struct CmdResponseOutbox {
+  char text[CmdResponseCapacity][CmdResponseTextMax];
+  uint8_t count;
+};
+CmdResponseOutbox pendingCmdResponses{};  // respostas MQTT nao confirmadas, preservadas na NVS
+uint32_t cmdResponseGeneration = 0;
+int8_t cmdResponseSlot = -1;
+bool cmdResponsePersistencePending = false;
 bool contextDirty = false;  // ciclo/lacre mudou e precisa ir para a NVS
 bool pendingDirty = false;
 bool contextRetryPending = false, pendingRetryPending = false;
@@ -84,7 +125,6 @@ char shipmentInvoice[Config::InvoiceMaxLength + 1] = "";  // NF da remessa (coma
 bool alarmActive = false;   // buzzer da violacao, limitado a BuzzerAlarmMs
 uint32_t alarmStartedAt = 0;
 bool buzzerOn = false;
-bool ledOn = false;
 GnssState gnssHealth;
 uint32_t lastGpsCharsAt = 0;  // ultimo byte NMEA recebido, para separar sem dados de sem fix
 
@@ -103,6 +143,7 @@ Button previousButton{Config::PreviousButtonPin, false, false, 0, 0, false};
 Button networkButton{Config::NetworkSwitchPin, false, false, 0, 0, false};
 Button powerButton{Config::PowerSwitchPin, false, false, 0, 0, false};
 bool networkOn = true, powerOn = true;
+uint32_t networkRestoreAt = 0;  // comando `rede` desligada por tempo limitado: religa neste millis(); 0 = sem prazo
 bool sealButtonRaw = true, sealButtonStable = true;  // nivel do botao do lacre; HIGH = solto
 LiquidCrystal_I2C lcd(Config::LcdAddress, ScreenController::Columns, 2);
 ScreenController screens;  // telas do LCD (classe propria, usada no setup e no loop)
@@ -112,6 +153,9 @@ uint32_t lastInteractionAt = 0;  // ultimo botao, mensagem ou variacao da bateri
 
 // Configura o LCD: fios longos em protoboard corrompem o I2C na velocidade padrao.
 void initLcd() {
+  // Os pinos do LCD primeiro: o init() da biblioteca chama Wire.begin() sem argumentos, e o
+  // core do ESP32 ignora um segundo begin() com o barramento ja iniciado.
+  Wire.begin(Config::LcdSdaPin, Config::LcdSclPin);
   lcd.init();
   Wire.setClock(Config::LcdI2cHz);
   lcd.backlight();
@@ -367,6 +411,177 @@ void restorePending() {
   pending.overflowLastMs = meta.overflowLastMs;
 }
 
+// Uma resposta pode falhar depois de a acao ser executada. Dois snapshots copy-on-write preservam
+// a fila: uma escrita parcial atinge somente o slot inativo, e o ultimo snapshot valido continua
+// recuperavel. A quinta vaga e reservada para recusar o comando que encontra as quatro vagas
+// regulares ocupadas.
+constexpr const char *CmdResponseMetaKey = "crmeta";
+struct StoredCmdResponseMeta { uint8_t count; };
+constexpr const char *CmdResponseSnapshotKeys[2] = {"crs0", "crs1"};
+constexpr uint32_t CmdResponseSnapshotMagic = 0x43525350UL;  // CRSP
+constexpr uint16_t CmdResponseSnapshotVersion = 1;
+struct StoredCmdResponseSnapshot {
+  uint32_t magic;
+  uint16_t version;
+  uint16_t reserved;
+  uint32_t generation;
+  uint8_t count;
+  uint8_t alignment[3];
+  char text[CmdResponseCapacity][CmdResponseTextMax];
+  uint32_t checksum;
+};
+
+uint32_t cmdResponseChecksum(const StoredCmdResponseSnapshot &snapshot) {
+  const uint8_t *bytes = reinterpret_cast<const uint8_t *>(&snapshot);
+  uint32_t hash = 2166136261UL;
+  for (size_t i = 0; i < offsetof(StoredCmdResponseSnapshot, checksum); ++i) {
+    hash ^= bytes[i];
+    hash *= 16777619UL;
+  }
+  return hash;
+}
+
+bool validCmdResponseSnapshot(const StoredCmdResponseSnapshot &snapshot) {
+  if (snapshot.magic != CmdResponseSnapshotMagic ||
+      snapshot.version != CmdResponseSnapshotVersion ||
+      snapshot.count > CmdResponseCapacity ||
+      snapshot.checksum != cmdResponseChecksum(snapshot)) return false;
+  for (uint8_t i = 0; i < snapshot.count; ++i) {
+    if (snapshot.text[i][0] == '\0' ||
+        std::memchr(snapshot.text[i], '\0', CmdResponseTextMax) == nullptr) return false;
+  }
+  return true;
+}
+
+bool loadCmdResponseSnapshot(uint8_t slot, StoredCmdResponseSnapshot &snapshot) {
+  const char *key = CmdResponseSnapshotKeys[slot];
+  return storageReady && storage.isKey(key) &&
+         storage.getBytesLength(key) == sizeof(snapshot) &&
+         storage.getBytes(key, &snapshot, sizeof(snapshot)) == sizeof(snapshot) &&
+         validCmdResponseSnapshot(snapshot);
+}
+
+bool newerCmdResponseGeneration(uint32_t left, uint32_t right) {
+  return static_cast<int32_t>(left - right) > 0;
+}
+
+bool persistCmdResponseOutbox(const CmdResponseOutbox &next) {
+  if (!storageReady) return false;
+  StoredCmdResponseSnapshot snapshot{};
+  snapshot.magic = CmdResponseSnapshotMagic;
+  snapshot.version = CmdResponseSnapshotVersion;
+  snapshot.generation = cmdResponseGeneration + 1;
+  snapshot.count = next.count;
+  std::memcpy(snapshot.text, next.text, sizeof(snapshot.text));
+  snapshot.checksum = cmdResponseChecksum(snapshot);
+  const uint8_t target = cmdResponseSlot == 0 ? 1 : 0;
+  const char *key = CmdResponseSnapshotKeys[target];
+  if (storage.putBytes(key, &snapshot, sizeof(snapshot)) != sizeof(snapshot)) return false;
+  const uint32_t expectedGeneration = snapshot.generation;
+  snapshot = {};
+  if (!loadCmdResponseSnapshot(target, snapshot) ||
+      snapshot.generation != expectedGeneration) return false;
+  pendingCmdResponses = next;
+  cmdResponseGeneration = expectedGeneration;
+  cmdResponseSlot = static_cast<int8_t>(target);
+  cmdResponsePersistencePending = false;
+  return true;
+}
+
+bool enqueueCmdResponse(const String &json, bool useReservedSlot = false) {
+  const uint8_t limit = useReservedSlot ? CmdResponseCapacity : CmdResponseRegularCapacity;
+  if (json.length() >= CmdResponseTextMax || pendingCmdResponses.count >= limit) {
+    Serial.println("[cmd] ALERTA: fila de respostas cheia; resultado nao persistido");
+    return false;
+  }
+  CmdResponseOutbox next = pendingCmdResponses;
+  std::strncpy(next.text[next.count], json.c_str(), CmdResponseTextMax - 1);
+  next.text[next.count][CmdResponseTextMax - 1] = '\0';
+  ++next.count;
+  if (!storageReady) {
+    // Sem NVS a fila vive so em RAM; nada a persistir e nada a marcar como pendente.
+    pendingCmdResponses = next;
+    return true;
+  }
+  if (!persistCmdResponseOutbox(next)) {
+    // Preserva em RAM e tenta tornar duravel antes de qualquer reenvio.
+    pendingCmdResponses = next;
+    cmdResponsePersistencePending = true;
+    Serial.println("[cmd] ALERTA: fila atualizada somente em RAM; persistencia pendente");
+  }
+  return true;
+}
+
+void restorePendingCmdResponses() {
+  pendingCmdResponses = {};
+  cmdResponseGeneration = 0;
+  cmdResponseSlot = -1;
+  cmdResponsePersistencePending = false;
+  StoredCmdResponseSnapshot snapshots[2]{};
+  const bool valid0 = loadCmdResponseSnapshot(0, snapshots[0]);
+  const bool valid1 = loadCmdResponseSnapshot(1, snapshots[1]);
+  if (valid0 || valid1) {
+    const uint8_t selected = valid1 && (!valid0 ||
+      newerCmdResponseGeneration(snapshots[1].generation, snapshots[0].generation)) ? 1 : 0;
+    pendingCmdResponses.count = snapshots[selected].count;
+    std::memcpy(pendingCmdResponses.text, snapshots[selected].text,
+                sizeof(pendingCmdResponses.text));
+    cmdResponseGeneration = snapshots[selected].generation;
+    cmdResponseSlot = static_cast<int8_t>(selected);
+  } else {
+    // Migracao do formato usado no commit 189bbc4 (crmeta + cr0..cr3).
+    StoredCmdResponseMeta meta{};
+    if (storageReady && storage.isKey(CmdResponseMetaKey) &&
+        storage.getBytesLength(CmdResponseMetaKey) == sizeof(meta) &&
+        storage.getBytes(CmdResponseMetaKey, &meta, sizeof(meta)) == sizeof(meta) &&
+        meta.count <= CmdResponseRegularCapacity) {
+      for (uint8_t i = 0; i < meta.count; ++i) {
+        const String value = storage.getString(("cr" + String(i)).c_str(), "");
+        if (value.length() == 0 || value.length() >= CmdResponseTextMax) break;
+        std::strncpy(pendingCmdResponses.text[pendingCmdResponses.count], value.c_str(),
+                     CmdResponseTextMax - 1);
+        pendingCmdResponses.text[pendingCmdResponses.count][CmdResponseTextMax - 1] = '\0';
+        ++pendingCmdResponses.count;
+      }
+      if (pendingCmdResponses.count > 0 && !persistCmdResponseOutbox(pendingCmdResponses)) {
+        cmdResponsePersistencePending = true;
+      }
+    }
+  }
+  if (pendingCmdResponses.count > 0) {
+    Serial.printf("[cmd] %u resposta(s) pendente(s) restaurada(s)\r\n", pendingCmdResponses.count);
+  }
+}
+
+[[maybe_unused]] bool removeFirstPendingCmdResponse() {
+  if (pendingCmdResponses.count == 0) return true;
+  CmdResponseOutbox next = pendingCmdResponses;
+  for (uint8_t i = 0; i + 1 < next.count; ++i) {
+    std::memcpy(next.text[i], next.text[i + 1], CmdResponseTextMax);
+  }
+  --next.count;
+  std::memset(next.text[next.count], 0, CmdResponseTextMax);
+  // Sem NVS a fila e so RAM: aplica a remocao direto, sem persistir, para nao reenviar em loop.
+  if (!storageReady) {
+    pendingCmdResponses = next;
+    return true;
+  }
+  if (!persistCmdResponseOutbox(next)) {
+    Serial.println("[cmd] ALERTA: resposta enviada, mas remocao nao persistiu; sera reenviada");
+    return false;
+  }
+  return true;
+}
+
+[[maybe_unused]] void recordCmdResponseDelivery(const String &json, bool sent) {
+  if (sent) return;
+  if (enqueueCmdResponse(json)) {
+    Serial.println("[cmd] resposta nao publicada; guardada para reenvio com o mesmo id");
+  } else {
+    Serial.println("[cmd] ERRO: resposta nao publicada e sem vaga regular na fila");
+  }
+}
+
 // Ha eventos ou resumo de violacoes esperando a rede.
 bool hasPending() {
   return pending.count > 0 || pending.overflowCount > 0;
@@ -381,9 +596,52 @@ void printPending() {
   Serial.print("\r\n");
 }
 
-// Com rede, o JSON sai no Serial (representa a mensagem MQTT). Sem rede, vai para a
+#if MQTT_ENABLED
+// Todo evento muda o estado: marca o `status` retido para republicar em updateMqtt().
+bool mqttStatusDirty = false;
+// Definidas junto do cliente MQTT, mais abaixo.
+bool mqttConnected();
+bool publishMqttEvent(const char *json);
+#endif
+
+#if MQTT_ENABLED
+// Eventos periodicos nao mudam o estado do dispositivo e nao republicam o `status` retido: no
+// demo o STATUS_SEMANAL sai a cada ~7 s e gastaria a cota do broker. Os demais eventos (violacao
+// do lacre, bateria, ciclo, GNSS, autorizacao, limiar etc.) mudam o estado e o republicam.
+bool eventChangesStatus(const char *type) {
+  static const char *const periodicTypes[] = {"STATUS", "STATUS_SEMANAL"};
+  for (const char *periodic : periodicTypes) {
+    if (strcmp(type, periodic) == 0) return false;
+  }
+  return true;
+}
+#endif
+
+// Com MQTT, so ha rede com o broker conectado; sem MQTT, vale a chave de sinal.
+bool networkOnline() {
+#if MQTT_ENABLED
+  return simulatedNetworkAvailable() && mqttConnected();
+#else
+  return simulatedNetworkAvailable();
+#endif
+}
+
+// Envia um JSON: Serial (log) e, com MQTT, o topico `evento`. false = nao saiu, fica na fila.
+bool sendRecord(const char *json) {
+  Serial.println(json);
+#if MQTT_ENABLED
+  return publishMqttEvent(json);
+#else
+  return true;
+#endif
+}
+
+// Com rede, o JSON sai no Serial e no MQTT. Sem rede (ou se a publicacao falhar), vai para a
 // fila e sai na reconexao, na ordem e com o dia em que ocorreu (RF010; RN09).
 void publishEvent(const char *type, bool critical = false, const String &extra = "") {
+#if MQTT_ENABLED
+  if (eventChangesStatus(type)) mqttStatusDirty = true;
+#endif
   String record = baseRecord(type);
   record += ",\"ciclo_id\":"; record += cycle.cycleId;
   record += ",\"ciclo_ativo\":"; record += cycleActive ? "true" : "false";
@@ -394,10 +652,7 @@ void publishEvent(const char *type, bool critical = false, const String &extra =
   record += ",\"critico\":"; record += critical ? "true" : "false";
   record += extra;
   record += "}";
-  if (simulatedNetworkAvailable()) {
-    Serial.println(record);
-    return;
-  }
+  if (networkOnline() && sendRecord(record.c_str())) return;
   const int result = queuePush(&pending, record.c_str(), critical, clockMs());
   if (result == QUEUE_SUMMARIZED) {
     Serial.printf("[FILA] FILA_CHEIA: so ha violacoes; %s somado ao resumo (%lu no resumo)\r\n",
@@ -421,15 +676,16 @@ void publishEvent(const char *type, bool critical = false, const String &extra =
 }
 
 // Rede de volta: reenvia a fila na ordem e depois o resumo das violacoes excedentes.
+// Com MQTT, so esvazia com o broker conectado (updateMqtt chama de novo ao conectar).
 void flushPending() {
-  if (!hasPending()) return;
+  if (!hasPending() || !networkOnline()) return;
   Serial.printf("[FILA] rede disponivel; reenviando %u evento(s) na ordem\r\n", pending.count);
   while (pending.count > 0) {
-    Serial.println(pending.text[0]);
+    if (!sendRecord(pending.text[0])) break;  // so sai da fila o que foi publicado
     queueRemove(&pending, 0);
   }
   // As violacoes do resumo ocorreram depois das guardadas na fila: saem por ultimo.
-  if (pending.overflowCount > 0) {
+  if (pending.count == 0 && pending.overflowCount > 0) {
     String extra = ",\"quantidade\":";
     extra += pending.overflowCount;
     extra += ",\"dia_primeira\":"; extra += simulatedDay(pending.overflowFirstMs);
@@ -470,7 +726,9 @@ void updateCycle(uint64_t clock) {
 
 // LCD aceso enquanto houve uso nos ultimos LcdTimeoutMs.
 bool displayAwake(uint32_t now) {
-  return now - lastInteractionAt < Config::LcdTimeoutMs;
+  // Diferenca com sinal: um comando MQTT ou uma mensagem dentro do mesmo ciclo do loop marca
+  // lastInteractionAt depois de `now`, e a conta sem sinal daria um valor enorme e apagaria o LCD.
+  return static_cast<int32_t>(now - lastInteractionAt) < static_cast<int32_t>(Config::LcdTimeoutMs);
 }
 
 // Mostra uma mensagem curta no LCD e acende o visor.
@@ -517,22 +775,38 @@ void requestLink(uint64_t clock) {
 
 // Chave de sinal (on/off do SIM): reenvia a fila na volta e mostra o resultado no LCD.
 void updateNetwork() {
-  const bool available = simulatedNetworkAvailable();
+  // Com MQTT, a rede so existe com o Wi-Fi e o broker conectados (networkOnline); a queda real
+  // mostra "Sem sinal" no LCD como a chave simulada (#124).
+  const bool available = networkOnline();
   if (available == networkWasAvailable) return;
   networkWasAvailable = available;
+  static bool announced = false;  // a 1a conexao depois do boot e silenciosa: o "MQTT ok" ja a anuncia
   char bottom[ScreenController::Columns + 1];
   if (available) {
-    const unsigned sent = pending.count + (pending.overflowCount > 0 ? 1u : 0u);
+    // Com MQTT o broker ainda reconecta aqui: a fila sai depois, em updateMqtt.
+    const unsigned before = pending.count + (pending.overflowCount > 0 ? 1u : 0u);
     flushPending();
+    if (!announced) return;
+    const unsigned sent = before - pending.count - (pending.overflowCount > 0 ? 1u : 0u);
+    // Com MQTT, updateMqtt() conecta e esvazia a fila antes de updateNetwork() ver a transicao,
+    // entao aqui before pode ser 0. Nesse caso nao ha reenvio a anunciar e o "MQTT ok" do
+    // updateMqtt nao deve ser sobrescrito por "enviados: 0".
+    if (before == 0) return;
     snprintf(bottom, sizeof(bottom), "enviados: %u", sent);
     showMessage("Sinal ok", bottom);
   } else {
+    announced = true;
     snprintf(bottom, sizeof(bottom), "na fila: %u", pending.count);
     showMessage("Sem sinal", bottom);
   }
 }
 
-// Retorna true na borda de pressao (apos debounce).
+// Debounce por firmware, no lugar do capacitor (secao 3.4.3). Vale para todos os botoes,
+// inclusive o AVANCAR (GPIO25). O contato repica por alguns ms ao ser tocado e solto, entao:
+// - raw guarda a ultima leitura, e changedAt, quando ela mudou; cada repique reinicia a contagem;
+// - pressed (o estado aceito) so muda depois de ButtonDebounceMs (50 ms) com a leitura parada;
+// - retorna true uma vez, na borda de pressao; segurar ou soltar nao gera outro evento.
+// Um toque so conta se ficar 50 ms pressionado e 50 ms solto, o que cobre toques rapidos.
 bool updateButton(Button &button, uint32_t now) {
   const bool value = digitalRead(button.pin) == LOW;
   if (value != button.raw) { button.raw = value; button.changedAt = now; }
@@ -564,6 +838,18 @@ bool holdCompleted(Button &button, uint32_t now, const char *name) {
   return true;
 }
 
+// Registra a autorizacao de retirada (botao AUTORIZAR por 3 s ou comando `autorizar` do dashboard).
+void registerAuthorization(uint64_t clock) {
+  sealAuthorize(&seal, clock);
+  contextDirty = true;
+  String extra = ",\"janela_dias\":";
+  extra += Config::AuthorizationWindowDays;
+  publishEvent("AUTORIZACAO_REGISTRADA", false, extra);
+  char bottom[ScreenController::Columns + 1];
+  snprintf(bottom, sizeof(bottom), "vale %lu dias", (unsigned long)Config::AuthorizationWindowDays);
+  showMessage("Autorizacao ok", bottom);
+}
+
 // Navegacao do LCD e acoes de 3 s (autorizacao e ciclo).
 void readButtons(uint32_t now, uint64_t clock) {
   // Com o LCD apagado, o primeiro toque em avancar/voltar so acende o visor.
@@ -571,16 +857,7 @@ void readButtons(uint32_t now, uint64_t clock) {
   if (Config::SwitchButtons && updateButton(networkButton, now)) networkOn = !networkOn;
   if (updateButton(nextButton, now) && awake) screens.next();
   if (updateButton(previousButton, now) && awake) screens.previous();
-  if (holdCompleted(authorizeButton, now, "BTN_AUTORIZAR")) {
-    sealAuthorize(&seal, clock);
-    contextDirty = true;
-    String extra = ",\"janela_dias\":";
-    extra += Config::AuthorizationWindowDays;
-    publishEvent("AUTORIZACAO_REGISTRADA", false, extra);
-    char bottom[ScreenController::Columns + 1];
-    snprintf(bottom, sizeof(bottom), "vale %lu dias", (unsigned long)Config::AuthorizationWindowDays);
-    showMessage("Autorizacao ok", bottom);
-  }
+  if (holdCompleted(authorizeButton, now, "BTN_AUTORIZAR")) registerAuthorization(clock);
   // Segurar 3 s inicia o ciclo quando nao ha ciclo ativo e encerra quando ha.
   if (holdCompleted(cycleButton, now, "BTN_CICLO")) {
     if (cycleActive) requestClose();
@@ -595,7 +872,15 @@ void readBattery(uint32_t now) {
   const int raw = analogRead(Config::BatteryPin);
   const int percent = simulatedBatteryPercent();
   // Histerese de 1 ponto so no visor: a regra usa a media, para o alerta nao atrasar (RN10).
+#if MQTT_ENABLED
+  const int previousBatteryPct = batteryPct;
+#endif
   if (abs(percent - batteryPct) >= 2 || percent == 0 || percent == 100) batteryPct = percent;
+#if MQTT_ENABLED
+  // O dashboard recebe o novo valor logo apos o potenciometro mudar. A histerese acima e o
+  // intervalo minimo do MQTT evitam publicar cada pequena oscilacao natural do ADC.
+  if (batteryPct != previousBatteryPct) mqttStatusDirty = true;
+#endif
   // Variacao da bateria acende o LCD na tela de bateria. Compara com o ultimo valor que contou
   // como uso (nao com a leitura anterior), com folga de 3 pontos contra o ruido do ADC.
   if (abs(batteryPct - wakeReferencePct) >= 3) {
@@ -620,6 +905,27 @@ bool validInvoice(const String &text) {
 // Comandos locais do Monitor Serial: VINCULAR tenta um novo vinculo (RF003/RF004; RN01),
 // NF lanca a NF de retorno, REMESSA x representa a NF da remessa e LIMIAR n ajusta RN03.
 // VINCULAR e entrada de bancada; nao representa autenticacao nem concorrencia na plataforma.
+// NF de retorno (RN11): so com ciclo ativo e uma vez por ciclo. nullptr = aceita; senao, o motivo.
+const char *registerReturnInvoice() {
+  if (!cycleActive) return "sem_ciclo_ativo";
+  if (returnInvoiceIssued) return "nf_ja_lancada";
+  returnInvoiceIssued = true;
+  contextDirty = true;
+  publishEvent("NF_RETORNO_LANCADA");
+  return nullptr;
+}
+
+// NF de remessa (RN02): so com ciclo ativo e no formato aceito. nullptr = aceita; senao, o motivo.
+const char *registerShipmentInvoice(const String &invoice) {
+  if (!cycleActive) return "sem_ciclo_ativo";
+  if (!validInvoice(invoice)) return "nf_invalida";
+  snprintf(shipmentInvoice, sizeof(shipmentInvoice), "%s", invoice.c_str());
+  contextDirty = true;
+  Serial.printf("[comando] NF da remessa registrada: %s\r\n", shipmentInvoice);
+  showMessage("NF registrada", shipmentInvoice);
+  return nullptr;
+}
+
 void readCommands() {
   while (Serial.available()) {
     const char c = Serial.read();
@@ -630,22 +936,16 @@ void readCommands() {
       // Entrada explicita, mesmo com ciclo ativo. BTN_CICLO permanece reservado ao encerramento.
       requestLink(clockMs());
     } else if (serialLine == "NF") {
-      returnInvoiceIssued = true;
-      contextDirty = true;
-      publishEvent("NF_RETORNO_LANCADA");
+      if (const char *error = registerReturnInvoice()) Serial.printf("[comando] NF de retorno recusada: %s\r\n", error);
     } else if (serialLine.startsWith("REMESSA ")) {
       String invoice = serialLine.substring(8);
       invoice.trim();
-      if (!cycleActive) {
+      const char *error = registerShipmentInvoice(invoice);
+      if (error && !cycleActive) {
         Serial.println("[comando] sem ciclo ativo; inicie o ciclo antes da REMESSA");
-      } else if (!validInvoice(invoice)) {
+      } else if (error) {
         Serial.printf("[comando] NF invalida; use ate %u letras, digitos, '-', '.' ou '/'\r\n",
                       Config::InvoiceMaxLength);
-      } else {
-        snprintf(shipmentInvoice, sizeof(shipmentInvoice), "%s", invoice.c_str());
-        contextDirty = true;
-        Serial.printf("[comando] NF da remessa registrada: %s\r\n", shipmentInvoice);
-        showMessage("NF registrada", shipmentInvoice);
       }
     } else if (serialLine.startsWith("LIMIAR ")) {
       const long days = serialLine.substring(7).toInt();
@@ -698,10 +998,10 @@ void sealTransition(bool opened, uint32_t confirmedAt, uint32_t now, uint64_t cl
 // Captura historico de bordas do lacre, inclusive quando Serial/NVS ocupou o loop.
 // Com SWITCH_BUTTONS o debounce acompanha o nivel do botao, e cada toque alterna o lacre.
 void readSeal(uint32_t now, uint64_t clock) {
-  bool &raw = Config::SwitchButtons ? sealButtonRaw : rawSeal;
-  bool &stable = Config::SwitchButtons ? sealButtonStable : stableSeal;
+  bool &raw = Config::SealIsButton ? sealButtonRaw : rawSeal;
+  bool &stable = Config::SealIsButton ? sealButtonStable : stableSeal;
   const auto apply = [&](const SealDebounceEvent &e) {
-    if (!Config::SwitchButtons) sealTransition(e.opened, e.confirmedAt, now, clock);
+    if (!Config::SealIsButton) sealTransition(e.opened, e.confirmedAt, now, clock);
     else if (!e.opened) sealTransition(!stableSeal, e.confirmedAt, now, clock);  // pressionou
   };
   SealEdge edge{};
@@ -738,14 +1038,6 @@ void updateBuzzer(uint32_t now) {
   if (on == buzzerOn) return;
   buzzerOn = on;
   ledcWrite(Config::BuzzerChannel, on ? 128 : 0);  // 50% de 8 bits: onda quadrada
-}
-
-// LED vermelho: pulso curto a cada segundo enquanto o lacre segue violado.
-void updateLed(uint32_t now) {
-  const bool on = poweredOn && seal.violated && now % Config::LedBlinkPeriodMs < Config::LedBlinkOnMs;
-  if (on == ledOn) return;
-  ledOn = on;
-  digitalWrite(Config::ViolationLedPin, on ? HIGH : LOW);
 }
 
 // Ao fim de cada coleta: registra o inicio e o fim de cada falha do GNSS, uma vez cada.
@@ -817,7 +1109,8 @@ void updateDisplay(uint32_t now, uint64_t clock) {
     const StatusView view{shipmentInvoice, cycleActive, cycle.daysOut,
                           cycle.expectedReturnDays, haveLatest || havePrevious, haveLatest,
                           (uint32_t)((now - latestAt) / 1000UL), batteryPct, battery.lowSent,
-                          battery.failureSent, sealView(clock), stableSeal};
+                          battery.failureSent, sealView(clock), stableSeal,
+                          networkOnline(), static_cast<uint32_t>(pending.count)};
     screens.render(view, now, top, bottom);
   }
   if (strcmp(top, shownTop) != 0) {
@@ -831,6 +1124,555 @@ void updateDisplay(uint32_t now, uint64_t clock) {
     memcpy(shownBottom, bottom, sizeof(shownBottom));
   }
 }
+
+// ---- Comandos do dashboard (topico cmd) ----
+// Contrato: document/outros/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/protocolo-mqtt-dashboard.md.
+// Cada comando e um JSON {"id":"...","acao":"...","valor":"...","segundos":N} e recebe uma resposta
+// {"id","acao","ok"[,"erro"][, campos da acao]} em cmd/resposta. As acoes repetem
+// o que os botoes fazem na placa.
+void publishCmdResponse(const char *id, const char *action, bool ok, const char *error,
+                        const char *extra);
+
+constexpr long NetworkOffMaxSeconds = 3600;
+
+// Posicao para a resposta do comando `posicao`: atual (fix desta execucao), historica (referencia
+// da NVS, idade desconhecida) ou ausente. Sem fix nunca vira coordenada zero (RN08, RN-TEC02).
+String positionExtra() {
+  String extra;
+  if (haveLatest) {
+    extra = ",\"posicao\":\"atual\",\"latitude\":";
+    extra += String(latestLat, 6);
+    extra += ",\"longitude\":";
+    extra += String(latestLon, 6);
+    extra += ",\"idade_s\":";
+    extra += (unsigned long)((millis() - latestAt) / 1000UL);
+  } else if (havePrevious) {
+    extra = ",\"posicao\":\"historica\",\"latitude\":";
+    extra += String(previousLat, 6);
+    extra += ",\"longitude\":";
+    extra += String(previousLon, 6);
+    extra += ",\"idade_s\":null";
+  } else {
+    extra = ",\"posicao\":\"ausente\",\"latitude\":null,\"longitude\":null,\"idade_s\":null";
+  }
+  return extra;
+}
+
+// Executa um comando do dashboard e responde sempre. true = executado.
+[[maybe_unused]] bool handleDashboardCommand(const char *payload, size_t length) {
+  lastInteractionAt = millis();  // qualquer comando, mesmo recusado, acende o LCD como um botao
+  char id[DashboardCmd::MaxId + 1] = "";
+  char action[DashboardCmd::MaxText + 1] = "";
+  char value[DashboardCmd::MaxText + 1] = "";
+  String responseExtra;
+  bool requiresContextPersistence = false;
+  const auto fail = [&](const char *error) {
+    publishCmdResponse(id, action, false, error, nullptr);
+    return false;
+  };
+  if (length == 0) return fail("json_vazio");
+  if (length > DashboardCmd::MaxPayload) return fail("payload_grande");
+  if (!DashboardCmd::validObject(payload, length)) return fail("json_invalido");
+  DashboardCmd::textValue(payload, length, "id", id, sizeof(id));
+  if (!DashboardCmd::textValue(payload, length, "acao", action, sizeof(action))) return fail("acao_ausente");
+  DashboardCmd::textValue(payload, length, "valor", value, sizeof(value));
+  const uint32_t now = millis();
+  const uint64_t clock = clockMs();
+  const auto is = [&](const char *name) { return std::strcmp(action, name) == 0; };
+  const bool known = is("avancar") || is("voltar") || is("ligar") || is("desligar") || is("autorizar") ||
+                     is("ciclo_iniciar") || is("vincular") || is("ciclo_encerrar") || is("lacre") || is("rede") ||
+                     is("remessa") || is("nf_retorno") || is("posicao");
+  if (!known) return fail("acao_desconhecida");
+  if (!poweredOn && !is("ligar")) return fail("dispositivo_desligado");
+
+  if (is("avancar") || is("voltar")) {
+    lastInteractionAt = now;  // acende o LCD, como qualquer botao
+    if (is("avancar")) screens.next();
+    else screens.previous();
+  } else if (is("ligar") || is("desligar")) {
+    if (!Config::SwitchButtons) return fail("somente_modo_botoes");
+    if (Config::EconomyMode) return fail("modo_economia");  // o dispositivo dorme sozinho entre janelas
+    powerOn = is("ligar");  // loop() registra DISPOSITIVO_DESLIGADO e o retorno
+  } else if (is("autorizar")) {
+    registerAuthorization(clock);
+    requiresContextPersistence = true;
+    responseExtra = ",\"janela_dias\":";
+    responseExtra += Config::AuthorizationWindowDays;
+    responseExtra += ",\"valida_ate_ms\":";
+    responseExtra += String((unsigned long long)(seal.authorizedAtMs + seal.windowMs));
+  } else if (is("ciclo_iniciar") || is("vincular")) {
+    if (cycleActive) return fail("ciclo_ativo");
+    requestLink(clock);
+    requiresContextPersistence = true;
+  } else if (is("ciclo_encerrar")) {
+    const bool wasActive = cycleActive;
+    const char *refusalReason = !wasActive ? "sem_ciclo_ativo"
+                                : stableSeal ? "lacre_aberto"
+                                : !returnInvoiceIssued ? "nf_retorno_ausente"
+                                : nullptr;
+    requestClose();  // recusa sozinho: sem ciclo, lacre aberto ou sem NF de retorno
+    if (!wasActive) return fail("sem_ciclo_ativo");
+    if (cycleActive) {
+      responseExtra = ",\"motivo\":\"";
+      responseExtra += refusalReason;
+      responseExtra += "\"";
+      publishCmdResponse(id, action, false, "encerramento_recusado", responseExtra.c_str());
+      return false;
+    }
+    requiresContextPersistence = true;
+  } else if (is("lacre")) {
+    if (!Config::SwitchButtons) return fail("somente_modo_botoes");
+    const bool toOpen = std::strcmp(value, "aberto") == 0;
+    if (!toOpen && std::strcmp(value, "fechado") != 0) return fail("valor_invalido");
+    if (toOpen == stableSeal) return fail(toOpen ? "lacre_ja_aberto" : "lacre_ja_fechado");
+    sealTransition(toOpen, now, now, clock);
+    requiresContextPersistence = true;
+  } else if (is("remessa")) {
+    String invoice = value;
+    invoice.trim();
+    invoice.toUpperCase();  // como na Serial, que converte a linha toda
+    if (const char *error = registerShipmentInvoice(invoice)) return fail(error);
+    requiresContextPersistence = true;
+  } else if (is("nf_retorno")) {
+    if (const char *error = registerReturnInvoice()) return fail(error);
+    requiresContextPersistence = true;
+  } else if (is("posicao")) {
+    // "Pedir posicao na hora": responde com a melhor posicao que o dispositivo tem agora. No modo
+    // economia o comando e retido no cmd e a resposta sai na proxima janela, logo depois da coleta.
+    responseExtra = positionExtra();
+  } else if (is("rede")) {
+    if (!Config::SwitchButtons) return fail("somente_modo_botoes");
+    if (std::strcmp(value, "ligada") == 0) {
+      networkOn = true;
+      networkRestoreAt = 0;
+    } else if (std::strcmp(value, "desligada") == 0) {
+      // Sem a rede o broker nao entrega mais comandos: o prazo religa sozinho.
+      long seconds = 0;
+      if (!DashboardCmd::intValue(payload, length, "segundos", 1, NetworkOffMaxSeconds, &seconds)) {
+        return fail("segundos_invalido");
+      }
+      networkOn = false;
+      networkRestoreAt = now + static_cast<uint32_t>(seconds) * 1000UL;
+      if (networkRestoreAt == 0) networkRestoreAt = 1;
+    } else {
+      return fail("valor_invalido");
+    }
+  }
+  // A acao ja ocorreu em RAM e pode ter emitido eventos. Se a NVS falhar, o resultado nao e uma
+  // recusa: fica explicitamente pendente e o loop continua tentando salvar o mesmo estado.
+  if (requiresContextPersistence && contextDirty && !saveContext()) {
+    responseExtra += ",\"pendente\":true";
+    publishCmdResponse(id, action, false, "persistencia_pendente", responseExtra.c_str());
+    return false;
+  }
+  publishCmdResponse(id, action, true, nullptr,
+                     responseExtra.length() > 0 ? responseExtra.c_str() : nullptr);
+  return true;
+}
+
+// Resposta no Serial e, com MQTT, no topico cmd/resposta (QoS 0, nao retida).
+String cmdResponseJson(const char *id, const char *action, bool ok, const char *error,
+                       const char *extra) {
+  String json = "{\"id\":\"";
+  json += id;
+  json += "\",\"acao\":\"";
+  json += action;
+  json += "\",\"ok\":";
+  json += ok ? "true" : "false";
+  if (error) {
+    json += ",\"erro\":\"";
+    json += error;
+    json += "\"";
+  }
+  if (extra) json += extra;
+  json += "}";
+  return json;
+}
+
+#if !MQTT_ENABLED
+void publishCmdResponse(const char *id, const char *action, bool ok, const char *error,
+                        const char *extra) {
+  Serial.println(String("[cmd] resposta ") + cmdResponseJson(id, action, ok, error, extra));
+}
+#endif
+
+#if MQTT_ENABLED
+// Walking skeleton MQTT: conecta ao broker (padrao: EMQX no Docker, porta 1883,
+// sem TLS e sem login; TLS com usuario/senha para EMQX Cloud por MQTT_TLS 1), publica `status`
+// retido, assina `cmd` e mantem `online` retido com LWT. Contrato: secao 3.4.3, Artefato 8.
+constexpr const char *TopicStatus = MQTT_TOPIC_PREFIX "status";
+constexpr const char *TopicOnline = MQTT_TOPIC_PREFIX "online";
+constexpr const char *TopicCmd = MQTT_TOPIC_PREFIX "cmd";
+constexpr const char *TopicCmdResposta = MQTT_TOPIC_PREFIX "cmd/resposta";
+constexpr const char *TopicEvento = MQTT_TOPIC_PREFIX "evento";
+constexpr uint32_t MqttRetryMs = 10000;
+constexpr uint32_t MqttStatusMs = 60000;
+constexpr uint32_t MqttStatusMinMs = 1000;  // intervalo minimo entre dois `status` por evento
+#if MQTT_TLS
+WiFiClientSecure mqttNet;
+#else
+WiFiClient mqttNet;
+#endif
+PubSubClient mqtt(mqttNet);
+uint32_t lastMqttTry = 0, lastMqttStatus = 0;
+bool mqttWasConnected = false, mqttConfigured = false;
+
+// Reenvia as respostas exatamente como foram produzidas, inclusive `id`, `acao`, resultado e
+// extras. A remocao so ocorre depois de cada publicacao aceita pelo cliente MQTT.
+bool resendPendingCmdResponses() {
+  // Sem NVS nada e duravel: a fila vive so em RAM. Exigir persistencia aqui deixaria
+  // cmdResponsePersistencePending preso, resendPendingCmdResponses() sempre falharia e o
+  // updateMqtt sairia antes do mqtt.loop(), sem keepalive, derrubando a conexao (NVS ausente).
+  if (storageReady && cmdResponsePersistencePending &&
+      !persistCmdResponseOutbox(pendingCmdResponses)) {
+    Serial.println("[cmd] reenvio suspenso ate a fila ficar duravel");
+    return false;
+  }
+  while (pendingCmdResponses.count > 0) {
+    if (!mqtt.connected() ||
+        !mqtt.publish(TopicCmdResposta, pendingCmdResponses.text[0], false)) {
+      Serial.println("[cmd] reenvio de resposta ainda pendente");
+      return false;
+    }
+    Serial.println("[cmd] resposta pendente reenviada");
+    if (!removeFirstPendingCmdResponse()) return false;
+  }
+  return true;
+}
+
+// Comando do dashboard: registra no Serial e executa (handleDashboardCommand responde em cmd/resposta).
+void onMqttMessage(char *topic, uint8_t *payload, unsigned int length) {
+  // O PubSubClient reutiliza seu buffer interno para receber e publicar. Copiar topico e payload
+  // antes de qualquer reenvio impede que mqtt.publish() sobrescreva o comando em processamento.
+  const String receivedTopic(topic ? topic : "");
+  String text;
+  if (length > 0 && payload) text.concat(reinterpret_cast<const char *>(payload), length);
+
+  if (Config::EconomyMode) {
+    // Limpar o comando retido (payload vazio) volta para ca: nao e comando, nao gera resposta.
+    if (length == 0) return;
+    powerRetainedCommandSeen(&economyCmdClearPending);
+  }
+  if (pendingCmdResponses.count > 0 && !resendPendingCmdResponses()) {
+    // A acao nova nao e executada sem espaco para confirmar resultados. Sua recusa fica na mesma
+    // fila, com o id recebido, para o dashboard identifica-la quando a conexao voltar. Se as
+    // quatro vagas regulares estiverem cheias, a vaga reservada registra a saturacao e a leitura
+    // de novos comandos permanece suspensa ate a fila escoar.
+    char id[DashboardCmd::MaxId + 1] = "";
+    char action[DashboardCmd::MaxText + 1] = "";
+    if (DashboardCmd::validObject(text.c_str(), text.length())) {
+      DashboardCmd::textValue(text.c_str(), text.length(), "id", id, sizeof(id));
+      DashboardCmd::textValue(text.c_str(), text.length(), "acao", action, sizeof(action));
+    }
+    const bool saturated = pendingCmdResponses.count >= CmdResponseRegularCapacity;
+    const char *error = saturated ? "fila_respostas_cheia" : "resposta_anterior_pendente";
+    const String refusal = cmdResponseJson(id, action, false, error, nullptr);
+    const bool queued = enqueueCmdResponse(refusal, saturated);
+    Serial.println(queued
+      ? (saturated ? "[cmd] novo comando recusado: fila saturada" :
+                     "[cmd] novo comando recusado: resposta anterior ainda pendente")
+      : "[cmd] ERRO: invariante da vaga reservada violada; comando sem resposta duravel");
+    return;
+  }
+
+  if (length == 0) {
+    Serial.printf("[mqtt] cmd vazio em %s (0 bytes)\r\n", receivedTopic.c_str());
+    handleDashboardCommand("", 0);
+    return;
+  }
+  Serial.printf("[mqtt] cmd recebido em %s (%u bytes): %s\r\n",
+                receivedTopic.c_str(), length, text.c_str());
+  handleDashboardCommand(text.c_str(), text.length());
+}
+
+bool mqttConnected() { return mqtt.connected(); }
+
+// Resposta ao comando: Serial e, com broker conectado, cmd/resposta (QoS 0, nao retida).
+void publishCmdResponse(const char *id, const char *action, bool ok, const char *error,
+                        const char *extra) {
+  const String json = cmdResponseJson(id, action, ok, error, extra);
+  Serial.println(String("[cmd] resposta ") + json);
+  const bool sent = mqtt.connected() && mqtt.publish(TopicCmdResposta, json.c_str(), false);
+  recordCmdResponseDelivery(json, sent);
+}
+
+// Publica o evento (QoS 0, nao retido); false = desconectado ou falha, e quem chama enfileira.
+// beginPublish/write/endPublish enviam em partes, entao o JSON pode passar do buffer de 512 bytes.
+bool publishMqttEvent(const char *json) {
+  if (!mqtt.connected()) return false;
+  const size_t length = strlen(json);
+  bool sent = mqtt.beginPublish(TopicEvento, length, false);
+  if (sent) sent = mqtt.write(reinterpret_cast<const uint8_t *>(json), length) == length;
+  if (sent) sent = mqtt.endPublish();
+  if (!sent) Serial.println("[mqtt] evento nao publicado");
+  return sent;
+}
+
+// Estado resumido do dispositivo (retido): lacre, bateria, ciclo, NF, dias fora, GNSS e fila.
+void publishMqttStatus() {
+  String json;
+  json.reserve(256);
+  // Estado logico do lacre (mesma fonte do LCD), nao o nivel fisico stableSeal: uma retirada
+  // autorizada nao e violacao, e uma violacao com o lacre fechado continua violada ate o
+  // tratamento. Mapeia para o contrato: integro, violado ou indeterminado (autorizacao vigente).
+  const char *sealStatus;
+  switch (sealView(clockMs())) {
+    case SealView::Violated: sealStatus = "violado"; break;
+    case SealView::Authorized: sealStatus = "indeterminado"; break;
+    default: sealStatus = "integro"; break;
+  }
+  json = "{\"device_id\":\"";
+  json += Config::DeviceId;
+  json += "\",\"lacre\":\"";
+  json += sealStatus;
+  json += "\",\"bateria_pct\":";
+  json += batteryPct;
+  json += ",\"ciclo_ativo\":";
+  json += cycleActive ? "true" : "false";
+  json += ",\"nf\":\"";
+  json += shipmentInvoice;
+  json += "\",\"dias_fora\":";
+  json += cycle.daysOut;
+  json += ",\"gnss_fix\":";
+  json += freshFix() ? "true" : "false";
+  json += ",\"fila\":";
+  json += pending.count;
+  if (Config::EconomyMode) {
+    // O dashboard usa o modo e o intervalo para contextualizar o offline esperado entre janelas.
+    json += ",\"modo\":\"economia\",\"janela_s\":";
+    json += Config::EconomyIntervalS;
+  }
+  json += "}";
+  const bool sent = mqtt.publish(TopicStatus, json.c_str(), true);
+  if (sent) economyStatusSent = true;
+  Serial.printf("[mqtt] status %s (%u bytes)\r\n", sent ? "publicado" : "falhou", (unsigned)json.length());
+}
+
+// Liga o cliente MQTT ao broker; tentativa a cada MqttRetryMs, so com Wi-Fi e rede simulada.
+void updateMqtt(uint32_t now) {
+  if (!mqttConfigured) {
+    mqttConfigured = true;
+#if MQTT_TLS
+#if defined(MQTT_TLS_INSECURE) && MQTT_TLS_INSECURE
+    mqttNet.setInsecure();
+#elif defined(MQTT_CA_CERT)
+    mqttNet.setCACert(MQTT_CA_CERT);  // CA embutida (secrets.h), ex.: mqtt_ca_emqx.h
+#else
+    mqttNet.setCACertBundle(rootca_crt_bundle_start);
+#endif
+    mqttNet.setTimeout(5);  // segundos; o handshake TLS bloqueia o loop por pouco tempo
+    configTime(0, 0, "pool.ntp.org", "time.google.com");  // TLS valida a data do certificado
+#endif
+    mqtt.setServer(MQTT_HOST, MQTT_PORT);
+    mqtt.setBufferSize(512);  // o padrao de 256 bytes corta o JSON dos eventos
+    mqtt.setKeepAlive(30);
+    mqtt.setCallback(onMqttMessage);
+  }
+  if (WiFi.status() != WL_CONNECTED || !simulatedNetworkAvailable()) {
+    if (mqtt.connected()) {
+      // disconnect() e uma desconexao limpa e nao dispara o Last Will; sem isto o `online`
+      // retido fica `online` enquanto a rede simulada esta desligada. Publica `offline` antes.
+      mqtt.publish(TopicOnline, "offline", true);
+      mqtt.disconnect();
+    }
+    mqttWasConnected = false;
+    return;
+  }
+  if (mqtt.connected()) {
+    // Nao ler outro PUBLISH enquanto uma resposta anterior nao estiver duravel e reenviada.
+    // A vaga reservada cobre o unico comando que ja estava no callback quando ocorreu saturacao.
+    if (!resendPendingCmdResponses()) return;
+    mqtt.loop();
+    // O callback apenas marca a limpeza: publicar depois que mqtt.loop() devolve evita reutilizar
+    // o buffer interno do PubSubClient dentro do proprio callback. Em falha, tenta de novo no loop.
+    if (Config::EconomyMode && economyCmdClearPending) {
+      const bool accepted = mqtt.publish(TopicCmd, "", true);
+      powerRetainedClearResult(&economyCmdClearPending, accepted);
+      if (accepted) {
+        Serial.println("[cmd] publicacao de limpeza aceita pelo cliente MQTT");
+      } else {
+        Serial.println("[cmd] limpeza do comando retido pendente");
+      }
+    }
+    // Refresco a cada MqttStatusMs, ou antes se um evento mudou o estado (com intervalo minimo).
+    const uint32_t sinceStatus = now - lastMqttStatus;
+    if (sinceStatus >= MqttStatusMs || (mqttStatusDirty && sinceStatus >= MqttStatusMinMs)) {
+      lastMqttStatus = now;
+      mqttStatusDirty = false;
+      publishMqttStatus();
+    }
+    return;
+  }
+  if (mqttWasConnected) {
+    Serial.println("[mqtt] desconectado");
+    mqttWasConnected = false;
+  }
+  if (now - lastMqttTry < MqttRetryMs && lastMqttTry != 0) return;
+  lastMqttTry = now;
+  // Dois clientes com o mesmo clientId se derrubam no broker: MQTT_CLIENT_ID vem do secrets.h.
+  const String clientId = MQTT_CLIENT_ID[0] ? String(MQTT_CLIENT_ID)
+                                            : String("guaratracking-") + Config::DeviceId;
+  // Usuario vazio = broker local sem autenticacao.
+  const char *user = MQTT_USER[0] ? MQTT_USER : nullptr;
+  const char *password = MQTT_USER[0] ? MQTT_PASSWORD : nullptr;
+  ++economyMqttAttempts;
+  if (!mqtt.connect(clientId.c_str(), user, password, TopicOnline, 1, true, "offline")) {
+    Serial.printf("[mqtt] falha na conexao, estado=%d\r\n", mqtt.state());
+    return;
+  }
+  mqttWasConnected = true;
+  Serial.printf("[mqtt] conectado a %s:%d\r\n", MQTT_HOST, (int)MQTT_PORT);
+  mqtt.publish(TopicOnline, "online", true);
+  // O PubSubClient nao le o SUBACK: false = nao saiu; true = foi enviada, sem saber se a ACL aceitou.
+  const bool cmdSubscribed = mqtt.subscribe(TopicCmd);
+  Serial.printf("[mqtt] assinatura de cmd %s\r\n", cmdSubscribed ? "enviada ao broker" : "nao enviada");
+  resendPendingCmdResponses();  // resultados anteriores saem antes de aceitar o proximo comando
+  flushPending();  // eventos guardados sem broker saem antes do `status`, que entao mostra a fila
+  lastMqttStatus = now;
+  mqttStatusDirty = false;
+  publishMqttStatus();
+  showMessage("MQTT ok", MQTT_TLS ? "TLS" : "broker local");
+}
+#endif
+
+#if POWER_MODE_ECONOMY
+// ---- Modo economia (card #153) -----------------------------------------------------------------
+// Ciclo: acorda -> janela (GNSS com limite, depois Wi-Fi + MQTT com limite de tentativas: publica
+// status, esvazia a fila de eventos e le o comando retido) -> desliga tudo -> deep sleep.
+// No prototipo atual acorda por timer (prazo absoluto no RTC). O suporte opcional ao lacre
+// no GPIO27 usa ext0 e o nivel oposto ao atual, sem exigir um botao na montagem.
+// O contexto, a fila e a referencia de posicao ficam na NVS; o RTC guarda so os prazos.
+// As regras (tipo de janela, prazos, limites) estao em power_rules.h e sao testadas no computador.
+
+// Alimentacao do GNSS por chave externa (GNSS_POWER_PIN). Sem o pino (-1) o modulo fica ligado.
+void gnssPower(bool on) {
+  if (Config::GnssPowerPin < 0) return;
+  const gpio_num_t pin = static_cast<gpio_num_t>(Config::GnssPowerPin);
+  gpio_hold_dis(pin);
+  pinMode(Config::GnssPowerPin, OUTPUT);
+  digitalWrite(Config::GnssPowerPin, on ? HIGH : LOW);
+  if (!on) gpio_hold_en(pin);  // mantem o corte durante o deep sleep
+}
+
+uint64_t economySleptMs() {
+  return powerConsumeSleptMs(&powerRtc, esp_clk_rtc_time());
+}
+
+// Decide o tipo da janela pela causa do despertar e liga o que ela precisa.
+void economyBegin() {
+  switch (esp_sleep_get_wakeup_cause()) {
+    case ESP_SLEEP_WAKEUP_TIMER: economyWake = POWER_WAKE_TIMER; break;
+    case ESP_SLEEP_WAKEUP_EXT0: economyWake = POWER_WAKE_SEAL; break;
+    default: economyWake = POWER_WAKE_RESET; break;
+  }
+  powerPrepareWake(&powerRtc, economyWake);
+  const uint64_t nowUs = esp_clk_rtc_time();
+  economyKind = powerKind(&powerRtc, economyWake, nowUs, Config::EconomyToleranceMs * 1000ULL,
+                          Config::EconomyCheckIntervalS > 0);
+  windowInit(&economyWindow, millis());
+  // Checagem rapida nao mede posicao: so Wi-Fi/MQTT para ler o comando retido.
+  sampleRequested = economyKind != POWER_KIND_CHECK;
+  if (sampleRequested) gnssPower(true);
+  Serial.printf("[economia] despertar=%s janela=%s acordadas=%lu intervalo=%lu s gnss_max=%lu s rede_max=%lu s\r\n",
+                economyWake == POWER_WAKE_TIMER ? "timer" : economyWake == POWER_WAKE_SEAL ? "lacre" : "reset",
+                economyKind == POWER_KIND_PERIODIC ? "periodica" : economyKind == POWER_KIND_CHECK ? "checagem" : "lacre",
+                (unsigned long)powerRtc.wakeCount, (unsigned long)Config::EconomyIntervalS,
+                (unsigned long)(Config::EconomyGnssTimeoutMs / 1000UL),
+                (unsigned long)(Config::EconomyNetworkTimeoutMs / 1000UL));
+}
+
+// Desliga tudo, grava o estado, arma timer e lacre e dorme. Nao volta: o despertar reinicia o setup().
+void economySleep() {
+#if MQTT_ENABLED
+  if (mqtt.connected()) {
+    // Ultima tentativa antes do sono. Se falhar, o log explicita que o broker ainda pode
+    // reapresentar o comando; durante a janela a limpeza ja foi repetida a cada mqtt.loop().
+    if (economyCmdClearPending) {
+      const bool accepted = mqtt.publish(TopicCmd, "", true);
+      powerRetainedClearResult(&economyCmdClearPending, accepted);
+      if (accepted) Serial.println("[cmd] publicacao de limpeza aceita antes do sono");
+    }
+    if (economyCmdClearPending) {
+      Serial.println("[cmd] ALERTA: comando retido nao foi limpo; pode reaparecer na proxima janela");
+    }
+    mqtt.publish(TopicOnline, "offline", true);
+    mqtt.loop();
+    mqtt.disconnect();
+  }
+#endif
+  WiFi.disconnect(true, false);
+  WiFi.mode(WIFI_OFF);
+  gnssPower(false);
+  ledcWrite(Config::BuzzerChannel, 0);
+  lcd.noBacklight();
+  lcd.noDisplay();
+  simClockUpdate(&simClock, millis());
+  if (!saveContext()) saveContext();  // o relogio do ciclo precisa ir junto: o RTC so conta o sono
+  if (pendingDirty) savePending();
+  const uint64_t nowUs = esp_clk_rtc_time();
+  const uint64_t sleepUs = powerSchedule(&powerRtc, economyKind, nowUs, Config::EconomyIntervalS * 1000000ULL,
+                                         Config::EconomyCheckIntervalS * 1000000ULL);
+  const int level = powerSealWakeLevel(stableSeal);
+  Serial.printf("[economia] janela %s; fila=%u; dormindo %lu s; despertar_lacre=%s\r\n",
+                windowEndName(economyWindow.end), pending.count,
+                (unsigned long)(sleepUs / 1000000ULL),
+                Config::SealInputEnabled ? (level ? "nivel_alto" : "nivel_baixo") : "desabilitado");
+  Serial.flush();
+  esp_sleep_enable_timer_wakeup(sleepUs);
+  if (Config::SealInputEnabled) {
+    esp_sleep_enable_ext0_wakeup(static_cast<gpio_num_t>(Config::SealPin), level);
+    // Pull-up no dominio RTC: com o lacre aberto o pino precisa ficar alto durante o sono.
+    rtc_gpio_pullup_en(static_cast<gpio_num_t>(Config::SealPin));
+    rtc_gpio_pulldown_dis(static_cast<gpio_num_t>(Config::SealPin));
+  }
+  esp_deep_sleep_start();
+}
+
+// Um passo da janela; chamado a cada volta do loop().
+void economyStep(uint32_t now) {
+  WindowInput in{};
+  in.now = now;
+  in.skipGnss = economyKind == POWER_KIND_CHECK;
+  in.gnssDone = !sampleRequested;
+  in.wifiUp = WiFi.status() == WL_CONNECTED;
+#if MQTT_ENABLED
+  in.mqttUp = mqtt.connected();
+  in.statusSent = economyStatusSent;
+#else
+  in.statusSent = false;  // sem broker compilado a janela termina pelo limite de tempo
+#endif
+  in.mqttAttempts = economyMqttAttempts;
+  // Enquanto a limpeza do comando retido estiver pendente, mantem a janela aberta para repetir
+  // a publicacao. O teto da fase de rede continua impedindo que uma falha prenda o dispositivo.
+  in.queueEmpty = powerNetworkWorkDone(!hasPending(), economyCmdClearPending);
+  noInterrupts();
+  const bool noEdges = sealEdgeHead == sealEdgeTail;
+  interrupts();
+  // Sem entrada fisica, o lacre nao deve prolongar a janela. Quando habilitado, espera a ISR,
+  // o debounce e o nivel do pino convergirem antes de dormir.
+  in.sealSettled = !Config::SealInputEnabled ||
+                   (noEdges && rawSeal == stableSeal &&
+                    (digitalRead(Config::SealPin) == HIGH) == stableSeal);
+  switch (windowStep(&EconomyBudget, &economyWindow, &in)) {
+    case WINDOW_ACTION_START_NETWORK:
+      Serial.println("[economia] posicao coletada; ligando Wi-Fi");
+      WiFi.mode(WIFI_STA);
+      WiFi.begin(TRACKER_WIFI_SSID, TRACKER_WIFI_PASSWORD);
+      break;
+    case WINDOW_ACTION_RETRY_WIFI:
+      Serial.printf("[economia] Wi-Fi sem conexao; tentativa %u de %u\r\n",
+                    economyWindow.wifiAttempts, Config::EconomyWifiAttempts);
+      WiFi.disconnect();
+      WiFi.begin(TRACKER_WIFI_SSID, TRACKER_WIFI_PASSWORD);
+      break;
+    case WINDOW_ACTION_SLEEP:
+      economySleep();
+      break;
+    default:
+      break;
+  }
+}
+#endif
 }
 
 // Configura pinos, LCD, GNSS, NVS e Wi-Fi, restaura o contexto e publica o STATUS inicial.
@@ -840,10 +1682,10 @@ void setup() {
   Serial.println("\n[boot] ESP32 executando - prototipo Cerradinho");
   Serial.printf("[boot] uptime_inicio_ms=%lu reset_reason=%d\r\n",
                 static_cast<unsigned long>(millis()), static_cast<int>(esp_reset_reason()));
-  Serial.printf("[config] modo=%s intervalo=%lu s tolerancia=%.0f m\r\n",
+  Serial.printf("[config] modo=%s intervalo=%lu s tolerancia=%.0f m energia=%s\r\n",
                 DEMO_MODE ? "demo" : "semanal", Config::SampleIntervalMs / 1000UL,
-                Config::MovementThresholdM);
-  pinMode(Config::SealPin, INPUT_PULLUP);
+                Config::MovementThresholdM, Config::EconomyMode ? "economia" : "normal");
+  if (Config::SealInputEnabled) pinMode(Config::SealPin, INPUT_PULLUP);
   pinMode(Config::AuthorizeButtonPin, INPUT_PULLUP);
   pinMode(Config::CycleButtonPin, INPUT_PULLUP);
   pinMode(Config::NetworkSwitchPin, INPUT_PULLUP);
@@ -853,14 +1695,13 @@ void setup() {
   ledcSetup(Config::BuzzerChannel, Config::BuzzerFrequencyHz, 8);
   ledcAttachPin(Config::BuzzerPin, Config::BuzzerChannel);
   ledcWrite(Config::BuzzerChannel, 0);
-  pinMode(Config::ViolationLedPin, OUTPUT);
-  digitalWrite(Config::ViolationLedPin, LOW);
   initLcd();
   pinMode(Config::BatteryPin, INPUT);
   analogReadResolution(12);
   batteryPct = simulatedBatteryPercent();
   Serial2.begin(Config::GpsBaud, SERIAL_8N1, Config::GpsRx, Config::GpsTx);
   storageReady = storage.begin("tracker", false);
+  restorePendingCmdResponses();
   double point[2] = {};
   if (storageReady && storage.isKey("previous") &&
       storage.getBytesLength("previous") == sizeof(point) &&
@@ -872,20 +1713,27 @@ void setup() {
   }
   Serial.printf("[memoria] NVS=%s; diagnostico limitado a %u registros; fila de eventos de %u\r\n",
                 storageReady ? "ok" : "falhou", Config::QueueCapacity, EVENT_QUEUE_CAPACITY);
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(TRACKER_WIFI_SSID, TRACKER_WIFI_PASSWORD);
+  if (!Config::EconomyMode) {  // na economia o Wi-Fi so liga dentro da janela (economyStep)
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(TRACKER_WIFI_SSID, TRACKER_WIFI_PASSWORD);
+  }
   requestAt = lastSample = lastWifiRetry = millis();
   sealInit(&seal, (uint64_t)Config::AuthorizationWindowDays * Config::DayMs);
   queueInit(&pending);
   gnssInit(&gnssHealth);
   restorePending();
   batteryInit(&battery, Config::BatteryLowPct, Config::BatteryRecoverPct);
-  networkWasAvailable = simulatedNetworkAvailable();
+  networkWasAvailable = networkOnline();  // com MQTT, falso ate o broker conectar
   poweredOn = powerSwitchOn();
   StoredContext context{};
   const bool restored = restoreContext(context);
   if (restored) {
-    simClockInit(&simClock, millis(), context.clockMs);
+    // Na economia o tempo dormido entra no relogio do ciclo (o RTC conta o sono; sem ele, 0).
+    uint64_t sleptMs = 0;
+#if POWER_MODE_ECONOMY
+    sleptMs = economySleptMs();
+#endif
+    simClockInit(&simClock, millis(), context.clockMs + sleptMs);
     cycle = context.cycle;
     cycleStartedAt = context.cycleStartedAt;
     cycleActive = context.cycleActive;
@@ -906,21 +1754,31 @@ void setup() {
     contextDirty = true;
   }
   sealChangedAt = millis();
-  attachInterrupt(digitalPinToInterrupt(Config::SealPin), onSealEdge, CHANGE);
+  if (Config::SealInputEnabled) {
+    attachInterrupt(digitalPinToInterrupt(Config::SealPin), onSealEdge, CHANGE);
+  }
   saveContext();
+#if POWER_MODE_ECONOMY
+  economyBegin();
+#endif
   if (hasPending()) {
     printPending();
     // Fila restaurada com rede ja disponivel: reenvia sem esperar a chave mudar.
     if (poweredOn && networkWasAvailable) flushPending();
   }
-  if (poweredOn) {
+  // Na economia cada janela publica o `status` retido; o evento STATUS so marca o primeiro boot.
+  if (poweredOn && (!Config::EconomyMode || !restored)) {
     publishEvent("STATUS", false, restored ? ",\"contexto_restaurado\":true" : ",\"contexto_restaurado\":false");
   }
   lastInteractionAt = millis();
   updateDisplay(millis(), clockMs());
   Serial.println("[boot] aguardando GPS; heartbeat aparece a cada 2 s");
   if (!cycleActive) Serial.println("[ciclo] sem ciclo ativo; segure CICLO por 3 s para iniciar e use REMESSA x para a NF");
-  Serial.println("[transporte] JSON na serial + fila local; envio HTTP/MQTT pendente");
+#if MQTT_ENABLED
+  Serial.println("[transporte] JSON na serial + fila local; envio ao broker MQTT");
+#else
+  Serial.println("[transporte] JSON na serial + fila local; MQTT desligado");
+#endif
   Serial.printf("[ciclo] 1 dia = %lu s; status a cada %lu dias; prazo %lu; limiar %lu\r\n",
                 Config::DayMs / 1000UL, (unsigned long)Config::StatusIntervalDays,
                 (unsigned long)Config::ExpectedReturnDays,
@@ -938,13 +1796,19 @@ void setup() {
   }
 }
 
-// Uma volta: relogio, chave ON/OFF, LCD, buzzer, LED, entradas, ciclo, NVS, Wi-Fi e coleta de posicao.
+// Uma volta: relogio, chave ON/OFF, LCD, buzzer, entradas, ciclo, NVS, Wi-Fi e coleta de posicao.
 void loop() {
   const uint32_t now = millis();
   // O relogio do ciclo segue no desligamento logico da chave ON/OFF.
   const uint64_t clock = simClockUpdate(&simClock, now);
+  // Comando `rede` desligada: a rede simulada volta sozinha no fim do prazo.
+  if (networkRestoreAt != 0 && static_cast<int32_t>(now - networkRestoreAt) >= 0) {
+    networkOn = true;
+    networkRestoreAt = 0;
+  }
   // Chave ON/OFF: desligar registra o evento e suspende o dispositivo.
-  if (Config::SwitchButtons && holdCompleted(powerButton, now, "BTN_ENERGIA")) powerOn = !powerOn;
+  if (Config::SwitchButtons && !Config::EconomyMode &&
+      holdCompleted(powerButton, now, "BTN_ENERGIA")) powerOn = !powerOn;
   const bool on = powerSwitchOn();
   if (on != poweredOn) {
     if (!on) publishEvent("DISPOSITIVO_DESLIGADO");
@@ -958,14 +1822,26 @@ void loop() {
   }
   updateDisplay(now, clock);
   updateBuzzer(now);
-  updateLed(now);
-  if (!poweredOn) return;
-  readSeal(now, clock);  // antes de I/O potencialmente bloqueante
+  if (!poweredOn) {
+#if MQTT_ENABLED
+    updateMqtt(now);  // desligado ainda escuta o `cmd`, para o dashboard poder ligar de novo
+#endif
+    return;
+  }
+  if (Config::SealInputEnabled) readSeal(now, clock);  // antes de I/O potencialmente bloqueante
   readGps();
   readButtons(now, clock);
   readBattery(now);
   readCommands();
   updateNetwork();
+#if MQTT_ENABLED
+  // Na economia o broker so e acionado depois da coleta de posicao (fase de rede da janela).
+#if POWER_MODE_ECONOMY
+  if (economyWindow.phase == WINDOW_NETWORK) updateMqtt(now);
+#else
+  updateMqtt(now);
+#endif
+#endif
   updateCycle(clock);
   if (contextDirty && (!contextRetryPending ||
       static_cast<uint32_t>(now - lastContextFailureAt) >= 1000U)) saveContext();
@@ -976,18 +1852,22 @@ void loop() {
     Serial.printf("[wifi] %s\r\n", connected ? "conectado" : "desconectado");
     wasConnected = connected;
   }
-  if (!connected && now - lastWifiRetry >= Config::WifiRetryMs) {
+  if (!Config::EconomyMode && !connected && now - lastWifiRetry >= Config::WifiRetryMs) {
     WiFi.reconnect(); lastWifiRetry = now;
   }
-  if (!sampleRequested && now - lastSample >= Config::SampleIntervalMs) {
+  if (!Config::EconomyMode && !sampleRequested && now - lastSample >= Config::SampleIntervalMs) {
     sampleRequested = true; requestAt = now;
   }
-  if (sampleRequested && (freshFix() || now - requestAt >= Config::GpsWaitMs)) {
+  const uint32_t gpsWaitMs = Config::EconomyMode ? Config::EconomyGnssTimeoutMs : Config::GpsWaitMs;
+  if (sampleRequested && (freshFix() || now - requestAt >= gpsWaitMs)) {
     const bool valid = freshFix();
     samplePosition(valid);
     updateGnssHealth(valid, now, clock);
     sampleRequested = false; lastSample = now;
   }
+#if POWER_MODE_ECONOMY
+  economyStep(now);  // coleta -> rede -> dormir; nao volta quando a janela termina
+#endif
   if (now - lastHeartbeat >= Config::HeartbeatMs) {
     lastHeartbeat = now;
     Serial.printf("[vivo] tempo=%lu s gps_chars=%lu fix=%s lacre=%s bateria_sim=%d%% wifi=%s rede_sim=%s autorizar=%d ciclo=%d avancar=%d voltar=%d tela=%u dias_fora=%lu fila=%u\r\n",

@@ -1,0 +1,68 @@
+%%{init: {"theme":"base","htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"linear","nodeSpacing":28,"rankSpacing":40,"padding":18,"wrappingWidth":320,"subGraphTitleMargin":{"top":12,"bottom":24}},"themeCSS":"text, .label, .nodeLabel, .edgeLabel { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"17px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","lineColor":"#526477","edgeLabelBackground":"#ffffff","clusterBkg":"#f8faf9","clusterBorder":"#bccbbf","background":"#ffffff"}}}%%
+flowchart TB
+    accTitle: GuaráTracking — arquitetura do protótipo da sprint 3
+    accDescr: Montagem de três botões: GNSS, bateria simulada, LCD e buzzer ligados ao ESP32; lacre e ciclo exercitados por comandos MQTT. Wi-Fi e broker EMQX com TLS foram ensaiados. O React tem modo MQTT WebSocket parcialmente ensaiado; serviço, banco, API e autenticação continuam futuros.
+
+    subgraph DISPOSITIVO["01 · DISPOSITIVO / BANCADA-3BOTOES"]
+        direction LR
+        GPS["GPS NEO-6M + antena<br/>Latitude/longitude, data/hora e fix<br/>NMEA · 9.600 bit/s · RF005/031"]
+        LACRE["Lacre por comando MQTT no ensaio<br/>Contato físico GPIO27 nas outras montagens<br/>Debounce 60 ms no contato · RF006/007"]
+        BATERIA["Potenciômetro 10 kΩ<br/>0–3,3 V → bateria simulada 0–100%<br/>ADC1 / GPIO34 · 12 bits · RF019/027"]
+        BOTOES["Três botões / pull-up<br/>AVANÇAR 25 · VOLTAR 4 · ON/OFF 19<br/>Ciclo, lacre e rede por comando MQTT"]
+        ESP["ESP32 · Arduino + PubSubClient<br/>Posição, lacre, ciclo e comandos MQTT<br/>GNSS: boot + 30 s demo / 7 dias weekly<br/>Status MQTT no modo normal: a cada 60 s<br/>RNF01/02/07 · RF003–009/011/016"]
+        NVS["Memória flash / NVS<br/>Contexto do ciclo + referência de posição<br/>8 eventos de negócio + resumo de violações<br/>16 registros de diagnóstico · RNF05"]
+        LCD["LCD 16×2 · I2C 0x27<br/>NF, posição, bateria, lacre e MQTT/fila<br/>Seis telas; apaga após 15 s · RNF04"]
+        ALARME["Buzzer GPIO13 · PWM<br/>Alarme de violação por até 30 s<br/>Sem LED ou acionamento mecânico · RF032"]
+        USB["Alimentação de bancada via USB<br/>5 V: placa, LCD e breakout GPS<br/>3,3 V: potenciômetro · GND comum"]
+        SERIAL["Monitor Serial / USB<br/>JSON e diagnóstico · 115.200 bit/s<br/>Entrega ao broker vista no CT70/71"]
+        GPS -->|"Com fio · TX → RX36<br/>RX ← TX17 opcional"| ESP
+        LACRE -.->|"Comando no ensaio; fio GPIO27 em outras variantes"| ESP
+        BATERIA -->|"Com fio · leitura a cada 200 ms"| ESP
+        BOTOES -->|"Com fio · entradas digitais"| ESP
+        USB -->|"Alimenta conjunto e referência comum"| ESP
+        ESP <-->|"Acesso interno · Preferences"| NVS
+        ESP -->|"Com fio · SDA21 / SCL22 · 50 kHz"| LCD
+        ESP -->|"Com fio · PWM13"| ALARME
+        ESP -->|"Com fio · UART0 / USB"| SERIAL
+    end
+
+    subgraph REDE["02 · REDE DE TESTE"]
+        direction TB
+        WIFI["Ponto de acesso Wi-Fi de teste<br/>Sem fio · acesso à rede IP<br/>Conexão/reconexão ensaiadas · CT70/72"]
+    end
+
+    subgraph PLATAFORMA["03 · BROKER E PLATAFORMA"]
+        direction TB
+        BROKER["EMQX Cloud · MQTT/TLS 8883<br/>status, evento, online, cmd, cmd/resposta<br/>QoS 0 normal; Will QoS 1 · CT70–83"]
+        SERVICO["Processamento / serviço de aplicação<br/>Valida mensagens e vínculos de ciclo<br/>Prepara consultas e encaminha comandos<br/>Autenticação e permissões previstas"]
+        BANCO["Armazenamento da plataforma<br/>Ciclos, posição, eventos e histórico<br/>RF017 · RNF05 · a implementar"]
+        PAINEL["Frontend React / interface do usuário<br/>Modo MSW + MQTT por WebSocket<br/>Rodada #131: telemetria, presença e comandos parciais<br/>Sem backend, RBAC ou persistência"]
+        EVOLUCAO["Evolução além da integração básica<br/>API autenticada → BI · RF024 / RNF03<br/>Notificações e regras fiscais/escalonamento<br/>Transporte substituível · RNF08"]
+        BROKER -.->|"MQTT · serviço assina telemetria JSON"| SERVICO
+        SERVICO -.->|"MQTT · publica comandos autorizados"| BROKER
+        SERVICO <-.->|"Leitura / gravação · interface a definir"| BANCO
+        BROKER <-->|"WebSocket MQTT · cenários #131"| PAINEL
+        SERVICO <-.->|"HTTPS futuro · dados / ações autenticadas"| PAINEL
+        SERVICO -.->|"Consultas e alertas · interfaces futuras"| EVOLUCAO
+    end
+
+    DISPOSITIVO <-->|"ESP32 ↔ ponto de acesso: Wi-Fi sem fio<br/>MQTT/TLS no ensaio · telemetria / comandos"| REDE
+    REDE <-->|"Ponto de acesso ↔ EMQX Cloud: rede IP<br/>TLS 8883 ensaiado · CT70–83"| PLATAFORMA
+
+    subgraph LEGENDA["LEGENDA"]
+        direction LR
+        EXISTENTE["Verde / borda contínua<br/>Implementação ou transporte ensaiado"]
+        PLANEJADO["Âmbar / borda tracejada<br/>Integração ou função planejada"]
+        BANCADA["Cinza / borda contínua<br/>Apoio ou simulação de bancada"]
+        EXISTENTE ~~~ PLANEJADO ~~~ BANCADA
+    end
+
+    PLATAFORMA ~~~ LEGENDA
+
+    classDef existente fill:#edf5ee,color:#183d2b,stroke:#39734d,stroke-width:1.6px
+    classDef planejado fill:#fff7e6,color:#65480e,stroke:#ae7f26,stroke-width:1.6px,stroke-dasharray:6 4
+    classDef bancada fill:#f0f3f7,color:#33465b,stroke:#8594a7,stroke-width:1.3px
+    class GPS,ESP,NVS,LCD,ALARME,WIFI,BROKER,EXISTENTE existente
+    class SERVICO,BANCO,EVOLUCAO,PLANEJADO planejado
+    class PAINEL existente
+    class LACRE,BATERIA,BOTOES,USB,SERIAL,BANCADA bancada

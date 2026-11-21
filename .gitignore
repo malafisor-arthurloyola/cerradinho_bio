@@ -53,6 +53,7 @@ chips/*.wasm
 *.vcd
 /debug.log
 include/config.local.h
+include/secrets.h
 .env
 .env.*
 !.env.example
@@ -70,3 +71,6 @@ local-notes/
 
 # Rascunhos de revisão e arquivos temporários de agentes de IA (ficam fora do repositório)
 .claude-tmp/
+
+# Configurações do Kiro (não versionar)
+.kiro/settings/mcp.json

@@ -33,7 +33,7 @@
 
 O GuaráTracking é uma solução IoT desenvolvida com a **CerradinhoBio** para acompanhar equipamentos enviados à manutenção externa. Cada ciclo de manutenção recebe um dispositivo reutilizável, fixado ao equipamento com um lacre e vinculado à nota fiscal de remessa, ao fornecedor, ao responsável e ao prazo previsto. O dispositivo informa periodicamente a última localização GNSS válida e registra eventos de lacre; a plataforma calcula os dias fora, sinaliza atraso e permanência acima do limiar configurado (referência inicial de 150 dias) e preserva o histórico quando o dispositivo é reutilizado em outro equipamento. O projeto prevê uma API para consulta dos dados por ferramentas de BI. A proposta reduz consultas dispersas e cobranças manuais entre PCM, Fiscal e Logística.
 
-O protótipo roda no Wokwi e em um ESP32 físico offline. Na bancada, os testes registraram a perda e a recuperação dos dados do GPS (CT66) e o acionamento do LED e do buzzer na abertura do lacre (CT69). No Wokwi V2, o CT18 reprovou na rodada de 02 e 03/11 por registrar uma falsa abertura do lacre. No reteste de 05/11, o CT18 passou na contagem: registrou uma vez cada uma das 20 transições com rede e das 20 sem rede e ignorou os pulsos curtos. Ainda falta medir a latência de detecção com 30 estímulos por condição. O CT22 aguarda reteste. O CT09 depende da confirmação de recebimento pelo servidor. Os ensaios de bancada CT67 e CT68 seguem planejados. Os resultados por ambiente estão nas seções 3.4.1 e 3.4.2 da [documentação](document/documentacao.md). MQTT, interface web e API estão previstos para as próximas sprints.
+O protótipo começou no Wokwi e em um ESP32 físico offline. Na bancada, os testes registraram a perda e a recuperação dos dados do GPS (CT66) e o acionamento do LED e do buzzer na abertura do lacre (CT69). No Wokwi V2, o CT18 reprovou na rodada de 02 e 03/11 por registrar uma falsa abertura do lacre; passou no reteste de contagem em 05/11, mas a latência externa ainda precisa ser medida. O CT22 aguarda reteste e o CT09 não comprova confirmação de recebimento pelo servidor. Na Sprint 3, o ESP32 passou a publicar e receber mensagens MQTT com TLS no EMQX Cloud; CT70–CT78 e CT83 registram conexão, evento, fila e comandos. O frontend React possui um modo de demonstração com MSW e um modo MQTT por WebSocket; a rodada física da issue #131 comprovou parte de CT84 e CT85 com o ESP32, sem ampliar a evidência aos passos não executados. API, banco integrado, autenticação real e persistência ponta a ponta continuam pendentes. Os resultados e limites estão nas seções 3.4.1–3.4.3 da [documentação](document/documentacao.md).
 
 Projeto no Wokwi: https://wokwi.com/projects/478276108359405569.
 
@@ -55,7 +55,7 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 - <b>skills</b>: instruções para agentes de IA usadas pelo grupo.
 
-- <b>src</b>: código-fonte. `firmware/` contém o firmware do ESP32 (`main.cpp`) e `firmware/prototipo_wokwi/` contém o circuito do Wokwi (`diagram.json`, `wokwi.toml`) e um sketch de teste de ligações (`sketch.ino`).
+- <b>src</b>: código-fonte. `firmware/` contém o firmware do ESP32 (`main.cpp`) e `firmware/prototipo_wokwi/` contém o circuito do Wokwi (`diagram.json`, `wokwi.toml`) e um sketch de teste de ligações (`sketch.ino`). `frontend/` contém o painel web em React, Vite e TypeScript, com dados simulados.
 
 - <b>tests</b>: testes das regras e dos indicadores executados em computador, dublês das bibliotecas do Arduino e cenários do Wokwi.
 
@@ -85,7 +85,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -Environ
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify.ps1
 ```
 
-Com o PlatformIO instalado globalmente, as compilações equivalem a `pio run -e demo`, `pio run -e weekly` e `pio run -e bancada`. Na placa física com botões, usar `bancada`; montagem e gravação estão na [seção 3.4.2](document/documentacao.md#prototipo-fisico-offline). As ferramentas locais são instaladas em `.tools/`. Em Linux/macOS, com `g++` e Python, `bash scripts/verify-host.sh` executa os testes das regras e da classe `ScreenController` (telas do LCD), e `bash scripts/check-firmware-syntax.sh` compila o `main.cpp` com dublês do Arduino. São testes em computador e não substituem a compilação para ESP32 nem a simulação no Wokwi.
+Com o PlatformIO instalado globalmente, as compilações equivalem a `pio run -e demo`, `pio run -e weekly` e `pio run -e bancada`. Na placa física com botões, usar `bancada` (pinagem padrão: montagem alternada, a mesma do Wokwi; só o `bancada-antiga` segue nos pinos antigos, usados nos CT46 a CT69); montagem e gravação estão na [seção 3.4.2](document/documentacao.md#prototipo-fisico-offline). As ferramentas locais são instaladas em `.tools/`. Em Linux/macOS, com `g++` e Python, `bash scripts/verify-host.sh` executa os testes das regras e da classe `ScreenController` (telas do LCD), e `bash scripts/check-firmware-syntax.sh` compila o `main.cpp` com dublês do Arduino. São testes em computador e não substituem a compilação para ESP32 nem a simulação no Wokwi.
 
 ### Simulação no Wokwi
 
@@ -106,6 +106,8 @@ pio device monitor -b 115200
 ```
 
 No ambiente de bancada, 1 segundo representa 1 dia do ciclo. Os botões LACRE e REDE alternam o estado a cada toque. Para ligar ou desligar o protótipo, mantenha ON/OFF pressionado por 3 segundos.
+
+Para gravar com MQTT (EMQX Cloud ou o broker local em `docker/emqx`), siga a [orientação do grupo](document/outros/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/orientacao-grupo-mqtt.md): o que instalar, como preencher o `include/secrets.h` e como ver as mensagens no MQTT Explorer.
 
 ### Verificações locais
 
