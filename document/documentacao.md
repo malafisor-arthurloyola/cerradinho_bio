@@ -2527,7 +2527,7 @@ Todos os casos seguem a mesma estrutura:
 | Broker EMQX Cloud | Broker MQTT com TLS que distribui as mensagens nos tópicos `status`, `evento`, `online`, `cmd` e `cmd/resposta` |
 | Dashboard ou MQTT Explorer | Interface em que o operador envia comandos e acompanha o dispositivo; o MQTT Explorer substitui o dashboard quando o caso exige ver as mensagens cruas do broker |
 
-Nos diagramas, setas contínuas são mensagens entre os participantes e setas tracejadas são o que o operador vê na tela. O bloco `alt` separa o caminho de sucesso (acima) do caminho de falha (abaixo), e as notas registram a configuração inicial e as condições do ensaio.
+Nos diagramas, setas contínuas são mensagens entre os participantes e setas tracejadas são o que o operador vê na tela. O bloco `alt` separa o caminho de sucesso (acima) do caminho de falha (abaixo), e as notas registram a configuração inicial e as condições do ensaio. O [modelo editável do diagrama](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/moldeCt.mmd) traz as seis colunas e o bloco `alt` prontos para cada novo caso.
 
 #### Casos de teste
 
@@ -2537,10 +2537,10 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 |---|---|
 | RF / RN | RF006, RF009, RF032; RN05 |
 | Persona | P1 Geraldo — P1-C3 Lacre aberto |
-| Configuração do ambiente | CT70 aprovado; dispositivo online no broker; sem autorização de retirada vigente |
+| Configuração do ambiente | Firmware `bancada-3botoes` (protótipo de 3 botões); CT70 aprovado; dispositivo online no broker; lacre fechado; sem autorização de retirada vigente |
 | Ação do usuário | Abrir o lacre por comando (`lacre` `aberto`) e, depois, fechá-lo (`lacre` `fechado`) |
-| Resposta esperada | Com o lacre fechado, o evento `VIOLACAO_LACRE` chega em `evento`, o `status` retido passa a mostrar o lacre violado, o LCD mostra "VIOLACAO registrada" e o buzzer toca por até 30 s; ao fechar, chega `LACRE_FECHADO` e o buzzer para. Com o lacre já aberto, o comando é recusado com `ok:false` e `lacre_ja_aberto`, sem novo evento |
-| Situação | Aprovado no protótipo de 3 botões (seção 3.4.3); o caminho de falha foi verificado no CT76 |
+| Resposta esperada | Com o lacre fechado, o evento `VIOLACAO_LACRE` chega em `evento`, o `status` retido passa a mostrar o lacre violado, o LCD mostra "VIOLACAO registrada" e o buzzer toca por até 30 s; ao fechar, chega `LACRE_FECHADO`, o buzzer para e o `status` volta a `integro`. Com o lacre já aberto, o comando é recusado com `ok:false` e `lacre_ja_aberto`, sem novo evento |
+| Situação | Aprovado no protótipo de 3 botões (seção 3.4.3), com as mensagens conferidas no MQTT Explorer; a exibição da violação no dashboard não foi conferida neste caso. O caminho de falha foi verificado no CT76 |
 
 ![Diagrama de sequência do CT71: abertura do lacre sem autorização gera a violação no broker, no LCD e no buzzer; o lacre já aberto gera recusa do comando](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct71Violacao.svg)
 
@@ -2552,13 +2552,17 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 
 #### Fotos do protótipo e do dashboard
 
+As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta parte à medida que os casos forem executados.
+
 #### Resultados
 
 | CT | Situação | Resultado observado | O que falta |
 |---|---|---|---|
-| CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO`; conferido no LCD e no buzzer (seção 3.4.3) | — |
+| CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
 
 #### Conclusões preliminares
+
+As conclusões serão registradas depois da execução de todos os casos desta seção.
 
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	

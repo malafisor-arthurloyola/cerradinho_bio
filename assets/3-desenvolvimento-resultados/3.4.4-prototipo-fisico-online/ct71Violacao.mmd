@@ -1,7 +1,7 @@
 %%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
 sequenceDiagram
     accTitle: CT71 — violação do lacre
-    accDescr: Com o lacre fechado e sem autorização vigente, o comando lacre aberto gera VIOLACAO_LACRE no tópico evento, o status retido passa a mostrar o lacre violado, o LCD mostra VIOLACAO registrada e o buzzer toca. Se o lacre já está aberto, o comando é recusado com lacre_ja_aberto. O fechamento gera LACRE_FECHADO e para o buzzer.
+    accDescr: Com o lacre fechado e sem autorização vigente, o comando lacre aberto gera VIOLACAO_LACRE no tópico evento, o status retido passa a mostrar o lacre violado, o LCD mostra VIOLACAO registrada e o buzzer toca. Se o lacre já está aberto, o comando é recusado com lacre_ja_aberto. O fechamento gera LACRE_FECHADO, para o buzzer e devolve o status ao lacre íntegro.
     actor Operador as Operador (PCM)
     participant Sensor as Sensor
     participant ESP as ESP32
@@ -9,7 +9,7 @@ sequenceDiagram
     participant Broker as Broker EMQX Cloud
     participant Dash as Dashboard ou MQTT Explorer
 
-    Note over Operador,Dash: Configuração: CT70 aprovado, dispositivo online no broker, sem autorização de retirada vigente
+    Note over Operador,Dash: Configuração: firmware bancada-3botoes, CT70 aprovado, dispositivo online no broker, lacre fechado, sem autorização de retirada vigente
     Note over Sensor: Contato do lacre não acionado: a abertura é simulada pelo comando lacre
     Operador->>Dash: Abrir o lacre por comando
     Dash->>Broker: cmd {"acao":"lacre","valor":"aberto"}
@@ -26,7 +26,9 @@ sequenceDiagram
         Broker->>ESP: cmd
         ESP->>Broker: evento LACRE_FECHADO
         ESP->>Local: LCD "Lacre fechado apos violacao" e buzzer desligado
-        Broker->>Dash: evento e status
+        ESP->>Broker: cmd/resposta ok:true
+        ESP->>Broker: status retido com o lacre íntegro
+        Broker->>Dash: evento, cmd/resposta e status
         Dash-->>Operador: Lacre fechado depois da violação
     else Falha: lacre já aberto
         ESP->>Broker: cmd/resposta ok:false, erro lacre_ja_aberto
