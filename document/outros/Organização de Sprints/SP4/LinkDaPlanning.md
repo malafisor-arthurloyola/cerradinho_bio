@@ -1,0 +1,1 @@
+https://claude.ai/artifact/NN2TMbu3ZfBSU1L32B5ig2#ligados
