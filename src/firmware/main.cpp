@@ -1435,6 +1435,12 @@ void publishMqttStatus() {
   json += cycle.daysOut;
   json += ",\"gnss_fix\":";
   json += freshFix() ? "true" : "false";
+  // Ultima posicao valida e idade (#149, RN08): o dashboard mostra "ha X s", nunca "agora".
+  char position[80];
+  if (gnssPositionFields(position, sizeof position, haveLatest, latestLat, latestLon,
+                         millis() - latestAt) > 0) {
+    json += position;
+  }
   json += ",\"fila\":";
   json += pending.count;
   if (Config::EconomyMode) {

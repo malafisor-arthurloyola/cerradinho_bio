@@ -2193,7 +2193,7 @@ ação que altera estado.
 Um retrato do dispositivo, para o dashboard desenhar o estado atual sem esperar um evento.
 
 ```json
-{"device_id":"prototipo-001","lacre":"integro","bateria_pct":68,"ciclo_ativo":false,"nf":"","dias_fora":0,"gnss_fix":false,"fila":0,"modo":"economia","janela_s":86400}
+{"device_id":"prototipo-001","lacre":"integro","bateria_pct":68,"ciclo_ativo":false,"nf":"","dias_fora":0,"gnss_fix":false,"lat":-16.686900,"lon":-49.264800,"gnss_idade_s":184,"fila":0,"modo":"economia","janela_s":86400}
 ```
 
 | Campo | Tipo | Significado |
@@ -2205,6 +2205,8 @@ Um retrato do dispositivo, para o dashboard desenhar o estado atual sem esperar 
 | `nf` | texto | Número da NF de remessa do ciclo; vazio (`""`) se não foi informada |
 | `dias_fora` | inteiro | Dias fora, contados desde a remessa (no demo, 1 s = 1 dia) |
 | `gnss_fix` | verdadeiro/falso | O GNSS tem posição válida agora |
+| `lat`, `lon` | número ou `null` | Última posição válida, em graus decimais; `null` se não houve fix desde que o dispositivo ligou |
+| `gnss_idade_s` | inteiro ou `null` | Segundos desde essa posição; `null` junto com `lat` e `lon`. Sem fix agora (`gnss_fix` falso), a posição é antiga e o dashboard deve mostrá-la como "última posição há X", nunca como atual (RN08) |
 | `fila` | inteiro | Quantos eventos estão guardados esperando a conexão (RN09). Como a fila sai **antes** de o `status` ser publicado, quase sempre chega `0` |
 | `modo` | texto | Presente no modo economia, com o valor `economia` |
 | `janela_s` | inteiro | Presente no modo economia; intervalo configurado entre janelas periódicas |

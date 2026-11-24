@@ -208,6 +208,21 @@ int main(void) {
   assert(gnssClassify(true, true, 2, 3) == GNSS_REASON_WEAK_SIGNAL);
   assert(gnssClassify(true, true, 0, 3) == GNSS_REASON_NO_FIX);
   assert(gnssClassify(true, false, 0, 3) == GNSS_REASON_NO_FIX);
+
+  // Posicao no status (#149): com posicao, lat/lon/idade em segundos; sem, tudo null.
+  {
+    char buf[96];
+    assert(gnssPositionFields(buf, sizeof buf, true, -16.6869, -49.2648, 184999) > 0);
+    assert(strcmp(buf, ",\"lat\":-16.686900,\"lon\":-49.264800,\"gnss_idade_s\":184") == 0);
+    assert(gnssPositionFields(buf, sizeof buf, true, 1.5, 2.5, 0) > 0);
+    assert(strcmp(buf, ",\"lat\":1.500000,\"lon\":2.500000,\"gnss_idade_s\":0") == 0);
+    assert(gnssPositionFields(buf, sizeof buf, false, 0, 0, 0) > 0);
+    assert(strcmp(buf, ",\"lat\":null,\"lon\":null,\"gnss_idade_s\":null") == 0);
+    {
+      volatile size_t tiny = 10;
+      assert(gnssPositionFields(buf, tiny, true, -16.6869, -49.2648, 1000) == 0);  // nao coube
+    }
+  }
   assert(gnssClassify(true, true, 8, 3) == GNSS_REASON_NO_FIX);
   GnssState gnss;
   gnssInit(&gnss);

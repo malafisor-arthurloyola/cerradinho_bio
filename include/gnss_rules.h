@@ -1,6 +1,8 @@
 #pragma once
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 
 // Falhas do GNSS (regioes remotas, interferencia, modulo sem dados). Um evento por
 // ocorrencia: GNSS_SEM_FIX na primeira coleta sem posicao e GNSS_RECUPERADO na
@@ -69,4 +71,20 @@ static inline int gnssSample(GnssState *gnss, bool valid, uint8_t reason, uint64
   gnss->reason = reason;
   gnss->lostAtMs = nowMs;
   return GNSS_EVENT_LOST;
+}
+
+// Campos de posicao do `status` MQTT: ultima posicao valida e a idade dela em segundos.
+// Sem posicao valida desde o boot, os tres vao como null (RN08: nunca apresentar posicao
+// antiga como atual; quem decide se esta velha e o dashboard, pela idade e por gnss_fix).
+// Escreve em `out` (virgula inicial incluida) e devolve o tamanho, ou 0 se nao coube.
+static inline size_t gnssPositionFields(char *out, size_t cap, bool haveLatest, double lat,
+                                        double lon, uint64_t ageMs) {
+  int n;
+  if (haveLatest) {
+    n = snprintf(out, cap, ",\"lat\":%.6f,\"lon\":%.6f,\"gnss_idade_s\":%lu", lat, lon,
+                 (unsigned long)(ageMs / 1000));
+  } else {
+    n = snprintf(out, cap, ",\"lat\":null,\"lon\":null,\"gnss_idade_s\":null");
+  }
+  return (n > 0 && (size_t)n < cap) ? (size_t)n : 0;
 }
