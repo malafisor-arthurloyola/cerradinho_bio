@@ -977,6 +977,8 @@ Descreva a arquitetura usando um diagrama de blocos similar à visão anterior, 
 - _Mostrar ligações entre os elementos (com fio ou sem fio) – incluindo conexões com sensores e atuadores, conexão com WiFi, entre outros._
 _Faça uma tabela dos possíveis componentes utilizados. Todos os componentes devem estar presentes na arquitetura._
 
+O ESP32 se conecta à rede Wi-Fi de 2,4 GHz e troca mensagens com o EMQX Cloud Serverless por MQTT sobre TLS, na porta TCP 8883. O dashboard se conecta ao mesmo broker pelo navegador, usando MQTT sobre WebSocket seguro (WSS). Quando o ESP32 publica o estado do lacre e a leitura de bateria em `guaratracking/<device_id>/status`, o broker encaminha a mensagem ao dashboard e mantém a última publicação retida para novos assinantes. No sentido inverso, o dashboard publica a solicitação em `guaratracking/<device_id>/cmd`, e o ESP32 informa o resultado em `guaratracking/<device_id>/cmd/resposta`.
+
 | **Componente** | **Descrição** | **Tipo** | 
 |----------|----------|----------|
 |E.g. ESP32 WROOM 32 Devkit|E.g. Trata-se de um microcontrolador amplamente usado na indústria e em projetos educacionais, que possui interfaces mais amigáveis para conexão de componentes diversos...|E.g. Microcontrolador|
