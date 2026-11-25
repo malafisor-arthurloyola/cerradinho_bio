@@ -962,25 +962,66 @@ O Wi-Fi representa uma rede controlada para integração do protótipo; não se 
 A evolução online deverá acrescentar serviço de aplicação e persistência, validar o canal de comandos e distinguir confirmação de transporte de confirmação de aplicação. O recebimento remoto de coordenadas precisa ser ligado à coleta GNSS: os registros locais de posição e os eventos de negócio seguem caminhos distintos. Depois, a plataforma deverá incorporar API/BI, notificações, cadastro completo, conciliação fiscal e histórico de reutilização. Essas dependências não alteram os estados de atendimento já registrados nas seções 3.3.1 a 3.3.4.
 
 
-### 3.3.6. Arquitetura do Protótipo(sprint 4)	
+### 3.3.6. Arquitetura do Protótipo (sprint 4)
 
-_Vídeo de explicação sobre a arquitetura do protótipo físico: (coloque aqui o link do vídeo)_
+#### Visão de tecnologia do RM-ODP
 
-_Descreva as tecnologias utilizadas de forma detalhada (visão de tecnologia).
+A Figura 3.3.6-1 detalha a arquitetura da seção 3.3.5 com base nos ensaios online da montagem física de três botões. O ponto de vista de tecnologia associa as funções dessa arquitetura a componentes e interfaces concretos. O ESP32 adquire sinais, aplica as regras do ciclo e mantém o estado local. O EMQX distribui telemetria e comandos, e o painel web apresenta os dados ao operador e recebe suas ações. [[65, seção 9]](#ref-65) · [Diagrama da Sprint 3](../assets/3-desenvolvimento-resultados/3.3.5-arquitetura-solucao/arquiteturaSprint3.svg) · [Montagem física](../src/firmware/prototipo_3botoes/LIGACOES.md).
 
-Descreva a arquitetura usando um diagrama de blocos similar à visão anterior, porém especificando as tecnologias utilizadas. O diagrama de arquitetura deve:_
-- _Mostrar microcontroladores, incluindo descrições de sua função no sistema (por exemplo: "Irá processar o sinal dos sensores a cada X minutos")_
-- _Mostrar sensores, incluindo descrição de função e especificações técnicas do tipo de informação que será coletada_
-- _Mostrar apresentadores de informação (displays), incluindo descrição de que tipo de informação será apresentada (por exemplo, "Mostrar temperatura dos sensores")_
-- _Mostrar atuadores, caso existam na solução, incluindo descrições do que irão acionar (por exemplo, "Ligar motor de irrigação durante x minutos")_
-- _Mostrar o broker MQTT e o dashboard que é a interface do usuário_
-- _Mostrar ligações entre os elementos (com fio ou sem fio) – incluindo conexões com sensores e atuadores, conexão com WiFi, entre outros._
-_Faça uma tabela dos possíveis componentes utilizados. Todos os componentes devem estar presentes na arquitetura._
+![Diagrama do protótipo online com ESP32, entradas e saídas da bancada, enlaces Wi-Fi, broker EMQX Cloud, painel web e cliente de teste MQTT Explorer](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/arquiteturaSprint4.svg)
 
-| **Componente** | **Descrição** | **Tipo** | 
-|----------|----------|----------|
-|E.g. ESP32 WROOM 32 Devkit|E.g. Trata-se de um microcontrolador amplamente usado na indústria e em projetos educacionais, que possui interfaces mais amigáveis para conexão de componentes diversos...|E.g. Microcontrolador|
-|E.g. sensor XPTO|E.g. Este sensor mede o sinal de XYZ em unidades q/s, e possui tolerância de abcd...|E.g. Sensor|
+*Figura 3.3.6-1 — Arquitetura tecnológica da montagem de três botões. As setas contínuas indicam ligações cabeadas, acesso à memória interna ou transporte na rede IP, conforme o rótulo. O traço azul indica o enlace Wi-Fi e o traço âmbar indica o caminho usado para simular o lacre no ensaio. Elaboração do grupo com base na Figura 1 da seção 3.3.5, na montagem física e no firmware.*
+
+[Abrir o diagrama em SVG](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/arquiteturaSprint4.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/arquiteturaSprint4.mmd).
+
+#### Componentes e interfaces
+
+Os identificadores da Tabela 3.3.6-1 correspondem aos blocos da figura. Os valores de tempo são parâmetros de configuração do firmware. [Configuração do firmware](../include/config.h) · [Ambientes PlatformIO](../platformio.ini) · [Pinagem da placa ESP32](https://docs.espressif.com/projects/esp-idf/en/v5.1.2/esp32/hw-reference/esp32/get-started-devkitc.html) · [Componentes do painel](../src/frontend/package.json).
+
+**Tabela 3.3.6-1 — Componentes, funções e ligações da arquitetura.**
+
+| Bloco | Componente e tipo | Função e especificações | Ligação e situação |
+|---|---|---|---|
+| 01 | Antena GPS cerâmica · recepção | Capta o sinal GPS L1 usado pelo receptor para determinar posição. | Recepção sem fio dos satélites e ligação física de RF ao módulo 02. Antena provisória instalada na bancada. |
+| 02 | GY-GPS6MV2 com u-blox NEO-6M · receptor de posição | Fornece mensagens NMEA com latitude e longitude, data e hora e indicadores de fix e satélites. O firmware registra as coordenadas em graus decimais com seis casas. | UART2 cabeada a 9.600 bit/s, 8N1. TX do receptor → RX/GPIO36 do ESP32. RX do receptor ← TX/GPIO17 do ESP32. O breakout usa 5 V e GND comum. |
+| 03 | Três botões táteis · entradas digitais | AVANÇAR e VOLTAR navegam no LCD. ON/OFF alterna o funcionamento lógico após 3 s pressionado. O firmware filtra o repique dos contatos com debounce de 50 ms. | AVANÇAR no GPIO25, VOLTAR no GPIO4 e ON/OFF no GPIO19. Cada botão fecha seu pino ao GND. O pull-up interno mantém o nível alto em repouso. O USB continua alimentando a placa quando o protótipo é desligado logicamente. |
+| 04 | ESP32 DevKitC V4 com ESP32-WROOM-32 · microcontrolador | Executa o firmware em C++ com Arduino e PlatformIO. Lê NMEA e botões no laço principal em operação normal, fecha amostras GNSS, avalia lacre e ciclo, atualiza o LCD e o alarme e troca mensagens MQTT. Usa TinyGPSPlus 1.0.3, LiquidCrystal_I2C 1.1.4 e PubSubClient 2.8. | Integra UART, GPIO, I²C, PWM e flash. O rádio integrado usa Wi-Fi de 2,4 GHz em modo estação. |
+| 05 | Flash NVS com Preferences · armazenamento local | Persiste contexto do ciclo e do lacre, referência de posição e fila de até oito eventos de negócio. Mantém até 16 registros de diagnóstico em área própria. | Leitura e gravação na flash interna. O firmware recupera o contexto salvo ao reiniciar. |
+| 06 | LCD de caracteres 16×2 com adaptador I²C · display | Exibe seis telas com NF de remessa, prazo e dias fora, idade ou disponibilidade da última posição, bateria simulada, lacre e conexão MQTT com fila. Também mostra mensagens de confirmação e violação. | SDA no GPIO21 e SCL no GPIO22, endereço `0x27`, 50 kHz, 5 V e GND comum. Apaga após 15 s de inatividade. O primeiro toque de navegação desperta o visor. |
+| 07 | Buzzer · atuador sonoro | Sinaliza violação do lacre com tom de 2.700 Hz, alternando 500 ms ligado e 500 ms desligado por até 30 s, ou até cessar a condição de alarme. | Saída PWM do periférico LEDC no GPIO13, com retorno ao GND. A atuação se limita ao alarme local. |
+| 08 | Cabo USB, duas protoboards e jumpers · alimentação e montagem | O USB alimenta a placa. As protoboards e os jumpers distribuem 5 V ao LCD e ao breakout GPS e mantêm GND comum entre os periféricos. | Ligações cabeadas de alimentação, retorno e sinais. A montagem detalhada está nas instruções de ligação e no manual. |
+| 09 | Monitor Serial em computador · diagnóstico | Exibe registros JSON, amostras GNSS, detalhes da conexão e a indicação de atividade do ESP32, configurada para sair a cada 2 s em operação normal. | UART0 a 115.200 bit/s via conversor USB–serial da placa e cabo USB. Recurso de bancada. |
+| 10 | Ponto de acesso Wi-Fi de 2,4 GHz · conectividade | Dá ao ESP32 acesso à rede IP com internet durante os ensaios. | Enlace sem fio entre ESP32 e ponto de acesso. A internet conduz a sessão MQTT/TLS até o EMQX Cloud. |
+| 11 | EMQX Cloud Serverless · broker MQTT | Recebe publicações e roteia mensagens aos assinantes. Retém o último estado e a presença e publica o Last Will em caso de perda anormal da sessão. | MQTT sobre TLS na porta 8883 para o ESP32. MQTT sobre WebSocket seguro (WSS) na porta 8084 para o navegador. |
+| 12 | Painel web GuaráTracking · interface do usuário | Aplicação React 19 em TypeScript, com Vite e MQTT.js. Apresenta conexão, bateria, lacre, fila e eventos. Envia ações como abrir ciclo e registrar NF e mostra a confirmação ou recusa do firmware. | O navegador conecta diretamente ao broker por WSS no modo MQTT. O modo de demonstração usa dados simulados. |
+| 13 | MQTT Explorer · cliente de teste | Inspeciona mensagens MQTT e publica comandos de bancada. No CT71, envia a abertura simulada do lacre. | MQTT/TLS na porta 8883. O comando `lacre` chega pelo broker, sem contato físico ligado ao ESP32 nesta montagem. |
+
+O NEO-6M entrega o fluxo serial enquanto está alimentado. Em operação normal, o ESP32 solicita a primeira amostra na inicialização e agenda a próxima 30 s após a coleta anterior na bancada, ou sete dias no ambiente `weekly`. Cada solicitação pode aguardar até 10 s por um fix com coordenadas válidas, idade de até 3 s e pelo menos um satélite informado. Se a coleta falhar, a referência anterior permanece disponível quando existe. As seis casas decimais descrevem o formato do registro. A precisão em campo ainda precisa ser medida. [Ficha técnica u-blox NEO-6](https://content.u-blox.com/sites/default/files/products/documents/NEO-6_DataSheet_%28GPS.G6-HW-09005%29.pdf) · [Firmware](../src/firmware/main.cpp).
+
+#### Comunicação MQTT e exemplos
+
+O ESP32 estabelece a sessão MQTT/TLS sobre Wi-Fi e verifica o certificado do broker. O painel usa MQTT.js por WSS porque opera no navegador. Ambos usam o mesmo identificador do dispositivo nos tópicos com o prefixo `guaratracking/<device_id>/`. O broker valida as credenciais de seus clientes MQTT. A identificação e a autorização do operador no painel ainda dependem da plataforma. [Guia do EMQX Cloud Serverless](https://docs.emqx.com/en/cloud/latest/deployments/port_guide_serverless.html) · [Integração do painel](../src/frontend/src/services/mqtt.ts).
+
+| Tópico | Publicação e consumo | Tratamento no modo normal |
+|---|---|---|
+| `status` | ESP32 → broker → painel | JSON retido com lacre, bateria, ciclo, NF, dias fora, indicador de fix e fila. Sai na conexão, a cada 60 s e após mudança relevante, respeitando intervalo mínimo de 1 s entre atualizações antecipadas. |
+| `evento` | ESP32 → broker → painel | JSON de uma ocorrência, como `CICLO_INICIADO` ou `VIOLACAO_LACRE`, entregue aos assinantes conectados. |
+| `online` | ESP32 ou broker → painel | Texto retido. O ESP32 publica `online` ao conectar. Em queda anormal da sessão, o broker publica `offline` pelo Last Will configurado com QoS 1. |
+| `cmd` | Painel ou cliente de teste → broker → ESP32 | JSON de solicitação com `id`, `acao` e argumentos quando necessários. |
+| `cmd/resposta` | ESP32 → broker → clientes assinantes | JSON com o mesmo `id`, o campo `ok` e, em caso de recusa, o erro. O painel associa esse resultado ao comando correspondente. |
+
+As publicações de rotina usam QoS 0. No modo normal, comandos, eventos e respostas são publicados sem retenção. Se a conexão falha, o ESP32 guarda os eventos pendentes na fila da NVS e tenta reenviá-los em ordem ao reconectar. A capacidade é limitada. O aceite de publicação pelo cliente MQTT sinaliza o envio local. A mensagem `cmd/resposta` informa o resultado da ação no firmware. A confirmação de entrega ao painel e a persistência remota exigem mecanismos adicionais. [CT72 — Fila sem rede](#evidencias-ct72) · [CT73 — Queda de energia e Last Will](#evidencias-ct73).
+
+Os exemplos usam identificadores fictícios e mostram os campos relevantes de cada mensagem.
+
+1. **Abrir ciclo (CT84).** O painel publica `{"id":"c1","acao":"ciclo_iniciar"}` em `cmd`. Com o dispositivo pronto e sem ciclo ativo, o ESP32 abre o ciclo e publica `CICLO_INICIADO` em `evento`. O novo `status` traz `"ciclo_ativo": true` e a mensagem em `cmd/resposta` traz `{"id":"c1","acao":"ciclo_iniciar","ok":true}`. Quando recebe a resposta com o mesmo `id`, o painel exibe “Executado pelo ESP32”. [Captura do CT84](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131CmdAbrirCiclo.png).
+2. **Simular violação do lacre (CT71).** Com o lacre em estado fechado e sem autorização vigente, o MQTT Explorer publica `{"id":"l1","acao":"lacre","valor":"aberto"}` em `cmd`. O ESP32 sinaliza a violação no LCD e no buzzer. O broker distribui `VIOLACAO_LACRE` com `"critico": true` em `evento`, `"lacre": "violado"` no novo `status` retido e `{"id":"l1","acao":"lacre","ok":true}` em `cmd/resposta`. Neste ensaio, as mensagens foram conferidas no MQTT Explorer. [Evidências do CT71](#evidencias-ct71).
+
+#### Alcance da montagem
+
+As amostras periódicas com coordenadas permanecem na Serial e na NVS. O `status` publica o indicador de fix e o firmware aceita `posicao` por MQTT para responder com a posição disponível, histórica ou ausente. A visualização de coordenadas do ESP32 no painel ainda depende de integração. Nos ensaios, o nível de bateria exibido foi simulado. O lacre físico, a bateria real e o transporte para uso em campo seguem em avaliação. [Manual de componentes](manual-de-instrucoes.md#11-componentes-externos) · [Adaptador MQTT do painel](../src/frontend/src/services/mqtt.ts).
+
+O modo de economia é uma configuração adicional do firmware. O ESP32 acorda por temporizador, abre uma janela de aquisição e rede, tenta publicar estado e eventos e volta ao deep sleep. Há um perfil de teste com intervalo de 120 s e um perfil diário. A configuração atual mantém o receptor GNSS alimentado durante o sono do ESP32. A validação física e a medição de autonomia seguem pendentes. [Configuração do modo de economia](../platformio.ini) · [Montagem de três botões](../src/firmware/prototipo_3botoes/README.md).
 
 ### 3.3.7. Arquitetura Refinada da Solução (sprint 5)	
 
