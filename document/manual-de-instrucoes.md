@@ -7,7 +7,7 @@
 
 O GuaráTracking foi projetado para acompanhar equipamentos enviados à manutenção externa, informar a última localização válida, monitorar o prazo de retorno e identificar a abertura do lacre de fixação.
 
-Este manual apresenta os materiais e recursos para reproduzir o protótipo de bancada com três botões. A alimentação é por USB, e a bateria e o lacre são simulados. O painel web oferece demonstração com dados simulados e comunicação MQTT com o protótipo. A seção 6 traz orientações iniciais de descarte. Esta é a versão inicial do manual: as instruções completas de montagem, instalação, configuração e operação serão incluídas somente depois da validação da montagem de campo; por isso, elas não devem ser inferidas dos exemplos do template.
+Este manual apresenta os materiais e recursos para reproduzir o protótipo de três botões montado na placa do grupo. A placa recebe a alimentação de duas células 18650 ou do USB, e o nível da bateria e a abertura do lacre ainda são simulados. O painel web oferece demonstração com dados simulados e comunicação MQTT com o protótipo. A seção 6 traz orientações iniciais de descarte. Esta é a versão 2 do manual: as instruções completas de montagem, instalação, configuração e operação serão incluídas somente depois da validação da montagem de campo; por isso, elas não devem ser inferidas dos exemplos do template.
 
 ---
 
@@ -21,6 +21,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de ba
 | 18/11/2026 | 0.4 | Grupo G01 | Confirmação da retirada do resistor do buzzer na Sprint 3 e remoção dessa pendência da lista de componentes. |
 | 19/11/2026 | 0.5 | Grupo G01 | Preenchimento inicial da seção 6 com orientações de reaproveitamento, manuseio e descarte dos componentes atuais e nota sobre a bateria prevista. |
 | 20/11/2026 | 0.6 | Grupo G01 | Revisão de entrega: substituição de exemplos genéricos do template pelos requisitos reais de conectividade e delimitação explícita das seções ainda previstas. |
+| 26/11/2026 | 2.0 | Grupo G01 | Início da versão 2: lista de componentes da seção 1.1 refeita a partir da placa do grupo, que substitui as protoboards e os jumpers e acrescenta o filtro do lacre, a alimentação por duas células 18650, a proteção, o regulador de 5 V, o carregador e a chave liga/desliga. Retirada desses itens da tabela de previstos e conferência dos requisitos de conectividade da seção 1.2 com o firmware e o painel. |
 
 ---
 
@@ -33,39 +34,48 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de ba
 
 ### 1.1. Componentes Externos
 
-Para reproduzir **um protótipo de bancada**, separe os componentes da Tabela 1 e os recursos de apoio da Tabela 2. A Tabela 3 apresenta os itens previstos para a versão autônoma e as alternativas em avaliação. Esses itens serão definidos antes de sua incorporação à montagem.
+Para reproduzir **um protótipo**, separe os componentes da Tabela 1 e os recursos de apoio da Tabela 2. A Tabela 3 apresenta as alternativas em avaliação para a versão de campo. Esses itens serão definidos antes de sua incorporação à montagem.
 
-A Figura 1 mostra a disposição dos principais componentes no simulador. A Tabela 1 descreve a função e a quantidade de cada componente da montagem física, incluindo o módulo GNSS.
+A partir desta versão, o ESP32 e os módulos são montados sobre a **placa do grupo**, uma placa de circuito de uma face projetada no KiCad, que substitui as duas protoboards e os jumpers da montagem anterior. A placa mantém as mesmas ligações do circuito de três botões e acrescenta o conector do lacre e o caminho de alimentação por bateria. A placa foi projetada, mas ainda não foi usinada nem testada: confira cada ligação com multímetro antes de alimentá-la.
 
-![Diagrama do protótipo com ESP32 sobre duas protoboards, três botões, potenciômetro, buzzer e LCD 16×2 ligado por I2C](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/diagramaWokwi3Botoes.png)
+A Figura 1 mostra as ligações do circuito no simulador, que a placa reproduz. Na placa, as protoboards e os jumpers da figura são substituídos pelas trilhas de cobre e pelos conectores da Tabela 1.
 
-*Figura 1 — Componentes do protótipo de três botões representados no Wokwi. O módulo GNSS não aparece na captura. Fonte: captura do simulador pelo grupo G01, 15/11/2026.*
+![Diagrama do protótipo com ESP32, três botões, potenciômetro, buzzer e LCD 16×2 ligado por I2C](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/diagramaWokwi3Botoes.png)
 
-**Tabela 1 — Componentes da montagem atual, por protótipo.**
+*Figura 1 — Ligações do protótipo de três botões representadas no Wokwi, ainda sobre protoboards. O módulo GNSS não aparece na captura. Fonte: captura do simulador pelo grupo G01, 15/11/2026.*
+
+**Tabela 1 — Componentes por protótipo montado na placa do grupo.**
 
 | Item | Componente / Descrição | Quantidade | Observações / Especificações |
 | :---: | :--- | :---: | :--- |
-| **1** | ESP32 DevKitC V4 (38 pinos) | 1 unidade | 48 × 28 × 13 mm. |
-| **2** | Botão tátil (ON/OFF, AVANÇAR e VOLTAR) | 3 unidades | 6 × 6 mm. Um botão por função. |
-| **3** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Quatro fios: VCC, GND, SDA e SCL. Endereço I2C: 0x27. |
-| **4** | Módulo GNSS GY-GPS6MV2 (NEO-6M) | 1 unidade | Placa: 35,7 × 26,53 ± 0,05 mm. Altura: 3,6 ± 0,05 mm sem pinos e 11,2 mm com pinos. Quatro fios: VCC, GND, TX e RX. |
-| **5** | Antena GNSS cerâmica, provisória | 1 unidade | Comprimento e largura: 25 ± 0,25 × 25 ± 0,25 mm. Altura: 8 mm. Fornecida com o módulo GNSS do item 4. |
-| **6** | Buzzer (avisador sonoro) | 1 unidade | Diâmetro: 11,95 ± 0,05 mm. Altura do corpo: 9,50 ± 0,5 mm. Altura com a perna longa: 15,95 mm; com a curta: 14,35 ± 0,05 mm. |
-| **7** | Potenciômetro B10K | 1 unidade | Simula a bateria no GPIO34. Dimensões: —. |
-| **8** | Protoboard de 830 furos | 2 unidades | Bases de montagem sem solda. Dimensões: —. |
-| **9** | Cabo USB | 1 unidade | Alimentação do protótipo. Para gravar o firmware, use um cabo que também transmita dados. Dimensões: —. |
-| **10** | Jumper macho-macho | 21 unidades | Botões (6), potenciômetro (3), buzzer (2), alimentação do ESP32 (3), união dos GND (2) e pontes dos trilhos divididos (5). Dimensões: —. |
-| **11** | Jumper macho-fêmea | 8 unidades | LCD (4) e GNSS (4). Dimensões: —. |
+| **1** | Placa do grupo, de fenolite com cobre em uma face | 1 unidade | 96,1 × 74,1 mm. Quatro furos de fixação de 3,2 mm nos cantos. Peças por cima e solda pelo lado do cobre. |
+| **2** | ESP32 DevKitC V4 (38 pinos) | 1 unidade | 48 × 28 × 13 mm. Encaixado com o conector USB voltado para a borda de cima da placa. |
+| **3** | Barra de pinos fêmea de 19 vias, passo de 2,54 mm | 2 unidades | J1 e J2. Recebem o ESP32, que pode ser retirado sem dessoldar. 25,40 mm entre as duas barras. |
+| **4** | Botão tátil (ON/OFF, AVANÇAR e VOLTAR) | 3 unidades | SW1, SW2 e SW3. 6 × 6 mm. Um botão por função. |
+| **5** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Ligado ao J3 por quatro fios: GND, VCC, SDA e SCL. Endereço I2C: 0x27. |
+| **6** | Módulo GNSS GY-GPS6MV2 (NEO-6M) | 1 unidade | Placa: 35,7 × 26,53 ± 0,05 mm. Altura: 3,6 ± 0,05 mm sem pinos e 11,2 mm com pinos. Ligado ao J4 por quatro fios: VCC, RX, TX e GND. |
+| **7** | Antena GNSS cerâmica, provisória | 1 unidade | Comprimento e largura: 25 ± 0,25 × 25 ± 0,25 mm. Altura: 8 mm. Fornecida com o módulo GNSS do item 6. |
+| **8** | Buzzer (avisador sonoro) | 1 unidade | Diâmetro: 11,95 ± 0,05 mm. Altura do corpo: 9,50 ± 0,5 mm. Altura com a perna longa: 15,95 mm; com a curta: 14,35 ± 0,05 mm. Ligado ao J6, sem resistor. |
+| **9** | Potenciômetro B10K | 1 unidade | Ligado ao J5 (GND, sinal e 3,3 V). Simula o nível da bateria no GPIO34, pois o firmware ainda não lê a tensão real das células. Dimensões: —. |
+| **10** | Resistor de 1 kΩ | 1 unidade | R1. Filtro da entrada do lacre, em série com o GPIO27. Corpo de 6,3 × 2,5 mm, terminais a 10,16 mm. |
+| **11** | Capacitor cerâmico de 100 nF | 1 unidade | C1. Filtro da entrada do lacre, entre o GPIO27 e o GND. Disco de 5,0 mm, terminais a 5,00 mm. |
+| **12** | Barra de pinos macho, passo de 2,54 mm | 18 pinos | J3 (4), J4 (4), J5 (3), J6 (2), J7 (2), J8 (2), J9 (2) e J10 (2). Pontos de ligação dos módulos e da alimentação. |
+| **13** | Fio com conector fêmea (jumper fêmea-fêmea) | 21 unidades | LCD (4), GNSS (4), potenciômetro (3), buzzer (2), lacre (2), bateria protegida ao J8 (2), J9 ao regulador (2) e regulador ao J10 (2). Dimensões: —. |
+| **14** | Célula de íon-lítio 18650 | 2 unidades | Ligadas em série: 6,0 a 8,4 V. Formato 18650: 18 mm de diâmetro e 65 mm de comprimento. |
+| **15** | Suporte para duas células 18650 | 1 unidade | Prende as células e leva a ligação ao módulo de proteção. Dimensões: —. |
+| **16** | Módulo de proteção BMS 2S | 1 unidade | Protege as duas células contra sobrecarga, descarga profunda e curto. Ligado por B+, BM e B−; a saída P+ e P− vai ao J8. Dimensões: —. |
+| **17** | Chave liga/desliga de balancim KCD11-101 | 1 unidade | SW4. Interrompe a alimentação da bateria entre J8 e J9. Dois terminais a 5,6 mm. Demais dimensões: —. |
+| **18** | Módulo regulador LM2596 (HW-411) | 1 unidade | Reduz a tensão das células para 5,0 V. Entrada pelo J9 e saída pelo J10. **Ajuste a saída para 5,0 V com multímetro antes de ligar ao J10.** Dimensões: —. |
+| **19** | Módulo carregador IP2326, configurado para 2S | 1 unidade | Carrega as duas células por USB-C. Ligado no mesmo ponto da saída da proteção (P+ e P−). Não substitui o módulo de proteção. Dimensões: —. |
+| **20** | Cabo USB | 1 unidade | Grava o firmware e permite consultar o monitor serial. Use um cabo que também transmita dados. Dimensões: —. |
 
-*Fonte: medidas informadas pelo grupo; quantidades conferidas no [diagrama de três botões](../src/firmware/prototipo_3botoes/diagram.json) e na [descrição da montagem](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3). Lista consolidada na aba “Protótipo atual” da [BOM, revisada em 18/11/2026](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx).*
+*Fonte: [projeto da placa no KiCad](../src/firmware/prototipo_3botoes/kicad/README.md), com as instruções de usinagem; medidas dos módulos informadas pelo grupo; medidas do resistor, do capacitor e dos conectores conforme o padrão das peças usadas no projeto da placa.*
 
-O símbolo **—** indica uma medida ainda não registrada. Os **29 jumpers** foram contados no diagrama, excluindo os encaixes dos componentes na protoboard e as conexões virtuais do monitor serial. Confira a quantidade na bancada antes de reproduzir a montagem; fios adicionais ou ausentes devem ser refletidos nesta lista.
+O símbolo **—** indica uma medida ainda não registrada. Os 21 fios correspondem às ligações feitas fora da placa, uma por pino dos conectores J3 a J10. As ligações entre o suporte das células, a proteção e o carregador são feitas diretamente nos módulos e dependem dos terminais de cada um; confira-as no manual do módulo recebido.
 
-O resistor de 100 Ω do buzzer foi retirado na Sprint 3. Na montagem atual, o buzzer está ligado diretamente ao GPIO13, conforme o diagrama.
+**Não conecte o cabo USB do ESP32 enquanto a bateria estiver ligada ao J10.** A placa não tem diodo para separar as duas fontes. Para gravar o firmware ou usar o monitor serial, desligue antes a chave SW4.
 
-**Próxima sprint:** esta lista será revisada com a entrada prevista da bateria real, do lacre definitivo e do módulo de rede. A Tabela 3 apresenta os componentes e as alternativas já levantados para essa evolução.
-
-Na montagem atual, comandos MQTT simulam a abertura e o fechamento do lacre. O LCD e o buzzer sinalizam a violação. O LED externo e seu resistor de sinalização foram retirados. O botão ON/OFF desliga o funcionamento lógico, mantendo a placa alimentada pelo USB.
+Os comandos MQTT simulam a abertura e o fechamento do lacre. O conector J7 e o filtro do lacre já fazem parte da placa, mas a leitura do contato físico permanece desativada no firmware de bancada. O LCD e o buzzer sinalizam a violação; os LEDs externos de sinalização não fazem parte do protótipo. O botão ON/OFF desliga o funcionamento lógico; para cortar a alimentação, use a chave SW4.
 
 **Tabela 2 — Equipamentos, programas e serviços de apoio.**
 
@@ -87,26 +97,22 @@ Na montagem atual, comandos MQTT simulam a abertura e o fechamento do lacre. O L
 
 **Tabela 3 — Componentes previstos e alternativas em avaliação.**
 
-Os itens da Tabela 3 ainda dependem de definição ou testes. As quantidades são indicadas por dispositivo, ciclo de manutenção, pacote para o piloto ou linha de comunicação. **As alternativas de ESP32 e GNSS substituem os componentes correspondentes da Tabela 1.**
+Os itens da Tabela 3 ainda dependem de definição ou testes. A bateria, o carregador, a chave liga/desliga e a placa de circuito, antes previstos nesta tabela, passaram para a Tabela 1. As quantidades são indicadas por dispositivo, ciclo de manutenção, pacote para o piloto ou linha de comunicação. **As alternativas de ESP32 e GNSS substituem os componentes correspondentes da Tabela 1.**
 
 | Item | Componente / Descrição | Quantidade | Observações / Especificações |
 | :---: | :--- | :---: | :--- |
 | **1** | ESP32 DevKit V1, referência inicial da BOM | 1 unidade por dispositivo | Alternativa à DevKitC. Confira a disposição dos pinos e a compatibilidade antes da troca. |
 | **2** | Receptor GNSS Quectel LC76G-PA / LC76GPATA | 1 unidade por dispositivo | Alternativa ao NEO-6M. Modelo, disponibilidade e compatibilidade a confirmar. |
 | **3** | Antena GNSS ativa de 28 dB, conector SMA | 1 unidade por dispositivo com o GNSS alternativo | Prevista para o receptor Quectel. Conector e alimentação a confirmar. |
-| **4** | Bateria LiPo de 3,7 V e 2000 mAh, com proteção | 1 unidade por dispositivo | Capacidade de referência. Autonomia e circuito de alimentação dependem de testes. |
-| **5** | Módulo carregador TP4056 com proteção | 1 unidade por dispositivo | Previsto para carregar a bateria. Compatibilidade do conjunto de carga e alimentação a validar. |
-| **6** | Sensor magnético de lacre MC-38, com contato reed e ímã | 1 conjunto por dispositivo | Detecta a abertura do lacre físico. Instalação e fixação a validar. |
-| **7** | Gabinete de proteção | 1 unidade por dispositivo | Referência: caixa ABS de 100 × 68 × 50 mm, anunciada como IP65. Dimensões, vedação e condições de uso a validar; avaliar IP67/IP68. |
-| **8** | Abraçadeira de nylon de 300 mm | 4 unidades por equipamento e por ciclo | Consumível de fixação. Embalagem comercial: 100 unidades. |
-| **9** | Placa de fenolite perfurada de 10 × 10 cm | 1 unidade por dispositivo | Prevista para substituir as protoboards após a definição do circuito. |
-| **10** | Módulo SIM7080G LTE-M/NB-IoT | 1 unidade por dispositivo | Opção de comunicação celular. Cobertura, alimentação, antena e consumo a avaliar. |
-| **11** | Chip M2M/IoT e ativação | 1 linha por dispositivo com comunicação celular | Depende da escolha do modem e da operadora. |
-| **12** | Plano de dados M2M/IoT | 6 mensalidades por linha no piloto previsto | Contratação prevista para seis meses. Franquia e cobertura a definir. |
-| **13** | Lacre numerado de 30 cm | 1 pacote de 100 unidades para o piloto | Referência de aquisição da BOM. Consumo por ciclo e integração com o sensor a definir. |
-| **14** | Chave liga/desliga | 1 unidade por dispositivo | Prevista para interromper a alimentação. Instalação elétrica a definir. |
-| **15** | Fonte de alimentação de 5 V e 2 A | 1 unidade para avaliação na bancada | Alternativa ainda não testada para reduzir os reinícios na partida do Wi-Fi. |
-| **16** | Capacitor de 470 a 1000 µF | 1 unidade para avaliação na bancada | Alternativa ainda não testada para estabilizar a alimentação. Valor, tensão nominal e instalação a definir. |
+| **4** | Sensor magnético de lacre MC-38, com contato reed e ímã | 1 conjunto por dispositivo | Detecta a abertura do lacre físico. Instalação e fixação a validar. |
+| **5** | Gabinete de proteção | 1 unidade por dispositivo | Referência: caixa ABS de 100 × 68 × 50 mm, anunciada como IP65. Dimensões, vedação e condições de uso a validar; avaliar IP67/IP68. |
+| **6** | Abraçadeira de nylon de 300 mm | 4 unidades por equipamento e por ciclo | Consumível de fixação. Embalagem comercial: 100 unidades. |
+| **7** | Módulo SIM7080G LTE-M/NB-IoT | 1 unidade por dispositivo | Opção de comunicação celular. Cobertura, alimentação, antena e consumo a avaliar. |
+| **8** | Chip M2M/IoT e ativação | 1 linha por dispositivo com comunicação celular | Depende da escolha do modem e da operadora. |
+| **9** | Plano de dados M2M/IoT | 6 mensalidades por linha no piloto previsto | Contratação prevista para seis meses. Franquia e cobertura a definir. |
+| **10** | Lacre numerado de 30 cm | 1 pacote de 100 unidades para o piloto | Referência de aquisição da BOM. Consumo por ciclo e integração com o sensor a definir. |
+| **11** | Fonte de alimentação de 5 V e 2 A | 1 unidade para avaliação na bancada | Alternativa ainda não testada para reduzir os reinícios na partida do Wi-Fi. |
+| **12** | Capacitor de 470 a 1000 µF | 1 unidade para avaliação na bancada | Alternativa ainda não testada para estabilizar a alimentação. Valor, tensão nominal e instalação a definir. |
 
 *Fonte: proposta de campo de 04/11/2026 preservada nas abas de planejamento da [BOM](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) e [registro das limitações de alimentação](outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md#7-problemas-encontrados).*
 
@@ -118,8 +124,10 @@ O protótipo de bancada conecta-se a uma rede Wi-Fi de 2,4 GHz com acesso à int
 |---|---|
 | Rede | Wi-Fi 2,4 GHz em modo estação; o ESP32 não oferece ponto de acesso para configuração. |
 | Protocolo de aplicação | MQTT 3.1.1; tópicos sob `guaratracking/<device_id>/`. |
-| Broker validado | EMQX Cloud, TLS/porta 8883, usuário e senha; WebSocket seguro para o painel. |
-| Alternativa de desenvolvimento | EMQX 5.8.9 local com Docker, porta 1883, sem TLS e sem autenticação; não usar para dados reais. |
+| Broker validado | EMQX Cloud, TLS/porta 8883, usuário e senha. O painel se conecta ao broker por WebSocket. |
+| Presença do dispositivo | Tópico `online` retido: o ESP32 publica `online` ao conectar e registra `offline` como Last Will. Com keepalive de 30 s, o broker publica `offline` em até 45 s após a perda da conexão. |
+| Reconexão | Nova tentativa ao broker a cada 10 s e ao Wi-Fi a cada 30 s. Sem conexão, os eventos ficam na fila do dispositivo e são enviados quando a conexão volta. |
+| Alternativa de desenvolvimento | EMQX 5.8.9 local com Docker, porta 1883 para o ESP32 e WebSocket na porta 8083 para o painel, sem TLS e sem autenticação; não usar para dados reais. |
 | Interface do usuário | Painel GuaráTracking ou MQTT Explorer, ambos configurados com o mesmo `device_id` do ESP32. |
 
 O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [seção 3.4.3 da documentação](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3). A operação do painel em modo MQTT não substitui autenticação de usuário, serviço de aplicação ou histórico persistente; esses elementos ainda estão previstos.
