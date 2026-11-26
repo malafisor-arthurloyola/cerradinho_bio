@@ -2550,15 +2550,61 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 
 **Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct71Violacao3Botoes.mp4), com o LCD, o buzzer e o MQTT Explorer, e [evidências do CT76](#evidencias-ct74-ct78) para a recusa com `lacre_ja_aberto`.
 
+##### CT99 — Dashboard sem acesso ao broker
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF015, quanto à apresentação da telemetria no painel. A interrupção do acesso pelo navegador não equivale à ausência de comunicação da placa prevista na RN14. |
+| Persona | P1 Geraldo — P1-C4 Falha |
+| Configuração do ambiente | ESP32 ligado ao EMQX Cloud. Dashboard em modo Dispositivo real, com a telemetria da placa visível e o horário do último contato identificado. |
+| Ação do usuário | Desconectar o computador da internet sem recarregar o dashboard nem desligar a placa. Observar o painel durante a interrupção. Restabelecer a internet e aguardar um novo `status`. |
+| Resposta esperada | O painel avisa que perdeu a conexão com o broker e conserva os últimos valores com indicação de que estão desatualizados. Após a reconexão, a indicação permanece até chegar um `status` novo. |
+| Situação | Reteste de 25/11/2026 aprovado, com evidência física parcial complementada por teste automatizado. |
+
+```mermaid
+sequenceDiagram
+    accTitle: CT99 — Dashboard sem acesso ao broker
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor
+    participant ESP as ESP32
+    participant Local as LCD, LEDs e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard
+
+    Note over Operador,Dash: Placa online e telemetria já visível no dashboard
+    ESP->>Broker: Publica status do dispositivo
+    Broker->>Dash: Entrega status por WebSocket seguro
+    Dash-->>Operador: Exibe a telemetria e o horário do último contato
+    Operador->>Dash: Interrompe a rede do computador sem recarregar o painel
+    Note over ESP,Broker: A conexão da placa permanece fora da interrupção planejada
+    alt Sucesso — painel sinaliza a perda de acesso ao broker
+        Dash-->>Operador: Avisa sobre a desconexão e marca os últimos dados como desatualizados
+        Operador->>Dash: Restabelece a rede do computador
+        Dash->>Broker: Reconecta e assina os tópicos do dispositivo
+        ESP->>Broker: Publica novo status
+        Broker->>Dash: Entrega novo status
+        Dash-->>Operador: Atualiza a telemetria e remove o aviso
+    else Falha — painel mantém a indicação de conexão anterior
+        Dash-->>Operador: Exibe os valores antigos sem aviso de desconexão ou desatualização
+    end
+```
+
+**Evidência:** [vídeo do reteste](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99RetesteDesconexao.mp4) e [captura durante a interrupção](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99UltimoEstadoDashboard.png). No vídeo, o painel preserva o lacre e a leitura de bateria, passa a mostrar o selo **Último estado da placa** e volta a exibir a conexão normal após a retomada das atualizações. O banner do topo ficou fora do enquadramento. O [teste automatizado no navegador](../src/frontend/e2e/mqtt-desconexao.spec.ts), com broker simulado, verificou o banner, a indicação de dados desatualizados e sua remoção após um `status` novo.
+
 #### Fotos do protótipo e do dashboard
 
 As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta parte à medida que os casos forem executados.
+
+![Captura do CT99 com os valores de lacre e bateria preservados e o selo de último estado da placa durante a interrupção](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99UltimoEstadoDashboard.png)
+
+*CT99 — Telemetria preservada durante a interrupção de acesso do dashboard ao broker. Fonte: gravação de tela do reteste de 25/11/2026.*
 
 #### Resultados
 
 | CT | Situação | Resultado observado | O que falta |
 |---|---|---|---|
 | CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
+| CT99 | Aprovado no reteste de 25/11/2026 — evidência física parcial | O dashboard preservou a última telemetria e identificou o estado da placa como o último conhecido. A atualização voltou após a reconexão. O aviso de desconexão e de dados desatualizados foi confirmado no teste automatizado com broker simulado. | Capturar o banner do topo durante o ensaio com a placa real. |
 
 #### Conclusões preliminares
 
