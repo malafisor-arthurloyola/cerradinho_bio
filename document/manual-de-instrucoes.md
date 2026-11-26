@@ -153,7 +153,24 @@ npm run dev
 
 Mantenha o terminal aberto e acesse `http://localhost:5173` ou o endereço informado pelo Vite. Para conferir se o painel abriu, selecione **Demonstração**. Esse modo usa dados fictícios e funciona com a ESP32 desligada.
 
-### 3.2 Limites da instalação física
+### 3.2 Conectar o dashboard à ESP32 em bancada
+
+Para usar o modo **Dispositivo real**, a ESP32 deve estar ligada e publicando no EMQX Cloud. Em `src/frontend`, copie o arquivo `.env.mqtt.example` para `.env.local` se este ainda não existir. No PowerShell, use `Copy-Item .env.mqtt.example .env.local`. Abra o `.env.local` e ajuste as variáveis conforme o exemplo:
+
+```dotenv
+VITE_DATA_SOURCE=mqtt
+VITE_MQTT_SOURCE=esp32
+VITE_MQTT_URL=wss://broker.exemplo.invalid:8084/mqtt
+VITE_MQTT_DEVICE_ID=prototipo-exemplo
+VITE_MQTT_USERNAME=usuario-de-teste
+VITE_MQTT_PASSWORD=senha-de-teste
+```
+
+Substitua a URL fictícia pelo endpoint **WebSocket seguro (WSS)** informado pelo EMQX Cloud para o mesmo broker da placa. Use em `VITE_MQTT_DEVICE_ID` o mesmo identificador configurado no firmware. As variáveis `VITE_*` ficam acessíveis no navegador. Use uma credencial temporária, restrita aos tópicos e às operações do ensaio, e mantenha o `.env.local` fora do controle de versão e das capturas de tela.
+
+Se o Vite estiver rodando, pare-o com `Ctrl+C` e execute `npm run dev` novamente. No painel, selecione **Dispositivo real** e abra **Dispositivos**. Confira se aparece o identificador configurado e se a área **Comunicação** indica conexão com o broker. Aguarde uma nova mensagem `status` da placa e confira se o horário de **Último contato** é atualizado. Se não houver atualização, confira o modo selecionado, o endereço WSS, o identificador e se a ESP32 está online.
+
+### 3.3 Limites da instalação física
 
 O procedimento acima instala o painel para uso em bancada. O protótipo ainda não tem bateria, gabinete homologado, grau de proteção, fixação definitiva ou comunicação de campo validados. Use a montagem apenas em bancada.
 
