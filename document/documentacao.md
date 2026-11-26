@@ -984,7 +984,7 @@ _Faça uma tabela dos possíveis componentes utilizados. Todos os componentes de
 
 #### Interface local: LCD e botões
 
-Na bancada, a pessoa que acompanha o equipamento consulta e opera o dispositivo sem computador, por um LCD 16×2 e três botões ligados ao ESP32. O LCD apresenta o estado que o firmware calcula; os botões são as entradas booleanas da interface. AVANÇAR e VOLTAR apenas navegam pelas telas e nunca alteram o ciclo. ON/OFF liga ou desliga logicamente o dispositivo e, por isso, exige 3 s pressionado: soltar antes cancela a ação. O ciclo, a NF, a autorização de retirada e a simulação do lacre são comandados pelo dashboard, por MQTT. A Figura 3.3.6-1 mostra esses blocos e suas ligações com o ESP32.
+Na bancada, a pessoa que acompanha o equipamento consulta e opera o dispositivo sem computador, por um LCD 16×2 e três botões ligados ao ESP32. O LCD apresenta o estado que o firmware calcula; os botões são as entradas booleanas da interface. AVANÇAR e VOLTAR apenas navegam pelas telas e nunca alteram o ciclo. ON/OFF liga ou desliga logicamente o dispositivo e, por isso, exige 3 s pressionado: soltar antes cancela a ação. O ciclo, a NF e a autorização de retirada são comandados pelo dashboard, por MQTT. A simulação do lacre (`lacre`) e o religamento remoto (`ligar`) não aparecem no formulário do dashboard: são enviados por um cliente MQTT autorizado, como o MQTT Explorer. Conforme orientação do professor, os LEDs externos de sinalização foram dispensados: o LCD informa os estados de conexão, bateria e lacre, e o buzzer sinaliza a violação do lacre. A Figura 3.3.6-1 mostra esses blocos e suas ligações com o ESP32.
 
 ```mermaid
 flowchart LR
@@ -1001,7 +1001,7 @@ flowchart LR
   av -- "nível baixo ao pressionar<br/>(pull-up interno, contato ao GND)" --> esp
   vo --> esp
   on --> esp
-  esp -- "I2C a 50 kHz<br/>SDA GPIO21 · SCL GPIO22<br/>alimentação 5 V e GND comum" --> lcd
+  esp -- "I2C a 50 kHz<br/>SDA GPIO21 · SCL GPIO22<br/>módulo alimentado em 5 V, GND comum" --> lcd
 ```
 
 *Figura 3.3.6-1 — Blocos da interface local: três botões como entradas digitais do ESP32 e o LCD 16×2 como apresentador de informação, ligado por I2C. Fonte: elaboração do grupo, com base na pinagem do ambiente `bancada-3botoes` do firmware ([`platformio.ini`](../platformio.ini) e [`include/config.h`](../include/config.h)).*
@@ -1011,10 +1011,10 @@ flowchart LR
 | Aspecto | Especificação |
 |---|---|
 | Tecnologia | LCD de caracteres 16×2 (duas linhas de 16 colunas) com módulo adaptador I2C, controlado pela biblioteca LiquidCrystal_I2C 1.1.4. |
-| Ligação | Com fio, pelo barramento I2C: SDA no GPIO21 e SCL no GPIO22 do ESP32. O módulo é alimentado com 5 V e compartilha o GND com a placa. |
+| Ligação | Com fio, pelo barramento I2C: SDA no GPIO21 e SCL no GPIO22 do ESP32. Os 5 V são a alimentação do módulo (pino VCC), que compartilha o GND com a placa. A tensão dos resistores de pull-up de SDA e SCL não foi medida; como os GPIO do ESP32 trabalham em 3,3 V, a validação elétrica dessas duas linhas está pendente. |
 | Endereço e velocidade | Endereço `0x27`. O barramento opera a 50 kHz, metade dos 100 kHz usuais: na protoboard, os fios longos corrompiam os caracteres na velocidade padrão, e a velocidade menor tornou a comunicação estável (seção 3.4.2). |
 | Informação apresentada | Seis telas em ordem circular: **NF da remessa** (número ou "nao informada"); **Prazo** (dia atual do ciclo sobre o prazo e quanto falta, ou o atraso em dias); **Última posição** (idade do último fix, como "ha 12 min", "sem fix ainda" ou "salva, sem idade" após reinício, sem mostrar coordenadas); **Bateria** (percentual, "normal" ou "BAIXA", e "sensor com falha" quando a leitura é inválida); **Lacre** ("INTEGRO", "AUTORIZADO" ou "VIOLADO"); **Conexão** ("MQTT: conectado" ou "MQTT: sem sinal" e o número de eventos na fila). |
-| Mensagens | Depois de cada ação, uma mensagem curta cobre a tela por 2 s, como "Ciclo iniciado", "Autorizacao ok" ou o motivo de uma recusa ("Nao encerrado / lacre aberto"). Enquanto o ON/OFF está pressionado, o visor mostra "Desligar" e a contagem ("segure mais 2 s"). Numa violação, o LCD mostra "VIOLACAO registrada" enquanto o buzzer soa. |
+| Mensagens | Depois de cada ação, uma mensagem curta cobre a tela por 2 s, como "Ciclo iniciado", "Autorizacao ok" ou o motivo de uma recusa ("Nao encerrado / lacre aberto"). Enquanto o ON/OFF está pressionado, o visor mostra "Desligar" e a contagem ("segure mais 2 s"). Numa violação, o LCD mostra "VIOLACAO registrada" por 2 s. O buzzer tem temporização própria: continua tocando de forma intermitente (500 ms ligado e 500 ms desligado) até o lacre fechar ou até o limite configurado de 30 s. |
 | Economia de energia | Visor e luz de fundo apagam após 15 s sem uso. Com o visor apagado, o primeiro toque em AVANÇAR ou VOLTAR apenas acende o visor, sem trocar de tela, para que o usuário veja onde está antes de navegar (RNF02 e RNF04). Mensagens e comandos recebidos também acendem o visor. |
 
 **Bloco dos botões (entradas digitais)**
@@ -1023,11 +1023,11 @@ flowchart LR
 |---|---|---|---|
 | AVANÇAR | 25 | toque | Mostra a tela seguinte do LCD. |
 | VOLTAR | 4 | toque | Mostra a tela anterior do LCD. |
-| ON/OFF | 19 | segurar 3 s | Liga ou desliga logicamente o dispositivo. Desligado, o LCD apaga e as tarefas param, mas a placa continua alimentada pelo USB e ainda recebe comandos MQTT para ser religada pelo dashboard. |
+| ON/OFF | 19 | segurar 3 s | Liga ou desliga logicamente o dispositivo. Desligado, o LCD apaga e as tarefas param, mas a placa continua alimentada pelo USB e ainda recebe comandos MQTT: um cliente MQTT autorizado pode religá-la com o comando `ligar`. |
 
 Os três botões usam o mesmo sinal: o pino fica em nível alto pelo resistor de pull-up interno do ESP32, e o botão, ao ser pressionado, liga o pino ao GND (nível baixo). Por isso nenhum botão fica nos GPIO34 a 39, que não têm pull-up interno; o firmware verifica essa regra na compilação. O ESP32 lê os botões a cada volta do laço principal, e uma mudança só é aceita depois de o nível ficar estável por 50 ms, o que filtra o repique do contato sem capacitor (seção 3.4.3). Nenhum dos três pinos interfere na partida do ESP32.
 
-Os botões e os comandos MQTT do dashboard chegam às mesmas regras do firmware. Assim, o LCD mostra o mesmo estado publicado no broker, seja a mudança feita pelo ON/OFF, seja por um comando do dashboard. Os botões não identificam quem os pressionou: a autenticação do usuário continua prevista para a plataforma.
+Os botões e os comandos MQTT do dashboard chegam às mesmas regras do firmware. Assim, o LCD mostra o mesmo estado publicado no broker, seja a mudança feita pelo ON/OFF, seja por um comando MQTT. Os botões não identificam quem os pressionou: a autenticação do usuário continua prevista para a plataforma.
 
 ### 3.3.7. Arquitetura Refinada da Solução (sprint 5)	
 
