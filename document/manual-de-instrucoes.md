@@ -139,11 +139,23 @@ O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [
 
 ## 3. Guia de Instalação
 
-> 📌 **Cronograma de Preenchimento:**
-> * **Entrega Oficial e Consolidada:** Sprint 4.
-> * **Refinamento Final:** Sprint 5.
+### 3.1 Instalar e abrir o dashboard
 
-**Prevista para a Sprint 4.** Não há procedimento de instalação em equipamento real nesta versão. O protótipo não tem bateria, gabinete homologado, grau de proteção, fixação definitiva ou canal de comunicação de campo validados; portanto, não deve ser instalado em ambiente industrial.
+Tenha uma cópia dos arquivos do projeto e o npm instalado. Use Node.js 22.22.2 ou posterior da série 22, ou Node.js 24.15.0 ou posterior da série 24, para atender às versões exigidas pelas dependências do painel.
+
+Na raiz do projeto, abra um terminal e execute:
+
+```text
+cd src/frontend
+npm ci
+npm run dev
+```
+
+Mantenha o terminal aberto e acesse `http://localhost:5173` ou o endereço informado pelo Vite. Para conferir se o painel abriu, selecione **Demonstração**. Esse modo usa dados fictícios e funciona com a ESP32 desligada.
+
+### 3.2 Limites da instalação física
+
+O procedimento acima instala o painel para uso em bancada. O protótipo ainda não tem bateria, gabinete homologado, grau de proteção, fixação definitiva ou comunicação de campo validados. Use a montagem apenas em bancada.
 
 ---
 
