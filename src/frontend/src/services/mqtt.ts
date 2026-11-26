@@ -231,71 +231,122 @@ const actionByType: Partial<Record<CommandInput['type'], string>> = {
 class MqttGateway {
   private client: MqttClient | null = null;
   private connecting: Promise<void> | null = null;
+  private subscription: Promise<void> | null = null;
   private subscribed = false;
+  private hasSnapshot = false;
+  private awaitingFreshStatus = false;
+  private lastUpdateAt: string | null = null;
   private timeoutHandles = new Map<string, ReturnType<typeof setTimeout>>();
 
+  private isConnected() {
+    return navigator.onLine && this.client?.connected === true && this.subscribed;
+  }
+
   connect() {
-    if (this.client?.connected && this.subscribed) return Promise.resolve();
+    if (this.isConnected()) return Promise.resolve();
+    if (!navigator.onLine) return Promise.reject(new Error('Dashboard desconectado do broker MQTT.'));
     if (this.connecting) return this.connecting;
     if (!this.client) this.createClient();
     this.connecting = new Promise<void>((resolve, reject) => {
       const client = this.client!;
-      const prefix = `guaratracking/${mqttRuntime.deviceId}/`;
-      const timer = setTimeout(() => reject(new Error('Tempo esgotado ao conectar e assinar o broker MQTT.')), 6000);
-      const subscribe = () => {
-        client.subscribe([`${prefix}status`, `${prefix}evento`, `${prefix}online`, `${prefix}cmd/resposta`], {qos: 0}, error => {
-          clearTimeout(timer);
-          if (error) reject(error); else { this.subscribed = true; resolve(); }
-        });
+      const cleanup = () => {
+        clearTimeout(timer);
+        client.removeListener('connect', waitForSubscription);
       };
-      if (client.connected) subscribe(); else client.once('connect', subscribe);
+      const waitForSubscription = () => {
+        this.subscription?.then(
+          () => { cleanup(); resolve(); },
+          error => { cleanup(); reject(error); },
+        );
+      };
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('Tempo esgotado ao conectar e assinar o broker MQTT.'));
+      }, 6000);
+      if (client.connected) waitForSubscription();
+      else client.once('connect', waitForSubscription);
     }).finally(() => { this.connecting = null; });
     return this.connecting;
   }
 
   private createClient() {
-      const options: IClientOptions = {
-        clientId: `guaratracking-dashboard-${crypto.randomUUID().slice(0, 8)}`,
-        clean: true,
-        reconnectPeriod: 2000,
-        connectTimeout: 5000,
-        username: mqttRuntime.username,
-        password: mqttRuntime.password,
-      };
-      const client = mqtt.connect(mqttRuntime.url, options);
-      this.client = client;
-      const prefix = `guaratracking/${mqttRuntime.deviceId}/`;
-      client.on('message', (topic, payload, packet) => {
-        const receivedAt = now();
-        snapshot.asOf = receivedAt;
-        const suffix = topic.slice(prefix.length);
-        if (suffix === 'online') receiveOnline(payload, packet, receivedAt);
-        else {
-          const message = parseJson(payload);
-          if (!message) return;
-          if (suffix === 'status') receiveStatus(message, packet, receivedAt);
-          if (suffix === 'evento') receiveEvent(message, receivedAt);
-          if (suffix === 'cmd/resposta') receiveResponse(message, receivedAt);
+    const options: IClientOptions = {
+      clientId: `guaratracking-dashboard-${crypto.randomUUID().slice(0, 8)}`,
+      clean: true,
+      reconnectPeriod: 2000,
+      connectTimeout: 5000,
+      keepalive: 15,
+      resubscribe: false,
+      username: mqttRuntime.username,
+      password: mqttRuntime.password,
+    };
+    const client = mqtt.connect(mqttRuntime.url, options);
+    this.client = client;
+    const prefix = `guaratracking/${mqttRuntime.deviceId}/`;
+    const topics = [`${prefix}status`, `${prefix}evento`, `${prefix}online`, `${prefix}cmd/resposta`];
+    client.on('connect', () => {
+      const subscription = client.subscribeAsync(topics, {qos: 0}).then(grants => {
+        if (this.subscription !== subscription || !client.connected) return;
+        if (grants.length !== topics.length || grants.some(grant => grant.qos === 128)) {
+          throw new Error('O broker MQTT recusou a assinatura dos tópicos do dispositivo.');
         }
+        this.subscribed = true;
       });
-      client.on('offline', () => {
-        asset().connection = 'unknown';
-        asset().connectionReason = 'unknown';
-      });
-      client.on('end', () => { this.subscribed = false; });
+      this.subscription = subscription;
+      // Na primeira conexão, connect() encaminha o erro. Nas demais, a interface segue sinalizando a queda.
+      void subscription.catch(() => {});
+    });
+    client.on('message', (topic, payload, packet) => {
+      if (!navigator.onLine || !topic.startsWith(prefix)) return;
+      const receivedAt = now();
+      const suffix = topic.slice(prefix.length);
+      if (suffix === 'online') {
+        receiveOnline(payload, packet, receivedAt);
+        return;
+      }
+      const message = parseJson(payload);
+      if (!message) return;
+      if (suffix === 'status') {
+        // Uma mensagem retida após a reconexão pode conter o mesmo estado anterior à queda.
+        if (this.awaitingFreshStatus && packet.cmd === 'publish' && packet.retain) return;
+        receiveStatus(message, packet, receivedAt);
+        this.lastUpdateAt = receivedAt;
+        this.awaitingFreshStatus = false;
+      }
+      if (suffix === 'evento') {
+        receiveEvent(message, receivedAt);
+        this.lastUpdateAt = receivedAt;
+      }
+      if (suffix === 'cmd/resposta') receiveResponse(message, receivedAt);
+    });
+    const markStale = () => { if (this.hasSnapshot) this.awaitingFreshStatus = true; };
+    window.addEventListener('offline', markStale);
+    client.on('close', () => {
+      this.subscribed = false;
+      this.subscription = null;
+      markStale();
+    });
   }
 
   async getSnapshot() {
-    await this.connect();
-    snapshot.asOf = now();
-    return structuredClone(snapshot);
+    if (!this.hasSnapshot) {
+      await this.connect();
+      this.hasSnapshot = true;
+    }
+    const connected = this.isConnected();
+    if (!connected) this.awaitingFreshStatus = true;
+    return structuredClone({
+      ...snapshot,
+      asOf: now(),
+      mqtt: {connected, stale: this.awaitingFreshStatus, lastUpdateAt: this.lastUpdateAt},
+    });
   }
 
   async command(input: CommandInput) {
     await this.connect();
     const action = actionByType[input.type];
     if (!action) throw new Error('Esta ação administrativa não existe no protocolo MQTT do ESP32.');
-    if (!this.client?.connected) throw new Error('Dashboard desconectado do broker MQTT.');
+    if (!this.isConnected()) throw new Error('Dashboard desconectado do broker MQTT.');
     const id = `web-${Date.now().toString(36)}`;
     const issuedAt = now();
     const record: CommandRecord = {
