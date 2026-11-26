@@ -2550,6 +2550,45 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 
 **Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct71Violacao3Botoes.mp4), com o LCD, o buzzer e o MQTT Explorer, e [evidências do CT76](#evidencias-ct74-ct78) para a recusa com `lacre_ja_aberto`.
 
+##### CT98 — Dashboard aberto após uma violação do lacre
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF006, RF009, RF015 e RN05. O caso verifica a exibição do estado de violação já publicado. |
+| Persona | P1 Geraldo — P1-C3 Lacre aberto |
+| Configuração do ambiente | ESP32 online no EMQX Cloud, com ciclo ativo, lacre fechado e sem autorização de retirada vigente. Dashboard fechado, com o modo Dispositivo real configurado para o mesmo broker e `device_id`. |
+| Ação do usuário | Com o dashboard fechado, provocar a violação e usar um cliente MQTT para verificar que o broker entrega `status` com `lacre = violado` e `RETAIN = 1` a uma nova assinatura. Em seguida, abrir o dashboard em uma nova sessão com o mesmo dispositivo, sem provocar outra violação. Se a montagem de três botões for usada, acionar a violação por comando `lacre` com valor `aberto` e registrar que a entrada foi simulada no firmware. |
+| Resposta esperada | Após conectar e assinar o tópico `guaratracking/<device_id>/status`, o dashboard exibe **Violado** na primeira atualização com o `status` retido, sem depender de um novo evento `VIOLACAO_LACRE` nem de uma nova publicação periódica. O caso falha se, tendo recebido o `status` retido de violação, o painel exibir outro estado ou só mostrar a violação após uma nova publicação. |
+| Situação | Planejado. Execução no protótipo e coleta de evidências pendentes. |
+
+```mermaid
+sequenceDiagram
+    accTitle: CT98 — Dashboard aberto após uma violação do lacre
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor
+    participant ESP as ESP32
+    participant Local as LCD, LEDs e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard
+
+    Note over Operador,Dash: Ciclo ativo, lacre fechado, sem autorização e dashboard fechado
+    Operador->>Sensor: Abre o lacre
+    Sensor->>ESP: Sinaliza a abertura do lacre
+    Note over Sensor,ESP: Na bancada de três botões, o comando MQTT lacre aberto substitui a entrada física
+    ESP->>Broker: Publica status retido com lacre = violado
+    Note over Broker,Dash: Um cliente MQTT confirma o status retido antes da abertura do dashboard
+    Operador->>Dash: Abre o dashboard em uma nova sessão
+    Dash->>Broker: Conecta por WSS e assina o tópico status do dispositivo
+    Broker->>Dash: Entrega status com lacre = violado e RETAIN = 1
+    alt Sucesso — painel aplica o estado retido na primeira atualização
+        Dash-->>Operador: Exibe lacre Violado sem nova violação
+    else Falha — painel não aplica o estado retido
+        Dash-->>Operador: Mostra outro estado ou só atualiza após nova publicação
+    end
+```
+
+**Evidência prevista:** gravação mostrando o `status` retido no cliente MQTT e a primeira exibição do lacre como violado no dashboard. A captura do painel e o resultado observado serão registrados após a execução.
+
 ##### CT99 — Dashboard sem acesso ao broker
 
 | Campo | Descrição |
@@ -2604,6 +2643,7 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT | Situação | Resultado observado | O que falta |
 |---|---|---|---|
 | CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
+| CT98 | Planejado | — | Executar com o ESP32, confirmar a entrega retida do `status` e registrar a primeira exibição da violação no dashboard. |
 | CT99 | Aprovado no reteste de 25/11/2026 — evidência física parcial | O dashboard preservou a última telemetria e identificou o estado da placa como o último conhecido. A atualização voltou após a reconexão. O aviso de desconexão e de dados desatualizados foi confirmado no teste automatizado com broker simulado. | Capturar o banner do topo durante o ensaio com a placa real. |
 
 #### Conclusões preliminares
