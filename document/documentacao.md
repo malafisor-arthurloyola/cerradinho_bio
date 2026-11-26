@@ -977,10 +977,14 @@ Descreva a arquitetura usando um diagrama de blocos similar à visão anterior, 
 - _Mostrar ligações entre os elementos (com fio ou sem fio) – incluindo conexões com sensores e atuadores, conexão com WiFi, entre outros._
 _Faça uma tabela dos possíveis componentes utilizados. Todos os componentes devem estar presentes na arquitetura._
 
+O ESP32 se conecta à rede Wi-Fi de 2,4 GHz e troca mensagens com o EMQX Cloud Serverless por MQTT sobre TLS, na porta TCP 8883. O dashboard se conecta ao mesmo broker pelo navegador, usando MQTT sobre WebSocket seguro (WSS). Quando o ESP32 publica o estado do lacre e a leitura de bateria em `guaratracking/<device_id>/status`, o broker encaminha a mensagem ao dashboard e mantém a última publicação retida para novos assinantes. No sentido inverso, o dashboard publica a solicitação em `guaratracking/<device_id>/cmd`, e o ESP32 informa o resultado em `guaratracking/<device_id>/cmd/resposta`.
+
 | **Componente** | **Descrição** | **Tipo** | 
 |----------|----------|----------|
 |E.g. ESP32 WROOM 32 Devkit|E.g. Trata-se de um microcontrolador amplamente usado na indústria e em projetos educacionais, que possui interfaces mais amigáveis para conexão de componentes diversos...|E.g. Microcontrolador|
 |E.g. sensor XPTO|E.g. Este sensor mede o sinal de XYZ em unidades q/s, e possui tolerância de abcd...|E.g. Sensor|
+| EMQX Cloud Serverless | Serviço em nuvem que recebe e distribui mensagens MQTT entre o ESP32 e o dashboard de acordo com suas assinaturas. Mantém as últimas mensagens retidas de `status` e `online`. Se a placa perder a conexão inesperadamente, o broker publica `offline` no tópico `online` por meio do Last Will configurado pelo firmware. | Broker MQTT gerenciado |
+| Dashboard web GuaráTracking | Interface em React e TypeScript que usa MQTT.js para se conectar ao broker via WSS. Assina os tópicos `status`, `evento`, `online` e `cmd/resposta` do dispositivo configurado para exibir dados como estado do lacre, leitura de bateria e presença da placa. Envia solicitações em `cmd` e associa cada resposta à solicitação pelo identificador do comando. | Interface web e cliente MQTT |
 
 ### 3.3.7. Arquitetura Refinada da Solução (sprint 5)	
 
