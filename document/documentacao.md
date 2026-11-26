@@ -977,10 +977,14 @@ Descreva a arquitetura usando um diagrama de blocos similar à visão anterior, 
 - _Mostrar ligações entre os elementos (com fio ou sem fio) – incluindo conexões com sensores e atuadores, conexão com WiFi, entre outros._
 _Faça uma tabela dos possíveis componentes utilizados. Todos os componentes devem estar presentes na arquitetura._
 
+O ESP32 se conecta à rede Wi-Fi de 2,4 GHz e troca mensagens com o EMQX Cloud Serverless por MQTT sobre TLS, na porta TCP 8883. O dashboard se conecta ao mesmo broker pelo navegador, usando MQTT sobre WebSocket seguro (WSS). Quando o ESP32 publica o estado do lacre e a leitura de bateria em `guaratracking/<device_id>/status`, o broker encaminha a mensagem ao dashboard e mantém a última publicação retida para novos assinantes. No sentido inverso, o dashboard publica a solicitação em `guaratracking/<device_id>/cmd`, e o ESP32 informa o resultado em `guaratracking/<device_id>/cmd/resposta`.
+
 | **Componente** | **Descrição** | **Tipo** | 
 |----------|----------|----------|
 |LCD 16×2 com módulo I2C (1 unidade)|Visor de caracteres de duas linhas com 16 colunas, ligado ao ESP32 por um adaptador I2C de quatro fios (VCC, GND, SDA e SCL), no endereço 0x27, a 50 kHz. Mostra, em seis telas, a NF da remessa, o prazo, a idade da última posição, a bateria, o estado do lacre e a conexão MQTT com a fila de eventos. Apaga após 15 s sem uso para economizar energia.|Display (apresentador de informação), comunicação serial I2C|
 |Botões táteis de 6 × 6 mm (3 unidades)|Entradas booleanas da interface local: AVANÇAR (GPIO25) e VOLTAR (GPIO4) trocam a tela do LCD; ON/OFF (GPIO19) liga ou desliga logicamente o dispositivo e só age depois de 3 s pressionado. Cada botão fecha o contato com o GND sobre o pull-up interno do ESP32, com debounce de 50 ms por firmware.|Entrada digital (botão)|
+| EMQX Cloud Serverless | Serviço em nuvem que recebe e distribui mensagens MQTT entre o ESP32 e o dashboard de acordo com suas assinaturas. Mantém as últimas mensagens retidas de `status` e `online`. Se a placa perder a conexão inesperadamente, o broker publica `offline` no tópico `online` por meio do Last Will configurado pelo firmware. | Broker MQTT gerenciado |
+| Dashboard web GuaráTracking | Interface em React e TypeScript que usa MQTT.js para se conectar ao broker via WSS. Assina os tópicos `status`, `evento`, `online` e `cmd/resposta` do dispositivo configurado para exibir dados como estado do lacre, leitura de bateria e presença da placa. Envia solicitações em `cmd` e associa cada resposta à solicitação pelo identificador do comando. | Interface web e cliente MQTT |
 
 #### Interface local: LCD e botões
 
@@ -2555,9 +2559,64 @@ Esta subseção registra um **planejamento**, e não um protótipo construído: 
 
 ### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)	
 
-_Aqui você deve registrar diversas situações de uso de seu sistema como um todo, indicando exemplos de ação do usuário e resposta do sistema, apontando como o ambiente deverá estar configurado para receber a ação e produzir a resposta. Estes registros serão utilizados para testar seu sistema, portanto, descreva várias situações, incluindo não apenas casos de sucesso, mas também de falha nos comportamentos do sistema. <br>
-**Desta vez, utilize diagramas de sequência UML para descrever os fluxos de teste do sistema.** <br>
-Siga as nomenclaturas e convenções já utilizadas anteriormente, e não se esqueça dos alinhamentos de negócios e experiência do usuário para pensar em situações representativas. Inclua figuras do protótipo físico e dashboards, além de descrições dos testes realizados para ilustrar o funcionamento do protótipo._
+Esta seção registra os casos de teste do protótipo físico ligado ao broker MQTT e ao dashboard. Cada caso descreve uma situação de uso real do GuaráTracking (o que o usuário faz e o que o sistema responde) e mostra o fluxo num diagrama de sequência UML, com o caminho de sucesso e o de falha.
+
+#### Como ler os casos de teste
+
+Todos os casos seguem a mesma estrutura:
+
+1. **Tabela do caso:** requisitos funcionais (RF) e regras de negócio (RN) cobertos, da seção 3.3; configuração do ambiente antes da ação; ação do usuário; resposta esperada do sistema; e situação (aprovado, reprovado ou planejado).
+2. **Diagrama de sequência:** as mesmas seis colunas, sempre na mesma ordem, para que os casos possam ser comparados entre si.
+3. **Evidência:** foto, vídeo ou captura do dashboard e do MQTT Explorer que comprova o resultado.
+
+| Participante | Papel no fluxo |
+|---|---|
+| Operador (PCM) | Pessoa que usa o sistema: o analista de PCM ou o responsável pelo ativo, conforme as personas da seção 3.2.1 |
+| Sensor | Entradas físicas do dispositivo: contato do lacre, bateria, GNSS e botões |
+| ESP32 | Microcontrolador que aplica as regras do lacre e do ciclo, publica o estado e responde aos comandos |
+| LCD, LEDs e buzzer | Sinalização local para quem está junto do equipamento |
+| Broker EMQX Cloud | Broker MQTT com TLS que distribui as mensagens nos tópicos `status`, `evento`, `online`, `cmd` e `cmd/resposta` |
+| Dashboard ou MQTT Explorer | Interface em que o operador envia comandos e acompanha o dispositivo; o MQTT Explorer substitui o dashboard quando o caso exige ver as mensagens cruas do broker |
+
+Conforme a decisão registrada na [seção 3.3.6](#interface-local-lcd-e-botões), os LEDs externos de sinalização foram dispensados no protótipo avaliado nesta seção: na linha "LCD, LEDs e buzzer", a sinalização local é feita apenas pelo LCD e pelo buzzer.
+
+Nos diagramas, setas contínuas são mensagens entre os participantes e setas tracejadas são o que o operador vê na tela. O bloco `alt` separa o caminho de sucesso (acima) do caminho de falha (abaixo), e as notas registram a configuração inicial e as condições do ensaio. O [modelo editável do diagrama](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/moldeCt.mmd) traz as seis colunas e o bloco `alt` prontos para cada novo caso.
+
+#### Casos de teste
+
+##### CT71 — Violação do lacre
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF006, RF009, RF032; RN05 |
+| Persona | P1 Geraldo — P1-C3 Lacre aberto |
+| Configuração do ambiente | Firmware `bancada-3botoes` (protótipo de 3 botões); CT70 aprovado; dispositivo online no broker; lacre fechado; sem autorização de retirada vigente |
+| Ação do usuário | Abrir o lacre por comando (`lacre` `aberto`) e, depois, fechá-lo (`lacre` `fechado`) |
+| Resposta esperada | Com o lacre fechado, o evento `VIOLACAO_LACRE` chega em `evento`, o `status` retido passa a mostrar o lacre violado, o LCD mostra "VIOLACAO registrada" e o buzzer toca por até 30 s; ao fechar, chega `LACRE_FECHADO`, o buzzer para e o `status` volta a `integro`. Com o lacre já aberto, o comando é recusado com `ok:false` e `lacre_ja_aberto`, sem novo evento |
+| Situação | Aprovado no protótipo de 3 botões (seção 3.4.3), com as mensagens conferidas no MQTT Explorer; a exibição da violação no dashboard não foi conferida neste caso. O caminho de falha foi verificado no CT76 |
+
+![Diagrama de sequência do CT71: abertura do lacre sem autorização gera a violação no broker, no LCD e no buzzer; o lacre já aberto gera recusa do comando](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct71Violacao.svg)
+
+*Figura 3.4.4-1 — Diagrama de sequência do CT71. O contato físico do lacre não participa: no protótipo de 3 botões, a abertura é simulada pelo comando `lacre`. Fonte: elaboração do grupo, com base no firmware e nos ensaios da seção 3.4.3.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct71Violacao.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct71Violacao.mmd).
+
+**Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct71Violacao3Botoes.mp4), com o LCD, o buzzer e o MQTT Explorer, e [evidências do CT76](#evidencias-ct74-ct78) para a recusa com `lacre_ja_aberto`.
+
+#### Fotos do protótipo e do dashboard
+
+As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta parte à medida que os casos forem executados.
+
+#### Resultados
+
+| CT | Situação | Resultado observado | O que falta |
+|---|---|---|---|
+| CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
+
+#### Conclusões preliminares
+
+As conclusões serão registradas depois da execução de todos os casos desta seção.
+
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
 
