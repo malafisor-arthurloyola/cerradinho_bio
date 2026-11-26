@@ -55,7 +55,7 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 - <b>skills</b>: instruções para agentes de IA usadas pelo grupo.
 
-- <b>src</b>: código-fonte. `firmware/` contém o firmware do ESP32 (`main.cpp`) e `firmware/prototipo_wokwi/` contém o circuito do Wokwi (`diagram.json`, `wokwi.toml`) e um sketch de teste de ligações (`sketch.ino`). `frontend/` contém o painel web em React, Vite e TypeScript, com dados simulados.
+- <b>src</b>: código-fonte do [firmware do ESP32](src/firmware/README.md), incluindo os circuitos do Wokwi, e do [dashboard web](src/frontend/README.md), com modos de demonstração e MQTT.
 
 - <b>tests</b>: testes das regras e dos indicadores executados em computador, dublês das bibliotecas do Arduino e cenários do Wokwi.
 
@@ -67,11 +67,15 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 ## 🔧 Execução dos projetos
 
+- [Firmware do ESP32](src/firmware/README.md) — escolha da pinagem de bancada, configuração de Wi-Fi e MQTT, compilação e gravação.
+- [Dashboard web](src/frontend/README.md) — instalação a partir do clone, demonstração e conexão com a placa real.
+- [Broker EMQX local](docker/emqx/README.md) — ambiente Docker para testes de desenvolvimento.
+
 ### Ambiente
 
 - Placa `esp32dev`, framework Arduino, Espressif32 `6.12.0`, TinyGPSPlus `1.0.3` e LiquidCrystal_I2C `1.1.4` (LCD do protótipo V2).
 - VS Code com as extensões PlatformIO e Wokwi; Python 3.10+ e Node 22+ para os scripts.
-- Senhas de Wi-Fi ficam fora do controle de versão, em `include/config.local.h` (modelo em `include/config.local.example.h`).
+- Configure Wi-Fi e MQTT para o ESP32 em `include/secrets.h`, usando `include/secrets.example.h` como modelo. `include/config.local.h` é opcional para ajustar a rede da simulação. Ambos os arquivos de configuração pessoal são ignorados pelo Git.
 
 ### Compilação e verificação
 
@@ -85,7 +89,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -Environ
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify.ps1
 ```
 
-Com o PlatformIO instalado globalmente, as compilações equivalem a `pio run -e demo`, `pio run -e weekly` e `pio run -e bancada`. Na placa física com botões, usar `bancada` (pinagem padrão: montagem alternada, a mesma do Wokwi; só o `bancada-antiga` segue nos pinos antigos, usados nos CT46 a CT69); montagem e gravação estão na [seção 3.4.2](document/documentacao.md#prototipo-fisico-offline). As ferramentas locais são instaladas em `.tools/`. Em Linux/macOS, com `g++` e Python, `bash scripts/verify-host.sh` executa os testes das regras e da classe `ScreenController` (telas do LCD), e `bash scripts/check-firmware-syntax.sh` compila o `main.cpp` com dublês do Arduino. São testes em computador e não substituem a compilação para ESP32 nem a simulação no Wokwi.
+Com o PlatformIO instalado globalmente, as compilações equivalem a `pio run -e demo`, `pio run -e weekly` e `pio run -e bancada`. Escolha o ambiente físico de acordo com a pinagem descrita no [guia do firmware](src/firmware/README.md). As ferramentas locais são instaladas em `.tools/`. Em Linux/macOS, com `g++` e Python, `bash scripts/verify-host.sh` executa os testes das regras e da classe `ScreenController` (telas do LCD), e `bash scripts/check-firmware-syntax.sh` compila o `main.cpp` com dublês do Arduino. São testes em computador e não substituem a compilação para ESP32 nem a simulação no Wokwi.
 
 ### Simulação no Wokwi
 
@@ -98,16 +102,7 @@ No ambiente `demo`, a localização é coletada a cada 30 segundos e 1 s simula 
 
 ### Execução no ESP32 físico
 
-Siga a pinagem do [guia de montagem](document/outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md) e conecte o ESP32 por USB. No terminal do PlatformIO, na raiz do projeto, execute:
-
-```powershell
-pio run -e bancada -t upload
-pio device monitor -b 115200
-```
-
-No ambiente de bancada, 1 segundo representa 1 dia do ciclo. Os botões LACRE e REDE alternam o estado a cada toque. Para ligar ou desligar o protótipo, mantenha ON/OFF pressionado por 3 segundos.
-
-Para gravar com MQTT (EMQX Cloud ou o broker local em `docker/emqx`), siga a [orientação do grupo](document/outros/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/orientacao-grupo-mqtt.md): o que instalar, como preencher o `include/secrets.h` e como ver as mensagens no MQTT Explorer.
+Siga o [guia do firmware](src/firmware/README.md) para escolher a montagem, configurar o broker, gravar a placa via USB e conferir a publicação de telemetria no monitor serial.
 
 ### Verificações locais
 
