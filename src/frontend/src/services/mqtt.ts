@@ -206,11 +206,22 @@ function commandStep(command: CommandRecord, status: CommandStatus, at: string) 
   command.status = status;
 }
 
+const pendingStatuses: CommandStatus[] = ['created', 'published', 'received'];
+
+// O JSON livre publica o texto como foi digitado. Quando o ESP32 nao consegue ler o pedido
+// (json_invalido, por exemplo), responde com id vazio; a resposta vai para o JSON livre pendente.
+function findCommand(id: string) {
+  const commands = snapshot.commands ?? [];
+  const pending = commands.filter(item => pendingStatuses.includes(item.status));
+  return pending.find(item => (item.responseId ?? item.id) === id)
+    ?? (id ? commands.find(item => item.id === id) : pending.find(item => item.type === 'raw'));
+}
+
 function receiveResponse(message: Json, receivedAt: string) {
-  const id = asText(message.id) || asText(message.command_id);
-  if (!id) return;
-  const command = snapshot.commands?.find(item => item.id === id);
+  const id = asText(message.id) || asText(message.command_id) || '';
+  const command = findCommand(id);
   if (!command) return;
+  command.responseText = JSON.stringify(message);
   const accepted = asBoolean(message.ok) ?? (asText(message.status) === 'aceito');
   commandStep(command, accepted ? 'executed' : 'refused', receivedAt);
   const error = asText(message.erro) || asText(message.motivo);
@@ -218,6 +229,15 @@ function receiveResponse(message: Json, receivedAt: string) {
   command.reason = accepted ? `Comando executado e confirmado pelo ${source}.` : `Comando recusado pelo ${source}${error ? `: ${error}` : '.'}`;
   const resultCycle = asNumber(message.ciclo_id);
   if (resultCycle !== null) command.resultCycleId = String(resultCycle);
+}
+
+// id que o ESP32 deve devolver para um JSON livre: o do proprio texto, se ele for legivel.
+function rawResponseId(text: string) {
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return asText((parsed as Json).id) || '';
+  } catch { /* JSON invalido: o ESP32 responde com id vazio */ }
+  return '';
 }
 
 const actionByType: Partial<Record<CommandInput['type'], string>> = {
@@ -293,8 +313,11 @@ class MqttGateway {
 
   async command(input: CommandInput) {
     await this.connect();
+    const raw = input.type === 'raw';
     const action = actionByType[input.type];
-    if (!action) throw new Error('Esta ação administrativa não existe no protocolo MQTT do ESP32.');
+    if (!raw && !action) throw new Error('Esta ação administrativa não existe no protocolo MQTT do ESP32.');
+    const rawText = raw ? (input.payload.raw ?? '').trim() : '';
+    if (raw && !rawText) throw new Error('Informe o JSON a publicar em cmd.');
     if (!this.client?.connected) throw new Error('Dashboard desconectado do broker MQTT.');
     const id = `web-${Date.now().toString(36)}`;
     const issuedAt = now();
@@ -313,9 +336,11 @@ class MqttGateway {
     snapshot.commands.push(record);
     const payload: Json = {id, acao: action};
     if (input.type === 'remittance') payload.valor = input.payload.nf;
+    record.sentText = raw ? rawText : JSON.stringify(payload);
+    if (raw) record.responseId = rawResponseId(rawText);
     const topic = `guaratracking/${mqttRuntime.deviceId}/cmd`;
     try {
-      await new Promise<void>((resolve, reject) => this.client!.publish(topic, JSON.stringify(payload), {qos: 0, retain: false}, error => error ? reject(error) : resolve()));
+      await new Promise<void>((resolve, reject) => this.client!.publish(topic, record.sentText!, {qos: 0, retain: false}, error => error ? reject(error) : resolve()));
     } catch (error) {
       commandStep(record, 'timeout', now());
       record.reason = `Falha ao publicar no broker MQTT${error instanceof Error ? `: ${error.message}` : '.'}`;
