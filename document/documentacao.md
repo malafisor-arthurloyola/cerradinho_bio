@@ -2659,7 +2659,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     accTitle: CT93 — perda do fix
-    accDescr: Ao perder o sinal, o ESP32 registra GNSS_SEM_FIX uma vez e publica a última posição com idade crescente; o dashboard avisa que ela é antiga. Quando o sinal volta, registra GNSS_RECUPERADO e atualiza a posição.
+    accDescr: Ao perder o sinal, o ESP32 registra GNSS_SEM_FIX uma vez e publica a última posição com idade crescente e o dashboard avisa que ela é antiga. Quando o sinal volta, registra GNSS_RECUPERADO e atualiza a posição.
     actor Operador as Operador (PCM)
     participant Sensor as Sensor (GNSS)
     participant ESP as ESP32
