@@ -980,7 +980,7 @@ A Figura 3.3.6-1 detalha a arquitetura da seção 3.3.5 com base nos ensaios onl
 
 #### Componentes e interfaces
 
-Os identificadores da Tabela 3.3.6-1 correspondem aos blocos da figura. Os valores de tempo são parâmetros de configuração do firmware. [Configuração do firmware](../include/config.h) · [Ambientes PlatformIO](../platformio.ini) · [Pinagem da placa ESP32](https://docs.espressif.com/projects/esp-idf/en/v5.1.2/esp32/hw-reference/esp32/get-started-devkitc.html) · [Componentes do painel](../src/frontend/package.json).
+Os identificadores da Tabela 3.3.6-1 correspondem aos blocos da figura. A tabela cobre todos os componentes da montagem listados na seção 1.1 do manual e os serviços usados em operação. As ferramentas usadas apenas para preparar o protótipo não aparecem na figura porque não participam do funcionamento: VS Code com PlatformIO, Git, Node.js, driver USB e Wokwi. Os valores de tempo são parâmetros de configuração do firmware. [Configuração do firmware](../include/config.h) · [Ambientes PlatformIO](../platformio.ini) · [Pinagem da placa ESP32](https://docs.espressif.com/projects/esp-idf/en/v5.1.2/esp32/hw-reference/esp32/get-started-devkitc.html) · [Componentes do painel](../src/frontend/package.json).
 
 **Tabela 3.3.6-1 — Componentes, funções e ligações da arquitetura.**
 
