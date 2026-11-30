@@ -22,6 +22,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de ba
 | 19/11/2026 | 0.5 | Grupo G01 | Preenchimento inicial da seção 6 com orientações de reaproveitamento, manuseio e descarte dos componentes atuais e nota sobre a bateria prevista. |
 | 20/11/2026 | 0.6 | Grupo G01 | Revisão de entrega: substituição de exemplos genéricos do template pelos requisitos reais de conectividade e delimitação explícita das seções ainda previstas. |
 | 26/11/2026 | 0.7 | Grupo G01 | Seção 6: inclusão da Tabela 5, com vida útil estimada, método de descarte e riscos do LCD, das protoboards e dos jumpers. O protótipo não usa LEDs externos de sinalização. |
+| 30/11/2026 | 2.1 | Grupo G01 | Abertura das seções 2 a 5, com a estrutura das subseções de montagem, instalação, configuração e operação. |
 
 ---
 
@@ -133,8 +134,31 @@ O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [
 > * **Entrega Oficial e Consolidada:** Sprint 4 — O protótipo físico estará montado e integrado.
 > * **Refinamento Final:** Sprint 5.
 
-**Prevista para a Sprint 4.** A versão inicial não inclui um guia reproduzível passo a passo, pois a versão de campo (bateria, lacre definitivo, gabinete e alimentação) ainda não foi validada. A figura e a lista de componentes da seção 1.1 descrevem apenas a montagem de bancada atualmente evidenciada. Não use exemplos de fixação, ferramentas ou ligação elétrica de outros projetos para montar o GuaráTracking.
+Esta seção descreve a montagem do protótipo na placa do grupo, com os componentes da Tabela 1 da seção 1.1. Cada etapa terá os passos numerados e as figuras correspondentes, com base no esquemático da placa.
 
+### 2.1. Preparação e ferramentas
+
+Ferramentas necessárias e preparo das peças antes da solda.
+
+### 2.2. Solda das peças na placa
+
+Ordem de solda dos componentes e dos conectores na placa.
+
+### 2.3. Ligação dos módulos
+
+Ligação do ESP32, do LCD, do módulo GNSS, do potenciômetro e do buzzer aos conectores da placa.
+
+### 2.4. Montagem do anel do lacre
+
+Montagem do anel do lacre e sua ligação à placa.
+
+### 2.5. Alimentação e recarga
+
+Ligação das células, da proteção, da chave liga/desliga, do regulador de 5 V e do carregador.
+
+### 2.6. Conferência antes de ligar
+
+Verificações com multímetro antes de alimentar a placa pela primeira vez.
 
 ---
 
@@ -144,7 +168,15 @@ O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-**Prevista para a Sprint 4.** Não há procedimento de instalação em equipamento real nesta versão. O protótipo não tem bateria, gabinete homologado, grau de proteção, fixação definitiva ou canal de comunicação de campo validados; portanto, não deve ser instalado em ambiente industrial.
+Esta seção descreve a instalação do dispositivo e do painel web. O protótipo ainda não tem gabinete homologado, grau de proteção, fixação definitiva ou canal de comunicação de campo validados; portanto, não deve ser instalado em ambiente industrial.
+
+### 3.1. Instalação do dispositivo e da antena
+
+Posicionamento do dispositivo e da antena GNSS para a recepção do sinal.
+
+### 3.2. Instalação do painel
+
+Instalação e abertura do painel web GuaráTracking e conexão com o dispositivo.
 
 ---
 
@@ -154,7 +186,27 @@ O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-**Prevista para a Sprint 4.** Na bancada, a configuração é feita por pessoa técnica antes da gravação do firmware, por meio de parâmetros privados que não podem aparecer neste manual. O ESP32 não cria um ponto de acesso nem possui tela de configuração. A versão para usuário final deverá definir um fluxo seguro de credenciais, permissões e recuperação de falhas antes de ser documentada.
+Esta seção descreve como preparar o protótipo para se conectar à rede e ao broker. A configuração é feita por pessoa técnica antes da gravação do firmware, por meio de parâmetros privados que não podem aparecer neste manual. O ESP32 não cria um ponto de acesso nem possui tela de configuração.
+
+### 4.1. Preparação do computador de gravação
+
+Instalação das ferramentas da Tabela 2 usadas na gravação e conexão do ESP32 pelo cabo USB.
+
+### 4.2. Parâmetros de rede e do broker
+
+Preenchimento dos parâmetros privados do firmware: rede Wi-Fi de 2,4 GHz, endereço e credenciais do broker e identificador do dispositivo.
+
+### 4.3. Gravação do firmware
+
+Compilação e gravação do firmware no ESP32 e conferência da conexão pelo monitor serial.
+
+### 4.4. Identificador do dispositivo no painel
+
+Configuração do painel com o mesmo identificador do dispositivo usado no firmware.
+
+### 4.5. Recarga da bateria
+
+Como recarregar as células pelo carregador e quando fazer a recarga.
 
 ---
 
@@ -164,7 +216,23 @@ O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-**Prevista para a Sprint 4.** Os fluxos do dashboard e os comandos MQTT existentes são roteiros de demonstração e teste, não instruções de operação em campo. Eles usam lacre e bateria simulados e não validam autorização de usuário, precisão de localização, histórico persistente ou alertas de produção. Os cenários reproduzíveis e seus limites estão registrados na [seção 3.4.3](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3).
+Esta seção descreve o uso do protótipo pelo LCD, pelos botões e pelo painel. Os fluxos do painel e os comandos MQTT existentes são roteiros de demonstração e teste, não instruções de operação em campo. Eles usam lacre e bateria simulados e não validam autorização de usuário, precisão de localização, histórico persistente ou alertas de produção. Os cenários reproduzíveis e seus limites estão registrados na [seção 3.4.3](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3).
+
+### 5.1. Ligar e desligar
+
+Uso da chave SW4, que liga e corta a alimentação, e do botão ON/OFF, que liga e desliga o funcionamento lógico ao ser mantido pressionado por 3 segundos.
+
+### 5.2. Telas do LCD
+
+Navegação pelas seis telas com AVANÇAR e VOLTAR e o significado de cada uma: NF da remessa, prazo, última posição, bateria, lacre e conexão.
+
+### 5.3. Alertas
+
+Sinalização da violação do lacre pelo LCD e pelo buzzer e o que fazer quando ela ocorrer.
+
+### 5.4. Acompanhamento pelo painel
+
+Consulta do estado do dispositivo e envio de comandos pelo painel GuaráTracking.
 
 ---
 
