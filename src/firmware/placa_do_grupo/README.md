@@ -48,6 +48,14 @@ O GNSS ATGM336H-5N liga no J4 por VCC, TX e GND; os pinos RX e PPS ficam soltos.
 
 Duas células 18650 em série → proteção BMS 2S → J8 → chave SW4 (KCD11-101) → J9 → entrada do regulador LM2596. A saída do regulador, **ajustada em 5,0 V antes de ligar**, vai ao J10. O carregador IP2326 (2S) liga na saída da proteção. Não ligar o USB do ESP32 junto com o J10 sem um diodo.
 
+### Decisão sobre a proteção da bateria
+
+O [estudo da proteção do pack 2S](../../../document/outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-protecao-bateria.md) concluiu que o **BMS é obrigatório nesta arquitetura e não deve ser ponteado**. O regulador limita a tensão entregue à placa e o carregador controla a recarga normal, mas nenhum dos dois substitui a proteção individual das células contra sobretensão, subtensão, sobrecorrente e curto-circuito.
+
+O modelo das células físicas ainda não foi registrado. O modelo 3D usa a Samsung ICR18650-22P apenas como referência visual; isso não identifica as células que serão montadas nem comprova proteção interna. O BMS genérico “2S 20 A” da lista também permanece pendente: antes de energizar, registrar fabricante/modelo ou o CI da placa, conferir o pinout `B+`, `BM`, `B−`, `P+` e `P−`, comparar os limiares com a ficha das células e verificar se existe balanceamento.
+
+Se o BMS identificado e documentado não estiver disponível, solicitar ao responsável pela aquisição um módulo 2S adequado e manter a montagem desenergizada. Duas células individualmente protegidas só dispensariam outro módulo se o fornecedor documentasse o conjunto completo como um pack 2S protegido, compatível com a carga e o carregador usados.
+
 ## Módulo 4G (opcional)
 
 Sem o módulo, J11 e C2 ficam vazios e a placa funciona pelo Wi-Fi. O J11 segue a ordem de pinos de uma placa A7670SA com entrada de 5 V e UART de 3,3 V (S, G, V, K, T, R, G). C2 é um capacitor eletrolítico de 1000 µF / 16 V, com polaridade.
@@ -58,5 +66,6 @@ Sem o módulo, J11 e C2 ficam vazios e a placa funciona pelo Wi-Fi. O J11 segue 
 - Confirmar o encaixe da chave SW4 (terminais a 5,6 mm) e os 4 furos de 3,2 mm, acima do limite de furo da máquina.
 - O firmware ainda não usa o módulo 4G. Os picos de corrente dele (2 A) com o regulador LM2596 precisam ser testados.
 - A bateria real ainda não é lida: falta o divisor de tensão no GPIO34.
+- Confirmar o modelo das duas células e obter a ficha técnica do BMS 2S; o item genérico da BOM não está validado.
 - O módulo GNSS fica sempre alimentado: não há circuito para desligá-lo durante o sono.
 - O lacre está desativado nos ambientes de economia (`SEAL_INPUT_ENABLED=0`).
