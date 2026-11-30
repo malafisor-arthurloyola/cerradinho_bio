@@ -1051,7 +1051,7 @@ Os botões e os comandos MQTT do dashboard chegam às mesmas regras do firmware.
 
 **Placa do grupo**
 
-A placa de circuito, de uma face e com 96,1 × 74,1 mm, foi projetada no KiCad para substituir as protoboards. Ela recebe o ESP32 DevKitC de 38 pinos e três botões, e liga por fio os demais módulos. A alimentação vem de duas células 18650 em série (cerca de 7,4 V), que passam pela proteção BMS 2S e pela chave geral até o regulador LM2596, ajustado em 5,0 V. Os 5 V alimentam o ESP32 e o LCD. O cabo USB do ESP32 não deve ser ligado junto com essa alimentação, porque a placa não separa as duas fontes. A leitura de bateria continua simulada pelo potenciômetro.
+A placa de circuito, de uma face e com 96,1 × 74,1 mm, foi projetada no KiCad para substituir as protoboards. Ela recebe o ESP32 DevKitC de 38 pinos e três botões, e liga por fio os demais módulos, como mostra o esquemático da Figura 3.3.6-2. A alimentação vem de duas células 18650 em série (cerca de 7,4 V), que passam pela proteção BMS 2S e pela chave geral até o regulador LM2596, ajustado em 5,0 V. Os 5 V alimentam o ESP32 e o LCD. O cabo USB do ESP32 não deve ser ligado junto com essa alimentação, porque a placa não separa as duas fontes. A leitura de bateria continua simulada pelo potenciômetro.
 
 | Conector | Ligação |
 |---|---|
