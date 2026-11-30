@@ -964,6 +964,10 @@ A evolução online deverá acrescentar serviço de aplicação e persistência,
 
 ### 3.3.6. Arquitetura do Protótipo (sprint 4)
 
+#### Vídeo da arquitetura
+
+_Vídeo de explicação sobre a arquitetura do protótipo físico: link a incluir._
+
 #### Visão de tecnologia do RM-ODP
 
 A Figura 3.3.6-1 detalha a arquitetura da seção 3.3.5 com base nos ensaios online da montagem física de três botões. O ponto de vista de tecnologia associa as funções dessa arquitetura a componentes e interfaces concretos. O ESP32 adquire sinais, aplica as regras do ciclo e mantém o estado local. O EMQX distribui telemetria e comandos, e o painel web apresenta os dados ao operador e recebe suas ações. [[65, seção 9]](#ref-65) · [Diagrama da Sprint 3](../assets/3-desenvolvimento-resultados/3.3.5-arquitetura-solucao/arquiteturaSprint3.svg) · [Montagem física](../src/firmware/prototipo_3botoes/LIGACOES.md).
