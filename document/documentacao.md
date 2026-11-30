@@ -1002,6 +1002,22 @@ Os identificadores da Tabela 3.3.6-1 correspondem aos blocos da figura. A tabela
 
 O NEO-6M entrega o fluxo serial enquanto está alimentado. Em operação normal, o ESP32 solicita a primeira amostra na inicialização e agenda a próxima 30 s após a coleta anterior na bancada, ou sete dias no ambiente `weekly`. Cada solicitação pode aguardar até 10 s por um fix com coordenadas válidas, idade de até 3 s e pelo menos um satélite informado. Se a coleta falhar, a referência anterior permanece disponível quando existe. As seis casas decimais descrevem o formato do registro. A precisão em campo ainda precisa ser medida. [Ficha técnica u-blox NEO-6](https://content.u-blox.com/sites/default/files/products/documents/NEO-6_DataSheet_%28GPS.G6-HW-09005%29.pdf) · [Firmware](../src/firmware/main.cpp).
 
+#### Ligações sem fio
+
+A Tabela 3.3.6-2 reúne os enlaces sem fio da Figura 3.3.6-1. Para cada um, a tabela indica o protocolo, a porta e a proteção aplicada. As demais ligações do dispositivo são cabeadas e estão descritas na Tabela 3.3.6-1.
+
+**Tabela 3.3.6-2 — Ligações sem fio, protocolos, portas e segurança.**
+
+| Enlace | Protocolo | Porta | Segurança |
+|---|---|---|---|
+| ESP32 (04) ↔ ponto de acesso (10) | Wi-Fi IEEE 802.11 b/g/n em 2,4 GHz, com o ESP32 em modo estação | Não se aplica (camada de enlace) | Rede protegida por senha. O nome da rede e a senha ficam em um arquivo de parâmetros privados do firmware, fora do repositório. O ESP32 não abre ponto de acesso próprio. |
+| ESP32 (04) ↔ EMQX Cloud (11) | MQTT 3.1.1 sobre TLS, transportado pela internet a partir do ponto de acesso | TCP 8883 | O canal é cifrado por TLS. O ESP32 verifica o certificado do broker por uma autoridade certificadora embutida e sincroniza o relógio por NTP para validar a data do certificado. O broker exige usuário e senha. |
+| Painel web (12) ↔ EMQX Cloud (11) | MQTT sobre WebSocket seguro (WSS), aberto pelo navegador com MQTT.js | TCP 8084 | O canal é cifrado por TLS e o navegador valida o certificado do broker. O painel envia usuário e senha ao conectar. Essas credenciais ficam acessíveis no navegador, por isso a versão em campo precisa de um serviço intermediário ou de credenciais temporárias com permissão mínima. |
+| MQTT Explorer (13) ↔ EMQX Cloud (11) | MQTT sobre TLS | TCP 8883 | Mesma proteção do enlace do ESP32: TLS e usuário e senha. É usado apenas na bancada, para inspeção e testes. |
+| Satélites GPS → antena (01) | Sinal de rádio GPS L1 em 1.575,42 MHz, somente recepção | Não se aplica | O sinal civil não é autenticado. A posição é tratada como dado informado pelo receptor e só é aceita com fix válido, conforme os critérios descritos acima. |
+
+Para desenvolvimento local existe uma alternativa sem TLS, com EMQX em Docker na porta 1883 e o painel em WebSocket na porta 8083. Ela é usada apenas com dados fictícios e não faz parte da arquitetura dos ensaios online. [Requisitos de conectividade](manual-de-instrucoes.md#12-requisitos-de-conectividade) · [Guia de portas do EMQX Cloud Serverless](https://docs.emqx.com/en/cloud/latest/deployments/port_guide_serverless.html) · [Integração do painel](../src/frontend/README.md).
+
 #### Interface local: LCD e botões
 
 Na bancada, a pessoa que acompanha o equipamento consulta e opera o dispositivo sem computador, por um LCD 16×2 e três botões ligados ao ESP32. O LCD apresenta o estado que o firmware calcula; os botões são as entradas booleanas da interface. AVANÇAR e VOLTAR apenas navegam pelas telas e nunca alteram o ciclo. ON/OFF liga ou desliga logicamente o dispositivo e, por isso, exige 3 s pressionado: soltar antes cancela a ação. O ciclo, a NF e a autorização de retirada são comandados pelo dashboard, por MQTT. A simulação do lacre (`lacre`) e o religamento remoto (`ligar`) não aparecem no formulário do dashboard: são enviados por um cliente MQTT autorizado, como o MQTT Explorer. Conforme orientação do professor, os LEDs externos de sinalização foram dispensados: o LCD informa os estados de conexão, bateria e lacre, e o buzzer sinaliza a violação do lacre. A Figura 3.3.6-2 mostra esses blocos e suas ligações com o ESP32.
