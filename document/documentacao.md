@@ -711,7 +711,7 @@ A Matriz de Rastreabilidade (RTM) relaciona os requisitos funcionais (RF), as re
 | P1 Geraldo — P1-C3 Lacre aberto | RF006 | RN05 | CT05, CT07, CT18, CT38; CT50 (físico), CT61 (físico), CT65 (físico), CT69 (físico) | [CT05](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct05Evento.png), [CT07](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct07.png); [CT18](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct18Original.png) — **REPROVADO**: quatro de 20 transições estáveis de 200 ms perdidas sem rede ([log original](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT18-original.serial.txt)); repetido no V2 também REPROVADO, com pulsos curtos lidos como abertura sem rede ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct18.serial.txt); rodada de 02 e 03/11/2026); [CT38](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct38Violacao.png) — APROVADO no simulador: alarme local na violação; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. CT18 APROVADO nas contagens no reteste de 05/11/2026 ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct18-reteste.serial.txt)), sem apagar as reprovações históricas. |
 | P1 Geraldo — P1-C3 Lacre aberto | RF007 | RN06 | CT06, CT07, CT11, CT38, CT42; CT49 (físico), CT53 (físico), CT57 (físico) | [CT06](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct06Retirada.png), [CT11](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct11.png); [CT38](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct38RetiradaAutorizada.png) e [CT42](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct42Reaplicado.png) — APROVADOS no simulador: retirada autorizada sem alarme e mensagem de lacre reaplicado; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. |
 | P2 Clarice — P2-C4 Falha (associação direta) | RF008 | RN a definir — política de reconexão Wi-Fi | CT08, CT09; CT70, CT72, CT77 (físico, MQTT); CT-F08 (planejado) | [CT08](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct08.png), [CT09](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct09.png) (BLOQUEADO para confirmação do servidor); CT-F08 não executado. CT08/CT09 são apoio sobre fila e rede simulada, sem comprovação de conexão ou reconexão Wi-Fi real. Conexão ao Wi-Fi e ao broker e retomada depois da queda: CT70, CT72 e CT77 (físico, seção 3.4.3), sem medir o tempo de reconexão. |
-| P1 Geraldo — P1-C2 Acompanhamento | RF009 | RN05 (envio imediato da violação); RN a definir — contrato de publicação e confirmação MQTT | CT01, CT02; CT70, CT71, CT73, CT74, CT75, CT76, CT77, CT78, CT83, CT84, CT85 (físico, MQTT); CT86 (planejado); CT-F09 (planejado) | [CT01](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct01.png), [CT02](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct02.png) — diagnóstico e saída Serial observados; publicação MQTT não comprovada no simulador; no protótipo físico, a publicação em `status`, `evento`, `online` e `cmd/resposta` foi observada no MQTT Explorer (seção 3.4.3), com QoS 0 e sem ACK; CT-F09 não executado. |
+| P1 Geraldo — P1-C2 Acompanhamento | RF009 | RN05 (envio imediato da violação); RN a definir — contrato de publicação e confirmação MQTT | CT01, CT02; CT70, CT71, CT73, CT74, CT75, CT76, CT77, CT78, CT83, CT84, CT85, CT86 (físico, MQTT); CT-F09 (planejado) | [CT01](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct01.png), [CT02](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct02.png) — diagnóstico e saída Serial observados; publicação MQTT não comprovada no simulador; no protótipo físico, a publicação em `status`, `evento`, `online` e `cmd/resposta` foi observada no MQTT Explorer (seção 3.4.3), com QoS 0 e sem ACK; CT-F09 não executado. |
 | P2 Clarice — P2-C4 Falha | RF010 | RN09, RN22 | CT08, CT09, CT10, CT21, CT22, CT42; CT63 (físico), CT64 (físico), CT65 (físico), CT72 (físico, MQTT), CT77 (físico, MQTT), CT67 (planejado), CT68 (planejado) | [CT08](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct08.png), [CT09](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct09.png) (BLOQUEADO para confirmação do servidor), [CT10](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct10.png); [CT21](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct21.png) — APROVADO no limite de 16 diagnósticos NVS ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT21.serial.txt)); [CT22](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct22.png) — **REPROVADO (parcial: uptime)** no critério de reinício de `uptime_ms`, com retenção das filas verificada ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT22.serial.txt)); [CT42](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct42SemSinal.png) — APROVADO no simulador: mensagens "Sem sinal / na fila" e "Sinal ok / enviados" (reenvio simulado); no CT08 a tela "Sem sinal" não foi executada, e a captura mostra a mesma tela do CT05; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. |
 | P1 Geraldo — P1-C2 Acompanhamento | RF011 | RN07 | CT02 | [CT02](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct02.png) |
 | P1 Geraldo — P1-C2 Acompanhamento; P2 Clarice — P2-C3 Prazo legal; P3 Izidio — P3-C2 ICMS por safra | RF012 | RN12, RN13 | CT03, CT04; CT-F12 (planejado) | [CT03](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct03.png), [CT04](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct04.png); CT-F12 não executado. CT03/CT04 usam relógio acelerado e não comprovam cálculo a partir da emissão da NF. |
@@ -829,7 +829,7 @@ Os casos abaixo estão na seção 3.4.3 e usam o protótipo de 3 botões ligado 
 | CT83 | RF002, RF009, RF016, RF033 | RN02, RN11, RN21 | — | APROVADO | `remessa`, `nf_retorno` e `ciclo_encerrar` por comando; NF sem integração fiscal |
 | CT84 | RF009, RF016 | RN11 | — | APROVADO, com ressalva | Pelo dashboard e no ESP32 físico: abertura do ciclo, NF da remessa, recusa sem NF de retorno, NF de retorno e encerramento; a recusa e o encerramento conferidos no ensaio, sem captura própria |
 | CT85 | RF007, RF009 | RN06 | — | APROVADO | `autorizar` com `ok:true`, `janela_dias` e `valida_ate_ms`, `AUTORIZACAO_REGISTRADA` e `status` indeterminado; não cobre a abertura do lacre dentro e fora da janela (CT88) |
-| CT86 | RF009 | RN a definir — contrato MQTT | RNF06 | PLANEJADO | JSON incompleto e chave `acao` repetida; não executado |
+| CT86 | RF009 | RN a definir — contrato MQTT | RNF06 | APROVADO | JSON incompleto e chave `acao` repetida recusados com `json_invalido`, sem alterar ciclo nem autorização (seção 3.4.4) |
 | CT87 | RF016, RF035 | RN11 | — | PLANEJADO | Encerramento com o lacre aberto e pelo botão CICLO; depende da montagem com a chave do lacre; não executado |
 | CT88 | RF006, RF007, RF032 | RN05, RN06 | — | PLANEJADO | Retirada autorizada dentro da janela e violação depois do vencimento, com LCD e buzzer; não executado |
 
@@ -2603,6 +2603,29 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 
 **Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct71Violacao3Botoes.mp4), com o LCD, o buzzer e o MQTT Explorer, e [evidências do CT76](#evidencias-ct74-ct78) para a recusa com `lacre_ja_aberto`.
 
+##### CT86 — JSON inválido em `cmd`
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF009; RN a definir — contrato MQTT; RNF06 |
+| Persona | P1 Geraldo — P1-C2 Acompanhamento |
+| Configuração do ambiente | Firmware `bancada-3botoes` (protótipo de 3 botões); dispositivo `prototipo-001-guilherme` online no broker; lacre fechado; ciclo 4 ativo; sem autorização de retirada vigente; dashboard em modo MQTT com o ESP32 físico |
+| Ação do usuário | No dashboard, em Dispositivos, escolher a ação "JSON livre (teste)" e publicar em `cmd`, como digitado, um JSON incompleto (`{"id":"ct86-a","acao":"ciclo_encerrar"`) e, depois, um JSON com a chave `acao` repetida (`{"id":"ct86-b","acao":"autorizar","acao":"ciclo_encerrar"}`) |
+| Resposta esperada | Os dois pedidos são recusados com `ok:false` e `json_invalido` em `cmd/resposta`, antes de qualquer efeito: o ciclo continua ativo, o lacre íntegro e nenhuma autorização é registrada; o dashboard mostra "Recusado pelo ESP32: json_invalido" |
+| Situação | Aprovado em 30/11/2026, pelo dashboard e com o ESP32 físico |
+
+![Diagrama de sequência do CT86: o JSON incompleto e o JSON com a chave acao repetida são recusados com json_invalido, sem alterar o ciclo nem a autorização](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86JsonInvalido.svg)
+
+*Figura 3.4.4-2 — Diagrama de sequência do CT86. Quando o ESP32 não consegue ler o pedido, a resposta sai com `id` e `acao` vazios; o dashboard liga essa resposta ao JSON livre que está aguardando. Fonte: elaboração do grupo, com base no firmware e no ensaio de 30/11/2026.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86JsonInvalido.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86JsonInvalido.mmd).
+
+**Evidência:** [captura do dashboard](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86Dashboard.png), com os dois pedidos, o texto publicado em `cmd` e a `cmd/resposta` de cada um, e [log da Serial](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86JsonInvalido.serial.txt), com os dois `cmd` recebidos às 14:49:15 e às 14:49:33, as duas respostas `json_invalido` e o `status` antes e depois com `ciclo_id` 4, `ciclo_ativo` verdadeiro e o lacre íntegro, sem evento de ciclo ou de autorização.
+
+![Captura do dashboard no CT86: dois pedidos de JSON livre recusados pelo ESP32 com json_invalido](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86Dashboard.png)
+
+*Figura 3.4.4-3 — Dashboard em modo MQTT durante o CT86, com o ESP32 físico. Fonte: elaboração do grupo.*
+
 #### Fotos do protótipo e do dashboard
 
 As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta parte à medida que os casos forem executados.
@@ -2612,6 +2635,7 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT | Situação | Resultado observado | O que falta |
 |---|---|---|---|
 | CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
+| CT86 | Aprovado | O JSON incompleto e o JSON com a chave `acao` repetida foram recusados com `ok:false` e `json_invalido`; o ciclo 4 seguiu ativo, o lacre íntegro e nenhuma autorização foi registrada; conferido no dashboard e na Serial | — |
 
 #### Conclusões preliminares
 
