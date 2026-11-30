@@ -24,6 +24,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de ba
 | 26/11/2026 | 0.7 | Grupo G01 | Seção 6: inclusão da Tabela 5, com vida útil estimada, método de descarte e riscos do LCD, das protoboards e dos jumpers. O protótipo não usa LEDs externos de sinalização. |
 | 26/11/2026 | 0.8 | Grupo G01 | Inclusão do guia de instalação do dashboard e da verificação de telemetria em bancada na seção 3. |
 | 30/11/2026 | 0.9 | Grupo G01 | Retirada do potenciômetro da montagem: remoção do item da Tabela 1, renumeração dos itens, nova contagem de 26 jumpers e ajuste das orientações de descarte. |
+| 30/11/2026 | 1.0 | Grupo G01 | Troca dos botões AVANÇAR e VOLTAR por chaves push button R13-507 vermelhas, de 2 terminais, já soldadas; o ON/OFF segue com o botão tátil 6 × 6 mm. |
 
 ---
 
@@ -49,7 +50,7 @@ A Figura 1 mostra a disposição dos principais componentes no simulador. A Tabe
 | Item | Componente / Descrição | Quantidade | Observações / Especificações |
 | :---: | :--- | :---: | :--- |
 | **1** | ESP32 DevKitC V4 (38 pinos) | 1 unidade | 48 × 28 × 13 mm. |
-| **2** | Botão tátil (ON/OFF, AVANÇAR e VOLTAR) | 3 unidades | 6 × 6 mm. Um botão por função. |
+| **2** | Botões (ON/OFF, AVANÇAR e VOLTAR) | 3 unidades | Um botão por função. ON/OFF: botão tátil 6 × 6 mm. AVANÇAR e VOLTAR: chave botão push button R13-507, 2 terminais, vermelha (2 unidades). |
 | **3** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Quatro fios: VCC, GND, SDA e SCL. Endereço I2C: 0x27. |
 | **4** | Módulo GNSS GY-GPS6MV2 (NEO-6M) | 1 unidade | Placa: 35,7 × 26,53 ± 0,05 mm. Altura: 3,6 ± 0,05 mm sem pinos e 11,2 mm com pinos. Quatro fios: VCC, GND, TX e RX. |
 | **5** | Antena GNSS cerâmica, provisória | 1 unidade | Comprimento e largura: 25 ± 0,25 × 25 ± 0,25 mm. Altura: 8 mm. Fornecida com o módulo GNSS do item 4. |
