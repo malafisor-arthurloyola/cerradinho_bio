@@ -268,7 +268,7 @@ Encarregado e contato indicados pela CerradinhoBio (**a confirmar**), sem divulg
 
 ### 3.1.7. Bill of Material (BOM) (sprint 1)
 
-Na [planilha oficial](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [42], a aba **“Protótipo atual”** (18/11/2026) lista 11 itens da montagem de três botões, incluindo antena GNSS e 29 jumpers, sendo 21 macho-macho e 8 macho-fêmea. A [seção 1.1 do manual](manual-de-instrucoes.md#11-componentes-externos) detalha a composição. Dimensões foram informadas pelo grupo; medidas ausentes e contagem física dos fios aguardam conferência.
+Na [planilha oficial](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [42], a aba **“Protótipo atual”** (30/11/2026) lista 10 itens da montagem de três botões, incluindo antena GNSS e 26 jumpers, sendo 18 macho-macho e 8 macho-fêmea. A [seção 1.1 do manual](manual-de-instrucoes.md#11-componentes-externos) detalha a composição. Dimensões foram informadas pelo grupo; medidas ausentes e contagem física dos fios aguardam conferência.
 
 As demais abas preservam a proposta de campo de 04/11/2026, incluindo bateria, sensor de lacre e comunicação celular previstos. O pacote de lacres tem preço indicativo de R$ 95,58 [55]. A [memória inicial](outros/3-desenvolvimento-resultados/3.1.7-bom/bom-detalhamento-sprint1.md) registra a estimativa anterior. Os valores abaixo são de planejamento, não custos confirmados da montagem atual.
 
@@ -280,7 +280,7 @@ As demais abas preservam a proposta de campo de 04/11/2026, incluindo bateria, s
 
 Há dois cenários para cinco equipamentos: piloto sequencial com um dispositivo e simultâneo com cinco. Os totais completos permanecem vazios até cotar conectividade, frete e tributos. Display, buzzer e gabinete adequado à exposição à água também exigem especificação e cotação. O SIM7080G é apenas uma opção; cobertura, antena, compatibilidade elétrica e consumo precisam de ensaio. Serviços e itens de bancada são compartilhados.
 
-**Condição de aceite:** validar SKUs, autonomia estimada por consumo medido, vedação IP67/IP68 ou limite de exposição, disponibilidade, custos recorrentes e orçamento com o parceiro. A planilha registra planejamento, sem comprovar compra.
+**Condição de aceite:** validar SKUs, autonomia estimada por consumo medido, vedação IP67/IP68 ou limite de exposição, disponibilidade, custos recorrentes e orçamento com o parceiro. A planilha registra planejamento, sem comprovar compra; a exceção é o BMS 2S de 20 A da placa do grupo, validado e já comprado.
 
 ## 3.2. Domínio de Fundamentos de Experiência de Usuário 
 
