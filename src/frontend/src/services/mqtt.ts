@@ -12,6 +12,7 @@ import type {
 } from './types';
 import {mqttRuntime} from './runtime';
 import {expectedResponseId, findCommand, MAX_PAYLOAD_BYTES, payloadBytes} from './cmdContract';
+import {reportedPosition} from './domain';
 
 type Json = Record<string, unknown>;
 
@@ -140,22 +141,28 @@ function updateCommonState(message: Json, receivedAt: string) {
   if (lost !== null) current.overflow = lost;
 }
 
-function applyPosition(message: Json, receivedAt: string) {
+function applyPosition(message: Json, receivedAt: string, retained = false) {
   const current = asset();
   const positionObject = message.posicao && typeof message.posicao === 'object' ? message.posicao as Json : null;
-  const lat = asNumber(message.latitude) ?? asNumber(message.last_valid_latitude) ?? asNumber(positionObject?.latitude);
-  const lng = asNumber(message.longitude) ?? asNumber(message.last_valid_longitude) ?? asNumber(positionObject?.longitude);
+  const lat = asNumber(message.lat) ?? asNumber(message.latitude) ?? asNumber(message.last_valid_latitude) ?? asNumber(positionObject?.latitude);
+  const lng = asNumber(message.lon) ?? asNumber(message.longitude) ?? asNumber(message.last_valid_longitude) ?? asNumber(positionObject?.longitude);
   if (lat === null || lng === null) return;
   const capturedAt = validIso(positionObject?.captured_at) || validIso(message.captured_at);
-  const position = {label: 'Última posição válida do ESP32', lat, lng, at: capturedAt};
+  const ageSeconds = asNumber(message.gnss_idade_s);
+  const position = !capturedAt && ageSeconds !== null
+    ? reportedPosition(lat, lng, ageSeconds, receivedAt, retained, current.position)
+    : {label: 'Última posição válida do ESP32', lat, lng, at: capturedAt};
   current.position = position;
-  const duplicate = current.positions?.some(item => item.lat === lat && item.lng === lng && item.at === capturedAt);
-  if (!duplicate) current.positions = [...(current.positions || []), position].slice(-50);
+  const history = current.positions || [];
+  const last = history.at(-1);
+  // Cada status repete a última posição: o histórico só ganha uma linha quando ela muda.
+  const repeated = last?.lat === lat && last.lng === lng && (ageSeconds !== null || last.at === position.at);
+  current.positions = [...(repeated ? history.slice(0, -1) : history), position].slice(-50);
 }
 
 function receiveStatus(message: Json, packet: Packet, receivedAt: string) {
   updateCommonState(message, receivedAt);
-  applyPosition(message, receivedAt);
+  applyPosition(message, receivedAt, Boolean((packet as {retain?: boolean}).retain));
   const reportedAt = validIso(message.reported_at);
   if (!(packet as {retain?: boolean}).retain) asset().lastContact = receivedAt;
   else if (!asset().lastContact && reportedAt) asset().lastContact = reportedAt;
