@@ -830,7 +830,7 @@ Os casos abaixo estão na seção 3.4.3 e usam o protótipo de 3 botões ligado 
 | CT84 | RF009, RF016 | RN11 | — | APROVADO, com ressalva | Pelo dashboard e no ESP32 físico: abertura do ciclo, NF da remessa, recusa sem NF de retorno, NF de retorno e encerramento; a recusa e o encerramento conferidos no ensaio, sem captura própria |
 | CT85 | RF007, RF009 | RN06 | — | APROVADO | `autorizar` com `ok:true`, `janela_dias` e `valida_ate_ms`, `AUTORIZACAO_REGISTRADA` e `status` indeterminado; não cobre a abertura do lacre dentro e fora da janela (CT88) |
 | CT86 | RF009 | RN a definir — contrato MQTT | RNF06 | APROVADO | JSON incompleto e chave `acao` repetida recusados com `json_invalido`, sem alterar ciclo nem autorização (seção 3.4.4) |
-| CT87 | RF016, RF035 | RN11 | — | PLANEJADO | Encerramento com o lacre aberto e pelo botão CICLO; depende da montagem com a chave do lacre; não executado |
+| CT87 | RF016, RF035 | RN11 | — | APROVADO | Encerramento recusado com `lacre_aberto` e aceito após fechar o anel do lacre (GPIO27), pedido pelo dashboard; sem botão CICLO nos protótipos (seção 3.4.4) |
 | CT88 | RF006, RF007, RF032 | RN05, RN06 | — | PLANEJADO | Retirada autorizada dentro da janela e violação depois do vencimento, com LCD e buzzer; não executado |
 
 <a name="rtm-cobertura-fisica"></a>
@@ -2626,6 +2626,34 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 
 *Figura 3.4.4-3 — Dashboard em modo MQTT durante o CT86, com o ESP32 físico. Fonte: elaboração do grupo.*
 
+##### CT87 — Encerramento com o lacre aberto
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF016, RF035; RN11 |
+| Persona | P2 Clarice — P2-C2 Ciclo e NF |
+| Configuração do ambiente | Firmware `bancada-3botoes-anel` (MR !116, commit `e238d3c`): protótipo de 3 botões com o lacre como anel, um fio do GPIO27 ao GND; dispositivo `prototipo-001-guilherme` online no broker; ciclo 4 ativo; NF de retorno lançada pelo dashboard; anel ligado (lacre fechado) |
+| Ação do usuário | Tirar o fio do anel e, com o lacre aberto, pedir "Encerrar ciclo" no dashboard; recolocar o fio e pedir "Encerrar ciclo" de novo |
+| Resposta esperada | Com o lacre aberto, o pedido é recusado com `encerramento_recusado` e motivo `lacre_aberto`, o evento `ENCERRAMENTO_RECUSADO` chega em `evento` e o LCD mostra "Nao encerrado / lacre aberto"; com o fio de volta, chega `LACRE_FECHADO` e o novo pedido gera `CICLO_ENCERRADO`, com `ok:true` e "Ciclo encerrado" no LCD |
+| Situação | Aprovado em 30/11/2026, com adaptação: nenhum protótipo do grupo tem o botão CICLO nem a chave do lacre previstos no plano do caso (seção 3.4.3), então o lacre físico é o anel do GPIO27 e o encerramento é pedido pelo dashboard, que usa o mesmo estado do ciclo do botão |
+
+![Diagrama de sequência do CT87: com o anel do lacre aberto, o encerramento é recusado com lacre_aberto; com o anel de volta, o encerramento gera CICLO_ENCERRADO](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87EncerramentoLacre.svg)
+
+*Figura 3.4.4-4 — Diagrama de sequência do CT87. Abrir o anel sem autorização vigente também gera a violação do lacre, que não é o objeto deste caso. Fonte: elaboração do grupo, com base no firmware e no ensaio de 30/11/2026.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87EncerramentoLacre.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87EncerramentoLacre.mmd).
+
+**Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87EncerramentoLacre.mp4), com o fio do anel e o LCD mostrando "Nao encerrado / lacre aberto" e depois "Ciclo encerrado"; [captura do dashboard](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87Dashboard.png), com o pedido recusado e o executado; e [log da Serial](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87EncerramentoLacre.serial.txt), com `ENCERRAMENTO_RECUSADO` e a resposta `lacre_aberto` às 16:15:35, `LACRE_FECHADO` às 16:15:48 e `CICLO_ENCERRADO` com `ok:true` às 16:15:58.
+
+![Captura do dashboard no CT87: encerramento recusado com lacre_aberto e, depois, executado pelo ESP32](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87Dashboard.png)
+
+*Figura 3.4.4-5 — Dashboard em modo MQTT durante o CT87, com o ESP32 físico. Fonte: elaboração do grupo.*
+
+**Observações do ensaio:**
+
+- Na primeira abertura do anel (16:14:18), a violação ligou o buzzer e o ESP32 reiniciou por queda de tensão (`Brownout detector was triggered` no log). O contexto do ciclo voltou da NVS e o ensaio foi repetido. O buzzer está ligado direto ao GPIO13 desde que o resistor de 100 Ω foi retirado (seção 3.4.3); a queda precisa ser tratada na alimentação ou no buzzer antes da próxima entrega.
+- A autorização de retirada registrada às 16:14:54 para evitar o buzzer já tinha vencido quando o anel foi aberto às 16:15:26: no firmware de demonstração um dia dura cerca de 1 s, e a janela é de 3 dias. Por isso a segunda abertura também saiu como `VIOLACAO_LACRE`, o que não altera o resultado do encerramento.
+
 #### Fotos do protótipo e do dashboard
 
 As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta parte à medida que os casos forem executados.
@@ -2636,6 +2664,7 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 |---|---|---|---|
 | CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
 | CT86 | Aprovado | O JSON incompleto e o JSON com a chave `acao` repetida foram recusados com `ok:false` e `json_invalido`; o ciclo 4 seguiu ativo, o lacre íntegro e nenhuma autorização foi registrada; conferido no dashboard e na Serial | — |
+| CT87 | Aprovado, com adaptação | Com o anel do lacre aberto, o encerramento pelo dashboard foi recusado com `lacre_aberto`; com o anel de volta, `LACRE_FECHADO` e `CICLO_ENCERRADO` com `ok:true`; conferido no LCD, no dashboard e na Serial | Botão CICLO não existe nos protótipos; queda de tensão ao tocar o buzzer |
 
 #### Conclusões preliminares
 
