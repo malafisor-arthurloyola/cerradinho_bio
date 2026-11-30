@@ -1033,6 +1033,41 @@ Os três botões usam o mesmo sinal: o pino fica em nível alto pelo resistor de
 
 Os botões e os comandos MQTT do dashboard chegam às mesmas regras do firmware. Assim, o LCD mostra o mesmo estado publicado no broker, seja a mudança feita pelo ON/OFF, seja por um comando MQTT. Os botões não identificam quem os pressionou: a autenticação do usuário continua prevista para a plataforma.
 
+#### Posição GNSS e placa do grupo
+
+**Bloco do GNSS (sensor serial)**
+
+| Aspecto | Especificação |
+|---|---|
+| Tecnologia | Módulo GY-GPS6MV2, com receptor u-blox NEO-6M e antena cerâmica. As mensagens NMEA são interpretadas pela biblioteca TinyGPSPlus. |
+| Ligação | Com fio, pela UART2 a 9.600 bit/s, 8N1. A saída TX do módulo entra no GPIO36 do ESP32. Na placa do grupo, o pino RX do módulo fica sem ligação. |
+| Alimentação | Na placa do grupo, 3,3 V fornecidos pelo ESP32 (conector J4). Na montagem em protoboard, 5 V. O funcionamento do módulo em 3,3 V ainda não foi ensaiado. |
+| Posição válida | Fix com coordenadas válidas, idade de até 3 s e pelo menos um satélite informado. O limite de HDOP ≤2,0 previsto na RN08 ainda não é aplicado pelo firmware. |
+| Coleta | Na inicialização e a cada 30 s no modo de demonstração (7 dias no modo semanal), com espera de até 10 s por um fix. |
+| Idade da posição | O ESP32 guarda a última posição válida e conta o tempo desde ela. O LCD mostra só a idade. O `status` MQTT leva `lat`, `lon` e `gnss_idade_s`, os três nulos se não houve fix desde que o dispositivo ligou. `gnss_fix` indica se há fix naquele momento. |
+| Dashboard | Mostra a última posição com a idade e avisa quando não há fix. Num `status` retido, a idade aparece como mínima ("há pelo menos"), porque não se sabe quando ele foi publicado. |
+| Falhas | A perda da posição gera um único `GNSS_SEM_FIX` (`sem_fix`, `sem_dados` ou `sinal_fraco`) e a volta gera `GNSS_RECUPERADO` (RN22). |
+| Precisão | Não medida pelo grupo. O fabricante do receptor informa erro horizontal de 2,5 m (CEP) em condições ideais de céu aberto, valor que não vale como medida deste protótipo. |
+
+**Placa do grupo**
+
+A placa de circuito, de uma face e com 96,1 × 74,1 mm, foi projetada no KiCad para substituir as protoboards. Ela recebe o ESP32 DevKitC de 38 pinos e três botões, e liga por fio os demais módulos. A alimentação vem de duas células 18650 em série (cerca de 7,4 V), que passam pela proteção BMS 2S e pela chave geral até o regulador LM2596, ajustado em 5,0 V. Os 5 V alimentam o ESP32 e o LCD. O cabo USB do ESP32 não deve ser ligado junto com essa alimentação, porque a placa não separa as duas fontes. A leitura de bateria continua simulada pelo potenciômetro.
+
+| Conector | Ligação |
+|---|---|
+| J3 | LCD I2C: GND, 5 V, SDA (GPIO21) e SCL (GPIO22) |
+| J4 | GNSS: 3,3 V, sem ligação, TX do módulo (GPIO36) e GND |
+| J5 | Potenciômetro da bateria simulada: GND, GPIO34 e 3,3 V |
+| J6 | Buzzer: GPIO13 e GND |
+| J7 | Lacre: GPIO27, com resistor de 1 kΩ e capacitor de 100 nF |
+| J8, SW4, J9, J10 | Bateria protegida, chave geral, entrada e saída do regulador |
+| J11 | Reserva opcional para um módulo 4G, não usado pelo firmware |
+| SW1, SW2, SW3 | Botões ON/OFF (GPIO19), avançar (GPIO25) e voltar (GPIO4) |
+
+![Esquemático da placa do grupo: ESP32 DevKitC no centro, conectores do LCD, GNSS, potenciômetro, buzzer e lacre à esquerda, botões e módulo 4G opcional à direita e a cadeia de alimentação no topo](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/esquematicoPlacaV17.svg)
+
+*Figura 3.3.6-2 — Esquemático da placa do grupo, versão 17. Pinos com o mesmo nome de rede estão ligados entre si; o X marca pino sem ligação. Fonte: elaboração do grupo a partir do projeto da placa no KiCad.*
+
 ### 3.3.7. Arquitetura Refinada da Solução (sprint 5)	
 
 _Descreva a revisão da arquitetura técnica da solução de forma detalhada (visão de arquitetura). <br>
