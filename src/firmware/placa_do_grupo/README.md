@@ -52,11 +52,20 @@ Duas células 18650 em série → proteção BMS 2S → J8 → chave SW4 (KCD11-
 
 Sem o módulo, J11 e C2 ficam vazios e a placa funciona pelo Wi-Fi. O J11 segue a ordem de pinos de uma placa A7670SA com entrada de 5 V e UART de 3,3 V (S, G, V, K, T, R, G). C2 é um capacitor eletrolítico de 1000 µF / 16 V, com polaridade.
 
+### Decisão sobre carregador e regulador
+
+A [avaliação do carregador e do regulador](../../../document/outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-carregador-regulador.md) concluiu que o IP2326 não é necessário para alimentar a placa a partir de um pack já carregado. Ele só pode ser omitido quando houver um carregador externo próprio para 2S, compatível com as células e com recarga fora do dispositivo. O BMS permanece necessário durante carga e descarga.
+
+O LM2596 aceita a tensão do pack 2S, mas o HW-411 ainda não está validado para manter 5 V em toda a descarga. Em 6,0 V há pouca margem para a queda interna do regulador, do BMS e dos fios. Não usar o rótulo “3 A” como corrente contínua garantida: validar tensão, corrente, perdas e temperatura no módulo físico.
+
+Sem 4G, testar a carga real nos pontos de 8,4 V, 7,4 V, 6,5 V e 6,0 V. Com o A7670SA, o conjunto não está aprovado: primeiro identificar a placa adaptadora, medir o pico e decidir se o modem precisa de conversor separado.
+
 ## Pendências
 
 - Usinar, soldar e conferir pino a pino antes de alimentar.
 - Confirmar o encaixe da chave SW4 (terminais a 5,6 mm) e os 4 furos de 3,2 mm, acima do limite de furo da máquina.
 - O firmware ainda não usa o módulo 4G. Os picos de corrente dele (2 A) com o regulador LM2596 precisam ser testados.
+- O HW-411 ainda precisa do ensaio de regulação e temperatura; não operar perto do limite anunciado de 3 A sem essa validação.
 - A bateria real ainda não é lida: falta o divisor de tensão no GPIO34.
 - O módulo GNSS fica sempre alimentado: não há circuito para desligá-lo durante o sono.
 - O lacre está desativado nos ambientes de economia (`SEAL_INPUT_ENABLED=0`).
