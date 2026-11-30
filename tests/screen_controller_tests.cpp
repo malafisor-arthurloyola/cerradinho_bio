@@ -71,6 +71,12 @@ int main() {
 
   screens.next();
   expect(screens, view, 0, "Bateria: 80%", "normal");
+  view.batteryPct = 0; view.batteryLow = true;
+  expect(screens, view, 0, "Bateria: 0%", "BAIXA");
+  view.batteryPct = 20; view.batteryLow = false;
+  expect(screens, view, 0, "Bateria: 20%", "normal");
+  view.batteryPct = 100;
+  expect(screens, view, 0, "Bateria: 100%", "normal");
   view.batteryPct = 15; view.batteryLow = true;
   expect(screens, view, 0, "Bateria: 15%", "BAIXA");
   view.batterySensorFailed = true;
