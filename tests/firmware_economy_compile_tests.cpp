@@ -9,6 +9,15 @@
 #define POWER_MODE_ECONOMY 1
 #include "../src/firmware/main.cpp"
 
+// Este alvo representa exatamente os ambientes atuais do prototipo de 3 botoes. As assercoes
+// evitam que a compilacao pare de expor as duas limitacoes fisicas auditadas: sem chave para
+// cortar o GNSS e sem entrada local do lacre habilitada.
+static_assert(Config::EconomyMode, "o teste precisa compilar o caminho de economia");
+static_assert(!Config::GnssPowerControlAvailable,
+              "o prototipo atual nao possui chave externa de alimentacao do GNSS");
+static_assert(!Config::SealWakeEnabled,
+              "o lacre permanece desabilitado ate a montagem fisica ser ensaiada");
+
 FakeSerial Serial, Serial2;
 FakeWiFi WiFi;
 int gpio_get_level(gpio_num_t p) { return digitalRead(static_cast<int>(p)); }
