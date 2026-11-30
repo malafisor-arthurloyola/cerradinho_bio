@@ -21,7 +21,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 18/11/2026 | 0.4 | Grupo G01 | Confirmação da retirada do resistor do buzzer na Sprint 3 e remoção dessa pendência da lista de componentes. |
 | 19/11/2026 | 0.5 | Grupo G01 | Preenchimento inicial da seção 6 com orientações de reaproveitamento, manuseio e descarte dos componentes atuais e nota sobre a bateria prevista. |
 | 20/11/2026 | 0.6 | Grupo G01 | Revisão de entrega: substituição de exemplos genéricos do template pelos requisitos reais de conectividade e delimitação explícita das seções ainda previstas. |
-| 26/11/2026 | 2.0 | Grupo G01 | Início da versão 2: lista de componentes da seção 1.1 refeita a partir da placa do grupo, que substitui as protoboards e os jumpers e acrescenta o filtro do lacre, a alimentação por duas células 18650, a proteção, o regulador de 5 V, o carregador e a chave liga/desliga. Retirada desses itens da tabela de previstos e conferência dos requisitos de conectividade da seção 1.2 com o firmware e o painel. |
+| 26/11/2026 | 2.0 | Grupo G01 | Início da versão 2: lista de componentes da seção 1.1 refeita a partir da placa do grupo, que substitui as protoboards e os jumpers e acrescenta o filtro do lacre, a alimentação por duas células 18650, a proteção, o regulador de 5 V, o carregador e a chave liga/desliga. Medidas de referência comercial para os módulos ainda não medidos. Retirada desses itens da tabela de previstos, inclusão do GNSS ATGM336H-5N e do módulo 4G opcional como alternativas, e conferência dos requisitos de conectividade da seção 1.2 com o firmware e o painel. |
 
 ---
 
@@ -53,25 +53,26 @@ A Figura 1 mostra as ligações do circuito no simulador, que a placa reproduz. 
 | **3** | Barra de pinos fêmea de 19 vias, passo de 2,54 mm | 2 unidades | J1 e J2. Recebem o ESP32, que pode ser retirado sem dessoldar. 25,40 mm entre as duas barras. |
 | **4** | Botão tátil (ON/OFF, AVANÇAR e VOLTAR) | 3 unidades | SW1, SW2 e SW3. 6 × 6 mm. Um botão por função. |
 | **5** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Ligado ao J3 por quatro fios: GND, VCC, SDA e SCL. Endereço I2C: 0x27. |
-| **6** | Módulo GNSS GY-GPS6MV2 (NEO-6M) | 1 unidade | Placa: 35,7 × 26,53 ± 0,05 mm. Altura: 3,6 ± 0,05 mm sem pinos e 11,2 mm com pinos. Ligado ao J4 por quatro fios: VCC, RX, TX e GND. |
+| **6** | Módulo GNSS GY-GPS6MV2 (NEO-6M) | 1 unidade | Placa: 35,7 × 26,53 ± 0,05 mm. Altura: 3,6 ± 0,05 mm sem pinos e 11,2 mm com pinos. Ligado ao J4 por três fios: VCC (3,3 V), TX e GND. O pino RX do módulo fica sem ligação. |
 | **7** | Antena GNSS cerâmica, provisória | 1 unidade | Comprimento e largura: 25 ± 0,25 × 25 ± 0,25 mm. Altura: 8 mm. Fornecida com o módulo GNSS do item 6. |
 | **8** | Buzzer (avisador sonoro) | 1 unidade | Diâmetro: 11,95 ± 0,05 mm. Altura do corpo: 9,50 ± 0,5 mm. Altura com a perna longa: 15,95 mm; com a curta: 14,35 ± 0,05 mm. Ligado ao J6, sem resistor. |
-| **9** | Potenciômetro B10K | 1 unidade | Ligado ao J5 (GND, sinal e 3,3 V). Simula o nível da bateria no GPIO34, pois o firmware ainda não lê a tensão real das células. Dimensões: —. |
+| **9** | Potenciômetro B10K | 1 unidade | Ligado ao J5 (GND, sinal e 3,3 V). Simula o nível da bateria no GPIO34, pois o firmware ainda não lê a tensão real das células. Referência comercial (modelo WH148): corpo de cerca de 16 mm de diâmetro e eixo de 6 mm com 15 mm de comprimento. |
 | **10** | Resistor de 1 kΩ | 1 unidade | R1. Filtro da entrada do lacre, em série com o GPIO27. Corpo de 6,3 × 2,5 mm, terminais a 10,16 mm. |
 | **11** | Capacitor cerâmico de 100 nF | 1 unidade | C1. Filtro da entrada do lacre, entre o GPIO27 e o GND. Disco de 5,0 mm, terminais a 5,00 mm. |
-| **12** | Barra de pinos macho, passo de 2,54 mm | 18 pinos | J3 (4), J4 (4), J5 (3), J6 (2), J7 (2), J8 (2), J9 (2) e J10 (2). Pontos de ligação dos módulos e da alimentação. |
-| **13** | Fio com conector fêmea (jumper fêmea-fêmea) | 21 unidades | LCD (4), GNSS (4), potenciômetro (3), buzzer (2), lacre (2), bateria protegida ao J8 (2), J9 ao regulador (2) e regulador ao J10 (2). Dimensões: —. |
+| **12** | Barra de pinos macho, passo de 2,54 mm | 21 pinos | J3 (4), J4 (4), J5 (3), J6 (2), J7 (2), J8 (2), J9 (2) e J10 (2). Pontos de ligação dos módulos e da alimentação. Cortados de uma barra de 1 × 40. |
+| **13** | Fio de ligação (rígido ou jumper fêmea-fêmea) | 20 unidades | LCD (4), GNSS (3), potenciômetro (3), buzzer (2), lacre (2), bateria protegida ao J8 (2), J9 ao regulador (2) e regulador ao J10 (2). O comprimento depende da posição de cada módulo e não precisa de medida fixa. |
 | **14** | Célula de íon-lítio 18650 | 2 unidades | Ligadas em série: 6,0 a 8,4 V. Formato 18650: 18 mm de diâmetro e 65 mm de comprimento. |
-| **15** | Suporte para duas células 18650 | 1 unidade | Prende as células e leva a ligação ao módulo de proteção. Dimensões: —. |
-| **16** | Módulo de proteção BMS 2S | 1 unidade | Protege as duas células contra sobrecarga, descarga profunda e curto. Ligado por B+, BM e B−; a saída P+ e P− vai ao J8. Dimensões: —. |
-| **17** | Chave liga/desliga de balancim KCD11-101 | 1 unidade | SW4. Interrompe a alimentação da bateria entre J8 e J9. Dois terminais a 5,6 mm. Demais dimensões: —. |
-| **18** | Módulo regulador LM2596 (HW-411) | 1 unidade | Reduz a tensão das células para 5,0 V. Entrada pelo J9 e saída pelo J10. **Ajuste a saída para 5,0 V com multímetro antes de ligar ao J10.** Dimensões: —. |
-| **19** | Módulo carregador IP2326, configurado para 2S | 1 unidade | Carrega as duas células por USB-C. Ligado no mesmo ponto da saída da proteção (P+ e P−). Não substitui o módulo de proteção. Dimensões: —. |
-| **20** | Cabo USB | 1 unidade | Grava o firmware e permite consultar o monitor serial. Use um cabo que também transmita dados. Dimensões: —. |
+| **15** | Suporte para duas células 18650, com dois fios de saída | 1 unidade | 75,9 ± 0,25 × 40,75 ± 0,25 × 20,60 ± 0,1 mm. Prende as células e leva a ligação ao módulo de proteção. |
+| **16** | Módulo de proteção BMS 2S de 20 A | 1 unidade | Protege as duas células contra sobrecarga, descarga profunda e curto. Ligado por B+, BM e B−; a saída P+ e P− vai ao J8. Referência comercial: 45 × 15 × 3,4 mm na versão padrão e 48 × 20 × 3,4 mm na versão com balanceamento. |
+| **17** | Chave liga/desliga de balancim KCD11-101 | 1 unidade | SW4. Interrompe a alimentação da bateria entre J8 e J9. Dois terminais a 5,6 mm. Referência comercial: frente de 15 × 10 mm, altura de 18 mm com os terminais e recorte de 13,5 × 8,5 mm para encaixe em painel. |
+| **18** | Módulo regulador LM2596 (HW-411) | 1 unidade | Reduz a tensão das células para 5,0 V. Entrada pelo J9 e saída pelo J10. **Ajuste a saída para 5,0 V com multímetro antes de ligar ao J10.** Referência comercial: cerca de 43,6 × 21 × 14 mm; anúncios do HW-411 indicam até 45 × 23 × 14 mm. |
+| **19** | Módulo carregador IP2326 (2S/3S, com elevador de tensão), configurado para 2S | 1 unidade | Carrega as duas células por USB-C. Ligado no mesmo ponto da saída da proteção (P+ e P−). Não substitui o módulo de proteção. Não há medida padrão: os módulos com esse circuito variam de 31 × 18 mm a 50 × 30 mm. Confira o módulo recebido. |
+| **20** | Parafuso M3 com espaçador de nylon | 4 conjuntos | Fixam a placa pelos furos de 3,2 mm dos cantos e afastam as soldas da superfície. Rosca M3 (3 mm de diâmetro); a altura do espaçador é escolhida na montagem. |
+| **21** | Cabo USB com conector micro-USB | 1 unidade | Usado só para gravar o firmware e consultar o monitor serial, pois a alimentação vem das células. Use um cabo que também transmita dados. |
 
-*Fonte: [projeto da placa no KiCad](../src/firmware/prototipo_3botoes/kicad/README.md), com as instruções de usinagem; medidas dos módulos informadas pelo grupo; medidas do resistor, do capacitor e dos conectores conforme o padrão das peças usadas no projeto da placa.*
+*Fonte: [projeto da placa no KiCad](../src/firmware/placa_do_grupo/README.md) e [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md); medidas do ESP32, dos botões, do LCD, do GNSS, da antena, do buzzer e do suporte das células informadas pelo grupo; medidas do resistor, do capacitor e dos conectores conforme o padrão das peças usadas no projeto da placa. As medidas indicadas como referência comercial vêm de fabricantes e lojas, consultados em 29/11/2026, e não foram conferidas na bancada: [LM2596](https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/), [BMS 2S de 20 A](https://www.newegg.com/p/2S7-090G-01D93), [KCD11](https://envistiamall.com/products/mini-rocker-switch-2-pin-on-off-spst-125vac-6a-250vac-3a-black-117s), [IP2326](https://laskakit.cz/en/la123029) e [potenciômetro WH148](https://x2robotics.ca/rotary-potentiometer-10k-ohm-linear).*
 
-O símbolo **—** indica uma medida ainda não registrada. Os 21 fios correspondem às ligações feitas fora da placa, uma por pino dos conectores J3 a J10. As ligações entre o suporte das células, a proteção e o carregador são feitas diretamente nos módulos e dependem dos terminais de cada um; confira-as no manual do módulo recebido.
+Os 20 fios correspondem às ligações feitas fora da placa, uma por pino usado dos conectores J3 a J10; o pino 2 do J4 fica sem ligação. As ligações entre o suporte das células, a proteção e o carregador são feitas diretamente nos módulos e dependem dos terminais de cada um; confira-as no manual do módulo recebido.
 
 **Não conecte o cabo USB do ESP32 enquanto a bateria estiver ligada ao J10.** A placa não tem diodo para separar as duas fontes. Para gravar o firmware ou usar o monitor serial, desligue antes a chave SW4.
 
@@ -113,8 +114,12 @@ Os itens da Tabela 3 ainda dependem de definição ou testes. A bateria, o carre
 | **10** | Lacre numerado de 30 cm | 1 pacote de 100 unidades para o piloto | Referência de aquisição da BOM. Consumo por ciclo e integração com o sensor a definir. |
 | **11** | Fonte de alimentação de 5 V e 2 A | 1 unidade para avaliação na bancada | Alternativa ainda não testada para reduzir os reinícios na partida do Wi-Fi. |
 | **12** | Capacitor de 470 a 1000 µF | 1 unidade para avaliação na bancada | Alternativa ainda não testada para estabilizar a alimentação. Valor, tensão nominal e instalação a definir. |
+| **13** | Receptor GNSS ATGM336H-5N | 1 unidade por dispositivo | Alternativa ao NEO-6M prevista na placa: liga ao J4 por VCC, TX e GND. Ligação ainda não testada com o módulo. |
+| **14** | Módulo 4G A7670SA em placa, com antena | 1 unidade por dispositivo | Opção de comunicação celular reservada na placa: liga ao conector J11 (7 pinos), com entrada de 5 V e comunicação serial de 3,3 V. O firmware ainda não usa o módulo, e os picos de corrente de cerca de 2 A precisam ser testados com o regulador. |
+| **15** | Capacitor eletrolítico de 1000 µF e 16 V | 1 unidade por dispositivo com o módulo 4G | C2 da placa. Estabiliza a alimentação do módulo 4G. Tem polaridade. |
+| **16** | Chip nano-SIM com plano de dados | 1 por dispositivo com o módulo 4G | Instalado no módulo 4G. Operadora e franquia a definir. |
 
-*Fonte: proposta de campo de 04/11/2026 preservada nas abas de planejamento da [BOM](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) e [registro das limitações de alimentação](outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md#7-problemas-encontrados).*
+*Fonte: proposta de campo de 04/11/2026 preservada nas abas de planejamento da [BOM](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [registro das limitações de alimentação](outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md#7-problemas-encontrados) e, para os itens 13 a 16, [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md).*
 
 ### 1.2. Requisitos de Conectividade
 
