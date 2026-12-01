@@ -2313,8 +2313,8 @@ Um retrato do dispositivo, para o dashboard desenhar o estado atual sem esperar 
 | `nf` | texto | Número da NF de remessa do ciclo; vazio (`""`) se não foi informada |
 | `dias_fora` | inteiro | Dias fora, contados desde a remessa (no demo, 1 s = 1 dia) |
 | `gnss_fix` | verdadeiro/falso | O GNSS tem posição válida agora |
-| `latitude`, `longitude` | número ou `null` | Última posição válida, em graus decimais; `null` se não houve fix desde que o dispositivo ligou |
-| `gnss_idade_s` | inteiro ou `null` | Segundos desde essa posição; `null` junto com `latitude` e `longitude`. Sem fix agora (`gnss_fix` falso), a posição é antiga e o dashboard deve mostrá-la como "última posição há X", nunca como atual (RN08) |
+| `latitude`, `longitude` | número ou `null` | Última posição válida, em graus decimais. Sem fix desde que o dispositivo ligou ou acordou, vai o ponto salvo antes; `null` se não há nenhum |
+| `gnss_idade_s` | inteiro ou `null` | Segundos desde essa posição. `null` quando a posição é o ponto salvo antes de reiniciar ou dormir, cuja idade o dispositivo não conhece, ou quando não há posição. Sem fix agora (`gnss_fix` falso), a posição é antiga e o dashboard deve mostrá-la como "última posição há X", nunca como atual (RN08) |
 | `fila` | inteiro | Quantos eventos estão guardados esperando a conexão (RN09). Como a fila sai **antes** de o `status` ser publicado, quase sempre chega `0` |
 | `modo` | texto | Presente no modo economia, com o valor `economia` |
 | `janela_s` | inteiro | Presente no modo economia; intervalo configurado entre janelas periódicas |
@@ -2672,7 +2672,7 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 | Persona | P1 Geraldo — P1-C2 Acompanhamento |
 | Configuração do ambiente | Firmware `bancada-3botoes` com a posição no `status`; GNSS ligado ao ESP32 pela UART a 9.600 bit/s, com a antena voltada para o céu, ao ar livre ou junto a uma janela; dispositivo online no broker; dashboard conectado ao mesmo dispositivo |
 | Ação do usuário | Aguardar o primeiro fix, consultar a posição no LCD e abrir o equipamento no dashboard |
-| Resposta esperada | O LCD mostra "Ultima posicao" com a idade. O `status` traz `gnss_fix` verdadeiro, `latitude`, `longitude` e `gnss_idade_s`. O dashboard mostra as coordenadas, o fix informado e a idade. Antes do primeiro fix, `latitude`, `longitude` e `gnss_idade_s` são `null` e nenhuma coordenada aparece |
+| Resposta esperada | O LCD mostra "Ultima posicao" com a idade. O `status` traz `gnss_fix` verdadeiro, `latitude`, `longitude` e `gnss_idade_s`. O dashboard mostra as coordenadas, o fix informado e a idade. Antes do primeiro fix e sem ponto salvo, `latitude`, `longitude` e `gnss_idade_s` são `null` e nenhuma coordenada aparece. Com um ponto salvo antes de reiniciar, ele vem com `gnss_idade_s` `null` e o dashboard o mostra sem horário de coleta |
 | Situação | Planejado; depende do módulo GNSS em funcionamento |
 
 ```mermaid

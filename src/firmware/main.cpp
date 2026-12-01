@@ -1437,7 +1437,9 @@ void publishMqttStatus() {
   json += freshFix() ? "true" : "false";
   // Ultima posicao valida e idade (#149, RN08): o dashboard mostra "ha X s", nunca "agora".
   char position[80];
-  if (gnssPositionFields(position, sizeof position, haveLatest, latestLat, latestLon,
+  // Sem fix nesta execucao, o ponto da NVS vai como referencia historica, com idade null.
+  if (gnssPositionFields(position, sizeof position, haveLatest || havePrevious, haveLatest,
+                         haveLatest ? latestLat : previousLat, haveLatest ? latestLon : previousLon,
                          millis() - latestAt) > 0) {
     json += position;
   }
