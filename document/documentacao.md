@@ -2308,7 +2308,7 @@ Um retrato do dispositivo, para o dashboard desenhar o estado atual sem esperar 
 |---|---|---|
 | `device_id` | texto | Qual dispositivo é (o mesmo `<device_id>` do tópico) |
 | `lacre` | texto | `integro`, `violado` ou `indeterminado` (enquanto há autorização de retirada vigente) |
-| `bateria_pct` | inteiro 0 a 100 | Nível da bateria (no protótipo, o potenciômetro) |
+| `bateria_pct` | inteiro 0 a 100 ou `null` | Nível da bateria (no protótipo, o potenciômetro); `null` quando o firmware não lê a bateria (ambientes `bancada-3botoes` e `economia-3botoes`, em que o GPIO34 fica sem potenciômetro; para ler o potenciômetro, gravar o `bancada-3botoes-pot`) |
 | `ciclo_ativo` | verdadeiro/falso | Há um ciclo de remessa em andamento |
 | `nf` | texto | Número da NF de remessa do ciclo; vazio (`""`) se não foi informada |
 | `dias_fora` | inteiro | Dias fora, contados desde a remessa (no demo, 1 s = 1 dia) |
