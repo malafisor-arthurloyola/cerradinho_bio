@@ -1,5 +1,5 @@
 import mqtt from 'mqtt';
-import {MAX_ID,MAX_PAYLOAD_BYTES,MAX_TEXT,payloadBytes,textValue,validObject} from '../src/services/cmdContract.ts';
+import {MAX_ID,MAX_PAYLOAD_BYTES,MAX_TEXT,payloadBytes,readValue,validObject} from '../src/services/cmdContract.ts';
 
 const broker=process.env.MQTT_URL||'mqtt://127.0.0.1:1883';
 const deviceId=process.env.MQTT_DEVICE_ID||'prototipo-001';
@@ -25,9 +25,10 @@ function handleCommand(payload){
   if(payloadBytes(text)>MAX_PAYLOAD_BYTES){respond('','',false,'payload_grande');return;}
   if(!validObject(text)){respond('','',false,'json_invalido');return;}
   const command=JSON.parse(text);
-  const id=textValue(text,'id',MAX_ID)??'';
-  const acao=textValue(text,'acao',MAX_TEXT)??'';
-  if(!acao){respond(id,'',false,'acao_ausente');return;}
+  const id=readValue(text,'id',MAX_ID).buffer;
+  const acaoLida=readValue(text,'acao',MAX_TEXT);
+  if(!acaoLida.ok){respond(id,acaoLida.buffer,false,'acao_ausente');return;}
+  const acao=acaoLida.buffer;
   let ok=true,erro='',extra={};
   switch(acao){
     case 'ciclo_iniciar':case 'vincular':

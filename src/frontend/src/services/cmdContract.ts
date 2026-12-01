@@ -78,8 +78,10 @@ export function validObject(json: string): boolean {
   return false;
 }
 
-// Valor de `key` como o firmware o copia; null quando ausente, vazio, maior que `max` ou inválido.
-export function textValue(json: string, key: string, max: number): string | null {
+// Leitura de `key` como no firmware: `ok` é o retorno do textValue em C++ e `buffer` é o que fica no
+// buffer zerado do ESP32. Quando o valor passa de `max`, o firmware desiste no meio, mas os primeiros
+// `max` caracteres já foram copiados: é esse texto cortado que volta em cmd/resposta.
+export function readValue(json: string, key: string, max: number): {ok: boolean; buffer: string} {
   const needle = `"${key}"`;
   for (let i = json.indexOf(needle); i >= 0; i = json.indexOf(needle, i + 1)) {
     let p = i + needle.length;
@@ -87,32 +89,38 @@ export function textValue(json: string, key: string, max: number): string | null
     if (json[p] !== ':') continue;
     p++;
     while (json[p] === ' ' || json[p] === '\t') p++;
-    if (p >= json.length) return null;
+    if (p >= json.length) return {ok: false, buffer: ''};
     let out = '';
     if (json[p] === '"') {
       p++;
       while (p < json.length && json[p] !== '"') {
-        if (json[p] === '\\' || out.length + 1 > max) return null;
+        if (json[p] === '\\' || out.length + 1 > max) return {ok: false, buffer: out};
         out += json[p++];
       }
-      if (p >= json.length) return null;
+      if (p >= json.length) return {ok: false, buffer: out};
     } else {
       while (p < json.length && !',} \r\n'.includes(json[p])) {
-        if (json[p] === '"' || out.length + 1 > max) return null;
+        if (json[p] === '"' || out.length + 1 > max) return {ok: false, buffer: out};
         out += json[p++];
       }
     }
-    return out || null;
+    return {ok: out.length > 0, buffer: out};
   }
-  return null;
+  return {ok: false, buffer: ''};
+}
+
+// Valor de `key` quando o firmware o aceita; null quando ausente, vazio, maior que `max` ou inválido.
+export function textValue(json: string, key: string, max: number): string | null {
+  const {ok, buffer} = readValue(json, key, max);
+  return ok ? buffer : null;
 }
 
 // `id` que o ESP32 devolve em cmd/resposta para este texto: vazio quando ele recusa antes de ler o id
-// (vazio, grande demais ou JSON inválido) ou quando o id falta ou passa de 32 caracteres.
+// (vazio, grande demais ou JSON inválido) ou quando o id falta; cortado em 32 caracteres quando é maior.
 export function expectedResponseId(text: string): string {
   const bytes = payloadBytes(text);
   if (bytes === 0 || bytes > MAX_PAYLOAD_BYTES || !validObject(text)) return '';
-  return textValue(text, 'id', MAX_ID) ?? '';
+  return readValue(text, 'id', MAX_ID).buffer;
 }
 
 type Correlated = {id: string; responseId?: string; status: string};
