@@ -8,7 +8,7 @@ Para gravar e monitorar a placa, use um cabo USB de dados e confirme que o siste
 
 | Ambiente | Quando usar |
 |---|---|
-| `bancada-3botoes` | Protótipo com ON/OFF, AVANÇAR e VOLTAR. O lacre é simulado no firmware por comando MQTT. Veja a [pinagem de três botões](prototipo_3botoes/README.md). |
+| `bancada-3botoes` | Protótipo com ON/OFF, AVANÇAR e VOLTAR. O lacre é simulado no firmware por comando MQTT. Veja a [pinagem de três botões](prototipo_3botoes/README.md). Para montar na placa em vez da protoboard, consulte a [placa do grupo](placa_do_grupo/README.md). |
 | `bancada` ou `bancada-alternada` | Protótipo físico com a pinagem alternada, definida em [`include/config.h`](../../include/config.h). Veja o [guia de montagem](../../document/outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md). |
 | `bancada-antiga` | Montagem com a pinagem dos ensaios históricos. Use apenas se a fiação corresponder a essa montagem. |
 | `demo` ou `weekly` | Simulação no Wokwi. Consulte o [guia do simulador](prototipo_wokwi/README.md). |
@@ -30,10 +30,10 @@ Abra somente `include/secrets.h` para preencher a configuração. O Git ignora e
 | `MQTT_HOST` e `MQTT_PORT` | Host do broker, sem esquema ou caminho. Use `8883` para o EMQX Cloud ou `1883` para o Docker local. |
 | `MQTT_TLS` | No EMQX Cloud, defina `1` e use a CA indicada no modelo. No Docker local, deixe desabilitado. |
 | `MQTT_USER` e `MQTT_PASSWORD` | Credencial MQTT de teste do EMQX Cloud. No broker local padrão, deixe em branco. |
-| `MQTT_DEVICE_ID` | Identificador nos tópicos `guaratracking/<device_id>/...`. Use o mesmo valor em `VITE_MQTT_DEVICE_ID` no dashboard. O padrão é `prototipo-001`. |
-| `MQTT_CLIENT_ID` | Nome da sessão da placa no broker. Use um valor único para cada ESP32 no mesmo broker. |
+| `MQTT_DEVICE_ID` | Opcional; descomente para usar outro valor. Identifica o dispositivo nos tópicos `guaratracking/<device_id>/...`; use o mesmo valor em `VITE_MQTT_DEVICE_ID` no dashboard. O padrão é `prototipo-001`. |
+| `MQTT_CLIENT_ID` | Opcional; descomente para usar outro valor. Nomeia a sessão da placa no broker e deve ser único para cada ESP32 no mesmo broker. O padrão é `guaratracking-prototipo-001`. |
 
-- **Integração online com o dashboard:** no arquivo de exemplo, substitua o bloco do broker local pelo bloco EMQX Cloud, habilite TLS e preencha os valores do ambiente de teste. O ESP32 acessa o host MQTT na porta `8883`. O [dashboard](../frontend/README.md) usa o endpoint WSS do mesmo serviço.
+- **Integração online com o dashboard:** no `include/secrets.h`, substitua o bloco do broker local pelo bloco EMQX Cloud, habilite TLS e preencha os valores do ambiente de teste. O ESP32 acessa o host MQTT na porta `8883`. O [dashboard](../frontend/README.md) usa o endpoint WSS do mesmo serviço.
 - **Desenvolvimento local:** suba o [EMQX com Docker](../../docker/emqx/README.md) e use o IPv4 do computador como `MQTT_HOST`. A placa e o computador precisam estar na mesma rede. O ESP32 usa MQTT TCP em `1883` e o dashboard usa WebSocket em `8083`.
 
 ## Compile, grave e confira a conexão

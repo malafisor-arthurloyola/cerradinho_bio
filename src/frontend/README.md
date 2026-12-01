@@ -6,7 +6,7 @@ O painel opera sem backend, banco de dados, emissão de NF ou autenticação de 
 
 ## Executar
 
-Pré-requisitos: npm e uma versão do Node.js compatível com as dependências do `package-lock.json`. Use Node.js 22.22.2 ou posterior na série 22, ou 24.15.0 ou posterior na série 24. A partir da raiz de um clone do repositório:
+Pré-requisitos: npm e uma versão do Node.js compatível com as dependências do `package-lock.json`. Use Node.js 22.22.2 ou posterior na série 22, 24.15.0 ou posterior na série 24, ou 26.0.0 ou posterior. A partir da raiz de um clone do repositório:
 
 ```bash
 cd src/frontend
