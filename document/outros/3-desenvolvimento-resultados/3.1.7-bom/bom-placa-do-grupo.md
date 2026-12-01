@@ -15,8 +15,10 @@ Complemento da [seção 3.1.7 da documentação](../../../documentacao.md#317-bi
 | Parafuso M3 com espaçador de nylon | 4 conjuntos | Fixação | A cotar |
 | Bateria 18650 Samsung 22P (7,4 V nominais, 7,8 V medidos em série) | 2 | Por fio | A cotar |
 | Suporte para duas células em série | 1 | Por fio | A cotar |
+| Módulo GNSS ATGM336H-5N (GPS e BeiDou) | 1 | Por fio (J4) | A cotar |
+| Antena GNSS cerâmica com conector u.FL | 1 | Por fio | A cotar |
 | Proteção BMS 2S de 20 A, comprada e ainda não testada | 1 | Por fio | A cotar |
 | Carregador IP2326 (2S), USB-C | 1 | Por fio | A cotar |
 | Regulador LM2596 (HW-411), ajustado em 5,0 V | 1 | Por fio | A cotar |
 
-O ESP32, o LCD e o buzzer são os mesmos da montagem em protoboard. O espaço do potenciômetro (J5) fica vazio e só será usado em testes, se necessário. O modelo do módulo GNSS ainda não foi definido, porque o NEO-6M não enviou dados na bancada; a antena cerâmica tem conector u.FL. O módulo 4G é opcional e não integra o protótipo: módulo A7670SA com antena, barra de 7 pinos, capacitor de 1000 µF / 16 V e chip com plano de dados. O protótipo não usa LEDs externos, e a case em acrílico ainda não tem material e quantidade definidos.
+O ESP32, o LCD e o buzzer são os mesmos da montagem em protoboard. O espaço do potenciômetro (J5) fica vazio e só será usado em testes, se necessário. O módulo GNSS é o ATGM336H-5N, que substitui o NEO-6M porque este não enviou dados na bancada. Segundo o fabricante, o chip aceita 2,7 a 3,6 V, consome menos de 25 mA em operação contínua e usa NMEA a 9.600 bit/s de fábrica; o funcionamento com o firmware do grupo ainda não foi ensaiado. O módulo 4G é opcional e não integra o protótipo: módulo A7670SA com antena, barra de 7 pinos, capacitor de 1000 µF / 16 V e chip com plano de dados. O protótipo não usa LEDs externos, e a case em acrílico ainda não tem material e quantidade definidos.
