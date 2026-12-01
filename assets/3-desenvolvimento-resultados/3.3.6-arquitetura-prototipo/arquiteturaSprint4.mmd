@@ -1,0 +1,42 @@
+%%{init: {"theme":"base","htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"linear","nodeSpacing":20,"rankSpacing":38,"padding":10,"wrappingWidth":280},"themeCSS":"text, .label, .nodeLabel, .edgeLabel { font-family: Arial, sans-serif !important; } .edgeLabel rect { opacity: 1 !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"16px","primaryTextColor":"#183729","lineColor":"#536478","edgeLabelBackground":"#ffffff","background":"#ffffff"}}}%%
+flowchart TB
+    accTitle: GuaráTracking — arquitetura tecnológica do protótipo físico online
+    accDescr: O GPS NEO-6M recebe o sinal pela antena e envia posição ao ESP32 por UART. Os três botões usam entradas digitais cabeadas. O ESP32 opera o LCD por I2C, sinaliza violação no buzzer por PWM e persiste dados em NVS. Dispositivo e navegador trocam mensagens pelo EMQX Cloud. O MQTT Explorer é usado para simular o lacre por comando.
+
+    ANT["01 · Antena GPS cerâmica<br/>Recepção sem fio · L1"]
+    GNSS["02 · GY-GPS6MV2 / NEO-6M<br/>Latitude, longitude e fix"]
+    BTN["03 · Três botões táteis<br/>Avançar, voltar e ON/OFF"]
+    ESP["04 · ESP32 DevKitC V4<br/>Firmware Arduino<br/>Posição, ciclo, alertas e comandos<br/>Coleta GNSS a cada 30 s na bancada"]
+    NVS["05 · Flash NVS / Preferences<br/>Contexto, posição e fila"]
+    LCD["06 · LCD 16×2 / I²C 0x27<br/>NF, prazo, idade da posição,<br/>bateria, lacre e MQTT/fila"]
+    WIFI["10 · Ponto de acesso Wi-Fi<br/>Rede de bancada · 2,4 GHz"]
+    BUZ["07 · Buzzer<br/>Alarme de violação"]
+    USB["08 · USB, protoboards e jumpers<br/>Alimentação e montagem"]
+    SERIAL["09 · Monitor Serial<br/>JSON e diagnóstico"]
+    BROKER["11 · EMQX Cloud Serverless<br/>Distribui mensagens por tópico"]
+    WEB["12 · Painel GuaráTracking<br/>React / TypeScript · MQTT.js<br/>Estado, eventos e comandos"]
+    EXP["13 · MQTT Explorer<br/>Inspeção de tópicos<br/>Simulação do lacre no CT71"]
+
+    ANT -->|"RF · ligação física"| GNSS
+    GNSS <-->|"UART2 / NMEA<br/>9.600 bit/s · RX36 / TX17"| ESP
+    BTN -->|"GPIO25, 4 e 19<br/>Pull-up · contato ao GND"| ESP
+    USB -->|"USB · 5 V<br/>GND comum"| ESP
+    ESP <-->|"Leitura e gravação<br/>Flash interna"| NVS
+    ESP -->|"I²C · 50 kHz<br/>SDA21 / SCL22"| LCD
+    ESP <-.->|"Wi-Fi sem fio<br/>Telemetria e comandos"| WIFI
+    ESP -->|"PWM · GPIO13<br/>2.700 Hz"| BUZ
+    ESP -->|"UART0 via USB<br/>115.200 bit/s"| SERIAL
+    WIFI <-->|"Internet · TCP/IP<br/>MQTT/TLS · 8883"| BROKER
+    BROKER <-->|"MQTT sobre WSS · 8084<br/>Telemetria e comandos"| WEB
+    BROKER <-.->|"MQTT/TLS · 8883<br/>Comando lacre e resposta"| EXP
+
+    classDef dispositivo fill:#edf5ee,color:#183729,stroke:#39734d,stroke-width:1.6px
+    classDef apoio fill:#f0f3f7,color:#293e54,stroke:#64778a,stroke-width:1.4px
+    classDef online fill:#eaf3fc,color:#173957,stroke:#3f6792,stroke-width:1.6px
+    classDef simulado fill:#fff4de,color:#593d12,stroke:#986825,stroke-width:1.6px,stroke-dasharray:6 4
+    class ANT,GNSS,BTN,ESP,NVS,LCD,BUZ dispositivo
+    class USB,SERIAL apoio
+    class WIFI,BROKER,WEB online
+    class EXP simulado
+    linkStyle 6 stroke:#3f6792,stroke-width:2px
+    linkStyle 11 stroke:#986825,stroke-width:2px
