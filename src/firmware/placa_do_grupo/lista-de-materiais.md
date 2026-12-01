@@ -1,5 +1,7 @@
 # Lista de materiais: placa do grupo (v17)
 
+A placa v17 já foi usinada, soldada e conferida pino a pino com multímetro.
+
 ## Soldar na placa
 
 | Qtd | Componente | Onde |
@@ -19,14 +21,19 @@
 |---|---|
 | 1 | ESP32 DevKitC de 38 pinos |
 | 1 | Display LCD 16x2 com módulo I2C |
-| 1 | GPS ATGM336H-5N (ou GY-NEO6MV2) |
+| 1 | Módulo GNSS, **modelo pendente** (ver abaixo) |
+| 1 | Antena GNSS cerâmica com conector u.FL |
 | 1 | Buzzer |
 | 1 | Regulador LM2596 (HW-411), ajustado em 5,0 V |
-| 1 | [Carregador IP2326, versão 2S](https://www.mercadolivre.com.br/modulo-carga-bateria-de-litio-ip2326-2s-3s-com-boost-tipo-c/up/MLBU4192937589?pdp_filters=item_id%3AMLB4841165009) |
-| 1 | [Proteção BMS 2S 20 A](https://www.mercadolivre.com.br/placa-de-protecao-bms-2s-20a-carregador-de-bateria-de-litio/p/MLB2054303108), validada pelo grupo e já comprada |
-| 2 | Bateria 18650 |
+| 1 | [Carregador IP2326, versão 2S, USB-C](https://www.mercadolivre.com.br/modulo-carga-bateria-de-litio-ip2326-2s-3s-com-boost-tipo-c/up/MLBU4192937589?pdp_filters=item_id%3AMLB4841165009) |
+| 1 | [Proteção BMS 2S 20 A](https://www.mercadolivre.com.br/placa-de-protecao-bms-2s-20a-carregador-de-bateria-de-litio/p/MLB2054303108), já comprada e ainda não testada |
+| 2 | Bateria 18650 Samsung 22P, em série (2S): 7,4 V nominais, 7,8 V medidos |
 | 1 | Suporte para 2 baterias em série |
 | alguns | Jumpers fêmea-fêmea |
+
+## Módulo GNSS (pendente)
+
+O modelo ainda não foi definido e o módulo a usar não chegou. O NEO-6M (GY-NEO6MV2) não enviou dados na bancada, e o ATGM336H-5N foi sugerido como opção.
 
 ## Espaço do potenciômetro (J5)
 
@@ -41,4 +48,4 @@ O J5 está vazio e sem solda. Ele só será usado em testes, se necessário (pot
 | 1 | Capacitor eletrolítico 1000 µF / 16 V (tem lado + e −) | C2 |
 | 1 | Chip nano-SIM com plano de dados | no módulo |
 
-Sem o módulo, J11 e C2 ficam vazios e a placa funciona pelo Wi-Fi (hotspot).
+J11 e C2 são reservados ao módulo 4G A7670SA. Sem o módulo, eles ficam vazios e a placa funciona pelo Wi-Fi (hotspot).
