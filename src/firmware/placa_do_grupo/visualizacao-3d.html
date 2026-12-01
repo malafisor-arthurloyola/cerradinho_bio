@@ -265,8 +265,8 @@ function button(ref,label,desc,col){
   reg(ref,g,new THREE.Vector3(cx,8,cz),label,desc+'<p><strong>Ligação:</strong> '+(P[0][5]||'—')+' e GND.</p>');
 }
 button('SW1','SW1 ON/OFF','<p>Botão tátil de 6 mm: liga e desliga (segurar 3 s).</p>',0xd04a3a);
-button('SW2','SW2 AVANÇAR','<p>Chave push button R13-507 vermelha, de 2 terminais: próxima tela do LCD. Desenho simplificado.</p>',0xd33a2c);
-button('SW3','SW3 VOLTAR','<p>Chave push button R13-507 vermelha, de 2 terminais: tela anterior do LCD. Desenho simplificado.</p>',0xd33a2c);
+button('SW2','SW2 AVANÇAR','<p>Chave push button R13-507 vermelha, de 2 terminais: próxima tela do LCD. Um terminal no pino 1 (GPIO25) e o outro no pino 2 (GND). Desenho simplificado.</p>',0xd33a2c);
+button('SW3','SW3 VOLTAR','<p>Chave push button R13-507 vermelha, de 2 terminais: tela anterior do LCD. Um terminal no pino 1 (GPIO4) e o outro no pino 2 (GND). Desenho simplificado.</p>',0xd33a2c);
 
 /* DevKitC */
 var kit=new THREE.Group();scene.add(kit);

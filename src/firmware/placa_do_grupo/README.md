@@ -40,7 +40,7 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 | J7 | Lacre: GPIO27, com R1 de 1 kΩ e C1 de 100 nF |
 | J8, SW4, J9, J10 | Energia (ver abaixo) |
 | J11 (v17, opcional) | Módulo 4G: 2 GND, 3 +5 V, 5 saída do módulo (GPIO39), 6 entrada do módulo (GPIO14); 1, 4 e 7 sem ligação |
-| SW1, SW2, SW3 | Botões ON/OFF (GPIO19), avançar (GPIO25) e voltar (GPIO4). SW1 é o botão tátil 6x6 mm; SW2 e SW3 receberam chaves push button R13-507 (2 terminais, vermelhas), cada uma ligada entre o pino e o GND |
+| SW1, SW2, SW3 | Botões ON/OFF (GPIO19), avançar (GPIO25) e voltar (GPIO4). SW1 é o botão tátil 6x6 mm; SW2 e SW3 receberam chaves push button R13-507 (2 terminais, vermelhas), soldadas na mesma posição mostrada na [visualização 3D](visualizacao-3d.html): um terminal no pino 1 (GPIO25 no SW2, GPIO4 no SW3) e o outro no pino 2 (GND). Cada pino tem dois furos ligados entre si, então qualquer um dos dois serve |
 
 O módulo GNSS liga no J4 por VCC, TX e GND; os pinos RX e PPS ficam soltos. O modelo ainda está pendente (ver a [lista de materiais](lista-de-materiais.md#módulo-gnss-pendente)), então essa ligação ainda não foi testada com o módulo.
 
