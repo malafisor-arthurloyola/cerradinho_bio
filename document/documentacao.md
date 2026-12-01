@@ -1084,6 +1084,28 @@ Os exemplos usam identificadores fictícios e mostram os campos relevantes de ca
 1. **Abrir ciclo (CT84).** O painel publica `{"id":"c1","acao":"ciclo_iniciar"}` em `cmd`. Com o dispositivo pronto e sem ciclo ativo, o ESP32 abre o ciclo e publica `CICLO_INICIADO` em `evento`. O novo `status` traz `"ciclo_ativo": true` e a mensagem em `cmd/resposta` traz `{"id":"c1","acao":"ciclo_iniciar","ok":true}`. Quando recebe a resposta com o mesmo `id`, o painel exibe “Executado pelo ESP32”. [Captura do CT84](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131CmdAbrirCiclo.png).
 2. **Simular violação do lacre (CT71).** Com o lacre em estado fechado e sem autorização vigente, o MQTT Explorer publica `{"id":"l1","acao":"lacre","valor":"aberto"}` em `cmd`. O ESP32 sinaliza a violação no LCD e no buzzer. O broker distribui `VIOLACAO_LACRE` com `"critico": true` em `evento`, `"lacre": "violado"` no novo `status` retido e `{"id":"l1","acao":"lacre","ok":true}` em `cmd/resposta`. Neste ensaio, as mensagens foram conferidas no MQTT Explorer. [Evidências do CT71](#evidencias-ct71).
 
+#### Fluxo de um comando
+
+A Figura 3.3.6-4 mostra o caminho de um comando enviado pelo painel. O painel cria um identificador único (`id`), publica o JSON em `cmd` sem retenção e passa a aguardar a resposta por 10 s. O ESP32 valida o JSON, a ação e o estado do ciclo antes de agir. Quando aceita o comando, aplica a mesma regra usada pelos botões, salva o contexto na NVS e mostra a mensagem no LCD. Em seguida publica, nesta ordem, o evento da ação em `evento`, o resultado em `cmd/resposta` e um novo `status` retido. O novo `status` respeita o intervalo mínimo de 1 s entre publicações. Na recusa, o ESP32 não altera o estado e, salvo no encerramento recusado, publica apenas `cmd/resposta` com `"ok": false` e o código do erro. O painel liga cada resposta ao comando pelo `id` e mostra o resultado no registro do comando. Se a resposta não chega no prazo, o comando fica como “Sem resposta”. Nesse caso, o operador confere `status` e `evento` antes de repetir, pois o ESP32 pode ter executado a ação sem que a resposta chegasse ao painel. [Adaptador MQTT do painel](../src/frontend/src/services/mqtt.ts) · [Tratamento dos comandos no firmware](../src/firmware/main.cpp) · [Contrato dos tópicos](outros/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/protocolo-mqtt-dashboard.md).
+
+![Diagrama de sequência de um comando: o painel publica em cmd, o broker entrega ao ESP32, que responde com evento, cmd/resposta e status quando aceita, apenas com cmd/resposta quando recusa, e o painel marca sem resposta após 10 s](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/fluxoComando.svg)
+
+*Figura 3.3.6-4 — Fluxo de um comando entre o painel, o broker e o ESP32, com os três desfechos possíveis: aceito, recusado e sem resposta. Elaboração do grupo com base no firmware e no adaptador MQTT do painel.*
+
+[Abrir o diagrama em SVG](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/fluxoComando.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/fluxoComando.mmd).
+
+A Tabela 3.3.6-3 relaciona as ações do formulário do painel ao campo `acao` publicado em `cmd`, ao evento gerado quando o comando é aceito e às recusas mais comuns. Qualquer ação também é recusada com `json_invalido` quando o JSON está malformado e com `dispositivo_desligado` quando o dispositivo foi desligado pelo botão ON/OFF.
+
+**Tabela 3.3.6-3 — Ações do painel, mensagens publicadas e recusas.**
+
+| Ação no painel | `acao` em `cmd` | Evento quando aceita | Recusas em `cmd/resposta` |
+|---|---|---|---|
+| Abrir ciclo | `ciclo_iniciar` | `CICLO_INICIADO` | `ciclo_ativo`, quando já existe um ciclo aberto. |
+| Registrar NF de remessa | `remessa`, com a NF em `valor` | Nenhum. A NF aparece no próximo `status` periódico, em até 60 s. | `sem_ciclo_ativo`; `nf_invalida`, quando a NF está vazia, passa de 15 caracteres ou usa símbolos fora de letras, dígitos, `-`, `.` e `/`. |
+| Autorizar retirada | `autorizar` | `AUTORIZACAO_REGISTRADA`, com a janela de 3 dias | Nenhuma recusa própria. |
+| Registrar NF de retorno | `nf_retorno` | `NF_RETORNO_LANCADA` | `sem_ciclo_ativo`; `nf_ja_lancada`, quando a NF de retorno já foi registrada no ciclo. |
+| Encerrar ciclo | `ciclo_encerrar` | `CICLO_ENCERRADO` | `sem_ciclo_ativo`; `encerramento_recusado`, com o motivo `lacre_aberto` ou `nf_retorno_ausente`. Neste caso o ESP32 também publica o evento `ENCERRAMENTO_RECUSADO`. |
+
 #### Alcance da montagem
 
 As amostras periódicas com coordenadas permanecem na Serial e na NVS. O `status` publica o indicador de fix e o firmware aceita `posicao` por MQTT para responder com a posição disponível, histórica ou ausente. A visualização de coordenadas do ESP32 no painel ainda depende de integração. Nos ensaios, o nível de bateria exibido foi simulado. O lacre físico, a bateria real e o transporte para uso em campo seguem em avaliação. [Manual de componentes](manual-de-instrucoes.md#11-componentes-externos) · [Adaptador MQTT do painel](../src/frontend/src/services/mqtt.ts).
