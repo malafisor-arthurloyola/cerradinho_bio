@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Gera build/wokwi-3botoes: pasta para importar no Wokwi online (projeto com sketch).
 
-O Wokwi online nao aceita build_flags: as definicoes do ambiente bancada-3botoes
-(platformio.ini) viram #define no topo do sketch.ino. NAO copia secrets.h, entao o
-firmware compila com MQTT desligado (sem rede real). NAO publica nem compila.
+O Wokwi online nao aceita build_flags: as definicoes do ambiente bancada-3botoes-pot
+(platformio.ini) viram #define no topo do sketch.ino. Usa o ambiente com o
+potenciometro porque o diagrama o tem no GPIO34 (BATTERY_INPUT_ENABLED fica no
+padrao 1). NAO copia secrets.h, entao o firmware compila com MQTT desligado (sem
+rede real). NAO publica nem compila.
 """
 from pathlib import Path
 import shutil
@@ -23,7 +25,7 @@ TARGET.mkdir(parents=True)
 defs = ''.join(f'#define {k} {v}\n' for k, v in FLAGS.items())
 main = (ROOT / 'src/firmware/main.cpp').read_text(encoding='utf-8')
 (TARGET / 'sketch.ino').write_text(
-    '// Ambiente bancada-3botoes: flags do platformio.ini como #define (Wokwi online).\n'
+    '// Ambiente bancada-3botoes-pot: flags do platformio.ini como #define (Wokwi online).\n'
     + defs + '\n' + main, encoding='utf-8')
 for name in HEADERS:
     shutil.copy2(ROOT / 'include' / name, TARGET / name)
