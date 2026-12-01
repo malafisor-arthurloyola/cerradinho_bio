@@ -172,7 +172,22 @@ Substitua a URL fictícia pelo endpoint **WebSocket seguro (WSS)** informado pel
 
 Se o Vite estiver rodando, pare-o com `Ctrl+C` e execute `npm run dev` novamente. No painel, selecione **Dispositivo real** e abra **Dispositivos**. Confira se aparece o identificador configurado e se a área **Comunicação** indica conexão com o broker. Aguarde uma nova mensagem `status` da placa e confira se o horário de **Último contato** é atualizado. Se não houver atualização, confira o modo selecionado, o endereço WSS, o identificador e se a ESP32 está online.
 
-### 3.3 Limites da instalação física
+### 3.3 Instalar o dispositivo e a antena
+
+Esta instalação vale para o protótipo em bancada ou em teste acompanhado, com a placa do grupo já montada conforme a seção 2.
+
+1. Desligue a chave SW4.
+2. Apoie a placa sobre uma superfície seca, firme e que não conduza eletricidade.
+3. Prenda a placa pelos quatro furos de 3,2 mm dos cantos, com parafusos M3 e espaçadores de nylon, para que as soldas não encostem na superfície.
+4. Encaixe o cabo da antena no conector u.FL do módulo GNSS, sem torcer nem puxar o fio. A Figura 2 mostra a ligação do módulo ao conector J4.
+5. Posicione a antena na horizontal, com a face cerâmica voltada para o céu e sem metal por cima. Em local coberto, o sinal pode não ser recebido.
+6. Ligue a chave SW4 e acompanhe a tela de última posição no LCD.
+
+![Ligação do módulo GNSS ao conector J4 da placa do grupo](../assets/manual-de-instrucoes/montagem-placa-v17/passo-08-j4-gnss-e-antena.png)
+
+*Figura 2 — Módulo GNSS ligado ao conector J4: VCC, TX e GND. O desenho do módulo é genérico; siga os nomes impressos no módulo usado. Fonte: modelo 3D da placa do grupo G01.*
+
+### 3.4 Limites da instalação física
 
 O procedimento acima instala o painel para uso em bancada. O protótipo ainda não tem bateria, gabinete homologado, grau de proteção, fixação definitiva ou comunicação de campo validados. Use a montagem apenas em bancada.
 
