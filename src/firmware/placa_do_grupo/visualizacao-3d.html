@@ -62,15 +62,39 @@ ul{margin:6px 0 0;padding-left:18px}
 .tip span{display:block;color:var(--muted)}
 table.leg{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
 table.leg th,table.leg td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+
+body.guia{padding:0;overflow:hidden}
+body.guia .wrap{max-width:none}
+body.guia header,body.guia .bar,body.guia .panel,body.guia .wrap>.card,body.guia .hint,body.guia .tip{display:none!important}
+body.guia .stage{position:fixed;inset:0 430px 0 0;height:auto;min-height:0;border:0;border-radius:0}
+body.guia .lab{font-size:17px;padding:5px 11px;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#gp{position:fixed;top:0;right:0;bottom:0;width:430px;background:var(--surface);border-left:1px solid var(--line);padding:26px 28px;overflow:auto}
+#gp .n{font:500 14px var(--f-mono);color:var(--accent);letter-spacing:.06em}
+#gp h2{font:700 29px/1.15 var(--f-head);margin:6px 0 14px}
+#gp ol{padding-left:22px;margin:0 0 16px;font-size:17px}#gp li{margin-bottom:9px}
+#gp .pins{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+#gp .pins div{display:flex;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:15px}
+#gp .pins div:last-child{border:0}
+#gp .sw{width:18px;height:18px;border-radius:4px;border:1px solid #8886;flex:none}
+#gp .pins b{font:500 14px var(--f-mono);min-width:62px}
+#gp .warn{border:2px solid var(--accent);border-radius:10px;padding:10px 13px;font-size:15px;margin-bottom:14px}
+#gp nav{display:flex;gap:8px;flex-wrap:wrap}#gp a.btn{text-decoration:none}
+#gp .dots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+#gp .dots a{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font:500 13px var(--f-mono);color:var(--ink);text-decoration:none}
+#gp .dots a[aria-current]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#gp .gira{font-size:13px;color:var(--muted);margin-top:12px}
+body.print #gp nav,body.print #gp .dots,body.print #gp .gira{display:none}
+@media (max-width:860px){body.guia .stage{inset:0 0 50% 0}#gp{top:50%;left:0;width:auto;border-left:0;border-top:1px solid var(--line);padding:16px}}
 </style>
 
 <div class="wrap">
 <header>
   <h1>Placa em 3D</h1>
-  <p class="lede">A placa-base do protótipo como ela é no arquivo do KiCad: posições, furos e trilhas reais. Arraste para girar, role para aproximar, e toque numa etiqueta para ver o que é cada peça.</p>
+  <p class="lede">A placa-base do protótipo como ela é no arquivo do KiCad: posições, furos e trilhas reais. Arraste para girar, role para aproximar, e toque numa etiqueta para ver o que é cada peça. Para ver a ordem de ligação, use o botão Montagem passo a passo.</p>
 </header>
 
 <div class="bar" role="group" aria-label="Pontos de vista">
+  <a class="btn" href="?passo=1" style="text-decoration:none;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)">&#9654; Montagem passo a passo</a>
   <button class="btn" data-view="persp" aria-pressed="true">Em perspectiva</button>
   <button class="btn" data-view="top" aria-pressed="false">De cima</button>
   <button class="btn" data-view="bottom" aria-pressed="false">Por baixo (trilhas)</button>
@@ -108,14 +132,14 @@ table.leg th,table.leg td{padding:7px 8px;border-bottom:1px solid var(--line);te
       <tr><td class="mono">J2</td><td>Soquete de 19 furos</td><td>Meio da placa, fileira da esquerda</td><td>Lado do CLK do DevKitC (USB para cima)</td><td class="mono">7 GPIO4 · 12 GPIO19 · 13 GND · 14 GPIO21 · 17 GPIO22 · 19 GND</td></tr>
       <tr><td class="mono">J3</td><td>Barra de 4 pinos</td><td>Borda esquerda, no meio</td><td>Display LCD 16×2 I2C</td><td class="mono">1 GND · 2 5V · 3 SDA · 4 SCL</td></tr>
       <tr><td class="mono">J4</td><td>Barra de 4 pinos</td><td>Canto inferior direito</td><td>Módulo GNSS</td><td class="mono">1 VCC (3V3) · 2 RX (sem ligação) · 3 TX do módulo (GPIO36) · 4 GND</td></tr>
-      <tr><td class="mono">J5</td><td>Barra de 3 pinos</td><td>Borda direita, no meio</td><td>Potenciômetro que simula a bateria</td><td class="mono">1 GND · 2 sinal (GPIO34) · 3 3V3</td></tr>
+      <tr><td class="mono">J5</td><td>Vazio, sem solda</td><td>Borda direita, no meio</td><td>Potenciômetro que simula a bateria, só em testes, se necessário</td><td class="mono">1 GND · 2 sinal (GPIO34) · 3 3V3</td></tr>
       <tr><td class="mono">J6</td><td>Barra de 2 pinos</td><td>Borda direita, no alto</td><td>Buzzer</td><td class="mono">1 positivo (GPIO13) · 2 GND</td></tr>
       <tr><td class="mono">SW1</td><td>Botão de 6 mm</td><td>Esquerda, o de baixo</td><td>Botão ON/OFF (segurar 3 s)</td><td class="mono">GPIO19 e GND</td></tr>
-      <tr><td class="mono">SW2</td><td>Botão de 6 mm</td><td>Direita, abaixo do buzzer</td><td>Botão AVANÇAR</td><td class="mono">GPIO25 e GND</td></tr>
-      <tr><td class="mono">SW3</td><td>Botão de 6 mm</td><td>Esquerda, o de cima</td><td>Botão VOLTAR</td><td class="mono">GPIO4 e GND</td></tr>
+      <tr><td class="mono">SW2</td><td>Chave push button R13-507 vermelha, 2 terminais</td><td>Direita, abaixo do buzzer</td><td>Botão AVANÇAR</td><td class="mono">GPIO25 e GND</td></tr>
+      <tr><td class="mono">SW3</td><td>Chave push button R13-507 vermelha, 2 terminais</td><td>Esquerda, o de cima</td><td>Botão VOLTAR</td><td class="mono">GPIO4 e GND</td></tr>
       <tr><td class="mono">J7</td><td>Barra de 2 pinos</td><td>Embaixo, no meio</td><td>Fio do lacre (a fita com fio de cobre)</td><td class="mono">1 fio do lacre · 2 GND</td></tr>
-      <tr><td class="mono">R1</td><td>Resistor de 1 kΩ</td><td>Embaixo, à direita do J7</td><td>Filtro do lacre (sugestão do Luiz)</td><td class="mono">GPIO27 e o fio do lacre</td></tr>
-      <tr><td class="mono">C1</td><td>Capacitor de 100 nF</td><td>Embaixo, abaixo do R1</td><td>Filtro do lacre (sugestão do Luiz)</td><td class="mono">GPIO27 e GND</td></tr>
+      <tr><td class="mono">R1</td><td>Resistor de 1 kΩ</td><td>Embaixo, à direita do J7</td><td>Filtro do lacre</td><td class="mono">GPIO27 e o fio do lacre</td></tr>
+      <tr><td class="mono">C1</td><td>Capacitor de 100 nF</td><td>Embaixo, abaixo do R1</td><td>Filtro do lacre</td><td class="mono">GPIO27 e GND</td></tr>
       <tr><td class="mono">J8</td><td>Barra de 2 pinos</td><td>Embaixo, à esquerda do meio</td><td>Saída da proteção das 2 células (BMS 2S, P+ e P−)</td><td class="mono">1 bateria + · 2 GND</td></tr>
       <tr><td class="mono">SW4</td><td>Chave de balancim KCD11-101 (2 terminais, 5,6 mm)</td><td>Embaixo, entre o J8 e o J9</td><td>Liga e desliga a bateria de verdade</td><td class="mono">um terminal no + da bateria · o outro vai ao J9</td></tr>
       <tr><td class="mono">J9</td><td>Barra de 2 pinos</td><td>Embaixo, ao lado da chave</td><td>Entrada do regulador LM2596 (IN+ e IN−)</td><td class="mono">1 energia da chave · 2 GND</td></tr>
@@ -253,7 +277,7 @@ function header(ref,label,desc,off){
 }
 header('J3','J3 LCD','<p>Barra de 4 pinos para o display LCD 16×2 com módulo I2C (GND, 5 V, SDA, SCL).</p>');
 header('J4','J4 GNSS','<p>Barra de 4 pinos para o módulo GNSS (VCC, RX, TX, GND). Confira no KiCad o que cada pino liga; as redes abaixo vêm do arquivo.</p>');
-header('J5','J5 bateria','<p>Barra de 3 pinos do potenciômetro que simula a bateria (GND, sinal no GPIO34, 3V3). Depois será a bateria real, com regulador.</p>');
+(function(){var g=grp(),P=DATA.pads.J5;P.forEach(function(p){cyl(.9,.1,SILVER,p[1],.05,p[2],g,16)});reg('J5',g,new THREE.Vector3(P[1][1],4,P[1][2]),'J5 bateria (vazio)','<p>Espaço de 3 pinos do potenciômetro que simula a bateria (GND, sinal no GPIO34, 3V3). Está <strong>vazio e sem solda</strong>: só será usado em testes, se necessário.</p><p><strong>Ligações (rede de cada pino):</strong></p>'+nets('J5',false));})();
 header('J6','J6 buzzer','<p>Barra de 2 pinos do buzzer (positivo no GPIO13 e GND).</p>');
 /* botoes */
 function button(ref,label,desc,col){
@@ -265,8 +289,8 @@ function button(ref,label,desc,col){
   reg(ref,g,new THREE.Vector3(cx,8,cz),label,desc+'<p><strong>Ligação:</strong> '+(P[0][5]||'—')+' e GND.</p>');
 }
 button('SW1','SW1 ON/OFF','<p>Botão tátil de 6 mm: liga e desliga (segurar 3 s).</p>',0xd04a3a);
-button('SW2','SW2 AVANÇAR','<p>Botão tátil de 6 mm: próxima tela do LCD.</p>',0x2f7fd0);
-button('SW3','SW3 VOLTAR','<p>Botão tátil de 6 mm: tela anterior do LCD.</p>',0x2f7fd0);
+button('SW2','SW2 AVANÇAR','<p>Chave push button R13-507 vermelha, de 2 terminais: próxima tela do LCD. Um terminal no pino 1 (GPIO25) e o outro no pino 2 (GND). Desenho simplificado.</p>',0xd33a2c);
+button('SW3','SW3 VOLTAR','<p>Chave push button R13-507 vermelha, de 2 terminais: tela anterior do LCD. Um terminal no pino 1 (GPIO4) e o outro no pino 2 (GND). Desenho simplificado.</p>',0xd33a2c);
 
 /* DevKitC */
 var kit=new THREE.Group();scene.add(kit);
@@ -293,7 +317,7 @@ var pw=new THREE.Group();scene.add(pw);
 function wire(a,b,col,lift,grp){
   var pa=new THREE.Vector3(a[0],a[1],a[2]),pb=new THREE.Vector3(b[0],b[1],b[2]),m=pa.clone().add(pb).multiplyScalar(.5);m.y+=lift;
   var c=new THREE.CatmullRomCurve3([pa,m,pb]);
-  (grp||mods).add(new THREE.Mesh(new THREE.TubeGeometry(c,24,.45,6,false),M(col,{roughness:.5})));
+  var wm=new THREE.Mesh(new THREE.TubeGeometry(c,24,.45,6,false),M(col,{roughness:.5}));wm.userData.ends=[a,b];(grp||mods).add(wm);
 }
 (function(){
   /* LCD */
@@ -310,18 +334,13 @@ function wire(a,b,col,lift,grp){
   box(25,1.4,35,M(0x1b4fa8),gx,.7,gz,gg);box(22,3.5,22,M(0xd8cdb0),gx,3.2,gz+4,gg);
   var hp=DATA.pads.J4;hp.forEach(function(p,i){var px=p[1]+0;box(.64,8,.64,GOLD,px,4,gz-15,gg)});
   var gc=[0xd33a2c,0xe0a030,0x2fa84a,0x111111];
-  hp.forEach(function(p,i){wire([p[1],12,p[2]],[p[1],8,gz-15],gc[i],10)});
-  reg('GNSS',gg,new THREE.Vector3(gx,8,gz),'Módulo GNSS (tipo GY-GPS6MV2)','<p>Receptor de GPS com antena cerâmica. A antena precisa de vista para o céu; em lugar fechado o sinal costuma falhar.</p>');
+  hp.forEach(function(p,i){if(!p[5])return;wire([p[1],12,p[2]],[p[1],8,gz-15],gc[i],10)});
+  reg('GNSS',gg,new THREE.Vector3(gx,8,gz),'Módulo GNSS (desenho genérico; modelo pendente)','<p>Receptor de GPS com antena cerâmica. A antena precisa de vista para o céu; em lugar fechado o sinal costuma falhar.</p>');
   /* buzzer */
   var bg=new THREE.Group();mods.add(bg);var bzx=114,bzz=22;
   cyl(6,9,M(0x151515),bzx,4.5,bzz,bg,28);cyl(1,.3,M(0x050505),bzx,9.1,bzz,bg,12);
-  DATA.pads.J6.forEach(function(p,i){wire([p[1],12,p[2]],[bzx+(i?2.5:-2.5),1,bzz+7],i?0x111111:0xd33a2c,8)});
+  DATA.pads.J6.forEach(function(p,i){wire([p[1],12,p[2]],[bzx+(i?2.5:-2.5),1,bzz+5.2],i?0x111111:0xd33a2c,8)});
   reg('BUZ',bg,new THREE.Vector3(bzx,11,bzz),'Buzzer','<p>Avisa com som (por exemplo, violação do lacre).</p>');
-  /* potenciometro */
-  var pg=new THREE.Group();mods.add(pg);var px=114,pz=50;
-  box(10,6,9,M(0x1b4fa8),px,3,pz,pg);cyl(3,3,SILVER,px,7.5,pz,pg,24);box(.8,2,5,BLACK,px,9.2,pz,pg);
-  DATA.pads.J5.forEach(function(p,i){wire([p[1],12,p[2]],[px+(i-1)*2.54,1,pz+6],[0x111111,0x2fa84a,0xd33a2c][i],8)});
-  reg('POT',pg,new THREE.Vector3(px,12,pz),'Potenciômetro','<p>Simula a bateria no protótipo. Gire o botão e o firmware lê uma bateria "mais cheia" ou "mais vazia".</p>');
 })();
 
 /* peças novas: lacre, energia, chave */
@@ -342,12 +361,12 @@ function wire(a,b,col,lift,grp){
   box(rx1-rx0,.5,.5,GOLD,(rx0+rx1)/2,2.8,rz,rg);
   box(.5,3,.5,GOLD,rx0,1.4,rz,rg);box(.5,3,.5,GOLD,rx1,1.4,rz,rg);
   [[0xa0522d,-1.7],[0x111111,-.6],[0xd33a2c,.6]].forEach(function(c){var rr=new THREE.Mesh(new THREE.CylinderGeometry(1.28,1.28,.5,20),M(c[0]));rr.rotation.z=Math.PI/2;rr.position.set((rx0+rx1)/2+c[1],2.8,rz);rg.add(rr)});
-  reg('R1',rg,new THREE.Vector3((rx0+rx1)/2,6.5,rz),'R1 resistor de 1 kΩ','<p>Filtro do lacre, em série com o fio: ajuda contra ruído e descarga estática no fio longo. Sugestão do Luiz, ainda a decidir.</p>');
+  reg('R1',rg,new THREE.Vector3((rx0+rx1)/2,6.5,rz),'R1 resistor de 1 kΩ','<p>Filtro do lacre, em série com o fio: ajuda contra ruído e descarga estática no fio longo.</p>');
   /* C1 */
   var c1=DATA.pads.C1,cg=grp(),cx=(c1[0][1]+c1[1][1])/2,cz=c1[0][2];
   var disc=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,2.5,28),M(0xd07a2a));disc.rotation.x=Math.PI/2;disc.position.set(cx,4.2,cz);cg.add(disc);
   box(.5,3.6,.5,GOLD,c1[0][1],1.8,cz,cg);box(.5,3.6,.5,GOLD,c1[1][1],1.8,cz,cg);
-  reg('C1',cg,new THREE.Vector3(cx,8.2,cz),'C1 capacitor de 100 nF','<p>Do pino do lacre ao GND: segura picos curtos de ruído. Sugestão do Luiz, ainda a decidir.</p>');
+  reg('C1',cg,new THREE.Vector3(cx,8.2,cz),'C1 capacitor de 100 nF','<p>Do pino do lacre ao GND: segura picos curtos de ruído.</p>');
 })();
 /* espaco do modulo 4G */
 (function(){
@@ -369,7 +388,7 @@ function wire(a,b,col,lift,grp){
   var cg=new THREE.Group();pw.add(cg);var bx=48,z1=126,z2=148;
   box(76,3,44,M(0x17171a),bx,1.5,(z1+z2)/2,cg);
   [z1,z2].forEach(function(z,i){
-    var cell=new THREE.Mesh(new THREE.CylinderGeometry(9,9,65,30),M(0x8fa7d9));cell.rotation.z=Math.PI/2;cell.position.set(bx,12,z);cg.add(cell);
+    var cell=new THREE.Mesh(new THREE.CylinderGeometry(9,9,65,30),M(0x4a67a8));cell.rotation.z=Math.PI/2;cell.position.set(bx,12,z);cg.add(cell);
     var cap=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,1.5,20),SILVER);cap.rotation.z=Math.PI/2;cap.position.set(bx+(i?-33:33),12,z);cg.add(cap);
   });
   reg('CELL',cg,new THREE.Vector3(bx,24,(z1+z2)/2),'2 células 18650 em série','<p>Duas Samsung ICR18650-22P (sem proteção interna) no suporte, ligadas em série: de 6,0 a 8,4 V. Confira no multímetro que o suporte dá cerca de 7,4 V.</p>');
@@ -393,13 +412,13 @@ function wire(a,b,col,lift,grp){
   wire([80,2,91],[56,2,91],0xd33a2c,10,pw);               /* carregador para P+ */
   wire([80,2,95],[58,2,94],0x111111,7,pw);                /* carregador para P- */
   wire([80,2,102],[48,2,101],0xe0c030,5,pw);              /* carregador no ponto do meio */
-  wire([j9[0][1],12,j9[0][2]],[-14,2,88],0xd33a2c,14,pw);wire([j9[1][1],12,j9[1][2]],[-11,2,88],0x111111,14,pw);
+  wire([j9[0][1],12,j9[0][2]],[19,2,92],0xd33a2c,14,pw);wire([j9[1][1],12,j9[1][2]],[19,2,100],0x111111,14,pw);
   wire([-19,2,92],[j10[0][1],12,j10[0][2]],0xe08a20,26,pw);wire([-19,2,96],[j10[1][1],12,j10[1][2]],0x111111,22,pw);
 })();
 
 /* rotulos */
 var SHORT={J11:'J11 4G',C2:'C2',J7:'J7 lacre',R1:'R1',C1:'C1',J8:'J8 bateria',SW4:'SW4 chave',J9:'J9 LM2596 IN',J10:'J10 LM2596 OUT',BMS:'BMS 2S',CHG:'IP2326',CELL:'2 baterias',REG:'LM2596',J1:'J1',J2:'J2',KIT:'DevKitC',J3:'J3 LCD',J4:'J4 GNSS',J5:'J5 bateria',J6:'J6 buzzer',SW1:'ON/OFF',SW2:'AVANÇAR',SW3:'VOLTAR',LCD:'LCD',GNSS:'GNSS',BUZ:'buzzer',POT:'potenciômetro'};
-var labs={},sel=null,info=document.getElementById('info');
+var guide=null,labs={},sel=null,info=document.getElementById('info');
 Object.keys(parts).forEach(function(id){
   var b=document.createElement('button');b.className='lab';b.textContent=SHORT[id]||parts[id].title;b.setAttribute('aria-pressed','false');
   b.addEventListener('click',function(){select(id)});stage.appendChild(b);labs[id]=b;
@@ -443,16 +462,16 @@ var TIPS={
  KIT:['ESP32 DevKitC','A placa do ESP32. Encaixa nos soquetes J1 e J2.'],
  J3:['J3 · LCD','Borda esquerda, no meio. Pinos: GND, 5 V, SDA, SCL.'],
  J4:['J4 · GNSS','Canto inferior direito. Pinos: VCC (3V3), RX, TX do módulo, GND.'],
- J5:['J5 · bateria','Borda direita, no meio. Pinos: GND, sinal (GPIO34), 3V3.'],
+ J5:['J5 · bateria (vazio)','Borda direita, no meio. Sem solda; só para testes, se necessário.'],
  J6:['J6 · buzzer','Borda direita, no alto. Pinos: positivo (GPIO13) e GND.'],
  SW1:['SW1 · ON/OFF','Esquerda, o botão de baixo. Segurar 3 s. GPIO19.'],
- SW2:['SW2 · AVANÇAR','Direita, abaixo do buzzer. Próxima tela do LCD. GPIO25.'],
- SW3:['SW3 · VOLTAR','Esquerda, o botão de cima. Tela anterior do LCD. GPIO4.'],
+ SW2:['SW2 · AVANÇAR','Direita, abaixo do buzzer. Chave R13-507 vermelha. GPIO25.'],
+ SW3:['SW3 · VOLTAR','Esquerda, o de cima. Chave R13-507 vermelha. GPIO4.'],
  LCD:['LCD 16×2','Display com módulo I2C, ligado em J3.'],
  GNSS:['Módulo GNSS','Receptor de GPS, ligado em J4. A antena precisa ver o céu.'],
- BUZ:['Buzzer','Ligado em J6.'],POT:['Potenciômetro','Simula a bateria, ligado em J5.'],
+ BUZ:['Buzzer','Ligado em J6.'],
  J7:['J7 · lacre','Embaixo, no meio. Pino 1: fio do lacre; pino 2: GND.'],
- R1:['R1 · 1 kΩ','Filtro do lacre, em série com o fio. A decidir.'],C1:['C1 · 100 nF','Filtro do lacre, do pino ao GND. A decidir.'],
+ R1:['R1 · 1 kΩ','Filtro do lacre, em série com o fio.'],C1:['C1 · 100 nF','Filtro do lacre, do pino ao GND.'],
  J8:['J8 · bateria','Entrada da bateria já protegida: + e GND.'],SW4:['SW4 · chave','Chave de balancim KCD11-101: corta a bateria de verdade.'],
  J9:['J9 · para o LM2596','Leva a energia da chave ao regulador.'],J10:['J10 · do LM2596','Recebe os 5 V do regulador.'],
  BMS:['Proteção BMS 2S','Protege as 2 células.'],CHG:['Carregador IP2326','Carrega as 2 células por USB-C.'],CELL:['2 baterias 18650','Em série, 6,0 a 8,4 V.'],REG:['Regulador LM2596','Abaixa para 5,0 V.']
@@ -495,7 +514,7 @@ function loop(){
   var w=stage.clientWidth,h=stage.clientHeight;
   Object.keys(parts).forEach(function(id){
     var p=parts[id],l=labs[id];
-    if(!vis(id)){l.style.display='none';return}
+    if(!vis(id)||(guide&&guide.focus.indexOf(id)<0)){l.style.display='none';return}
     v3.copy(p.anchor);if(id==='KIT'||id==='J1'||id==='J2'){}
     if(id==='KIT')v3.y+=kit.position.y;
     v3.project(camera);
@@ -503,6 +522,93 @@ function loop(){
     l.style.display='block';l.style.left=((v3.x*.5+.5)*w)+'px';l.style.top=((-v3.y*.5+.5)*h)+'px';
   });
 }
+
+/* ===== passo a passo ===== */
+(function(){
+var q=new URLSearchParams(location.search);if(!q.has('passo'))return;
+var R='#d33a2c',K='#111111',G='#2fa84a',Y='#e0c030',O='#e08a20',N='transparent';
+var STEPS=[
+{t:'Conheça a placa',focus:['J1','J2','J3','J4','J6','J7','J8','J9','J10','SW1','SW2','SW3','SW4'],cam:[48,37,150],
+ li:['Confira se os conectores e os três botões estão soldados: ON/OFF (SW1), AVANÇAR (SW2) e VOLTAR (SW3).','AVANÇAR e VOLTAR são chaves R13-507 vermelhas de 2 terminais.','Deixe a chave SW4 desligada e o ESP32 fora da placa.'],
+ warn:'O pino 1 de cada conector é o marcado com um quadrado na placa.'},
+{t:'J9: entrada do regulador',focus:['J9','REG'],cam:[8,80,105],wires:['J9'],mod:['REG'],
+ li:['Ligue o pino 1 do J9 ao IN+ do LM2596.','Ligue o pino 2 do J9 ao IN− do LM2596.','Ainda não ligue nada na saída do regulador.'],pins:[[R,'J9 · 1','IN+ (positivo, vindo da chave)'],[K,'J9 · 2','IN− (GND)']]},
+{t:'J8: bateria pela proteção',focus:['J8','BMS','CELL'],cam:[36,98,150],wires:['J8','PW'],mod:['BMS','CELL'],
+ li:['Com a chave SW4 desligada, ligue P+ da proteção (BMS 2S) ao pino 1 do J8.','Ligue P− da proteção ao pino 2 do J8.','Antes de encaixar, meça entre P+ e P−: as 2 células em série dão de 6,0 a 8,4 V.'],pins:[[R,'J8 · 1','P+ da proteção'],[K,'J8 · 2','P− (GND)']],
+ warn:'Nunca ligue as células direto na placa. Inverter os fios pode danificar a montagem.'},
+{t:'Chave SW4 e ajuste em 5,0 V',focus:['SW4','REG'],cam:[5,82,115],wires:['J8','J9','PW'],mod:['BMS','CELL','REG'],
+ li:['Confira que o J10 está vazio e o ESP32 fora da placa.','Ligue a chave SW4.','Meça a saída do LM2596 (OUT+ e OUT−) e gire o parafuso do regulador até marcar 5,0 V.','Desligue a chave SW4.'],
+ warn:'Só siga para o próximo passo com 5,0 V conferidos no multímetro.'},
+{t:'J10: saída de 5,0 V para a placa',focus:['J10','REG'],cam:[-4,62,125],wires:['J10'],mod:['BMS','CELL','REG'],
+ li:['Com a chave desligada, ligue OUT+ do regulador ao pino 1 do J10.','Ligue OUT− ao pino 2 do J10.'],pins:[[O,'J10 · 1','OUT+ (+5,0 V)'],[K,'J10 · 2','OUT− (GND)']]},
+{t:'J3: display LCD',focus:['J3','LCD'],cam:[-18,40,125],wires:['J3'],mod:['LCD'],
+ li:['Ligue os 4 fios do módulo I2C ao J3, seguindo os nomes impressos no módulo.'],pins:[[K,'J3 · 1','GND'],[R,'J3 · 2','VCC (5 V)'],[G,'J3 · 3','SDA (GPIO21)'],[Y,'J3 · 4','SCL (GPIO22)']]},
+{t:'J6: buzzer',focus:['J6','BUZ'],cam:[100,24,80],wires:['J6'],mod:['BUZ'],
+ li:['Ligue o terminal positivo do buzzer (perna longa) ao pino 1.','Ligue o outro terminal ao pino 2.'],pins:[[R,'J6 · 1','Positivo (GPIO13)'],[K,'J6 · 2','GND']]},
+{t:'J4: módulo GNSS e antena',focus:['J4','GNSS'],cam:[85,84,95],wires:['J4'],mod:['GNSS'],
+ li:['Encaixe a antena no conector u.FL do módulo.','Ligue VCC, TX e GND. Siga os nomes impressos no módulo.','O RX e o PPS do módulo ficam soltos.'],pins:[[R,'J4 · 1','VCC (3,3 V)'],[N,'J4 · 2','não usar'],[G,'J4 · 3','TX do módulo (GPIO36)'],[K,'J4 · 4','GND']],
+ warn:'O J4 fornece 3,3 V. Confirme que o módulo aceita essa tensão. Desenho genérico: modelo ainda não definido.'},
+{t:'J7: fio do lacre',focus:['J7','R1','C1','LACRE'],cam:[48,76,88],wires:['LACRE'],mod:['LACRE'],
+ li:['Ligue as duas pontas do fio do lacre ao J7.','Lacre fechado: os dois pinos ficam ligados entre si. Lacre aberto ou fio cortado: violação.'],pins:[[G,'J7 · 1','Fio do lacre (GPIO27, pelo R1)'],[K,'J7 · 2','Volta do fio (GND)']]},
+{t:'O que fica vazio',focus:['J5','J11','C2'],cam:[62,52,105],
+ li:['J5 (potenciômetro): sem pinos e sem solda.','J11 e C2: reservados ao módulo 4G A7670SA. Ficam vazios.','Sem o módulo 4G, a placa usa o Wi-Fi.']},
+{t:'J1 e J2: encaixe o ESP32',focus:['J1','J2','KIT'],cam:[50,26,125],mod:['KIT'],
+ li:['Com a chave SW4 desligada, alinhe o DevKitC aos dois soquetes.','O conector USB fica virado para a borda de cima.','Pressione por igual, sem entortar os pinos.'],
+ warn:'Não ligue o cabo USB junto com a bateria: a placa não tem diodo de proteção entre as duas fontes.'},
+{t:'Conferência final',focus:['SW4','SW1','SW2','SW3'],cam:[44,62,150],mod:['KIT','LCD','BUZ','GNSS','REG','BMS','CELL','LACRE'],wires:['J3','J4','J6','J8','J9','J10','LACRE','PW'],
+ li:['Confira cada fio contra os passos anteriores.','Ligue a chave SW4.','Mantenha ON/OFF por 3 segundos.','Use AVANÇAR e VOLTAR para trocar as telas do LCD.']}
+];
+var i=Math.max(0,Math.min(STEPS.length-1,(+q.get('passo')||1)-1));
+document.body.classList.add('guia');if(q.has('print'))document.body.classList.add('print'),document.documentElement.setAttribute('data-theme','light');
+/* fio do lacre (so aparece no guia) */
+var sg=new THREE.Group();mods.add(sg);var j7=DATA.pads.J7;
+var curve=new THREE.CatmullRomCurve3([[j7[0][1],12,j7[0][2]],[34,9,80],[33,2,96],[47,2,108],[61,2,96],[56,9,80],[j7[1][1],12,j7[1][2]]].map(function(a){return new THREE.Vector3(a[0],a[1],a[2])}));
+sg.add(new THREE.Mesh(new THREE.TubeGeometry(curve,80,.6,8,false),M(0x2fa84a)));
+reg('LACRE',sg,new THREE.Vector3(47,4,108),'Fio do lacre','');
+labs.LACRE=document.createElement('button');labs.LACRE.className='lab';labs.LACRE.textContent='fio do lacre';stage.appendChild(labs.LACRE);
+labs.REG.textContent='LM2596';
+/* etiqueta cada fio pelo conector onde encosta */
+function tag(w){var e=w.userData.ends;for(var k in DATA.pads){if(k.charAt(0)!=='J')continue;if(DATA.pads[k].some(function(p){return e.some(function(a){return Math.abs(a[0]-p[1])<.1&&Math.abs(a[2]-p[2])<.1})}))return k}return 'PW'}
+var S=STEPS[i],fim=i===STEPS.length-1,has=function(l,v){return (l||[]).indexOf(v)>=0};
+guide={focus:S.focus};
+mods.visible=true;pw.visible=true;
+['LCD','GNSS','BUZ','CELL','BMS','CHG','REG','LACRE','KIT'].forEach(function(m){parts[m].g.visible=has(S.mod,m)});
+[mods,pw].forEach(function(g){g.children.forEach(function(w){var e=w.userData.ends;if(!e)return;var k=tag(w),v=has(S.wires,k);
+ if(k==='PW')v=v&&has(S.mod,'BMS')&&!e.some(function(a){return a[0]===80});w.visible=v})});
+sg.visible=has(S.mod,'LACRE');
+/* o que fica vazio na montagem: J11 e C2 sem pecas */
+['J11','C2'].forEach(function(id){parts[id].g.children.forEach(function(o){o.visible=false})});
+/* apaga o que nao e do passo */
+if(!fim&&i)['J3','J4','J6','J7','J8','J9','J10','SW1','SW2','SW3','SW4','R1','C1'].forEach(function(id){if(has(S.focus,id))return;
+ parts[id].g.traverse(function(o){if(!o.isMesh)return;o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.28})});
+/* destaque: anel laranja no chao de cada conector em foco */
+S.focus.forEach(function(id){var P=DATA.pads[id];if(!P||id==='J1'||id==='J2')return;
+ var xs=P.map(function(p){return p[1]}),zs=P.map(function(p){return p[2]}),
+ x0=Math.min.apply(0,xs)-3.4,x1=Math.max.apply(0,xs)+3.4,z0=Math.min.apply(0,zs)-3.4,z1=Math.max.apply(0,zs)+3.4,m=M(0xff7a00,{emissive:0xff6a00,emissiveIntensity:.9});
+ box(x1-x0,.5,.8,m,(x0+x1)/2,.35,z0);box(x1-x0,.5,.8,m,(x0+x1)/2,.35,z1);box(.8,.5,z1-z0,m,x0,.35,(z0+z1)/2);box(.8,.5,z1-z0,m,x1,.35,(z0+z1)/2);
+ if(id.charAt(0)==='J'&&id!=='J5'&&id!=='J11'&&!fim&&i){P.forEach(function(p){var b=document.createElement('canvas');b.width=b.height=64;var c=b.getContext('2d');c.fillStyle='#ff7a00';c.beginPath();c.arc(32,32,30,0,7);c.fill();c.fillStyle='#111';c.font='bold 40px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(p[0],32,35);
+  if(p[0]!=='1')return;var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(b),depthTest:false}));sp.scale.set(3.2,3.2,1);var hz=P[1][2]===P[0][2];sp.position.set(p[1]+(hz?6:-5),2,p[2]+(hz?0:-1));scene.add(sp)})}
+});
+var el=document.createElement('aside');el.id='gp';
+el.innerHTML='<div class="n">PASSO '+(i+1)+' DE '+STEPS.length+'</div><h2>'+S.t+'</h2><ol><li>'+S.li.join('</li><li>')+'</li></ol>'+
+ (S.pins?'<p style="font-size:13px;margin:0 0 6px;color:var(--muted)">Pinos do conector (cores usadas no desenho):</p><div class="pins">'+S.pins.map(function(p){return '<div><span class="sw" style="background:'+p[0]+'"></span><b>'+p[1]+'</b><span>'+p[2]+'</span></div>'}).join('')+'</div>':'')+
+ (S.warn?'<div class="warn"><strong>Atenção.</strong> '+S.warn+'</div>':'')+
+ '<div class="dots">'+STEPS.map(function(p,k){return '<a href="?passo='+(k+1)+'" title="'+p.t+'"'+(k===i?' aria-current="step"':'')+'>'+(k+1)+'</a>'}).join('')+'</div><nav>'+(i?'<a class="btn" href="?passo='+i+'">← Anterior</a>':'')+(i<STEPS.length-1?'<a class="btn" href="?passo='+(i+2)+'">Próximo →</a>':'')+'<a class="btn" href="?">Modelo livre</a></nav><p class="gira">Arraste a placa para girar e role para aproximar. As setas do teclado trocam de passo.</p>';
+document.addEventListener('keydown',function(e){var k=e.key==='ArrowRight'?i+2:e.key==='ArrowLeft'?i:0;if(k>=1&&k<=STEPS.length){e.preventDefault();location.search='?passo='+k}});
+document.body.appendChild(el);
+var bb=new THREE.Box3();
+S.focus.forEach(function(id){(DATA.pads[id]||[]).forEach(function(p){bb.expandByPoint(new THREE.Vector3(p[1],0,p[2]))})});
+(S.mod||[]).forEach(function(m){scene.updateMatrixWorld(true);bb.union(new THREE.Box3().setFromObject(parts[m].g))});
+if(i===0||fim||has(S.focus,'J5'))bb.expandByPoint(new THREE.Vector3(0,0,0)).expandByPoint(new THREE.Vector3(96,0,74));
+resize();
+var ct=bb.getCenter(new THREE.Vector3()),dir=new THREE.Vector3(0,.85,.53).normalize(),tn=Math.tan(camera.fov*Math.PI/360),d=45;
+controls.minDistance=10;
+for(var k=0;k<200;k++){camera.position.copy(ct).addScaledVector(dir,d);camera.lookAt(ct);camera.updateMatrixWorld();
+ var ok=[0,1,2,3,4,5,6,7].every(function(n){var v=new THREE.Vector3(n&1?bb.max.x:bb.min.x,n&2?bb.max.y:bb.min.y,n&4?bb.max.z:bb.min.z).project(camera);return Math.abs(v.x)<.78&&Math.abs(v.y)<.74});
+ if(ok&&d>=70)break;d+=3}
+controls.target.copy(ct);controls.update();
+S.focus.forEach(function(id){if(parts[id])parts[id].anchor.y+=5});
+})();
 loop();
 })();
 </script>
