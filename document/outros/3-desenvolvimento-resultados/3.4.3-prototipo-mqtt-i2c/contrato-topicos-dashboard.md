@@ -116,7 +116,7 @@ Na biblioteca atual, as publicações normais do ESP32 usam QoS 0. O Last Will d
 | `uptime_ms` | inteiro | Tempo ligado segundo o dispositivo |
 | `clock` | string | Origem do relógio, por exemplo `ntp`, `gnss` ou `uptime_only` |
 | `lacre` | string | `integro`, `violado` ou `indeterminado` |
-| `bateria_pct` | inteiro ou `null` | Percentual de 0 a 100; `null` quando a leitura falhar |
+| `bateria_pct` | inteiro ou `null` | Percentual de 0 a 100; `null` quando a leitura falhar ou quando a entrada de bateria estiver desabilitada (`BATTERY_INPUT_ENABLED=0`, GPIO34 sem potenciômetro) |
 | `ciclo_ativo` | booleano | Indica se o dispositivo está vinculado a um ciclo ativo |
 | `ciclo_id` | inteiro ou `null` | Identificador do ciclo local |
 | `nf` | string ou `null` | Referência anonimizada da NF de remessa |
