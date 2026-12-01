@@ -2,7 +2,7 @@
 
 Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo de 3 botões. Tem uma face de cobre e foi projetada para usinagem na prototipadora do laboratório.
 
-> **Situação:** a versão **v17** já foi usinada e soldada. Os botões AVANÇAR e VOLTAR são chaves push button R13-507 vermelhas, de 2 terminais, no lugar dos botões táteis 6x6 mm; o ON/OFF continua sendo o botão tátil 6x6 mm. O espaço do potenciômetro (J5) ficou vazio e sem solda.
+> **Situação:** a versão **v17** já foi usinada, soldada e conferida pino a pino com multímetro. Os botões AVANÇAR e VOLTAR são chaves push button R13-507 vermelhas, de 2 terminais, no lugar dos botões táteis 6x6 mm; o ON/OFF continua sendo o botão tátil 6x6 mm. O espaço do potenciômetro (J5) ficou vazio e sem solda.
 
 ## O que tem nesta pasta
 
@@ -42,7 +42,7 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 | J11 (v17, opcional) | Módulo 4G: 2 GND, 3 +5 V, 5 saída do módulo (GPIO39), 6 entrada do módulo (GPIO14); 1, 4 e 7 sem ligação |
 | SW1, SW2, SW3 | Botões ON/OFF (GPIO19), avançar (GPIO25) e voltar (GPIO4). SW1 é o botão tátil 6x6 mm; SW2 e SW3 receberam chaves push button R13-507 (2 terminais, vermelhas), cada uma ligada entre o pino e o GND |
 
-O GNSS ATGM336H-5N liga no J4 por VCC, TX e GND; os pinos RX e PPS ficam soltos. Essa ligação ainda não foi testada com o módulo.
+O módulo GNSS liga no J4 por VCC, TX e GND; os pinos RX e PPS ficam soltos. O modelo ainda está pendente (ver a [lista de materiais](lista-de-materiais.md#módulo-gnss-pendente)), então essa ligação ainda não foi testada com o módulo.
 
 ## Energia
 
@@ -54,7 +54,7 @@ Sem o módulo, J11 e C2 ficam vazios e a placa funciona pelo Wi-Fi. O J11 segue 
 
 ## Pendências
 
-- Conferir pino a pino antes de alimentar (usinagem e solda já feitas).
+- Testar a proteção BMS 2S 20 A, já comprada. As células e a tensão com o regulador já foram medidas no laboratório.
 - Confirmar o encaixe da chave SW4 (terminais a 5,6 mm) e os 4 furos de 3,2 mm, acima do limite de furo da máquina.
 - O firmware ainda não usa o módulo 4G. Os picos de corrente dele (2 A) com o regulador LM2596 precisam ser testados.
 - A bateria real ainda não é lida: falta o divisor de tensão no GPIO34. O J5 (potenciômetro) segue vazio e sem solda até que algum teste precise dele.
