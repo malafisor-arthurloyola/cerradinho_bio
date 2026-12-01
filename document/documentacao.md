@@ -268,7 +268,7 @@ Encarregado e contato indicados pela CerradinhoBio (**a confirmar**), sem divulg
 
 ### 3.1.7. Bill of Material (BOM) (sprint 1)
 
-Na [planilha oficial](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [42], a aba **“Protótipo atual”** (18/11/2026) lista 11 itens da montagem de três botões, incluindo antena GNSS e 29 jumpers, sendo 21 macho-macho e 8 macho-fêmea. A [seção 1.1 do manual](manual-de-instrucoes.md#11-componentes-externos) detalha a composição. Dimensões foram informadas pelo grupo; medidas ausentes e contagem física dos fios aguardam conferência.
+Na [planilha oficial](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [42], a aba **“Protótipo atual”** (30/11/2026) lista 10 itens da montagem de três botões, incluindo antena GNSS e 26 jumpers, sendo 18 macho-macho e 8 macho-fêmea. A [seção 1.1 do manual](manual-de-instrucoes.md#11-componentes-externos) detalha a composição. Dimensões foram informadas pelo grupo; medidas ausentes e contagem física dos fios aguardam conferência.
 
 As demais abas preservam a proposta de campo de 04/11/2026, incluindo bateria, sensor de lacre e comunicação celular previstos. O pacote de lacres tem preço indicativo de R$ 95,58 [55]. A [memória inicial](outros/3-desenvolvimento-resultados/3.1.7-bom/bom-detalhamento-sprint1.md) registra a estimativa anterior. Os valores abaixo são de planejamento, não custos confirmados da montagem atual.
 
@@ -280,7 +280,7 @@ As demais abas preservam a proposta de campo de 04/11/2026, incluindo bateria, s
 
 Há dois cenários para cinco equipamentos: piloto sequencial com um dispositivo e simultâneo com cinco. Os totais completos permanecem vazios até cotar conectividade, frete e tributos. Display, buzzer e gabinete adequado à exposição à água também exigem especificação e cotação. O SIM7080G é apenas uma opção; cobertura, antena, compatibilidade elétrica e consumo precisam de ensaio. Serviços e itens de bancada são compartilhados.
 
-**Condição de aceite:** validar SKUs, autonomia estimada por consumo medido, vedação IP67/IP68 ou limite de exposição, disponibilidade, custos recorrentes e orçamento com o parceiro. A planilha registra planejamento, sem comprovar compra.
+**Condição de aceite:** validar SKUs, autonomia estimada por consumo medido, vedação IP67/IP68 ou limite de exposição, disponibilidade, custos recorrentes e orçamento com o parceiro. A planilha registra planejamento, sem comprovar compra; a exceção é o BMS 2S de 20 A da placa do grupo, já comprado e ainda não testado.
 
 ## 3.2. Domínio de Fundamentos de Experiência de Usuário 
 
@@ -988,7 +988,7 @@ Os identificadores da Tabela 3.3.6-1 correspondem aos blocos da figura. A tabela
 |---|---|---|---|
 | 01 | Antena GPS cerâmica · recepção | Capta o sinal GPS L1 usado pelo receptor para determinar posição. | Recepção sem fio dos satélites e ligação física de RF ao módulo 02. Antena provisória instalada na bancada. |
 | 02 | GY-GPS6MV2 com u-blox NEO-6M · receptor de posição | Fornece mensagens NMEA com latitude e longitude, data e hora e indicadores de fix e satélites. O firmware registra as coordenadas em graus decimais com seis casas. | UART2 cabeada a 9.600 bit/s, 8N1. TX do receptor → RX/GPIO36 do ESP32. RX do receptor ← TX/GPIO17 do ESP32. O breakout usa 5 V e GND comum. |
-| 03 | Três botões táteis de 6 × 6 mm · entradas digitais | AVANÇAR e VOLTAR navegam no LCD. ON/OFF alterna o funcionamento lógico após 3 s pressionado. O firmware filtra o repique dos contatos com debounce de 50 ms. | AVANÇAR no GPIO25, VOLTAR no GPIO4 e ON/OFF no GPIO19. Cada botão fecha seu pino ao GND. O pull-up interno mantém o nível alto em repouso. O USB continua alimentando a placa quando o protótipo é desligado logicamente. |
+| 03 | Três botões · entradas digitais | AVANÇAR e VOLTAR, chaves push button R13-507 vermelhas de 2 terminais, navegam no LCD. ON/OFF, botão tátil de 6 × 6 mm, alterna o funcionamento lógico após 3 s pressionado. O firmware filtra o repique dos contatos com debounce de 50 ms. | AVANÇAR no GPIO25, VOLTAR no GPIO4 e ON/OFF no GPIO19. Cada botão fecha seu pino ao GND. O pull-up interno mantém o nível alto em repouso. O USB continua alimentando a placa quando o protótipo é desligado logicamente. |
 | 04 | ESP32 DevKitC V4 com ESP32-WROOM-32 · microcontrolador | Executa o firmware em C++ com Arduino e PlatformIO. Lê NMEA e botões no laço principal em operação normal, fecha amostras GNSS, avalia lacre e ciclo, atualiza o LCD e o alarme e troca mensagens MQTT. Usa TinyGPSPlus 1.0.3, LiquidCrystal_I2C 1.1.4 e PubSubClient 2.8. | Integra UART, GPIO, I²C, PWM e flash. O rádio integrado usa Wi-Fi de 2,4 GHz em modo estação. |
 | 05 | Flash NVS com Preferences · armazenamento local | Persiste contexto do ciclo e do lacre, referência de posição e fila de até oito eventos de negócio. Mantém até 16 registros de diagnóstico em área própria. | Leitura e gravação na flash interna. O firmware recupera o contexto salvo ao reiniciar. |
 | 06 | LCD de caracteres 16×2 com adaptador I²C · display | Exibe seis telas com NF de remessa, prazo e dias fora, idade ou disponibilidade da última posição, bateria simulada, lacre e conexão MQTT com fila. Também mostra mensagens de confirmação e violação. | SDA no GPIO21 e SCL no GPIO22, endereço `0x27`, 50 kHz, 5 V e GND comum. Apaga após 15 s de inatividade. O primeiro toque de navegação desperta o visor. |
@@ -1024,7 +1024,7 @@ Na bancada, a pessoa que acompanha o equipamento consulta e opera o dispositivo 
 
 ```mermaid
 flowchart LR
-  subgraph botoes["Botões táteis (entradas digitais)"]
+  subgraph botoes["Botões (entradas digitais)"]
     av["AVANÇAR · GPIO25<br/>próxima tela"]
     vo["VOLTAR · GPIO4<br/>tela anterior"]
     on["ON/OFF · GPIO19<br/>segurar 3 s: liga ou desliga logicamente"]

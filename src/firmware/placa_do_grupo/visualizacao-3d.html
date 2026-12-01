@@ -108,11 +108,11 @@ table.leg th,table.leg td{padding:7px 8px;border-bottom:1px solid var(--line);te
       <tr><td class="mono">J2</td><td>Soquete de 19 furos</td><td>Meio da placa, fileira da esquerda</td><td>Lado do CLK do DevKitC (USB para cima)</td><td class="mono">7 GPIO4 · 12 GPIO19 · 13 GND · 14 GPIO21 · 17 GPIO22 · 19 GND</td></tr>
       <tr><td class="mono">J3</td><td>Barra de 4 pinos</td><td>Borda esquerda, no meio</td><td>Display LCD 16×2 I2C</td><td class="mono">1 GND · 2 5V · 3 SDA · 4 SCL</td></tr>
       <tr><td class="mono">J4</td><td>Barra de 4 pinos</td><td>Canto inferior direito</td><td>Módulo GNSS</td><td class="mono">1 VCC (3V3) · 2 RX (sem ligação) · 3 TX do módulo (GPIO36) · 4 GND</td></tr>
-      <tr><td class="mono">J5</td><td>Barra de 3 pinos</td><td>Borda direita, no meio</td><td>Potenciômetro que simula a bateria</td><td class="mono">1 GND · 2 sinal (GPIO34) · 3 3V3</td></tr>
+      <tr><td class="mono">J5</td><td>Vazio, sem solda</td><td>Borda direita, no meio</td><td>Potenciômetro que simula a bateria, só em testes, se necessário</td><td class="mono">1 GND · 2 sinal (GPIO34) · 3 3V3</td></tr>
       <tr><td class="mono">J6</td><td>Barra de 2 pinos</td><td>Borda direita, no alto</td><td>Buzzer</td><td class="mono">1 positivo (GPIO13) · 2 GND</td></tr>
       <tr><td class="mono">SW1</td><td>Botão de 6 mm</td><td>Esquerda, o de baixo</td><td>Botão ON/OFF (segurar 3 s)</td><td class="mono">GPIO19 e GND</td></tr>
-      <tr><td class="mono">SW2</td><td>Botão de 6 mm</td><td>Direita, abaixo do buzzer</td><td>Botão AVANÇAR</td><td class="mono">GPIO25 e GND</td></tr>
-      <tr><td class="mono">SW3</td><td>Botão de 6 mm</td><td>Esquerda, o de cima</td><td>Botão VOLTAR</td><td class="mono">GPIO4 e GND</td></tr>
+      <tr><td class="mono">SW2</td><td>Chave push button R13-507 vermelha, 2 terminais</td><td>Direita, abaixo do buzzer</td><td>Botão AVANÇAR</td><td class="mono">GPIO25 e GND</td></tr>
+      <tr><td class="mono">SW3</td><td>Chave push button R13-507 vermelha, 2 terminais</td><td>Esquerda, o de cima</td><td>Botão VOLTAR</td><td class="mono">GPIO4 e GND</td></tr>
       <tr><td class="mono">J7</td><td>Barra de 2 pinos</td><td>Embaixo, no meio</td><td>Fio do lacre (a fita com fio de cobre)</td><td class="mono">1 fio do lacre · 2 GND</td></tr>
       <tr><td class="mono">R1</td><td>Resistor de 1 kΩ</td><td>Embaixo, à direita do J7</td><td>Filtro do lacre (sugestão do Luiz)</td><td class="mono">GPIO27 e o fio do lacre</td></tr>
       <tr><td class="mono">C1</td><td>Capacitor de 100 nF</td><td>Embaixo, abaixo do R1</td><td>Filtro do lacre (sugestão do Luiz)</td><td class="mono">GPIO27 e GND</td></tr>
@@ -253,7 +253,7 @@ function header(ref,label,desc,off){
 }
 header('J3','J3 LCD','<p>Barra de 4 pinos para o display LCD 16×2 com módulo I2C (GND, 5 V, SDA, SCL).</p>');
 header('J4','J4 GNSS','<p>Barra de 4 pinos para o módulo GNSS (VCC, RX, TX, GND). Confira no KiCad o que cada pino liga; as redes abaixo vêm do arquivo.</p>');
-header('J5','J5 bateria','<p>Barra de 3 pinos do potenciômetro que simula a bateria (GND, sinal no GPIO34, 3V3). Depois será a bateria real, com regulador.</p>');
+(function(){var g=grp(),P=DATA.pads.J5;P.forEach(function(p){cyl(.9,.1,SILVER,p[1],.05,p[2],g,16)});reg('J5',g,new THREE.Vector3(P[1][1],4,P[1][2]),'J5 bateria (vazio)','<p>Espaço de 3 pinos do potenciômetro que simula a bateria (GND, sinal no GPIO34, 3V3). Está <strong>vazio e sem solda</strong>: só será usado em testes, se necessário.</p><p><strong>Ligações (rede de cada pino):</strong></p>'+nets('J5',false));})();
 header('J6','J6 buzzer','<p>Barra de 2 pinos do buzzer (positivo no GPIO13 e GND).</p>');
 /* botoes */
 function button(ref,label,desc,col){
@@ -265,8 +265,8 @@ function button(ref,label,desc,col){
   reg(ref,g,new THREE.Vector3(cx,8,cz),label,desc+'<p><strong>Ligação:</strong> '+(P[0][5]||'—')+' e GND.</p>');
 }
 button('SW1','SW1 ON/OFF','<p>Botão tátil de 6 mm: liga e desliga (segurar 3 s).</p>',0xd04a3a);
-button('SW2','SW2 AVANÇAR','<p>Botão tátil de 6 mm: próxima tela do LCD.</p>',0x2f7fd0);
-button('SW3','SW3 VOLTAR','<p>Botão tátil de 6 mm: tela anterior do LCD.</p>',0x2f7fd0);
+button('SW2','SW2 AVANÇAR','<p>Chave push button R13-507 vermelha, de 2 terminais: próxima tela do LCD. Um terminal no pino 1 (GPIO25) e o outro no pino 2 (GND). Desenho simplificado.</p>',0xd33a2c);
+button('SW3','SW3 VOLTAR','<p>Chave push button R13-507 vermelha, de 2 terminais: tela anterior do LCD. Um terminal no pino 1 (GPIO4) e o outro no pino 2 (GND). Desenho simplificado.</p>',0xd33a2c);
 
 /* DevKitC */
 var kit=new THREE.Group();scene.add(kit);
@@ -317,11 +317,6 @@ function wire(a,b,col,lift,grp){
   cyl(6,9,M(0x151515),bzx,4.5,bzz,bg,28);cyl(1,.3,M(0x050505),bzx,9.1,bzz,bg,12);
   DATA.pads.J6.forEach(function(p,i){wire([p[1],12,p[2]],[bzx+(i?2.5:-2.5),1,bzz+7],i?0x111111:0xd33a2c,8)});
   reg('BUZ',bg,new THREE.Vector3(bzx,11,bzz),'Buzzer','<p>Avisa com som (por exemplo, violação do lacre).</p>');
-  /* potenciometro */
-  var pg=new THREE.Group();mods.add(pg);var px=114,pz=50;
-  box(10,6,9,M(0x1b4fa8),px,3,pz,pg);cyl(3,3,SILVER,px,7.5,pz,pg,24);box(.8,2,5,BLACK,px,9.2,pz,pg);
-  DATA.pads.J5.forEach(function(p,i){wire([p[1],12,p[2]],[px+(i-1)*2.54,1,pz+6],[0x111111,0x2fa84a,0xd33a2c][i],8)});
-  reg('POT',pg,new THREE.Vector3(px,12,pz),'Potenciômetro','<p>Simula a bateria no protótipo. Gire o botão e o firmware lê uma bateria "mais cheia" ou "mais vazia".</p>');
 })();
 
 /* peças novas: lacre, energia, chave */
@@ -443,14 +438,14 @@ var TIPS={
  KIT:['ESP32 DevKitC','A placa do ESP32. Encaixa nos soquetes J1 e J2.'],
  J3:['J3 · LCD','Borda esquerda, no meio. Pinos: GND, 5 V, SDA, SCL.'],
  J4:['J4 · GNSS','Canto inferior direito. Pinos: VCC (3V3), RX, TX do módulo, GND.'],
- J5:['J5 · bateria','Borda direita, no meio. Pinos: GND, sinal (GPIO34), 3V3.'],
+ J5:['J5 · bateria (vazio)','Borda direita, no meio. Sem solda; só para testes, se necessário.'],
  J6:['J6 · buzzer','Borda direita, no alto. Pinos: positivo (GPIO13) e GND.'],
  SW1:['SW1 · ON/OFF','Esquerda, o botão de baixo. Segurar 3 s. GPIO19.'],
- SW2:['SW2 · AVANÇAR','Direita, abaixo do buzzer. Próxima tela do LCD. GPIO25.'],
- SW3:['SW3 · VOLTAR','Esquerda, o botão de cima. Tela anterior do LCD. GPIO4.'],
+ SW2:['SW2 · AVANÇAR','Direita, abaixo do buzzer. Chave R13-507 vermelha. GPIO25.'],
+ SW3:['SW3 · VOLTAR','Esquerda, o de cima. Chave R13-507 vermelha. GPIO4.'],
  LCD:['LCD 16×2','Display com módulo I2C, ligado em J3.'],
  GNSS:['Módulo GNSS','Receptor de GPS, ligado em J4. A antena precisa ver o céu.'],
- BUZ:['Buzzer','Ligado em J6.'],POT:['Potenciômetro','Simula a bateria, ligado em J5.'],
+ BUZ:['Buzzer','Ligado em J6.'],
  J7:['J7 · lacre','Embaixo, no meio. Pino 1: fio do lacre; pino 2: GND.'],
  R1:['R1 · 1 kΩ','Filtro do lacre, em série com o fio. A decidir.'],C1:['C1 · 100 nF','Filtro do lacre, do pino ao GND. A decidir.'],
  J8:['J8 · bateria','Entrada da bateria já protegida: + e GND.'],SW4:['SW4 · chave','Chave de balancim KCD11-101: corta a bateria de verdade.'],
