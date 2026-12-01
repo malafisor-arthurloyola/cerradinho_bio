@@ -127,7 +127,7 @@ Na biblioteca atual, as publicações normais do ESP32 usam QoS 0. O Last Will d
 | `fila.pendentes` | inteiro | Eventos que aguardam envio |
 | `fila.perdidos` | inteiro | Eventos não críticos que não couberam na fila |
 
-> Nota (#149): o firmware já publica a posição de forma plana no `status`, como `lat`, `lon` e `gnss_idade_s` (segundos desde a posição, calculados no dispositivo, sem depender de relógio absoluto). Enquanto o objeto `posicao` acima não for implementado, o dashboard deve ler esses campos.
+> Nota (#149): o firmware já publica a posição de forma plana no `status`, como `latitude`, `longitude` e `gnss_idade_s` (segundos desde a posição, calculados no dispositivo, sem depender de relógio absoluto). Enquanto o objeto `posicao` acima não for implementado, o dashboard lê esses campos.
 
 O dashboard calcula a idade como diferença entre o horário atual e `posicao.captured_at`. Quando a hora absoluta não estiver disponível, deve mostrar “idade desconhecida”, sem transformar `uptime_ms` em data civil.
 

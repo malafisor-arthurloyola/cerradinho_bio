@@ -2301,7 +2301,7 @@ ação que altera estado.
 Um retrato do dispositivo, para o dashboard desenhar o estado atual sem esperar um evento.
 
 ```json
-{"device_id":"prototipo-001","lacre":"integro","bateria_pct":68,"ciclo_ativo":false,"nf":"","dias_fora":0,"gnss_fix":false,"lat":-16.686900,"lon":-49.264800,"gnss_idade_s":184,"fila":0,"modo":"economia","janela_s":86400}
+{"device_id":"prototipo-001","lacre":"integro","bateria_pct":68,"ciclo_ativo":false,"nf":"","dias_fora":0,"gnss_fix":false,"latitude":-16.686900,"longitude":-49.264800,"gnss_idade_s":184,"fila":0,"modo":"economia","janela_s":86400}
 ```
 
 | Campo | Tipo | Significado |
@@ -2313,8 +2313,8 @@ Um retrato do dispositivo, para o dashboard desenhar o estado atual sem esperar 
 | `nf` | texto | Número da NF de remessa do ciclo; vazio (`""`) se não foi informada |
 | `dias_fora` | inteiro | Dias fora, contados desde a remessa (no demo, 1 s = 1 dia) |
 | `gnss_fix` | verdadeiro/falso | O GNSS tem posição válida agora |
-| `lat`, `lon` | número ou `null` | Última posição válida, em graus decimais; `null` se não houve fix desde que o dispositivo ligou |
-| `gnss_idade_s` | inteiro ou `null` | Segundos desde essa posição; `null` junto com `lat` e `lon`. Sem fix agora (`gnss_fix` falso), a posição é antiga e o dashboard deve mostrá-la como "última posição há X", nunca como atual (RN08) |
+| `latitude`, `longitude` | número ou `null` | Última posição válida, em graus decimais; `null` se não houve fix desde que o dispositivo ligou |
+| `gnss_idade_s` | inteiro ou `null` | Segundos desde essa posição; `null` junto com `latitude` e `longitude`. Sem fix agora (`gnss_fix` falso), a posição é antiga e o dashboard deve mostrá-la como "última posição há X", nunca como atual (RN08) |
 | `fila` | inteiro | Quantos eventos estão guardados esperando a conexão (RN09). Como a fila sai **antes** de o `status` ser publicado, quase sempre chega `0` |
 | `modo` | texto | Presente no modo economia, com o valor `economia` |
 | `janela_s` | inteiro | Presente no modo economia; intervalo configurado entre janelas periódicas |
@@ -2672,7 +2672,7 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 | Persona | P1 Geraldo — P1-C2 Acompanhamento |
 | Configuração do ambiente | Firmware `bancada-3botoes` com a posição no `status`; GNSS ligado ao ESP32 pela UART a 9.600 bit/s, com a antena voltada para o céu, ao ar livre ou junto a uma janela; dispositivo online no broker; dashboard conectado ao mesmo dispositivo |
 | Ação do usuário | Aguardar o primeiro fix, consultar a posição no LCD e abrir o equipamento no dashboard |
-| Resposta esperada | O LCD mostra "Ultima posicao" com a idade. O `status` traz `gnss_fix` verdadeiro, `lat`, `lon` e `gnss_idade_s`. O dashboard mostra as coordenadas, o fix informado e a idade. Antes do primeiro fix, `lat`, `lon` e `gnss_idade_s` são `null` e nenhuma coordenada aparece |
+| Resposta esperada | O LCD mostra "Ultima posicao" com a idade. O `status` traz `gnss_fix` verdadeiro, `latitude`, `longitude` e `gnss_idade_s`. O dashboard mostra as coordenadas, o fix informado e a idade. Antes do primeiro fix, `latitude`, `longitude` e `gnss_idade_s` são `null` e nenhuma coordenada aparece |
 | Situação | Planejado; depende do módulo GNSS em funcionamento |
 
 ```mermaid
@@ -2690,13 +2690,13 @@ sequenceDiagram
     alt Sucesso: o receptor obtém o fix
         Sensor->>ESP: Mensagens NMEA com posição válida
         ESP->>Local: LCD "Ultima posicao" com a idade
-        ESP->>Broker: status retido: gnss_fix true, lat, lon, gnss_idade_s
+        ESP->>Broker: status retido: gnss_fix true, latitude, longitude, gnss_idade_s
         Broker->>Dash: status
         Dash-->>Operador: Última posição válida, fix informado e idade
     else Falha: ainda sem fix desde que ligou
         Sensor->>ESP: Mensagens NMEA sem posição válida
         ESP->>Local: LCD "sem fix ainda"
-        ESP->>Broker: status retido: gnss_fix false, lat, lon e gnss_idade_s null
+        ESP->>Broker: status retido: gnss_fix false, latitude, longitude e gnss_idade_s null
         Broker->>Dash: status
         Dash-->>Operador: GNSS sem fix, sem coordenada
     end
@@ -2712,7 +2712,7 @@ sequenceDiagram
 | Persona | P1 Geraldo — P1-C4 Falha |
 | Configuração do ambiente | CT92 aprovado; dispositivo com fix e posição já mostrada no dashboard |
 | Ação do usuário | Bloquear o sinal do GNSS (levar a antena para um local sem visada do céu ou cobri-la com metal) e, depois, restaurá-lo |
-| Resposta esperada | Na coleta seguinte, chega um único `GNSS_SEM_FIX` em `evento`. O `status` passa a `gnss_fix` falso, mantém a última `lat` e `lon` e a `gnss_idade_s` cresce. O dashboard mostra "GNSS sem fix", a idade e o aviso de que a posição é antiga. Com o sinal de volta, chega um único `GNSS_RECUPERADO` e a posição volta a ser atualizada |
+| Resposta esperada | Na coleta seguinte, chega um único `GNSS_SEM_FIX` em `evento`. O `status` passa a `gnss_fix` falso, mantém a última `latitude` e `longitude` e a `gnss_idade_s` cresce. O dashboard mostra "GNSS sem fix", a idade e o aviso de que a posição é antiga. Com o sinal de volta, chega um único `GNSS_RECUPERADO` e a posição volta a ser atualizada |
 | Situação | Planejado; depende do módulo GNSS em funcionamento |
 
 ```mermaid

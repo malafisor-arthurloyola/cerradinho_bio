@@ -81,10 +81,10 @@ static inline size_t gnssPositionFields(char *out, size_t cap, bool haveLatest, 
                                         double lon, uint64_t ageMs) {
   int n;
   if (haveLatest) {
-    n = snprintf(out, cap, ",\"lat\":%.6f,\"lon\":%.6f,\"gnss_idade_s\":%lu", lat, lon,
+    n = snprintf(out, cap, ",\"latitude\":%.6f,\"longitude\":%.6f,\"gnss_idade_s\":%lu", lat, lon,
                  (unsigned long)(ageMs / 1000));
   } else {
-    n = snprintf(out, cap, ",\"lat\":null,\"lon\":null,\"gnss_idade_s\":null");
+    n = snprintf(out, cap, ",\"latitude\":null,\"longitude\":null,\"gnss_idade_s\":null");
   }
   return (n > 0 && (size_t)n < cap) ? (size_t)n : 0;
 }
