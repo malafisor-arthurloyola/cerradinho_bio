@@ -1224,6 +1224,8 @@ String positionExtra() {
     requiresContextPersistence = true;
   } else if (is("lacre")) {
     if (!Config::SwitchButtons) return fail("somente_modo_botoes");
+    // Com o anel no GPIO27 o nivel do pino manda; simular aqui seria desfeito pelo debounce.
+    if (Config::SealInputEnabled && !Config::SealIsButton) return fail("lacre_fisico");
     const bool toOpen = std::strcmp(value, "aberto") == 0;
     if (!toOpen && std::strcmp(value, "fechado") != 0) return fail("valor_invalido");
     if (toOpen == stableSeal) return fail(toOpen ? "lacre_ja_aberto" : "lacre_ja_fechado");
@@ -1804,7 +1806,11 @@ void setup() {
                 (unsigned long)(Config::LcdTimeoutMs / 1000UL));
   Serial.println("[bancada] SW_REDE simula disponibilidade sem desligar o Wi-Fi; SW_ENERGIA liga/desliga");
   if (Config::SwitchButtons) {
-    Serial.println("[bancada] botoes: LACRE e REDE alternam a cada toque; ON/OFF segurar 3 s");
+    Serial.println(Config::SealIsButton
+                       ? "[bancada] botoes: LACRE e REDE alternam a cada toque; ON/OFF segurar 3 s"
+                       : Config::SealInputEnabled
+                             ? "[bancada] lacre: anel no GPIO27 (GND = fechado); REDE alterna; ON/OFF segurar 3 s"
+                             : "[bancada] lacre pelo dashboard; REDE alterna; ON/OFF segurar 3 s");
   }
 }
 

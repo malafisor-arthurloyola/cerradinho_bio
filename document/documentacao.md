@@ -2295,6 +2295,7 @@ o mesmo JSON fica salvo para reenvio; por isso o dashboard correlaciona e dedupl
 | `somente_modo_botoes` | `ligar`, `desligar`, `lacre` ou `rede` fora do modo com chaves |
 | `valor_invalido` | O `valor` não é um dos aceitos (`aberto`/`fechado`, `ligada`/`desligada`) |
 | `lacre_ja_aberto` / `lacre_ja_fechado` | O lacre já está no estado pedido |
+| `lacre_fisico` | `lacre` com o anel ligado ao GPIO27 (ambiente `bancada-3botoes-anel`): o estado vem do anel, não do comando |
 | `segundos_invalido` | `rede` `desligada` sem `segundos`, ou fora de 1 a 3600 |
 | `ciclo_ativo` | `ciclo_iniciar` com um ciclo em andamento (RN01) |
 | `sem_ciclo_ativo` | `ciclo_encerrar`, `remessa` ou `nf_retorno` sem ciclo ativo |
