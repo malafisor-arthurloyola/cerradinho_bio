@@ -372,10 +372,10 @@ function wire(a,b,col,lift,grp){
   var bm=mod('BMS',46,96,36,12,0x1f6b47,'Proteção para 2 células (BMS 2S)','<p><strong>Obrigatória nesta arquitetura.</strong> O módulo 2S 20 A já foi comprado, mas ainda não foi testado. O modelo, os limiares e o pinout precisam ser conferidos antes de alimentar J8. Não pontear o BMS.</p>');
   box(6,2,5,BLACK,40,2.4,96,bm);box(6,2,5,BLACK,52,2.4,96,bm);
   /* carregador IP2326 */
-  var ch=mod('CHG',92,96,26,20,0x1b4fa8,'Carregador IP2326 (2S)','<p>Carrega as 2 células em série por USB-C. Configure para 2S. Ele controla a recarga normal, mas não substitui um BMS 2S compatível e documentado.</p>');
+  var ch=mod('CHG',92,96,26,20,0x1b4fa8,'Carregador IP2326 (2S)','<p>Responsável apenas pela recarga. Pode ficar fora do dispositivo se o pack for removido e carregado por equipamento externo 2S apropriado. Confirme seleção 2S, corrente, NTC e balanceamento; o BMS continua necessário.</p>');
   box(7,2.4,7,BLACK,90,2.6,96,ch);box(8,3.4,9,SILVER,103,3,96,ch);
   /* regulador LM2596 */
-  var rg=mod('REG',0,96,43,21,0x1b4fa8,'Regulador LM2596 (HW-411)','<p>Abaixa a tensão das 2 células para 5,0 V. <strong>Ajuste o parafuso com o multímetro antes de ligar na placa.</strong></p>');
+  var rg=mod('REG',0,96,43,21,0x1b4fa8,'Regulador LM2596 (HW-411)','<p>Abaixa a tensão das 2 células para 5,0 V. <strong>Ajuste antes de ligar J10.</strong> O primeiro ensaio mediu 7,8 V no pack e 5,0 V na saída, ambos sem carga. Ainda requer ensaio em 8,4 V a 6,0 V, com medição de queda, corrente e temperatura. Não assumir 3 A contínuos.</p>');
   [[-15,0x9aa0a8],[15,0x9aa0a8]].forEach(function(c){cyl(4,9,SILVER,c[0],5.9,100,rg,20)});
   box(10,5,10,M(0x333338),3,3.9,98,rg);box(10,3,8,BLACK,-5,2.9,91,rg);box(9,5,4,M(0x2a62c8),6,3.9,88,rg);
   /* fios */
@@ -450,7 +450,7 @@ var TIPS={
  R1:['R1 · 1 kΩ','Filtro do lacre, em série com o fio. A decidir.'],C1:['C1 · 100 nF','Filtro do lacre, do pino ao GND. A decidir.'],
  J8:['J8 · bateria','Entrada da bateria já protegida: + e GND.'],SW4:['SW4 · chave','Chave de balancim KCD11-101: corta a bateria de verdade.'],
  J9:['J9 · para o LM2596','Leva a energia da chave ao regulador.'],J10:['J10 · do LM2596','Recebe os 5 V do regulador.'],
- BMS:['Proteção BMS 2S','Obrigatória; comprada e ainda não testada.'],CHG:['Carregador IP2326','Carrega as 2 células por USB-C.'],CELL:['2 baterias Samsung 22P','Pack medido em 7,8 V sem carga.'],REG:['Regulador LM2596','Abaixa para 5,0 V.']
+ BMS:['Proteção BMS 2S','Obrigatória; comprada e ainda não testada.'],CHG:['Carregador IP2326','Opcional no dispositivo; recarga 2S continua obrigatória.'],CELL:['2 baterias Samsung 22P','Pack medido em 7,8 V sem carga.'],REG:['Regulador LM2596','5,0 V sem carga; corrente e faixa completa ainda não validadas.']
 };
 var tipEl=document.getElementById('tip'),pick=[],ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),overId=null,downAt=null;
 Object.keys(parts).forEach(function(id){parts[id].g.traverse(function(o){if(o.isMesh){o.userData.part=id;pick.push(o)}})});
