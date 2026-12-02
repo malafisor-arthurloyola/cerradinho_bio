@@ -2,41 +2,62 @@
 
 Painel operacional de equipamentos remetidos à manutenção externa. A identidade segue o guia Guarátracking v2. A aplicação oferece dois modos separados: demonstração com dados sintéticos e integração MQTT por WebSocket com o protótipo.
 
-Não há backend, banco de dados, emissão de NF ou autenticação real. O modo demonstração continua sem comunicação externa. No modo MQTT, telemetria e comandos vivem apenas na sessão do navegador; nenhum segredo deve ser incluído no bundle nem versionado.
+O painel opera sem backend, banco de dados, emissão de NF ou autenticação de usuários. A demonstração usa dados fictícios, e a integração MQTT mantém telemetria e comandos na sessão do navegador.
 
 ## Executar
 
-Node.js 22.16+ e npm. No pacote de entrega, copie somente o conteúdo de `arquivos-por-mr/141/` para a raiz do repositório, preservando os caminhos: a pasta final será `src/frontend/`. Não copie a pasta `141` nem extraia o ZIP inteiro na raiz. Se já houver alterações no frontend, revise o diff antes de substituir.
+Pré-requisitos: npm e uma versão do Node.js compatível com as dependências do `package-lock.json`. Use Node.js 22.22.2 ou posterior na série 22, 24.15.0 ou posterior na série 24, ou 26.0.0 ou posterior. A partir da raiz de um clone do repositório:
 
 ```bash
 cd src/frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Abra http://localhost:5173 (ou a URL exibida). O `postinstall` gera `public/mockServiceWorker.js`; caso os scripts estejam desabilitados, execute `npx msw init public --save`. MSW precisa de localhost ou HTTPS. A aplicação inicia o worker antes de renderizar, sem API externa.
+Abra `http://localhost:5173` ou a URL exibida pelo Vite. Em um clone sem configuração MQTT, o painel começa em **Demonstração**. Nesse modo, o Service Worker do MSW intercepta as chamadas à API de demonstração. O `postinstall` gera `public/mockServiceWorker.js`. Se os scripts de instalação estiverem desabilitados, execute `npx msw init public --save` em `src/frontend`. Use `localhost` ou HTTPS para permitir o Service Worker.
 
-## Integração MQTT local
+## Configurar MQTT
 
-O modo MQTT assina `status`, `evento`, `online` e `cmd/resposta` e publica em `cmd`, sempre sob `guaratracking/{device_id}/`. Ele aceita o formato compacto atual do firmware, inclusive `online`/`offline` em texto, e também compreende o formato expandido previsto no contrato. A versão atual do firmware ainda não publica coordenadas no MQTT; a posição enviada pelo simulador exercita o formato proposto para a próxima integração.
+Em `src/frontend`, copie [`.env.mqtt.example`](.env.mqtt.example) para `.env.local` se esse arquivo ainda não existir. No PowerShell, use `Copy-Item .env.mqtt.example .env.local`. O `.env.local` é ignorado pelo Git.
 
-1. Copie `.env.mqtt.example` para `.env.local` e mantenha os valores locais sem credenciais.
-2. Inicie o EMQX com MQTT TCP em `1883` e WebSocket em `8083`, caminho `/mqtt`.
-3. Em um terminal, execute o simulador fiel aos tópicos do ESP32:
+| Variável | Valor ou função |
+|---|---|
+| `VITE_DATA_SOURCE` | `mqtt` para usar o broker ou `demo` para iniciar com dados fictícios. A última escolha feita no seletor do painel prevalece no navegador. |
+| `VITE_MQTT_SOURCE` | `esp32` para a placa real ou `simulator` para o simulador MQTT. |
+| `VITE_MQTT_URL` | Endpoint **WebSocket** do broker. Use `ws://127.0.0.1:8083/mqtt` no Docker local ou a URL `wss://` informada pelo EMQX Cloud. |
+| `VITE_MQTT_DEVICE_ID` | Identificador do dispositivo nos tópicos. Use o mesmo `MQTT_DEVICE_ID` do firmware ou simulador. O padrão é `prototipo-001`. |
+| `VITE_MQTT_USERNAME` e `VITE_MQTT_PASSWORD` | Credencial MQTT de teste para o Cloud. No broker local padrão, deixe ambos vazios. |
+
+> O Vite expõe as variáveis `VITE_*` ao navegador. Para ensaios locais com o Cloud, use uma credencial MQTT temporária e restrita aos tópicos e às operações de teste. Mantenha credenciais reais fora do Git e de capturas. Para publicar o dashboard, use configuração sem segredos no código entregue ao navegador.
+
+O painel assina `status`, `evento`, `online` e `cmd/resposta` e publica em `cmd`, sempre sob `guaratracking/<device_id>/`. A interface usa os dados publicados pelo dispositivo. Se uma posição válida ainda não tiver sido publicada, a tela indica que a posição está indisponível.
+
+### Placa real no EMQX Cloud
+
+1. Configure e grave a placa conforme o [guia do firmware](../firmware/README.md). Confirme que o ESP32 está publicando `status` no EMQX Cloud.
+2. Em `.env.local`, defina `VITE_DATA_SOURCE=mqtt`, `VITE_MQTT_SOURCE=esp32` e o `VITE_MQTT_DEVICE_ID` da placa. Copie o endpoint **WSS** do mesmo EMQX Cloud para `VITE_MQTT_URL` e preencha a credencial de teste. O endpoint WSS do navegador é diferente do endereço MQTT sobre TLS na porta `8883` usado pelo firmware.
+3. Execute `npm run dev` em `src/frontend`. Se o Vite já estiver rodando, reinicie-o após editar `.env.local`.
+4. No navegador, selecione **Dispositivo real** se a demonstração tiver ficado selecionada. Abra **Dispositivos** e confira o identificador da placa, a comunicação e a telemetria recebida.
+
+### Desenvolvimento com o EMQX local
+
+1. Com o Docker em execução, rode `docker compose up -d` em `docker/emqx`. Veja o [guia do broker local](../../docker/emqx/README.md).
+2. Em `src/frontend/.env.local`, use `VITE_DATA_SOURCE=mqtt`, `VITE_MQTT_SOURCE=simulator`, `VITE_MQTT_URL=ws://127.0.0.1:8083/mqtt` e `VITE_MQTT_DEVICE_ID=prototipo-001`. Deixe usuário e senha vazios.
+3. Em um terminal aberto em `src/frontend`, execute o simulador:
 
    ```powershell
    npm run simulate:mqtt
    ```
 
-4. Em outro terminal, execute:
+4. Em outro terminal na mesma pasta, execute:
 
    ```powershell
    npm run dev
    ```
 
-O simulador publica status, violação e uma posição fictícia no formato proposto, além de responder aos mesmos comandos planos implementados pelo firmware. Para usar a placa física, encerre o simulador, defina `VITE_MQTT_SOURCE=esp32` e configure o ESP32 com o mesmo `device_id` e o endereço MQTT TCP do notebook. O dashboard continua usando WebSocket. Até o firmware publicar a última posição válida, essa informação ficará indisponível no modo físico.
+O simulador publica telemetria e eventos fictícios. Para testar a placa no broker local, encerre o simulador e use `VITE_MQTT_SOURCE=esp32` com o `device_id` real. Configure no firmware o IPv4 do computador e a porta TCP `1883`. O navegador continua usando WebSocket na porta `8083`.
 
-Variáveis disponíveis: `VITE_MQTT_URL`, `VITE_MQTT_DEVICE_ID`, `VITE_MQTT_SOURCE` (`simulator` ou `esp32`), `VITE_MQTT_USERNAME` e `VITE_MQTT_PASSWORD`. Usuário e senha em variáveis `VITE_*` ficam visíveis no navegador; portanto, este caminho é adequado apenas ao broker local de demonstração. Um ambiente externo autenticado precisa de backend ou credencial temporária de escopo mínimo.
+## Verificações locais
 
 ```bash
 npm run test:domain       # Node 22: não precisa de npm install
@@ -47,7 +68,7 @@ npm run test:e2e          # desktop e mobile, após instalar
 npm run preview           # serve o build estático
 ```
 
-O `package-lock.json` foi gerado e versionado após instalação validada; use `npm ci` para reproduzir o ambiente. O build e os testes locais estão descritos abaixo. O deploy estático no Vercel é opcional: Root Directory `src/frontend`, framework Vite, Install `npm install`, Build `npm run build`, Output `dist`. Nenhum deploy foi realizado.
+Para uma publicação estática de demonstração no Vercel, use o diretório raiz `src/frontend`, framework Vite, instalação `npm ci`, build `npm run build` e saída `dist`.
 
 ## Telas
 
@@ -101,7 +122,6 @@ Stack efetivamente usada: React, Vite, TypeScript, Tailwind, React Router, TanSt
 - 39 testes Node de domínio aprovados em 16/11/2026; `docs/testes-node.log` registra a rodada original de 27 testes.
 - Checagem estrita TypeScript dos módulos de domínio, simulador e fixtures, e transpilação sintática de todos os arquivos TS/TSX aprovadas.
 - Instalação npm, typecheck de toda a aplicação, build Vite e 5 testes Vitest foram executados em 16/11/2026. Os 8 roteiros Playwright passaram em desktop e mobile (16 execuções, incluindo o roteiro de bateria e alertas). O build passou com aviso de bundle JavaScript acima de 500 kB. Acessibilidade e validação com usuários não foram homologadas.
-- A v1.0 significa escopo visual/funcional de demonstração consolidado em código; não significa produto de produção ou integração comprovada. API autenticada, persistência, RBAC real, idempotência distribuída, MQTT, emissão fiscal, testes com usuários, hardware e homologação do parceiro permanecem fora do escopo.
-<!-- Nota da preparação original: nenhum original do GitLab havia sido alterado; o pacote foi preparado para aplicação e revisão do grupo. -->
+- A integração MQTT com o ESP32 atende à demonstração de bancada. API autenticada, persistência, RBAC, emissão fiscal e homologação com o parceiro permanecem fora do escopo do painel atual.
 
 Veja [CHANGELOG](CHANGELOG.md), [cobertura](docs/cobertura.md), [contrato de integração](docs/integracao.md), [requisitos originais](docs/requisitos-originais.md) e [design system](docs/design-system.md).
