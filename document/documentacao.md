@@ -2748,34 +2748,11 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 | Resposta esperada | O LCD mostra "Ultima posicao" com a idade. O `status` traz `gnss_fix` verdadeiro, `latitude`, `longitude` e `gnss_idade_s`. O dashboard mostra as coordenadas, o fix informado e a idade. Antes do primeiro fix e sem ponto salvo, `latitude`, `longitude` e `gnss_idade_s` são `null` e nenhuma coordenada aparece. Com um ponto salvo antes de reiniciar, ele vem com `gnss_idade_s` `null` e o dashboard o mostra sem horário de coleta |
 | Situação | Planejado; depende do módulo GNSS em funcionamento |
 
-```mermaid
-sequenceDiagram
-    accTitle: CT92 — posição com fix
-    accDescr: Com fix, o ESP32 publica a última posição e a idade no status retido e o dashboard mostra as duas. Sem fix desde que ligou, os campos vão nulos e o dashboard não mostra coordenada.
-    actor Operador as Operador (PCM)
-    participant Sensor as Sensor (GNSS)
-    participant ESP as ESP32
-    participant Local as LCD, LEDs e buzzer
-    participant Broker as Broker EMQX Cloud
-    participant Dash as Dashboard ou MQTT Explorer
-
-    Note over Operador,Dash: Configuração: dispositivo online no broker, GNSS ligado pela UART, antena voltada para o céu
-    alt Sucesso: o receptor obtém o fix
-        Sensor->>ESP: Mensagens NMEA com posição válida
-        ESP->>Local: LCD "Ultima posicao" com a idade
-        ESP->>Broker: status retido: gnss_fix true, latitude, longitude, gnss_idade_s
-        Broker->>Dash: status
-        Dash-->>Operador: Última posição válida, fix informado e idade
-    else Falha: ainda sem fix desde que ligou
-        Sensor->>ESP: Mensagens NMEA sem posição válida
-        ESP->>Local: LCD "sem fix ainda"
-        ESP->>Broker: status retido: gnss_fix false, latitude, longitude e gnss_idade_s null
-        Broker->>Dash: status
-        Dash-->>Operador: GNSS sem fix, sem coordenada
-    end
-```
+![Diagrama de sequência do CT92: com fix, o ESP32 publica a última posição e a idade no status e o dashboard mostra as duas; sem fix e sem ponto salvo, os campos vão nulos e nenhuma coordenada aparece](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92PosicaoFix.svg)
 
 *Figura 3.4.4-6 — Diagrama de sequência do CT92. Fonte: elaboração do grupo, com base no firmware.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92PosicaoFix.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92PosicaoFix.mmd).
 
 ##### CT93 — Perda do fix: a última posição continua datada
 
@@ -2788,38 +2765,11 @@ sequenceDiagram
 | Resposta esperada | Na coleta seguinte, chega um único `GNSS_SEM_FIX` em `evento`. O `status` passa a `gnss_fix` falso, mantém a última `latitude` e `longitude` e a `gnss_idade_s` cresce. O dashboard mostra "GNSS sem fix", a idade e o aviso de que a posição é antiga. Com o sinal de volta, chega um único `GNSS_RECUPERADO` e a posição volta a ser atualizada |
 | Situação | Planejado; depende do módulo GNSS em funcionamento |
 
-```mermaid
-sequenceDiagram
-    accTitle: CT93 — perda do fix
-    accDescr: Ao perder o sinal, o ESP32 registra GNSS_SEM_FIX uma vez e publica a última posição com idade crescente e o dashboard avisa que ela é antiga. Quando o sinal volta, registra GNSS_RECUPERADO e atualiza a posição.
-    actor Operador as Operador (PCM)
-    participant Sensor as Sensor (GNSS)
-    participant ESP as ESP32
-    participant Local as LCD, LEDs e buzzer
-    participant Broker as Broker EMQX Cloud
-    participant Dash as Dashboard ou MQTT Explorer
-
-    Note over Operador,Dash: Configuração: CT92 aprovado, posição já mostrada no dashboard
-    Operador->>Sensor: Bloquear o sinal do GNSS
-    Sensor->>ESP: Sem posição válida
-    ESP->>Broker: evento GNSS_SEM_FIX (motivo)
-    ESP->>Broker: status retido: gnss_fix false, mesma lat e lon, idade maior
-    Broker->>Dash: evento e status
-    Dash-->>Operador: GNSS sem fix, posição antiga com a idade
-    Operador->>Sensor: Restaurar o sinal
-    alt Sucesso: o fix volta
-        Sensor->>ESP: Posição válida
-        ESP->>Broker: evento GNSS_RECUPERADO e status com a posição nova
-        Broker->>Dash: evento e status
-        Dash-->>Operador: Fix informado e idade pequena
-    else Falha: o fix não volta
-        ESP->>Broker: status periódico: gnss_fix false, idade maior
-        Broker->>Dash: status
-        Dash-->>Operador: Continua a posição antiga, sem novo GNSS_SEM_FIX
-    end
-```
+![Diagrama de sequência do CT93: ao perder o sinal, o ESP32 registra GNSS_SEM_FIX uma vez e mantém a última posição com a idade crescendo; com o sinal de volta, registra GNSS_RECUPERADO e atualiza a posição](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93PerdaFix.svg)
 
 *Figura 3.4.4-7 — Diagrama de sequência do CT93. Fonte: elaboração do grupo, com base no firmware.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93PerdaFix.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93PerdaFix.mmd).
 
 ##### CT96 — LCD e buzzer acompanham o estado do dashboard
 
@@ -2851,6 +2801,8 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
 | CT86 | Aprovado | O JSON incompleto e o JSON com a chave `acao` repetida foram recusados com `ok:false` e `json_invalido`; o ciclo 4 seguiu ativo, o lacre íntegro e nenhuma autorização foi registrada; conferido no dashboard e na Serial | — |
 | CT87 | Aprovado, com adaptação | Com o anel do lacre aberto, o encerramento pelo dashboard foi recusado com `lacre_aberto`; com o anel de volta, `LACRE_FECHADO` e `CICLO_ENCERRADO` com `ok:true`; conferido no LCD, no dashboard e na Serial | Botão CICLO não existe nos protótipos; queda de tensão ao tocar o buzzer |
+| CT92 | Planejado | — | Executar com o módulo GNSS ligado ao ESP32, com a antena voltada para o céu, e registrar o LCD, o `status` no MQTT Explorer e as coordenadas no dashboard |
+| CT93 | Planejado | — | Executar depois do CT92, bloqueando e restaurando o sinal do GNSS, e registrar os eventos `GNSS_SEM_FIX` e `GNSS_RECUPERADO` e o aviso de posição antiga no dashboard |
 | CT96 | Planejado | — | Executar na placa do grupo, registrar separadamente o tempo até o `offline` no tópico `online` e até a mudança do dashboard e gravar o LCD, o buzzer, o dashboard e o MQTT Explorer no mesmo vídeo |
 
 #### Conclusões preliminares
