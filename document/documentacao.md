@@ -835,6 +835,7 @@ Os casos abaixo estão na seção 3.4.3 e usam o protótipo de 3 botões ligado 
 | CT87 | RF016, RF035 | RN11 | — | APROVADO (com adaptação) | Encerramento recusado com `lacre_aberto` e aceito após fechar o anel do lacre (GPIO27), pedido pelo dashboard; sem botão CICLO nos protótipos (seção 3.4.4) |
 | CT88 | RF006, RF007, RF032 | RN05, RN06 | — | PLANEJADO | Retirada autorizada dentro da janela e violação depois do vencimento, com LCD e buzzer; não executado |
 | CT90 | RF009, RF019, RF027, RF034 | RN10 | Adequação funcional | REPROVADO (ponta a ponta) | Contratos de firmware e dashboard implementados; montagem atual usa `BATTERY_INPUT_ENABLED=0` e não possui potenciômetro, portanto broker, LCD e dashboard não foram exercitados juntos |
+| CT91 | RF009, RF019, RF027 | RN10 | Adequação funcional | NÃO EXECUTADO (físico) | Regra 20/25 e conversão calculada do divisor cobertas em teste host; faltam pack, multímetro, calibração, captura conjunta e vídeo |
 
 <a name="rtm-cobertura-fisica"></a>
 
@@ -1031,11 +1032,11 @@ $$
 | Duas células a 4,2 V | 8,4 V | 2,084 V | Abaixo de 3,3 V e da faixa superior mensurável de 3,1 V do ADC com 11 dB. |
 | Pior caso dos resistores de 1% | 8,4 V | 2,116 V | Usa `R_s = 99 kΩ` e `R_i = 33,33 kΩ`; conserva margem de 1,184 V até 3,3 V. |
 
-O GPIO34 é o canal 6 do ADC1, compatível com o uso simultâneo do Wi-Fi. A API Arduino do ESP32 entrega por padrão **12 bits**, isto é, 4.096 códigos de 0 a 4.095. Para a E2, o firmware deve configurar explicitamente a atenuação de 11 dB; a documentação da Espressif informa, para o ESP32, faixa mensurável aproximada de 0,15 V a 3,10 V nessa atenuação. Considerando 3,10 V apenas como escala nominal, a quantização teórica é `3,10 / 4.095 ≈ 0,757 mV` no pino, equivalente a cerca de `3,05 mV` no pack após desfazer a relação do divisor. Quantização não é exatidão: referência interna, atenuação, não linearidade, tolerância dos resistores e ruído exigem calibração e comparação com multímetro. [API oficial do ADC no Arduino-ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html) · [Calibração oficial do ADC no ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/adc/index.html).
+O GPIO34 é o canal 6 do ADC1, compatível com o uso simultâneo do Wi-Fi. A API Arduino do ESP32 entrega por padrão **12 bits**, isto é, 4.096 códigos de 0 a 4.095. O ambiente `bancada-3botoes-bateria-real` configura explicitamente a atenuação de 11 dB, lê a tensão calibrada em milivolts, aplica média de 16 amostras e desfaz a relação do divisor. A documentação da Espressif informa, para o ESP32, faixa mensurável aproximada de 0,15 V a 3,10 V nessa atenuação. Considerando 3,10 V apenas como escala nominal, a quantização teórica é `3,10 / 4.095 ≈ 0,757 mV` no pino, equivalente a cerca de `3,05 mV` no pack após desfazer a relação do divisor. Quantização não é exatidão: referência interna, atenuação, não linearidade, tolerância dos resistores e ruído exigem calibração e comparação com multímetro. [API oficial do ADC no Arduino-ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html) · [Calibração oficial do ADC no ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/adc/index.html).
 
 Com 133 kΩ totais, o divisor consome continuamente cerca de **45 µA a 6,0 V** e **63 µA a 8,4 V**. Se ficar permanentemente conectado, isso corresponde, por cálculo, a aproximadamente 0,39–0,55 Ah por ano, antes das demais cargas. Portanto, o divisor ainda não está aprovado para a meta de autonomia: o ensaio deve medir seu consumo e decidir entre mantê-lo ativo, elevar impedâncias com validação do ADC ou chaveá-lo somente durante a leitura.
 
-Os valores acima são **calculados e planejados**, não medidos. A validação física deve registrar no mesmo ponto a tensão do pack, a saída do divisor, o valor do ADC e a leitura do LCD/`status`; também deve verificar polaridade, tolerâncias e tensão máxima antes de conectar o GPIO34. A porcentagem não pode ser inferida por uma regra linear sem calibração, pois a curva de descarga das células não é linear. Até esse ensaio, o firmware mantém a entrada da bateria desabilitada na montagem de três botões e publica a leitura como indisponível.
+Os valores acima são **calculados e planejados**, não medidos. A validação física deve registrar no mesmo ponto a tensão do pack, a saída do divisor, o valor obtido pelo ADC e a leitura do LCD/`status`; também deve verificar polaridade, tolerâncias e tensão máxima antes de conectar o GPIO34. A conversão linear provisória usa 6,0 V como 0% e 8,4 V como 100% somente para permitir o ensaio dos limiares; ela não representa a curva real de estado de carga. A montagem usual de três botões continua com a entrada desabilitada e publica a leitura como indisponível. O ambiente de bateria real é opt-in e só pode ser usado depois da conferência com multímetro.
 
 #### Ligações sem fio
 
@@ -2817,6 +2818,46 @@ sequenceDiagram
 
 **Evidências e limites:** o teste `src/frontend/tests/batteryContract.node.test.mjs` cobre 0%, 20%, 100%, ausência, falha, faixa inválida e histerese; `tests/firmware_battery_contract_tests.cpp` compara a mesma leitura no LCD e no MQTT. O simulador MQTT reproduz 26% → 20% → 19% e `BATERIA_BAIXA` quando iniciado com `MQTT_BATTERY_CT90=1`, permitindo repetir o trecho broker–dashboard. A [evidência anterior de 32% no LCD e no dashboard](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131PrototipoDashboardBateria.png) comprova uma integração anterior, mas não substitui o CT90: não mostra o limiar de 20%, o evento nem o alerta, e foi produzida antes de a entrada ser desabilitada na montagem atual.
 
+##### CT91 — Rearme da bateria real acima de 25%
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF009, RF019 e RF027; RN10 |
+| Persona | P1 Geraldo — P1-C2 Acompanhamento |
+| Configuração do ambiente | Pack 2S protegido, divisor de 100 kΩ / 33 kΩ conferido com multímetro, firmware `bancada-3botoes-bateria-real`, LCD ativo e dashboard conectado ao mesmo broker |
+| Ação do usuário | Partir de 26%, descer a 19%, passar por 20% e 25%, voltar a 19%, subir a 26% e cair novamente a 19% |
+| Resposta esperada | O primeiro 19% gera um único `BATERIA_BAIXA`. Leituras de 20% e 25% e a queda seguinte para 19% não repetem o alerta. Somente 26% rearma a regra; a nova queda para 19% gera o segundo evento. LCD, `status` e dashboard mostram a mesma porcentagem |
+| Situação | **Não executado no protótipo físico em 02/12/2026.** A regra e o roteiro broker–dashboard possuem cobertura automatizada, mas não existem medição real, captura conjunta nem vídeo para aprovar o caso |
+
+```mermaid
+sequenceDiagram
+    accTitle: CT91 — rearme da bateria real
+    accDescr: A primeira queda abaixo de 20 por cento gera um alerta. A faixa de 20 a 25 e uma nova queda não repetem o alerta. Somente acima de 25 a regra rearma.
+    actor Operador
+    participant Pack as Pack 2S e divisor
+    participant ESP as ESP32
+    participant Broker as Broker MQTT
+    participant Dash as Dashboard
+    Operador->>Pack: 26% e depois 19%
+    Pack->>ESP: Tensão no GPIO34
+    ESP->>Broker: status 19% + BATERIA_BAIXA
+    Broker->>Dash: Primeiro alerta
+    Operador->>Pack: 20%, 25% e 19%
+    ESP->>Broker: status, sem novo evento
+    Operador->>Pack: 26% e depois 19%
+    ESP->>Broker: Segundo BATERIA_BAIXA
+    Broker->>Dash: Segundo alerta após o rearme
+```
+
+*Figura 3.4.4-7 — Diagrama de sequência do CT91. Fonte: elaboração do grupo com base na RN10 e no contrato implementado.*
+
+[Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct91HistereseBateriaReal.mmd) · [Registro da preparação e do resultado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct91Resultado.md).
+
+O teste host `tests/battery_real_rules_tests.cpp` cobre a conversão calculada do divisor, os
+pontos provisórios de 6,0 V e 8,4 V e a sequência completa da histerese. O simulador MQTT usa
+essa sequência com `MQTT_BATTERY_CT91=1`. A aprovação ainda exige preencher as medições do
+manual e gravar a execução contínua no pack real.
+
 ##### CT92 — Posição com fix no status e no dashboard
 
 | Campo | Descrição |
@@ -2855,7 +2896,7 @@ sequenceDiagram
     end
 ```
 
-*Figura 3.4.4-7 — Diagrama de sequência do CT92. Fonte: elaboração do grupo, com base no firmware.*
+*Figura 3.4.4-8 — Diagrama de sequência do CT92. Fonte: elaboração do grupo, com base no firmware.*
 
 ##### CT93 — Perda do fix: a última posição continua datada
 
@@ -2899,7 +2940,7 @@ sequenceDiagram
     end
 ```
 
-*Figura 3.4.4-8 — Diagrama de sequência do CT93. Fonte: elaboração do grupo, com base no firmware.*
+*Figura 3.4.4-9 — Diagrama de sequência do CT93. Fonte: elaboração do grupo, com base no firmware.*
 
 #### Fotos do protótipo e do dashboard
 
@@ -2913,6 +2954,7 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT86 | Aprovado | O JSON incompleto e o JSON com a chave `acao` repetida foram recusados com `ok:false` e `json_invalido`; o ciclo 4 seguiu ativo, o lacre íntegro e nenhuma autorização foi registrada; conferido no dashboard e na Serial | — |
 | CT87 | Aprovado, com adaptação | Com o anel do lacre aberto, o encerramento pelo dashboard foi recusado com `lacre_aberto`; com o anel de volta, `LACRE_FECHADO` e `CICLO_ENCERRADO` com `ok:true`; conferido no LCD, no dashboard e na Serial | Botão CICLO não existe nos protótipos; queda de tensão ao tocar o buzzer |
 | CT90 | **Reprovado (ponta a ponta)** | Contratos automatizados do firmware e do dashboard cobrem os valores e a indisponibilidade; a foto anterior mostra 32% nas duas interfaces | Repetir com `BATTERY_INPUT_ENABLED=1`, potenciômetro em J5 e captura conjunta de LCD, broker, evento e alerta no dashboard |
+| CT91 | **Não executado no protótipo físico** | Teste host cobre divisor, escala provisória e sequência 26→19→20→25→19→26→19; simulador cobre broker–dashboard | Montar e medir o divisor, calibrar a porcentagem e anexar vídeo/log com pack real, LCD, broker e dashboard |
 
 #### Conclusões preliminares
 

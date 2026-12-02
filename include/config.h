@@ -23,6 +23,26 @@
 #ifndef BATTERY_INPUT_ENABLED
 #define BATTERY_INPUT_ENABLED 1
 #endif
+// 0 = potenciometro 0..3,3 V; 1 = pack real por divisor resistivo. O modo real
+// so deve ser ligado depois da conferencia do no do GPIO34 com multimetro.
+#ifndef BATTERY_SOURCE_REAL_DIVIDER
+#define BATTERY_SOURCE_REAL_DIVIDER 0
+#endif
+#ifndef BATTERY_DIVIDER_TOP_OHMS
+#define BATTERY_DIVIDER_TOP_OHMS 100000
+#endif
+#ifndef BATTERY_DIVIDER_BOTTOM_OHMS
+#define BATTERY_DIVIDER_BOTTOM_OHMS 33000
+#endif
+#ifndef BATTERY_EMPTY_MV
+#define BATTERY_EMPTY_MV 6000
+#endif
+#ifndef BATTERY_FULL_MV
+#define BATTERY_FULL_MV 8400
+#endif
+#ifndef BATTERY_GPIO_MAX_MV
+#define BATTERY_GPIO_MAX_MV 3100
+#endif
 #ifndef SEAL_INPUT_BUTTON
 #define SEAL_INPUT_BUTTON SWITCH_BUTTONS
 #endif
@@ -162,6 +182,20 @@ static_assert(hasPullUp(SealPin) && hasPullUp(NextButtonPin) && hasPullUp(Previo
 constexpr bool SwitchButtons = SWITCH_BUTTONS;
 constexpr bool SealInputEnabled = SEAL_INPUT_ENABLED;
 constexpr bool BatteryInputEnabled = BATTERY_INPUT_ENABLED;
+constexpr bool BatterySourceRealDivider = BATTERY_SOURCE_REAL_DIVIDER;
+constexpr int BatteryDividerTopOhms = BATTERY_DIVIDER_TOP_OHMS;
+constexpr int BatteryDividerBottomOhms = BATTERY_DIVIDER_BOTTOM_OHMS;
+constexpr int BatteryEmptyMilliVolts = BATTERY_EMPTY_MV;
+constexpr int BatteryFullMilliVolts = BATTERY_FULL_MV;
+constexpr int BatteryGpioMaxMilliVolts = BATTERY_GPIO_MAX_MV;
+constexpr const char *BatterySource =
+    BatterySourceRealDivider ? "divisor_gpio34" : "potenciometro_gpio34";
+static_assert(!BatterySourceRealDivider || BatteryInputEnabled,
+              "Divisor real exige BATTERY_INPUT_ENABLED=1");
+static_assert(BatteryDividerTopOhms > 0 && BatteryDividerBottomOhms > 0,
+              "Resistores do divisor precisam ser positivos");
+static_assert(BatteryFullMilliVolts > BatteryEmptyMilliVolts,
+              "BATTERY_FULL_MV precisa ser maior que BATTERY_EMPTY_MV");
 constexpr bool SealIsButton = SEAL_INPUT_ENABLED && SEAL_INPUT_BUTTON && !POWER_MODE_ECONOMY;
 constexpr uint32_t GpsBaud = 9600;
 constexpr uint32_t ConsoleBaud = 115200;

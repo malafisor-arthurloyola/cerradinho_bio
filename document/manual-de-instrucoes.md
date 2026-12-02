@@ -237,7 +237,29 @@ Antes de habilitar a entrada no firmware:
 5. configure explicitamente o ADC1/GPIO34 com 12 bits e atenuação de 11 dB; registre tensão do pack, tensão no pino e valor do ADC para calibrar cada ESP32;
 6. só então habilite a leitura e compare a mesma porcentagem no LCD, no `status` MQTT e no painel.
 
+O firmware possui um ambiente separado para esse ensaio:
+
+```text
+pio run -e bancada-3botoes-bateria-real -t upload
+```
+
+Esse ambiente habilita a leitura por `analogReadMilliVolts`, aplica atenuação de 11 dB, desfaz
+o divisor de 100 kΩ / 33 kΩ e usa provisoriamente 6.000 mV como 0% e 8.400 mV como 100%. Não o
+grave antes das etapas 1 a 5. Para cada ponto, preencha o registro abaixo; campos sem medição
+devem permanecer como “não medido”, nunca como valor calculado apresentado como observado.
+
+| Ponto | Pack no multímetro | GPIO34 no multímetro | Leitura calculada pelo firmware | LCD / `status` | Situação |
+|---|---:|---:|---:|---|---|
+| Inferior | não medido | não medido | não medido | não executado | Pendente |
+| Nominal | não medido | não medido | não medido | não executado | Pendente |
+| Superior | não medido | não medido | não medido | não executado | Pendente |
+
 O ADC tem 12 bits, mas a quantização de 4.096 códigos não equivale à exatidão. A calibração deve considerar a referência interna, a atenuação, a tolerância dos resistores e o ruído. A curva de descarga das células também não é linear; portanto, não trate 6,0–8,4 V como porcentagem definitiva sem ensaio.
+
+Para conferir a histerese, parta de 26%, desça a 19%, passe por 20% e 25%, volte a 19%, suba
+a 26% e desça novamente a 19%. Deve haver um evento `BATERIA_BAIXA` na primeira queda, nenhum
+novo evento até a leitura passar de 25% e um segundo evento depois do rearme. Grave a execução
+contínua mostrando multímetro, LCD, `status` e dashboard.
 
 ### 4.2 Recarga do pack 2S
 

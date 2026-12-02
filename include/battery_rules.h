@@ -34,6 +34,39 @@ static inline bool batteryPercentFromAdc(int rawAdc, int *pct) {
   return true;
 }
 
+// Desfaz o divisor resistivo. As entradas e a saida usam milivolts para manter a
+// regra independente da API Arduino e permitir testes no computador.
+static inline bool batteryPackMilliVoltsFromDivider(int gpioMilliVolts, int resistorTopOhms,
+                                                     int resistorBottomOhms,
+                                                     int *packMilliVolts) {
+  if (!packMilliVolts || gpioMilliVolts < 0 || resistorTopOhms <= 0 ||
+      resistorBottomOhms <= 0) return false;
+  const int64_t numerator = (int64_t)gpioMilliVolts *
+                            (resistorTopOhms + resistorBottomOhms);
+  *packMilliVolts = (int)((numerator + resistorBottomOhms / 2) / resistorBottomOhms);
+  return true;
+}
+
+// Conversao linear provisoria entre os pontos de calibracao configurados. Ela e
+// adequada ao ensaio de limiares, mas nao representa a curva real de estado de
+// carga de uma celula Li-ion; os pontos precisam ser substituidos pelos medidos.
+static inline bool batteryPercentFromPackMilliVolts(int packMilliVolts, int emptyMilliVolts,
+                                                     int fullMilliVolts, int *pct) {
+  if (!pct || emptyMilliVolts < 0 || fullMilliVolts <= emptyMilliVolts ||
+      packMilliVolts < 0) return false;
+  if (packMilliVolts <= emptyMilliVolts) {
+    *pct = 0;
+    return true;
+  }
+  if (packMilliVolts >= fullMilliVolts) {
+    *pct = 100;
+    return true;
+  }
+  const int range = fullMilliVolts - emptyMilliVolts;
+  *pct = (int)(((int64_t)(packMilliVolts - emptyMilliVolts) * 100 + range / 2) / range);
+  return true;
+}
+
 // Devolve o evento da leitura: falha fora da faixa, ou alerta uma vez ate rearmar.
 static inline unsigned batteryUpdate(BatteryState *battery, int rawAdc, int pct) {
   if (rawAdc < 0 || rawAdc > BATTERY_ADC_MAX || pct < 0 || pct > 100) {
