@@ -11,6 +11,7 @@ import type {
   Snapshot,
 } from './types';
 import {mqttRuntime} from './runtime';
+import {expectedResponseId, findCommand, MAX_PAYLOAD_BYTES, payloadBytes} from './cmdContract';
 import {reportedPosition} from './domain';
 
 type Json = Record<string, unknown>;
@@ -214,10 +215,10 @@ function commandStep(command: CommandRecord, status: CommandStatus, at: string) 
 }
 
 function receiveResponse(message: Json, receivedAt: string) {
-  const id = asText(message.id) || asText(message.command_id);
-  if (!id) return;
-  const command = snapshot.commands?.find(item => item.id === id);
+  const id = asText(message.id) || asText(message.command_id) || '';
+  const command = findCommand(snapshot.commands ?? [], id);
   if (!command) return;
+  command.responseText = JSON.stringify(message);
   const accepted = asBoolean(message.ok) ?? (asText(message.status) === 'aceito');
   commandStep(command, accepted ? 'executed' : 'refused', receivedAt);
   const error = asText(message.erro) || asText(message.motivo);
@@ -300,8 +301,12 @@ class MqttGateway {
 
   async command(input: CommandInput) {
     await this.connect();
+    const raw = input.type === 'raw';
     const action = actionByType[input.type];
-    if (!action) throw new Error('Esta ação administrativa não existe no protocolo MQTT do ESP32.');
+    if (!raw && !action) throw new Error('Esta ação administrativa não existe no protocolo MQTT do ESP32.');
+    const rawText = raw ? input.payload.raw ?? '' : '';
+    if (raw && !rawText.trim()) throw new Error('Informe o JSON a publicar em cmd.');
+    if (raw && payloadBytes(rawText) > MAX_PAYLOAD_BYTES) throw new Error(`O JSON passa de ${MAX_PAYLOAD_BYTES} bytes, o limite do ESP32.`);
     if (!this.client?.connected) throw new Error('Dashboard desconectado do broker MQTT.');
     const id = `web-${Date.now().toString(36)}`;
     const issuedAt = now();
@@ -320,9 +325,11 @@ class MqttGateway {
     snapshot.commands.push(record);
     const payload: Json = {id, acao: action};
     if (input.type === 'remittance') payload.valor = input.payload.nf;
+    record.sentText = raw ? rawText : JSON.stringify(payload);
+    if (raw) record.responseId = expectedResponseId(rawText);
     const topic = `guaratracking/${mqttRuntime.deviceId}/cmd`;
     try {
-      await new Promise<void>((resolve, reject) => this.client!.publish(topic, JSON.stringify(payload), {qos: 0, retain: false}, error => error ? reject(error) : resolve()));
+      await new Promise<void>((resolve, reject) => this.client!.publish(topic, record.sentText!, {qos: 0, retain: false}, error => error ? reject(error) : resolve()));
     } catch (error) {
       commandStep(record, 'timeout', now());
       record.reason = `Falha ao publicar no broker MQTT${error instanceof Error ? `: ${error.message}` : '.'}`;

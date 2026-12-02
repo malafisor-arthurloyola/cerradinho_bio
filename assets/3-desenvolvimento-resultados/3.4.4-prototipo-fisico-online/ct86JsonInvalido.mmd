@@ -1,0 +1,33 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CT86 — JSON inválido em cmd
+    accDescr: O operador publica pelo dashboard um JSON incompleto e depois um JSON com a chave acao repetida. Nos dois casos o ESP32 valida o objeto inteiro antes de executar, responde em cmd/resposta com ok:false e erro json_invalido, com id e acao vazios, e não altera o ciclo, o lacre nem a autorização. O dashboard liga a resposta ao JSON livre pendente e mostra a recusa.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor
+    participant ESP as ESP32
+    participant Local as LCD, LEDs e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard ou MQTT Explorer
+
+    Note over Operador,Dash: Configuração: firmware bancada-3botoes, dispositivo online no broker, lacre fechado, ciclo 4 ativo, sem autorização de retirada vigente
+    Note over Sensor: Não participa: o caso testa só o contrato do tópico cmd
+    Operador->>Dash: JSON livre: {"id":"ct86-a","acao":"ciclo_encerrar" (sem fechar a chave)
+    Dash->>Broker: cmd com o texto como foi digitado
+    Broker->>ESP: cmd
+    alt Sucesso: o ESP32 recusa antes de executar
+        ESP->>Local: LCD acende como em qualquer comando
+        ESP->>Broker: cmd/resposta {"id":"","acao":"","ok":false,"erro":"json_invalido"}
+        Broker->>Dash: cmd/resposta
+        Dash-->>Operador: Recusado pelo ESP32: json_invalido
+        Operador->>Dash: JSON livre: {"id":"ct86-b","acao":"autorizar","acao":"ciclo_encerrar"}
+        Dash->>Broker: cmd com o texto como foi digitado
+        Broker->>ESP: cmd
+        ESP->>Broker: cmd/resposta {"id":"","acao":"","ok":false,"erro":"json_invalido"}
+        Broker->>Dash: cmd/resposta
+        Dash-->>Operador: Recusado pelo ESP32: json_invalido
+        ESP->>Broker: status com o ciclo 4 ativo e o lacre íntegro, sem evento novo
+    else Falha: o ESP32 executa parte do pedido
+        ESP->>Broker: evento CICLO_ENCERRADO, ENCERRAMENTO_RECUSADO ou AUTORIZACAO_REGISTRADA
+        Broker->>Dash: evento e status alterados
+        Dash-->>Operador: Ciclo ou autorização mudam a partir de um JSON inválido
+    end
