@@ -154,6 +154,11 @@ class ScreenController final {
 
   // Tela de bateria: porcentagem e estado, ou falha do sensor.
   static void renderBattery(const StatusView &view, Line top, Line bottom) {
+    if (view.batteryPct < 0) {  // entrada da bateria desabilitada no firmware
+      copy(top, "Bateria");
+      copy(bottom, "sem sensor");
+      return;
+    }
     if (view.batterySensorFailed) {
       copy(top, "Bateria");
       copy(bottom, "sensor com falha");

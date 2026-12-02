@@ -60,7 +60,7 @@ SealState seal;
 EventQueue pending;
 BatteryState battery;
 uint32_t lastBatteryCheck = 0;
-int batteryPct = 0;  // ultima leitura, usada pelo LCD sem ler o ADC a cada volta
+int batteryPct = 0;  // ultima leitura, usada pelo LCD sem ler o ADC a cada volta; -1 = sem sensor
 int wakeReferencePct = -100;  // bateria no ultimo despertar do LCD; -100 = sem referencia
 bool poweredOn = true;
 bool networkWasAvailable = true;
@@ -233,7 +233,8 @@ String baseRecord(const char *type) {
   result += ",\"seal\":\"";
   result += stableSeal ? "violated" : "intact";
   result += "\",\"battery_sim_pct\":";
-  result += simulatedBatteryPercent();
+  if (Config::BatteryInputEnabled) result += simulatedBatteryPercent();
+  else result += "null";
   result += ",\"wifi_connected\":";
   result += WiFi.status() == WL_CONNECTED ? "true" : "false";
   result += ",\"network_sim_available\":";
@@ -867,6 +868,7 @@ void readButtons(uint32_t now, uint64_t clock) {
 
 // Le a bateria a cada BatteryCheckMs e emite alerta baixo ou falha do sensor (RN10).
 void readBattery(uint32_t now) {
+  if (!Config::BatteryInputEnabled) return;  // GPIO34 sem sensor: nada a ler nem a alertar
   if (now - lastBatteryCheck < Config::BatteryCheckMs) return;
   lastBatteryCheck = now;
   const int raw = analogRead(Config::BatteryPin);
@@ -1426,7 +1428,8 @@ void publishMqttStatus() {
   json += "\",\"lacre\":\"";
   json += sealStatus;
   json += "\",\"bateria_pct\":";
-  json += batteryPct;
+  if (batteryPct < 0) json += "null";
+  else json += batteryPct;
   json += ",\"ciclo_ativo\":";
   json += cycleActive ? "true" : "false";
   json += ",\"nf\":\"";
@@ -1435,6 +1438,14 @@ void publishMqttStatus() {
   json += cycle.daysOut;
   json += ",\"gnss_fix\":";
   json += freshFix() ? "true" : "false";
+  // Ultima posicao valida e idade (#149, RN08): o dashboard mostra "ha X s", nunca "agora".
+  char position[80];
+  // Sem fix nesta execucao, o ponto da NVS vai como referencia historica, com idade null.
+  if (gnssPositionFields(position, sizeof position, haveLatest || havePrevious, haveLatest,
+                         haveLatest ? latestLat : previousLat, haveLatest ? latestLon : previousLon,
+                         millis() - latestAt) > 0) {
+    json += position;
+  }
   json += ",\"fila\":";
   json += pending.count;
   if (Config::EconomyMode) {
@@ -1698,7 +1709,8 @@ void setup() {
   initLcd();
   pinMode(Config::BatteryPin, INPUT);
   analogReadResolution(12);
-  batteryPct = simulatedBatteryPercent();
+  batteryPct = Config::BatteryInputEnabled ? simulatedBatteryPercent() : -1;
+  if (!Config::BatteryInputEnabled) Serial.println("[bateria] entrada desabilitada: GPIO34 sem sensor");
   Serial2.begin(Config::GpsBaud, SERIAL_8N1, Config::GpsRx, Config::GpsTx);
   storageReady = storage.begin("tracker", false);
   restorePendingCmdResponses();
