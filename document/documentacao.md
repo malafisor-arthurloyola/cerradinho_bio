@@ -834,6 +834,7 @@ Os casos abaixo estão na seção 3.4.3 e usam o protótipo de 3 botões ligado 
 | CT86 | RF009 | RN a definir — contrato MQTT | RNF06 | APROVADO | JSON incompleto e chave `acao` repetida recusados com `json_invalido`, sem alterar ciclo nem autorização (seção 3.4.4) |
 | CT87 | RF016, RF035 | RN11 | — | APROVADO (com adaptação) | Encerramento recusado com `lacre_aberto` e aceito após fechar o anel do lacre (GPIO27), pedido pelo dashboard; sem botão CICLO nos protótipos (seção 3.4.4) |
 | CT88 | RF006, RF007, RF032 | RN05, RN06 | — | PLANEJADO | Retirada autorizada dentro da janela e violação depois do vencimento, com LCD e buzzer; não executado |
+| CT90 | RF009, RF019, RF027, RF034 | RN10 | Adequação funcional | REPROVADO (ponta a ponta) | Contratos de firmware e dashboard implementados; montagem atual usa `BATTERY_INPUT_ENABLED=0` e não possui potenciômetro, portanto broker, LCD e dashboard não foram exercitados juntos |
 
 <a name="rtm-cobertura-fisica"></a>
 
@@ -2739,6 +2740,51 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 - Na primeira abertura do anel (16:14:18), a violação ligou o buzzer e o ESP32 reiniciou por queda de tensão (`Brownout detector was triggered` no log). O contexto do ciclo voltou da NVS e o ensaio foi repetido. O buzzer está ligado direto ao GPIO13 desde que o resistor de 100 Ω foi retirado (seção 3.4.3); a queda precisa ser tratada na alimentação ou no buzzer antes da próxima entrega.
 - A autorização de retirada registrada às 16:14:54 para evitar o buzzer já tinha vencido quando o anel foi aberto às 16:15:26: no firmware de demonstração um dia dura cerca de 1 s, e a janela é de 3 dias. Por isso a segunda abertura também saiu como `VIOLACAO_LACRE`, o que não altera o resultado do encerramento.
 
+##### CT90 — Bateria baixa de ponta a ponta
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF009, RF019, RF027 e RF034; RN10 |
+| Persona | P1 Geraldo — P1-C2 Acompanhamento |
+| Configuração do ambiente | Firmware com `BATTERY_INPUT_ENABLED=1`, potenciômetro ligado ao J5/GPIO34, LCD ativo, ESP32 e dashboard conectados ao mesmo broker MQTT |
+| Ação do usuário | Partir de 26%, passar por 20% e reduzir o potenciômetro até 19%; depois observar o LCD, o tópico `status`, o tópico `evento` e a tela do equipamento no dashboard |
+| Resposta esperada | Em cada ponto, LCD e `status.bateria_pct` mostram a mesma porcentagem. Abaixo de 20%, o LCD mostra `BAIXA`, o ESP32 publica um único `BATERIA_BAIXA` e o dashboard mostra 19% e abre o alerta `Bateria baixa`. Com valor ausente, o dashboard mostra `Sem leitura`; uma falha declarada mostra `Falha de leitura`, sem reaproveitar a porcentagem anterior nem inventar 0% |
+| Situação | **Reprovado na execução ponta a ponta de 02/12/2026.** A montagem atual de três botões não tem potenciômetro e compila com `BATTERY_INPUT_ENABLED=0`, logo a pré-condição física não foi atendida. O contrato do dashboard foi executado em teste automatizado; o contrato do firmware está coberto por teste host, mas não pôde ser executado nesta estação por ausência de compilador C/C++. Não houve passagem conjunta por LCD, broker e dashboard |
+
+```mermaid
+sequenceDiagram
+    accTitle: CT90 — bateria baixa de ponta a ponta
+    accDescr: O operador reduz a bateria simulada de 26 para 19 por cento. O ESP32 mostra e publica a mesma porcentagem, emite BATERIA_BAIXA abaixo de 20 por cento e o dashboard mostra a leitura e o alerta. Sem sensor, o status envia nulo e o dashboard mostra leitura indisponível.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor (potenciômetro no GPIO34)
+    participant ESP as ESP32
+    participant Local as LCD, LEDs e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard ou MQTT Explorer
+
+    Note over Operador,Dash: Configuração necessária: BATTERY_INPUT_ENABLED=1, potenciômetro em J5, dispositivo e dashboard no mesmo broker
+    Operador->>Sensor: Ajustar para 26%, depois 20% e 19%
+    Sensor->>ESP: ADC1 no GPIO34
+    alt Sucesso: entrada válida e abaixo de 20%
+        ESP->>Local: LCD "Bateria: 19%" e "BAIXA"
+        ESP->>Broker: status retido com bateria_pct 19
+        ESP->>Broker: evento BATERIA_BAIXA
+        Broker->>Dash: status e evento
+        Dash-->>Operador: 19% e alerta "Bateria baixa"
+    else Falha ou entrada desabilitada
+        ESP->>Local: "sensor com falha" ou "sem sensor"
+        ESP->>Broker: status com bateria_pct null
+        Broker->>Dash: status
+        Dash-->>Operador: "Falha de leitura" ou "Sem leitura", nunca 0% inventado
+    end
+```
+
+*Figura 3.4.4-6 — Diagrama de sequência do CT90. A coluna de sinalização local conserva o nome do molde UML do projeto; neste caso, somente o LCD participa. Fonte: elaboração do grupo, com base no firmware e no contrato MQTT.*
+
+[Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct90BateriaPontaAPonta.mmd) · [Registro da execução](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct90Resultado.md).
+
+**Evidências e limites:** o teste `src/frontend/tests/batteryContract.node.test.mjs` cobre 0%, 20%, 100%, ausência, falha, faixa inválida e histerese; `tests/firmware_battery_contract_tests.cpp` compara a mesma leitura no LCD e no MQTT. O simulador MQTT reproduz 26% → 20% → 19% e `BATERIA_BAIXA` quando iniciado com `MQTT_BATTERY_CT90=1`, permitindo repetir o trecho broker–dashboard. A [evidência anterior de 32% no LCD e no dashboard](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131PrototipoDashboardBateria.png) comprova uma integração anterior, mas não substitui o CT90: não mostra o limiar de 20%, o evento nem o alerta, e foi produzida antes de a entrada ser desabilitada na montagem atual.
+
 ##### CT92 — Posição com fix no status e no dashboard
 
 | Campo | Descrição |
@@ -2777,7 +2823,7 @@ sequenceDiagram
     end
 ```
 
-*Figura 3.4.4-6 — Diagrama de sequência do CT92. Fonte: elaboração do grupo, com base no firmware.*
+*Figura 3.4.4-7 — Diagrama de sequência do CT92. Fonte: elaboração do grupo, com base no firmware.*
 
 ##### CT93 — Perda do fix: a última posição continua datada
 
@@ -2821,7 +2867,7 @@ sequenceDiagram
     end
 ```
 
-*Figura 3.4.4-7 — Diagrama de sequência do CT93. Fonte: elaboração do grupo, com base no firmware.*
+*Figura 3.4.4-8 — Diagrama de sequência do CT93. Fonte: elaboração do grupo, com base no firmware.*
 
 #### Fotos do protótipo e do dashboard
 
@@ -2834,6 +2880,7 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
 | CT86 | Aprovado | O JSON incompleto e o JSON com a chave `acao` repetida foram recusados com `ok:false` e `json_invalido`; o ciclo 4 seguiu ativo, o lacre íntegro e nenhuma autorização foi registrada; conferido no dashboard e na Serial | — |
 | CT87 | Aprovado, com adaptação | Com o anel do lacre aberto, o encerramento pelo dashboard foi recusado com `lacre_aberto`; com o anel de volta, `LACRE_FECHADO` e `CICLO_ENCERRADO` com `ok:true`; conferido no LCD, no dashboard e na Serial | Botão CICLO não existe nos protótipos; queda de tensão ao tocar o buzzer |
+| CT90 | **Reprovado (ponta a ponta)** | Contratos automatizados do firmware e do dashboard cobrem os valores e a indisponibilidade; a foto anterior mostra 32% nas duas interfaces | Repetir com `BATTERY_INPUT_ENABLED=1`, potenciômetro em J5 e captura conjunta de LCD, broker, evento e alerta no dashboard |
 
 #### Conclusões preliminares
 

@@ -57,6 +57,15 @@ O painel assina `status`, `evento`, `online` e `cmd/resposta` e publica em `cmd`
 
 O simulador publica telemetria e eventos fictícios. Para testar a placa no broker local, encerre o simulador e use `VITE_MQTT_SOURCE=esp32` com o `device_id` real. Configure no firmware o IPv4 do computador e a porta TCP `1883`. O navegador continua usando WebSocket na porta `8083`.
 
+Para reproduzir no broker o trecho dashboard do CT90, inicie o simulador com `MQTT_BATTERY_CT90=1`. Ele publica, nessa ordem, 26%, 20%, 19% e `BATERIA_BAIXA`:
+
+```powershell
+$env:MQTT_BATTERY_CT90="1"
+npm run simulate:mqtt
+```
+
+Essa reprodução valida broker e dashboard, mas não substitui o ensaio do GPIO34 e do LCD no ESP32 físico.
+
 ## Verificações locais
 
 ```bash

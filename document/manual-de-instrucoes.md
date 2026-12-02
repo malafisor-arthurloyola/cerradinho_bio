@@ -25,6 +25,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de ba
 | 26/11/2026 | 0.8 | Grupo G01 | Inclusão do guia de instalação do dashboard e da verificação de telemetria em bancada na seção 3. |
 | 30/11/2026 | 0.9 | Grupo G01 | Retirada do potenciômetro da montagem: remoção do item da Tabela 1, renumeração dos itens, nova contagem de 26 jumpers e ajuste das orientações de descarte. |
 | 30/11/2026 | 1.0 | Grupo G01 | Troca dos botões AVANÇAR e VOLTAR por chaves push button R13-507 vermelhas, de 2 terminais, já soldadas; o ON/OFF segue com o botão tátil 6 × 6 mm. |
+| 02/12/2026 | 1.1 | Grupo G01 | Seção 6: tabela inicial da bateria, módulos de energia, placa e solda, com vida útil, método de descarte e riscos. |
 
 ---
 
@@ -294,11 +295,19 @@ A Tabela 5 indica, para o visor e os materiais de montagem, quando cada item dev
 *Fonte: componentes da seção 1.1, regras de funcionamento do visor descritas na [seção 3.3.6 da documentação](documentacao.md#336-arquitetura-do-protótipo-sprint-4) e orientações do [SINIR sobre resíduos eletroeletrônicos](https://sinir.gov.br/perfis/logistica-reversa/logistica-reversa/eletroeletronicos), consultadas em 19/11/2026. A vida útil é uma estimativa a partir do uso na bancada, não uma medição.*
 
 
-### Bateria prevista
+### Bateria, módulos de energia e solda
 
-O protótipo atual não utiliza bateria real. Quando a bateria for incorporada, encaminhe-a ao canal de coleta indicado para seu tipo e confirme o aceite com o fabricante ou coletor. Não a misture aos demais resíduos. A retirada, o armazenamento e o transporte serão detalhados após a definição do modelo.
+A alimentação por duas células 18650, o BMS 2S, o carregador e o regulador pertencem à arquitetura prevista, mas ainda não foram validados como conjunto energizado. As orientações abaixo são a referência inicial para triagem e descarte; não autorizam montar, abrir ou reparar o pack.
 
-Consulte as orientações do [SINIR para pilhas e baterias](https://sinir.gov.br/perfis/logistica-reversa/logistica-reversa/pilhas-e-baterias/). Na próxima revisão, também será identificado o canal de coleta aplicável à instituição ou ao local de uso.
+**Tabela 6 — Vida útil e descarte dos materiais da alimentação e da montagem soldada.**
+
+| Material | Vida útil estimada (quando retirar de uso) | Método de descarte | Risco do descarte incorreto |
+| :--- | :--- | :--- | :--- |
+| **Células recarregáveis 18650 de íons de lítio** | Retire de uso se houver inchaço, vazamento, amassado, corrosão, aquecimento anormal ou autonomia insuficiente confirmada. A duração em anos ou ciclos depende do modelo e só poderá ser informada depois que as células forem identificadas. | Desligue o conjunto sem perfurar nem abrir as células. Isole individualmente os terminais com fita não condutiva, mantenha-as secas, afastadas de calor e de objetos metálicos, e entregue-as em ponto que confirme receber pilhas e baterias. Não misture com lixo comum ou com outras placas. | Curto-circuito, perfuração, calor ou armazenamento junto de metal podem provocar aquecimento e incêndio. Vazamento e destinação inadequada podem expor substâncias e contaminar solo e água, conforme a composição. |
+| **BMS 2S, carregador IP2326 e regulador LM2596** — placas com semicondutores, cobre, capacitores e solda | Reaproveite enquanto a placa estiver identificada, sem carbonização, corrosão, trilha rompida, componente solto ou aquecimento fora do normal. A troca deve ser decidida por pessoa técnica após ensaio compatível com o pack. | Mantenha as placas inteiras e separadas das células. Entregue-as como componentes eletroeletrônicos em ponto que aceite placas avulsas. | Lixo comum impede a recuperação dos metais e pode levar componentes ao solo ou à água. Energizar ou desmontar uma placa danificada pode causar curto, queimadura ou incêndio. |
+| **Placa do grupo, módulos e juntas de solda** | Reaproveite enquanto trilhas, ilhas e juntas estiverem firmes e sem corrosão ou carbonização. Não descarte uma placa apenas por uma solda reparável. A composição da liga usada deve ser tratada como desconhecida até ser confirmada. | Não lixe, queime nem aqueça a placa para separar a solda. Entregue a placa inteira como eletroeletrônico. Resíduos soltos de solda ou escória gerados em manutenção devem ficar em recipiente identificado e seguir o procedimento institucional para resíduo químico; não vão ao lixo comum. | Poeira, fumaça e resíduos de uma liga desconhecida podem causar exposição a metais; soldas com chumbo exigem cuidado adicional. Queima e descarte comum também podem contaminar o ambiente e impedir a recuperação de cobre e outros materiais. |
+
+Antes da entrega, confirme o aceite e as instruções do ponto escolhido. O [SINIR orienta a devolução de pilhas e baterias](https://sinir.gov.br/logistica-reversa/logistica-reversa/pilhas-e-baterias/) em pontos do sistema de logística reversa e descreve riscos de contaminação por descarte inadequado. Para placas e módulos, consulte também o [sistema de logística reversa de eletroeletrônicos](https://sinir.gov.br/logistica-reversa/logistica-reversa/eletroeletronicos/). A cautela com liga desconhecida considera que o chumbo pode estar presente em soldas e é tóxico, conforme a [Organização Mundial da Saúde](https://www.who.int/news-room/fact-sheets/detail/lead-poisoning-and-health). Fontes consultadas em 02/12/2026.
 
 ---
 

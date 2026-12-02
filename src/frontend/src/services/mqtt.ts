@@ -13,6 +13,7 @@ import type {
 import {mqttRuntime} from './runtime';
 import {expectedResponseId, findCommand, MAX_PAYLOAD_BYTES, payloadBytes} from './cmdContract';
 import {reportedPosition} from './domain';
+import {applyBatteryTelemetry} from './batteryContract';
 
 type Json = Record<string, unknown>;
 
@@ -109,10 +110,9 @@ function updateCommonState(message: Json, receivedAt: string) {
   if (seal === 'integro' || seal === 'intact') current.seal = 'intact';
   if (seal === 'autorizado' || seal === 'authorized') current.seal = 'authorized';
 
-  const battery = asNumber(message.bateria_pct) ?? asNumber(message.battery_pct) ?? asNumber(message.battery_sim_pct);
-  if (battery !== null) {
-    current.battery = Math.max(0, Math.min(100, battery));
-    current.batteryFault = false;
+  const batteryChanged = applyBatteryTelemetry(current, message);
+  if (batteryChanged && current.battery !== null && current.battery < 20) {
+    addAlert('battery', receivedAt);
   }
 
   const cycleActive = asBoolean(message.ciclo_ativo);
@@ -201,7 +201,10 @@ function receiveEvent(message: Json, receivedAt: string) {
     asset().seal = 'violated';
     addAlert('seal', occurredAt);
   }
-  if (type === 'BATERIA_BAIXA') addAlert('battery', occurredAt);
+  if (type === 'BATERIA_BAIXA') {
+    asset().batteryLatched = true;
+    addAlert('battery', occurredAt);
+  }
   if (type === 'SENSOR_BATERIA_FALHA') {
     asset().battery = null;
     asset().batteryFault = true;
