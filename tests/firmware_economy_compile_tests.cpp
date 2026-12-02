@@ -9,6 +9,14 @@
 #define POWER_MODE_ECONOMY 1
 #include "../src/firmware/main.cpp"
 
+// Este alvo define uma configuracao host equivalente aos ambientes atuais. As assercoes verificam
+// somente estas macros; nao leem nem validam os build_flags do platformio.ini.
+static_assert(Config::EconomyMode, "o teste precisa compilar o caminho de economia");
+static_assert(!Config::GnssPowerControlAvailable,
+              "o prototipo atual nao possui chave externa de alimentacao do GNSS");
+static_assert(!Config::SealWakeEnabled,
+              "o lacre permanece desabilitado ate a montagem fisica ser ensaiada");
+
 FakeSerial Serial, Serial2;
 FakeWiFi WiFi;
 int gpio_get_level(gpio_num_t p) { return digitalRead(static_cast<int>(p)); }

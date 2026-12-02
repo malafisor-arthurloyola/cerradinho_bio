@@ -60,7 +60,7 @@ SealState seal;
 EventQueue pending;
 BatteryState battery;
 uint32_t lastBatteryCheck = 0;
-int batteryPct = -1;  // ultima leitura usada pelo LCD; -1 = entrada desabilitada ou ainda sem leitura
+int batteryPct = -1;  // ultima leitura valida; -1 = entrada desabilitada ou ainda sem leitura
 bool batteryReadingValid = false;
 int wakeReferencePct = -100;  // bateria no ultimo despertar do LCD; -100 = sem referencia
 bool poweredOn = true;
@@ -243,7 +243,7 @@ String baseRecord(const char *type) {
   result += ",\"seal\":\"";
   result += stableSeal ? "violated" : "intact";
   result += "\",\"battery_sim_pct\":";
-  if (Config::BatteryInputEnabled && batteryReadingValid) result += batteryPct;
+  if (Config::BatteryInputEnabled && batteryReadingValid && !battery.failureSent) result += batteryPct;
   else result += "null";
   result += ",\"wifi_connected\":";
   result += WiFi.status() == WL_CONNECTED ? "true" : "false";
@@ -906,7 +906,9 @@ void readBattery(uint32_t now) {
     if (wakeReferencePct != -100) { lastInteractionAt = now; screens.show(Screen::Battery); }
     wakeReferencePct = batteryPct;
   }
-  const unsigned events = batteryUpdate(&battery, raw, valid ? percent : -1);
+  // batteryUpdate preserva a RN10 historica: zero e falha. Leituras artificiais fora
+  // do ADC tambem sao normalizadas para zero antes da regra.
+  const unsigned events = batteryUpdate(&battery, valid ? raw : 0, valid ? percent : -1);
   if (events & BATTERY_EVENT_SENSOR_FAILURE) publishEvent("SENSOR_BATERIA_FALHA");
   if (events & BATTERY_EVENT_LOW) publishEvent("BATERIA_BAIXA");
 }
@@ -1447,12 +1449,12 @@ void publishMqttStatus() {
   json += "\",\"lacre\":\"";
   json += sealStatus;
   json += "\",\"bateria_pct\":";
-  const bool batteryAvailable = Config::BatteryInputEnabled && batteryReadingValid &&
-                                !battery.failureSent;
+  const bool batteryAvailable = Config::BatteryInputEnabled && batteryReadingValid && !battery.failureSent;
   if (batteryAvailable) json += batteryPct;
   else json += "null";
   json += ",\"bateria_sensor_ok\":";
-  json += batteryAvailable ? "true" : "false";
+  if (!Config::BatteryInputEnabled) json += "null";
+  else json += batteryAvailable ? "true" : "false";
   json += ",\"bateria_origem\":";
   json += Config::BatteryInputEnabled ? "\"potenciometro_gpio34\"" : "null";
   json += ",\"ciclo_ativo\":";
@@ -1582,7 +1584,7 @@ void updateMqtt(uint32_t now) {
 
 // Alimentacao do GNSS por chave externa (GNSS_POWER_PIN). Sem o pino (-1) o modulo fica ligado.
 void gnssPower(bool on) {
-  if (Config::GnssPowerPin < 0) return;
+  if (!Config::GnssPowerControlAvailable) return;
   const gpio_num_t pin = static_cast<gpio_num_t>(Config::GnssPowerPin);
   gpio_hold_dis(pin);
   pinMode(Config::GnssPowerPin, OUTPUT);
@@ -1609,6 +1611,9 @@ void economyBegin() {
   // Checagem rapida nao mede posicao: so Wi-Fi/MQTT para ler o comando retido.
   sampleRequested = economyKind != POWER_KIND_CHECK;
   if (sampleRequested) gnssPower(true);
+  Serial.printf("[economia] corte_gnss=%s despertar_lacre=%s\r\n",
+                Config::GnssPowerControlAvailable ? "configurado" : "indisponivel; GNSS permanece alimentado",
+                Config::SealWakeEnabled ? "habilitado" : "desabilitado");
   Serial.printf("[economia] despertar=%s janela=%s acordadas=%lu intervalo=%lu s gnss_max=%lu s rede_max=%lu s\r\n",
                 economyWake == POWER_WAKE_TIMER ? "timer" : economyWake == POWER_WAKE_SEAL ? "lacre" : "reset",
                 economyKind == POWER_KIND_PERIODIC ? "periodica" : economyKind == POWER_KIND_CHECK ? "checagem" : "lacre",
@@ -1652,10 +1657,10 @@ void economySleep() {
   Serial.printf("[economia] janela %s; fila=%u; dormindo %lu s; despertar_lacre=%s\r\n",
                 windowEndName(economyWindow.end), pending.count,
                 (unsigned long)(sleepUs / 1000000ULL),
-                Config::SealInputEnabled ? (level ? "nivel_alto" : "nivel_baixo") : "desabilitado");
+                Config::SealWakeEnabled ? (level ? "nivel_alto" : "nivel_baixo") : "desabilitado");
   Serial.flush();
   esp_sleep_enable_timer_wakeup(sleepUs);
-  if (Config::SealInputEnabled) {
+  if (Config::SealWakeEnabled) {
     esp_sleep_enable_ext0_wakeup(static_cast<gpio_num_t>(Config::SealPin), level);
     // Pull-up no dominio RTC: com o lacre aberto o pino precisa ficar alto durante o sono.
     rtc_gpio_pullup_en(static_cast<gpio_num_t>(Config::SealPin));
@@ -1762,12 +1767,11 @@ void setup() {
   gnssInit(&gnssHealth);
   restorePending();
   batteryInit(&battery, Config::BatteryLowPct, Config::BatteryRecoverPct);
-  if (Config::BatteryInputEnabled) {
-    int initialBatteryRaw = -1;
-    int initialBatteryPct = -1;
-    batteryReadingValid = readSimulatedBattery(initialBatteryRaw, initialBatteryPct);
-    if (batteryReadingValid) batteryPct = initialBatteryPct;
-  }
+  int initialBatteryRaw = -1;
+  int initialBatteryPct = -1;
+  batteryReadingValid = Config::BatteryInputEnabled &&
+                        readSimulatedBattery(initialBatteryRaw, initialBatteryPct);
+  if (batteryReadingValid) batteryPct = initialBatteryPct;
   networkWasAvailable = networkOnline();  // com MQTT, falso ate o broker conectar
   poweredOn = powerSwitchOn();
   StoredContext context{};
