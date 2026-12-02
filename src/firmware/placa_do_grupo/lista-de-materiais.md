@@ -49,3 +49,13 @@ O J5 está vazio e sem solda. Ele só será usado em testes, se necessário (pot
 | 1 | Chip nano-SIM com plano de dados | no módulo |
 
 J11 e C2 são reservados ao módulo 4G A7670SA. Sem o módulo, eles ficam vazios e a placa funciona pelo Wi-Fi (hotspot).
+
+## Condições para adquirir e montar o conjunto 2S
+
+- As duas células Samsung 22P devem ter o mesmo estado de conservação e estado de carga inicial; o pack apresentou 7,8 V sem carga no primeiro ensaio.
+- O BMS precisa monitorar cada célula e documentar proteção contra sobretensão, subtensão, sobrecorrente e curto-circuito. A marcação comercial “20 A” sozinha não comprova essas funções.
+- Confirmar no datasheet se o BMS possui balanceamento. Proteção e balanceamento são funções distintas; se não houver balanceamento, definir um carregador ou procedimento que trate o desbalanceamento do pack.
+- Conferir o pinout e a polaridade com o multímetro antes de ligar J8. Não testar o sistema ponteando `P+` e `P−` nem ligando as células diretamente à placa.
+- O BMS 2S 20 A já foi comprado, mas ainda precisa ser identificado e testado antes de alimentar a placa por J8.
+
+Detalhes e justificativa: [avaliação da proteção da bateria](../../../document/outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-protecao-bateria.md).
