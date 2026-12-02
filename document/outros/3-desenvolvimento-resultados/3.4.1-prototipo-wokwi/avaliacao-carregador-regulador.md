@@ -16,9 +16,13 @@ O caminho de descarga é independente do carregador:
 
 O IP2326 fica em um caminho de recarga ligado ao pack protegido. Portanto, retirá-lo não interrompe a alimentação do sistema quando as células já estão carregadas. A retirada, porém, elimina a forma de recarga embarcada e exige uma alternativa definida antes que o pack possa ser reutilizado.
 
+### Resultado inicial de bancada
+
+As duas células Samsung 22P em série foram medidas em **7,8 V**, e a saída do HW-411 previamente ajustado foi medida em **5,0 V**. As duas leituras foram feitas **sem carga conectada**. Esse resultado confirma apenas a polaridade, o ajuste inicial e a conversão em um ponto de operação; não valida a regulação durante a descarga, a resposta aos picos de corrente, a autonomia nem a temperatura do módulo. O BMS 2S 20 A já foi comprado, mas ainda precisa ser ensaiado antes de alimentar a placa pelo J8.
+
 ## Carregador IP2326
 
-O datasheet da Injoinic descreve o IP2326 como um carregador elevador síncrono para packs 2S ou 3S. Em 2S, o pino `CON_SEL` deve selecionar duas células, a carga segue o perfil CC/CV e se aproxima de 8,4 V na fase de tensão constante. A corrente é definida por `ISET`; a tensão final, por `VSET`. O circuito integrado oferece balanceamento para 2S, mas essa função depende dos componentes externos e pode não estar implementada em todo módulo comercial.
+O datasheet da Injoinic descreve o IP2326 como um carregador elevador síncrono para packs 2S ou 3S. Em 2S, o pino `CON_SEL` deve selecionar duas células (p. 8), a carga segue o perfil CC/CV e se aproxima de 8,4 V na fase de tensão constante (p. 9). A corrente é definida por `ISET`, e a tensão final, por `VSET` (p. 10). O circuito integrado oferece balanceamento para 2S (p. 10), mas essa função depende dos componentes externos e pode não estar implementada em todo módulo comercial.
 
 O anúncio usado na lista de materiais não identifica a revisão da placa, os resistores de configuração, a presença de NTC nem a montagem do circuito de balanceamento. Por isso, a compatibilidade do **circuito integrado** com 2S está documentada, mas a configuração do **módulo físico comprado** ainda precisa ser inspecionada.
 
@@ -49,7 +53,7 @@ Não é aceitável ligar 5 V USB diretamente ao pack, carregar as células em s�
 
 ### Faixa de tensão
 
-O LM2596 aceita entrada de 4,5 V a 40 V, portanto 6,0 V a 8,4 V está dentro da faixa do circuito integrado. Isso não garante 5,0 V regulados em toda essa faixa. O datasheet informa saturação típica de 1,16 V e máxima de 1,4 V a 3 A; o gráfico de *dropout* fica aproximadamente entre 1,2 V e 1,3 V a 3 A. Com o pack em 6,0 V, há apenas 1,0 V entre entrada e saída, sem margem para a queda do BMS, dos fios e dos conectores.
+O LM2596 aceita entrada de 4,5 V a 40 V, portanto 6,0 V a 8,4 V está dentro da faixa do circuito integrado. Isso não garante 5,0 V regulados em toda essa faixa. A tabela elétrica do datasheet informa saturação típica de 1,16 V e máxima de 1,4 V a 3 A (p. 7); o gráfico de *dropout* fica aproximadamente entre 1,2 V e 1,3 V a 3 A (p. 8). Com o pack em 6,0 V, há apenas 1,0 V entre entrada e saída, sem margem para a queda do BMS, dos fios e dos conectores.
 
 Consequentemente:
 
@@ -63,7 +67,7 @@ O BMS pode permitir que o pack desça abaixo do ponto em que o LM2596 mantém 5 
 
 O valor “3 A” é a capacidade nominal do circuito integrado em condições de projeto, não uma garantia para qualquer placa HW-411. Indutor, diodo, capacitores, trilhas, ventilação e autenticidade do componente determinam a corrente contínua do módulo.
 
-Na curva típica do LM2596 para saída de 5 V e carga de 3 A, a eficiência fica aproximadamente entre 76% e 82%. Para entregar 15 W, isso representa cerca de 18,3 W a 19,7 W na entrada e **3,3 W a 4,7 W de perdas**, que precisam ser dissipados. Próximo de 6 V, a corrente de entrada também pode ultrapassar 3 A. Não é seguro aprovar o HW-411 para 3 A contínuos sem ensaio térmico.
+Na curva típica do LM2596 para saída de 5 V e carga de 3 A (p. 8), a eficiência fica aproximadamente entre 76% e 82%. Para entregar 15 W, isso representa cerca de 18,3 W a 19,7 W na entrada e **3,3 W a 4,7 W de perdas**, que precisam ser dissipados. Próximo de 6 V, a corrente de entrada também pode ultrapassar 3 A. Não é seguro aprovar o HW-411 para 3 A contínuos sem ensaio térmico.
 
 A carga atual já apresentou *brownout* no ESP32 alimentado por USB quando Wi-Fi, LCD e GNSS estavam ativos. O 4G é ainda mais crítico: a documentação do A7670 indica pico de 2 A no barramento de 3,8 V e recomenda capacitância local. A placa adaptadora prevista recebe 5 V, mas seu regulador e sua corrente de entrada não estão identificados. Assim, não é possível somar com precisão o pico do 4G à carga da placa, nem afirmar que um único HW-411 é suficiente.
 
@@ -86,6 +90,8 @@ A carga atual já apresentou *brownout* no ESP32 alimentado por USB quando Wi-Fi
 6. Calcular `PIN = VIN × IIN`, `POUT = VOUT × IOUT`, perda `PIN − POUT` e eficiência `POUT / PIN`.
 7. Aprovar somente se a saída permanecer entre 4,75 V e 5,25 V, não houver reinício ou desligamento térmico e todos os componentes permanecerem dentro dos limites de seus fabricantes.
 
+O primeiro passo já produziu 7,8 V no pack e 5,0 V na saída, ambos sem carga. Os passos 2 a 7 continuam pendentes e são necessários para aprovar o regulador em operação real.
+
 Se o HW-411 reprovar, a substituição deve aceitar toda a faixa útil do pack, fornecer a corrente contínua e transitória medida com margem e ter documentação térmica. Para o 4G, pode ser necessário um conversor dedicado.
 
 ## Encaminhamento para aquisição
@@ -96,6 +102,6 @@ Se o HW-411 reprovar, a substituição deve aceitar toda a faixa útil do pack, 
 
 ## Referências técnicas
 
-- Injoinic. [IP2326 — carregador elevador para packs 2S/3S](https://datasheet.lcsc.com/datasheet/pdf/6aa3821340da5e73caf821c7fe4760e8.pdf). Configuração 2S, carga CC/CV, corrente, tensão e balanceamento.
-- Texas Instruments. [LM2596 — 150-kHz 3-A Step-Down Voltage Regulator](https://www.ti.com/lit/ds/symlink/lm2596.pdf). Faixa de entrada, saturação, *dropout*, eficiência e limites térmicos.
+- Injoinic. [IP2326 — carregador elevador para packs 2S/3S](https://datasheet.lcsc.com/datasheet/pdf/6aa3821340da5e73caf821c7fe4760e8.pdf). Configuração 2S e carga CC/CV nas pp. 8–9; tensão, corrente e balanceamento na p. 10.
+- Texas Instruments. [LM2596 — 150-kHz 3-A Step-Down Voltage Regulator](https://www.ti.com/lit/ds/symlink/lm2596.pdf). Características elétricas nas pp. 6–7; curvas de eficiência e *dropout* na p. 8.
 - SIMCom. [A7670 Series Hardware Design V1.03](https://www.simcom.com/product/A7670X.html). Alimentação, pico de corrente e capacitância local do módulo celular.
