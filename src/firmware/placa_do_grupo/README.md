@@ -48,6 +48,14 @@ O módulo GNSS liga no J4 por VCC, TX e GND; os pinos RX e PPS ficam soltos. O m
 
 Duas células 18650 em série → proteção BMS 2S → J8 → chave SW4 (KCD11-101) → J9 → entrada do regulador LM2596. A saída do regulador, **ajustada em 5,0 V antes de ligar**, vai ao J10. O carregador IP2326 (2S) liga na saída da proteção. Não ligar o USB do ESP32 junto com o J10 sem um diodo.
 
+### Decisão sobre a proteção da bateria
+
+O [estudo da proteção do pack 2S](../../../document/outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-protecao-bateria.md) concluiu que o **BMS é obrigatório nesta arquitetura e não deve ser ponteado**. O regulador limita a tensão entregue à placa e o carregador controla a recarga normal, mas nenhum dos dois substitui a proteção individual das células contra sobretensão, subtensão, sobrecorrente e curto-circuito.
+
+As células foram identificadas como **Samsung 22P** e o conjunto em série apresentou **7,8 V no multímetro**, sem carga. O BMS genérico “2S 20 A” já foi comprado, mas ainda não foi testado: antes de alimentar a placa por J8, registrar fabricante/modelo ou o CI da placa, conferir o pinout `B+`, `BM`, `B−`, `P+` e `P−`, comparar os limiares com a ficha das células e verificar se existe balanceamento.
+
+As células e o LM2596 já foram energizados em bancada para medir 7,8 V no pack e 5,0 V na saída do regulador, sem carga. Isso não valida o BMS nem autoriza alimentar a placa por J8: primeiro é preciso testar o módulo de proteção comprado. Duas células individualmente protegidas só dispensariam outro módulo se o fornecedor documentasse o conjunto completo como um pack 2S protegido, compatível com a carga e o carregador usados.
+
 ## Módulo 4G (opcional)
 
 Sem o módulo, J11 e C2 ficam vazios e a placa funciona pelo Wi-Fi. O J11 segue a ordem de pinos de uma placa A7670SA com entrada de 5 V e UART de 3,3 V (S, G, V, K, T, R, G). C2 é um capacitor eletrolítico de 1000 µF / 16 V, com polaridade.
