@@ -1632,10 +1632,10 @@ void economySleep() {
   Serial.printf("[economia] janela %s; fila=%u; dormindo %lu s; despertar_lacre=%s\r\n",
                 windowEndName(economyWindow.end), pending.count,
                 (unsigned long)(sleepUs / 1000000ULL),
-                Config::SealInputEnabled ? (level ? "nivel_alto" : "nivel_baixo") : "desabilitado");
+                Config::SealWakeEnabled ? (level ? "nivel_alto" : "nivel_baixo") : "desabilitado");
   Serial.flush();
   esp_sleep_enable_timer_wakeup(sleepUs);
-  if (Config::SealInputEnabled) {
+  if (Config::SealWakeEnabled) {
     esp_sleep_enable_ext0_wakeup(static_cast<gpio_num_t>(Config::SealPin), level);
     // Pull-up no dominio RTC: com o lacre aberto o pino precisa ficar alto durante o sono.
     rtc_gpio_pullup_en(static_cast<gpio_num_t>(Config::SealPin));

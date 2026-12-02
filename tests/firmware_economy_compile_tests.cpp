@@ -9,9 +9,8 @@
 #define POWER_MODE_ECONOMY 1
 #include "../src/firmware/main.cpp"
 
-// Este alvo representa exatamente os ambientes atuais do prototipo de 3 botoes. As assercoes
-// evitam que a compilacao pare de expor as duas limitacoes fisicas auditadas: sem chave para
-// cortar o GNSS e sem entrada local do lacre habilitada.
+// Este alvo define uma configuracao host equivalente aos ambientes atuais. As assercoes verificam
+// somente estas macros; nao leem nem validam os build_flags do platformio.ini.
 static_assert(Config::EconomyMode, "o teste precisa compilar o caminho de economia");
 static_assert(!Config::GnssPowerControlAvailable,
               "o prototipo atual nao possui chave externa de alimentacao do GNSS");
