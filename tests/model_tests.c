@@ -209,6 +209,26 @@ int main(void) {
   assert(gnssClassify(true, true, 0, 3) == GNSS_REASON_NO_FIX);
   assert(gnssClassify(true, false, 0, 3) == GNSS_REASON_NO_FIX);
   assert(gnssClassify(true, true, 8, 3) == GNSS_REASON_NO_FIX);
+
+  // Posicao no status (#149): com posicao, latitude/longitude/idade em segundos; sem, tudo null.
+  {
+    char buf[96];
+    assert(gnssPositionFields(buf, sizeof buf, true, true, -16.6869, -49.2648, 184999) > 0);
+    assert(strcmp(buf, ",\"latitude\":-16.686900,\"longitude\":-49.264800,\"gnss_idade_s\":184") == 0);
+    assert(gnssPositionFields(buf, sizeof buf, true, true, 1.5, 2.5, 0) > 0);
+    assert(strcmp(buf, ",\"latitude\":1.500000,\"longitude\":2.500000,\"gnss_idade_s\":0") == 0);
+    assert(gnssPositionFields(buf, sizeof buf, false, false, 0, 0, 0) > 0);
+    assert(strcmp(buf, ",\"latitude\":null,\"longitude\":null,\"gnss_idade_s\":null") == 0);
+    // Ponto da NVS sem fix nesta execucao: coordenadas com idade null (referencia historica).
+    assert(gnssPositionFields(buf, sizeof buf, true, false, -16.6869, -49.2648, 5000) > 0);
+    assert(strcmp(buf, ",\"latitude\":-16.686900,\"longitude\":-49.264800,\"gnss_idade_s\":null") == 0);
+    // Pior caso cabe no buffer de 80 bytes usado pelo publishMqttStatus.
+    assert(gnssPositionFields(buf, 80, true, true, -90.0, -180.0, UINT32_MAX) > 0);
+    {
+      volatile size_t tiny = 10;
+      assert(gnssPositionFields(buf, tiny, true, true, -16.6869, -49.2648, 1000) == 0);  // nao coube
+    }
+  }
   GnssState gnss;
   gnssInit(&gnss);
   assert(gnssSample(&gnss, true, GNSS_REASON_NO_FIX, 1000) == GNSS_EVENT_NONE);
