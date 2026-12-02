@@ -9,6 +9,7 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 | Item | Para que serve |
 |---|---|
 | [`versoes/v17/`](versoes/v17/) | **Versão atual.** Zip para usinagem (Gerber, furação e instruções) e projeto no KiCad 10 |
+| [`versoes/v17-sem-pot/`](versoes/v17-sem-pot/) | **Variante da v17 sem o potenciômetro (J5)**, para uma segunda placa. Mesmo desenho, GPIO34 sem ligação. Zip espelhado pronto para usinagem |
 | [`versoes/v15/`](versoes/v15/) | Versão anterior, sem o espaço do módulo 4G, guardada como referência |
 | [`previas/`](previas/) | Imagem do cobre de cada versão |
 | [`visualizacao-3d.html`](visualizacao-3d.html) | Modelo 3D interativo da v17 (baixar e abrir no navegador, com internet) |
@@ -17,6 +18,14 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 ## Prévia da v17 (vista do lado do cobre)
 
 ![Prévia do cobre da placa v17](previas/placa-v17.png)
+
+## Variante v17-sem-pot
+
+Idêntica à v17, sem o conector J5 e sem as trilhas dele (87 furos: 83 de 1,2 mm e 4 de 3,2 mm; 96 × 74 mm, chapa de 106 × 84 mm). DRC sem pads desconectados e sem novo aviso em relação à v17. A comparação está em [`previas/placa-v17-vs-sem-pot.png`](previas/placa-v17-vs-sem-pot.png).
+
+**Atenção ao firmware:** o GPIO34 é a leitura de bateria (`Config::BatteryPin`, `simulatedBatteryPercent()` em `main.cpp`), hoje alimentada só pelo potenciômetro. Sem o J5 o pino fica flutuando: o nível lido é ruído e o alerta de bateria baixa pode disparar à toa. Esta placa só serve com firmware que não dependa dessa leitura, ou depois de ligar o divisor de tensão real da bateria no GPIO34 por fio.
+
+![Prévia do cobre da v17-sem-pot](previas/placa-v17-sem-pot.png)
 
 ## Antes de usinar
 
