@@ -25,7 +25,8 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de ba
 | 26/11/2026 | 0.8 | Grupo G01 | Inclusão do guia de instalação do dashboard e da verificação de telemetria em bancada na seção 3. |
 | 30/11/2026 | 0.9 | Grupo G01 | Retirada do potenciômetro da montagem: remoção do item da Tabela 1, renumeração dos itens, nova contagem de 26 jumpers e ajuste das orientações de descarte. |
 | 30/11/2026 | 1.0 | Grupo G01 | Troca dos botões AVANÇAR e VOLTAR por chaves push button R13-507 vermelhas, de 2 terminais, já soldadas; o ON/OFF segue com o botão tátil 6 × 6 mm. |
-| 02/12/2026 | 1.2 | Grupo G01 | Seções 2 e 4: alimentação, desligamento e recarga do pack 2S, separando a montagem USB validada do procedimento previsto e das condições ainda não validadas. |
+| 01/12/2026 | 1.1 | Grupo G01 | Tabela 3: consolidação dos componentes previstos para alimentação por bateria, proteção, recarga, regulação, medição e desligamento físico. |
+| 02/12/2026 | 1.2 | Grupo G01 | Seções 2 e 4 e Tabela 3: alimentação, desligamento, medição e recarga do pack 2S, separando a montagem USB validada do procedimento previsto e das condições ainda não validadas. |
 
 ---
 
@@ -101,8 +102,8 @@ Os itens da Tabela 3 ainda dependem de definição ou testes. As quantidades sã
 | **4** | Células recarregáveis 18650 para pack 2S | 2 unidades por dispositivo | Ligadas em série: 7,4 V nominais e 8,4 V no fim da carga. Fabricante, modelo, capacidade, estado e compatibilidade das unidades físicas devem ser confirmados antes da montagem. |
 | **5** | Proteção BMS 2S | 1 unidade por dispositivo | Obrigatória no conjunto. O módulo comprado é anunciado como 20 A, mas modelo, pinagem, limiares e balanceamento ainda precisam ser identificados. |
 | **6** | Carregador IP2326 configurado para 2S | 1 unidade por dispositivo, se houver recarga embarcada | Aplica a recarga normal do pack; não substitui o BMS. Revisão, corrente, tensão final, NTC e balanceamento do módulo físico ainda precisam ser conferidos. |
-| **7** | Regulador LM2596 HW-411 | 1 unidade por dispositivo | Ajustado para 5,0 V antes de ligar a placa. Regulação, corrente e temperatura ainda precisam ser ensaiadas na faixa do pack e com os picos da carga. |
-| **8** | Resistores de 100 kΩ e 33 kΩ, tolerância de 1%, para o divisor do GPIO34 | 1 unidade de cada por dispositivo | Relação calculada para reduzir 8,4 V a aproximadamente 2,08 V. Valores ainda não montados nem conferidos com multímetro. |
+| **7** | Regulador LM2596 HW-411 | 1 unidade por dispositivo | Ajustado para 5,0 V antes de ligar a placa. O limite inferior efetivo do sistema deve ser definido por ensaio entre 6,5 V e 7,0 V; a 6,0 V não há margem suficiente para garantir 5,0 V sob carga. |
+| **8** | Resistores de 100 kΩ e 33 kΩ, tolerância de 1%, para o divisor do GPIO34 | 1 unidade de cada por dispositivo | Relação calculada para reduzir 8,4 V a aproximadamente 2,08 V. Deve medir o nó posterior à SW4, ou ser comutado, para não drenar o pack nem retroalimentar o GPIO34 com o equipamento desligado. |
 | **9** | Sensor magnético de lacre MC-38, com contato reed e ímã | 1 conjunto por dispositivo | Detecta a abertura do lacre físico. Instalação e fixação a validar. |
 | **10** | Gabinete de proteção | 1 unidade por dispositivo | Referência: caixa ABS de 100 × 68 × 50 mm, anunciada como IP65. Dimensões, vedação e condições de uso a validar; avaliar IP67/IP68. |
 | **11** | Abraçadeira de nylon de 300 mm | 4 unidades por equipamento e por ciclo | Consumível de fixação. Embalagem comercial: 100 unidades. |
@@ -157,8 +158,8 @@ As funções não são intercambiáveis:
 |---|---|---|
 | BMS 2S | Supervisionar cada célula e interromper sobrecarga, descarga excessiva, sobrecorrente e curto-circuito. | **Obrigatório**, mas o módulo comprado ainda precisa ter modelo, pinagem, limiares e balanceamento conferidos. |
 | Carregador IP2326 | Aplicar a recarga CC/CV de um pack 2S. | Pode ficar fora do dispositivo somente quando existir carregador externo 2S apropriado. O módulo físico ainda não foi validado. |
-| Regulador LM2596 HW-411 | Reduzir a tensão do pack para 5,0 V. | Ainda precisa manter a saída sob carga em toda a faixa de uso; próximo de 6,0 V pode faltar margem. |
-| Divisor de 100 kΩ / 33 kΩ | Reduzir a tensão medida pelo GPIO34. | Dimensionamento calculado; ainda não montado nem conferido com multímetro. Não alimenta a placa. |
+| Regulador LM2596 HW-411 | Reduzir a tensão do pack para 5,0 V. | A entrada de 6,0 V não garante 5,0 V sob carga. O ensaio deve fixar o limite inferior efetivo entre 6,5 V e 7,0 V, considerando queda no BMS, corrente e temperatura. |
+| Divisor de 100 kΩ / 33 kΩ | Reduzir a tensão medida pelo GPIO34. | Deve ser ligado depois da SW4, antes do LM2596, ou receber uma chave eletrônica própria. Ligá-lo permanentemente antes da SW4 drena o pack e pode manter tensão no GPIO34 com a placa desligada. |
 
 ### 2.3 Preparação e desligamento seguros
 
@@ -167,7 +168,7 @@ Este procedimento é exclusivo de bancada e deve ser executado por pessoa técni
 1. Mantenha as células fora do suporte ou eletricamente desconectadas enquanto confere o esquema e a pinagem do BMS. Não use a marcação genérica “2S 20 A” como substituta do datasheet.
 2. Confira polaridade, tensão individual e correspondência das duas células. Não combine células de modelo, estado de carga ou condição física diferentes.
 3. Ajuste o LM2596 para **5,0 V sem a placa conectada**, usando uma fonte com limite de corrente. Confirme a saída e a polaridade com multímetro antes de ligar J10.
-4. Conecte a placa somente pela saída protegida do BMS, passando por SW4 e pelo regulador. Não ligue o pack diretamente ao GPIO34 nem a J10.
+4. Conecte a placa somente pela saída protegida do BMS, passando por SW4 e pelo regulador. Ligue o topo do divisor ao nó posterior à SW4 e anterior ao LM2596; não ligue o pack diretamente ao GPIO34 nem a J10.
 5. Para desligar fisicamente, encerre o ensaio, abra SW4, remova qualquer carregador e confirme ausência de tensão em J10 antes de tocar na montagem. O botão ON/OFF não substitui SW4.
 6. Interrompa o uso diante de aquecimento, odor, inchaço, dano, corrosão, ruído no regulador, queda da saída de 5 V ou reinício do ESP32.
 
@@ -225,18 +226,19 @@ Na bancada, a configuração é feita por pessoa técnica antes da gravação do
 
 ### 4.1 Configurar a medição da bateria
 
-O divisor planejado usa 100 kΩ entre o positivo protegido do pack e o GPIO34 e 33 kΩ entre o GPIO34 e GND. Para um pack de 8,4 V, a saída calculada é aproximadamente 2,08 V; mesmo considerando resistores de 1% no pior sentido, permanece em aproximadamente 2,12 V, abaixo de 3,3 V. Esses valores são cálculos, não medições.
+O divisor planejado usa 100 kΩ entre o nó protegido **posterior à SW4** e o GPIO34 e 33 kΩ entre o GPIO34 e GND. Para um pack de 8,4 V, a saída calculada é aproximadamente 2,08 V; mesmo considerando resistores de 1% no pior sentido, permanece em aproximadamente 2,12 V, abaixo de 3,3 V. A impedância de Thévenin vista pelo ADC é aproximadamente 24,8 kΩ. Esses valores são cálculos, não medições. O divisor não deve ficar antes da SW4: nessa posição, continuaria consumindo energia e poderia aplicar tensão ao GPIO34 com o ESP32 desligado.
 
 Antes de habilitar a entrada no firmware:
 
 1. alimente o divisor por fonte com limite de corrente, sem ligar o nó ao GPIO34;
 2. confira com multímetro a tensão de entrada, a saída do divisor e a polaridade;
-3. repita a conferência em 6,0 V, 7,4 V e 8,4 V;
+3. repita a conferência em 6,5 V, 7,0 V, 7,4 V e 8,4 V; confirme separadamente que 6,0 V não sustenta a saída regulada de 5,0 V sob a carga prevista;
 4. conecte o GPIO34 somente depois de confirmar tensão inferior a 3,3 V em toda a faixa;
 5. configure explicitamente o ADC1/GPIO34 com 12 bits e atenuação de 11 dB; registre tensão do pack, tensão no pino e valor do ADC para calibrar cada ESP32;
-6. só então habilite a leitura e compare a mesma porcentagem no LCD, no `status` MQTT e no painel.
+6. execute a issue #135 primeiro sem capacitor e depois com aproximadamente 100 nF entre GPIO34 e GND; registre ruído, tempo de acomodação, erro contra o multímetro e resposta aos degraus antes de decidir pela filtragem;
+7. só então habilite a leitura e compare a mesma porcentagem no LCD, no `status` MQTT e no painel.
 
-O ADC tem 12 bits, mas a quantização de 4.096 códigos não equivale à exatidão. A calibração deve considerar a referência interna, a atenuação, a tolerância dos resistores e o ruído. A curva de descarga das células também não é linear; portanto, não trate 6,0–8,4 V como porcentagem definitiva sem ensaio.
+O ADC tem 12 bits, mas a quantização de 4.096 códigos não equivale à exatidão. Com atenuação de 11 dB, a API Arduino-ESP32 documenta faixa mensurável de aproximadamente 0,15 V a 3,10 V, enquanto a documentação do ESP-IDF 4.x recomenda aproximadamente 0,15 V a 2,45 V. O pior caso calculado de 2,116 V permanece dentro das duas faixas. A calibração deve considerar a referência interna, a atenuação, a tolerância dos resistores, a impedância da fonte e o ruído. A curva de descarga das células também não é linear; portanto, não trate a faixa de tensão como porcentagem definitiva sem ensaio.
 
 ### 4.2 Recarga do pack 2S
 
