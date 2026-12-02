@@ -1,6 +1,6 @@
 # Broker MQTT local (EMQX no Docker)
 
-Broker do protótipo **só para desenvolvimento e bancada**. Roda no notebook de quem o sobe, só alcança dispositivos na mesma rede do ESP32, não tem TLS nem usuário e some quando o notebook desliga. É o mesmo software do **EMQX Cloud Serverless**, que o grupo escolheu como broker online; assim o teste local vale para o online. As credenciais do EMQX Cloud ficam só no `include/secrets.h` de cada pessoa, nunca no repositório.
+O [arquivo Compose](docker-compose.yml) executa o EMQX local para desenvolvimento e bancada com dados fictícios, em uma rede confiável. O broker MQTT local recebe conexões sem TLS e sem autenticação. O teste local cobre a troca de mensagens por MQTT TCP e WebSocket. A validação de TLS, WSS e autenticação no EMQX Cloud exige um ensaio no próprio serviço.
 
 A imagem é `emqx/emqx` com versão fixa (`5.8.9`) e não precisa de licença.
 
@@ -15,13 +15,14 @@ A imagem é `emqx/emqx` com versão fixa (`5.8.9`) e não precisa de licença.
 
 1. Descubra o IP do notebook com `ipconfig` (adaptador Wi-Fi, IPv4). Ele muda se a rede mudar. Notebook e ESP32 precisam estar na mesma rede, em 2,4 GHz.
 2. Copie `include/secrets.example.h` para `include/secrets.h` e use o **modo 1 (broker local)**: `MQTT_HOST` com esse IP, `MQTT_PORT 1883`, `MQTT_USER ""` e `MQTT_PASSWORD ""`, sem `MQTT_TLS`.
-3. Grave com `pio run -e bancada -t upload` e abra `pio device monitor -b 115200`. Esperado: `[mqtt] conectado a ...` e "MQTT ok" no LCD.
+3. Na raiz do repositório, escolha o ambiente correspondente à montagem no [guia do firmware](../../src/firmware/README.md#escolha-o-ambiente-de-compilação). Por exemplo, use `pio run -e bancada-3botoes -t upload` para o protótipo de três botões. Abra `pio device monitor -b 115200` e procure `[mqtt] conectado` e `[mqtt] status publicado`.
 
 ## Como conferir
 
 - No MQTT Explorer (`IP-do-notebook:1883`, sem TLS e sem usuário), assine `guaratracking/#`. Aparecem `online` e `status` (retidos). Publique um texto em `guaratracking/prototipo-001/cmd` e veja `[mqtt] cmd recebido` no Serial.
 - No painel (http://localhost:18083) há a lista de clientes e de assinaturas.
 - WebSocket para o dashboard (mqtt.js): `ws://IP-do-notebook:8083/mqtt`.
+- Para exercitar o dashboard sem o ESP32, siga o [roteiro do frontend com o simulador MQTT](../../src/frontend/README.md#desenvolvimento-com-o-emqx-local).
 
 ### Teste automático do caminho do dashboard
 
@@ -49,4 +50,4 @@ Outros dispositivos só conectam se o Firewall do Windows liberar a 1883 (e a 80
 
 ## Diferenças para o EMQX Cloud
 
-O Cloud exige TLS (porta 8883), usuário e senha, e nega assinar `#` (assine `guaratracking/#`). Para esse modo, ver `include/secrets.example.h` (modo 2, com a CA em `include/mqtt_ca_emqx.h`).
+Para o EMQX Cloud, configure MQTT sobre TLS na porta `8883` no ESP32 e o endpoint WSS no dashboard. Use credenciais de teste com acesso restrito aos tópicos do dispositivo. Preencha a configuração privada do ESP32 conforme o [guia do firmware](../../src/firmware/README.md#configure-wi-fi-e-mqtt) e a do dashboard conforme o [guia do frontend](../../src/frontend/README.md#placa-real-no-emqx-cloud).
