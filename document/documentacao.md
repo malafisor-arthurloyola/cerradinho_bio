@@ -280,7 +280,7 @@ As demais abas preservam a proposta de campo de 04/11/2026, incluindo bateria, s
 
 Há dois cenários para cinco equipamentos: piloto sequencial com um dispositivo e simultâneo com cinco. Os totais completos permanecem vazios até cotar conectividade, frete e tributos. Display, buzzer e gabinete adequado à exposição à água também exigem especificação e cotação. O SIM7080G é apenas uma opção; cobertura, antena, compatibilidade elétrica e consumo precisam de ensaio. Serviços e itens de bancada são compartilhados.
 
-A [lista da placa do grupo](outros/3-desenvolvimento-resultados/3.1.7-bom/bom-placa-do-grupo.md) detalha as peças novas, ainda sem preço. O GNSS dela é o ATGM336H-5N, que também substitui o LC76G-PA da planilha.
+A [lista da placa](outros/3-desenvolvimento-resultados/3.1.7-bom/bom-placa-do-grupo.md) traz as peças novas, com o ATGM336H-5N.
 
 **Condição de aceite:** validar SKUs, autonomia estimada por consumo medido, vedação IP67/IP68 ou limite de exposição, disponibilidade, custos recorrentes e orçamento com o parceiro. A planilha registra planejamento, sem comprovar compra; a exceção é o BMS 2S de 20 A da placa do grupo, já comprado e ainda não testado.
 
