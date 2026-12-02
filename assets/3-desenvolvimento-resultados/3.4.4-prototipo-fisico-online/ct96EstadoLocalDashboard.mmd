@@ -1,7 +1,7 @@
 %%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
 sequenceDiagram
     accTitle: CT96 — LCD e buzzer acompanham o estado do dashboard
-    accDescr: Ao conectar, o LCD mostra MQTT conectado e o dashboard mostra Conectado ao broker. Sem o ponto de acesso, o LCD mostra Sem sinal e, reaceso por um toque, MQTT sem sinal; o broker publica offline pelo Last Will em até 45 s. Só depois da reconexão o operador abre o lacre pelo MQTT Explorer: o LCD mostra VIOLACAO registrada, o buzzer toca e o dashboard mostra o lacre violado; o comando repetido é recusado com lacre_ja_aberto; ao fechar, os dois voltam ao lacre íntegro. Os caminhos de falha são a conexão recusada, o Last Will que não chega, a reconexão que não acontece e a violação que não chega ao dashboard.
+    accDescr: Ao conectar, o LCD mostra MQTT conectado e o dashboard mostra Conectado ao broker. Sem o ponto de acesso, usado só pelo ESP32, o LCD mostra Sem sinal e, reaceso por um toque, MQTT sem sinal; o broker publica offline pelo Last Will, observado primeiro no MQTT Explorer e depois no dashboard, que continuam conectados por outra rede. Só depois da reconexão o operador abre o lacre pelo MQTT Explorer: o LCD mostra VIOLACAO registrada, o buzzer toca e o dashboard mostra o lacre violado; o comando repetido é recusado com lacre_ja_aberto; ao fechar, os dois voltam ao lacre íntegro. Os caminhos de falha são a conexão recusada, o Last Will que não chega, a reconexão que não acontece e a violação que não chega ao dashboard.
     actor Operador as Operador (PCM)
     participant Sensor as Sensor
     participant ESP as ESP32
@@ -10,7 +10,7 @@ sequenceDiagram
     participant Explorer as MQTT Explorer
     participant Dash as Dashboard
 
-    Note over Operador,Dash: Configuração: firmware bancada-3botoes na placa do grupo, ponto de acesso Wi-Fi controlado pelo operador, dashboard em modo MQTT, MQTT Explorer no mesmo broker, LCD na tela Conexão, lacre fechado, sem autorização vigente, fila vazia
+    Note over Operador,Dash: Configuração: firmware bancada-3botoes na placa do grupo, ponto de acesso Wi-Fi usado só pelo ESP32, computador em outra rede, dashboard em modo MQTT, MQTT Explorer no mesmo broker inscrito em online, LCD na tela Conexão, lacre fechado, sem autorização vigente, fila vazia
     Note over Sensor: Contato do lacre não acionado: a abertura é simulada pelo comando lacre
     Note over Local: Sem LEDs externos: só o LCD e o buzzer sinalizam
 
@@ -26,16 +26,21 @@ sequenceDiagram
         Dash-->>Operador: Sem conexão do dispositivo, o caso para aqui
     end
 
-    Note over Operador,ESP: Operador desliga o ponto de acesso e dispara o cronômetro
+    Note over Operador,ESP: Operador desliga o ponto de acesso, usado só pelo ESP32, e dispara o cronômetro
+    Note over Explorer,Dash: Computador em outra rede: o MQTT Explorer e o dashboard continuam conectados ao broker
     ESP->>Local: LCD "Sem sinal"
     Note over Local: O LCD apaga após 15 s sem uso
     Operador->>Sensor: Um toque em AVANÇAR ou VOLTAR
     Sensor->>ESP: Botão pressionado
     ESP->>Local: Acende o LCD sem trocar de tela: "MQTT: sem sinal"
-    alt Last Will entregue
-        Broker->>Dash: online = offline (Last Will, até 45 s)
-        Dash-->>Operador: Conexão perdida (LWT), tempo anotado
-    else Falha: Last Will não chega em 45 s
+    alt Last Will entregue: keep-alive de 30 s vencido
+        Note over ESP,Broker: Sem rede, o ESP32 não publica: o offline só pode vir do broker
+        Broker->>Explorer: online = offline (Last Will, referência de até 45 s)
+        Explorer-->>Operador: offline no tópico online, primeiro tempo anotado
+        Broker->>Dash: online = offline
+        Dash-->>Operador: Conexão perdida (LWT), segundo tempo anotado
+    else Falha: offline não chega em 45 s
+        Explorer-->>Operador: Tópico online continua online
         Dash-->>Operador: Continua "Conectado ao broker": divergência registrada
     end
 
