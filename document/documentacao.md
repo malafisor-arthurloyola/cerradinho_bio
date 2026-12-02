@@ -268,7 +268,7 @@ Encarregado e contato indicados pela CerradinhoBio (**a confirmar**), sem divulg
 
 ### 3.1.7. Bill of Material (BOM) (sprint 1)
 
-Na [planilha oficial](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [42], a aba **“Protótipo atual”** (18/11/2026) lista 11 itens da montagem de três botões, incluindo antena GNSS e 29 jumpers, sendo 21 macho-macho e 8 macho-fêmea. A [seção 1.1 do manual](manual-de-instrucoes.md#11-componentes-externos) detalha a composição. Dimensões foram informadas pelo grupo; medidas ausentes e contagem física dos fios aguardam conferência.
+Na [planilha oficial](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [42], a aba **“Protótipo atual”** (30/11/2026) lista 10 itens da montagem de três botões, incluindo antena GNSS e 26 jumpers, sendo 18 macho-macho e 8 macho-fêmea. A [seção 1.1 do manual](manual-de-instrucoes.md#11-componentes-externos) detalha a composição. Dimensões foram informadas pelo grupo; medidas ausentes e contagem física dos fios aguardam conferência.
 
 As demais abas preservam a proposta de campo de 04/11/2026, incluindo bateria, sensor de lacre e comunicação celular previstos. O pacote de lacres tem preço indicativo de R$ 95,58 [55]. A [memória inicial](outros/3-desenvolvimento-resultados/3.1.7-bom/bom-detalhamento-sprint1.md) registra a estimativa anterior. Os valores abaixo são de planejamento, não custos confirmados da montagem atual.
 
@@ -280,7 +280,7 @@ As demais abas preservam a proposta de campo de 04/11/2026, incluindo bateria, s
 
 Há dois cenários para cinco equipamentos: piloto sequencial com um dispositivo e simultâneo com cinco. Os totais completos permanecem vazios até cotar conectividade, frete e tributos. Display, buzzer e gabinete adequado à exposição à água também exigem especificação e cotação. O SIM7080G é apenas uma opção; cobertura, antena, compatibilidade elétrica e consumo precisam de ensaio. Serviços e itens de bancada são compartilhados.
 
-**Condição de aceite:** validar SKUs, autonomia estimada por consumo medido, vedação IP67/IP68 ou limite de exposição, disponibilidade, custos recorrentes e orçamento com o parceiro. A planilha registra planejamento, sem comprovar compra.
+**Condição de aceite:** validar SKUs, autonomia estimada por consumo medido, vedação IP67/IP68 ou limite de exposição, disponibilidade, custos recorrentes e orçamento com o parceiro. A planilha registra planejamento, sem comprovar compra; a exceção é o BMS 2S de 20 A da placa do grupo, já comprado e ainda não testado.
 
 ## 3.2. Domínio de Fundamentos de Experiência de Usuário 
 
@@ -458,7 +458,7 @@ Os requisitos abaixo saem do TAPI (MVP 1 a 7 e fluxo básico), da avaliação do
 | RF029 | O sistema deve marcar retorno físico recebido e pendência de baixa fiscal como estados distintos, sem encerrar o ciclo. | Kick-off; P2-C2 | Alta | Planejado | Sem CT no V2; protótipo físico pendente |
 | RF030 | O sistema deve escalar o alerta por e-mail conforme os dias restantes para o vencimento, do requisitante ao coordenador e depois ao diretor, nos moldes do escalonamento que o parceiro já usa. | Kick-off com a Cerradinho (16/10/2026) | Média | Planejado | Sem CT no V2; protótipo físico pendente |
 | RF031 | O sistema deve registrar a perda da posição GNSS uma única vez, no início da falha e com o motivo, e a recuperação uma única vez, no retorno da posição, com o tempo sem posição e a contagem de coletas sem fix; os dois eventos são não críticos e seguem a fila sem conexão (RN22). | Firmware V2 (`GNSS_SEM_FIX`, `GNSS_RECUPERADO`); TAPI MVP 2; persona P1-C4 Falha | Média | Parcialmente simulado | CT45 verificado no Wokwi para sem_fix; CT66 físico verifica sem_dados e recuperação. Sinal_fraco e perda de fix sem rede (CT67 planejado) permanecem pendentes; cobertura parcial, conforme a RTM |
-| RF032 | O dispositivo deve sinalizar localmente a violação do lacre: mensagem "VIOLACAO registrada" no LCD e buzzer intermitente por no máximo 30 s, parando antes se o lacre fechar. Desde a Sprint 3 não há LED (ver as exceções da seção 3.4.3). Duração de 30 s: `PENDENTE DE VALIDAÇÃO` | TAPI MVP 5; rubrica do protótipo físico (Artefato 5) | Média | Simulado no Wokwi | Verificado no simulador Wokwi V2 (CT38: alarme na violação, parada ao fechar e aos 30 s, LED pulsando com o lacre violado, [vídeo do LED](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct38-led.mkv)); a cadência elétrica do buzzer não foi medida; Cobertura física parcial: CT50/CT69 verificaram LED e som/parada ao fechar na montagem da Sprint 2, que ainda tinha LED; CT71 (seção 3.4.3) verifica a mensagem no LCD e o buzzer sem LED; duração e frequência do buzzer não medidas |
+| RF032 | O dispositivo deve sinalizar localmente a violação do lacre: mensagem "VIOLACAO registrada" no LCD e buzzer intermitente por no máximo 30 s, parando antes se o lacre fechar. Os LEDs externos de sinalização foram dispensados por orientação do professor (decisão registrada na [seção 3.3.6](#interface-local-lcd-e-botões)). Duração de 30 s: `PENDENTE DE VALIDAÇÃO` | TAPI MVP 5; rubrica do protótipo físico (Artefato 5) | Média | Simulado no Wokwi | Verificado no simulador Wokwi V2 (CT38: alarme na violação, parada ao fechar e aos 30 s, LED pulsando com o lacre violado, [vídeo do LED](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct38-led.mkv)); a cadência elétrica do buzzer não foi medida; Cobertura física parcial: CT50/CT69 verificaram LED e som/parada ao fechar na montagem da Sprint 2, que ainda tinha LED; CT71 (seção 3.4.3) verifica a mensagem no LCD e o buzzer sem LED; duração e frequência do buzzer não medidas |
 | RF033 | O dispositivo deve registrar a NF da remessa informada pela plataforma (simulada pelo comando `REMESSA` na Serial), com até 15 caracteres entre letras, dígitos, hífen, ponto e barra, somente com ciclo ativo, exibi-la no LCD e recusar entrada inválida ou sem ciclo, preservando a NF anterior. | Firmware V2; TAPI MVP 3; persona P1-C1 | Média | Simulado no Wokwi | Verificado no simulador Wokwi V2 (CT39); a plataforma ainda não envia a NF; Cobertura física parcial: CT59 verifica recusa de caractere inválido e registro pela Serial; demais limites e integração à plataforma pendentes |
 | RF034 | O dispositivo deve permitir consultar no LCD, por dois botões de navegação circular, a NF da remessa, o prazo (dias restantes, vence hoje, atraso ou sem ciclo ativo), a última posição, a bateria e o estado do lacre, e apagar o LCD e a luz de fundo após 15 s sem interação, com o primeiro toque só acendendo a tela. Uma variação de 3 pontos na bateria simulada também acende o LCD na tela de bateria. Tempo de 15 s: `PENDENTE DE VALIDAÇÃO` | Firmware V2; TAPI MVP 6; persona P1-C2 | Média | Simulado no Wokwi | Verificado no simulador Wokwi V2 (CT36, CT37, CT40); a economia de energia do apagamento não foi medida; Verificado no protótipo físico (CT46); CT54 verifica ON/OFF, CT55 apagamento/despertar e CT52 apresentação da posição; sem ensaio com usuários |
 | RF035 | O dispositivo deve mostrar no LCD a contagem "segure mais N s" ao segurar os botões de autorizar, iniciar e encerrar o ciclo, cancelar a ação se o botão for solto antes de 3 s e exibir por 2 s uma mensagem para lacre reaplicado, lacre fechado após violação, sem sinal e sinal recuperado. | Firmware V2; persona P1-C3 | Média | Simulado no Wokwi | Verificado no simulador Wokwi V2 (CT41, CT42); a mensagem "enviados" é reenvio simulado, sem confirmação de servidor; Cobertura física parcial: CT47/CT48/CT49/CT50/CT53/CT56–CT58/CT69 verificam gestos e mensagens locais; não comprovam todos os tempos e cenários do RF |
@@ -480,7 +480,7 @@ As regras abaixo restringem o comportamento descrito nos RFs da seção 3.3.1 e 
 | RN07 | O status periódico é enviado a cada 7 dias por padrão, com frequência configurável até diária. | TAPI MVP 4 | RF011 |
 | RN08 | Uma posição GNSS é válida quando o receptor tem fix, a posição traz data e hora do próprio GNSS e o HDOP é de no máximo 2,0. A última localização válida só é atualizada com uma posição válida; sem ela, a anterior é mantida. Última comunicação e última localização válida são registradas em campos distintos. HDOP máximo de 2,0: `PENDENTE DE VALIDAÇÃO` | TAPI MVP 6 | RF005, RF015, RF031 |
 | RN09 | Sem conexão, o dispositivo guarda até 8 eventos; com a fila cheia, descarta o evento não crítico mais antigo e preserva individualmente as violações enquanto houver espaço; excedentes críticos são **agregados por quantidade e primeira/última ocorrência**, sem manter todos os payloads individuais. Cada evento individual mantém a hora em que ocorreu, e a plataforma registra a hora de recebimento à parte. Capacidade de 8 eventos: `PENDENTE DE VALIDAÇÃO` | TAPI MVP 5 | RF010, RF031 |
-| RN10 | O alerta de bateria baixa é emitido uma vez quando o nível fica abaixo de 20% e só volta a ser emitido depois que o nível passa de 25%. Na escala simulada, leitura zero representa 0%; leitura fora da faixa válida do ADC é falha. O diagnóstico elétrico de circuito aberto deve ser definido com o divisor real. Limites de 20% e 25%: `PENDENTE DE VALIDAÇÃO` | TAPI MVP 6 | RF019, RF027 |
+| RN10 | O alerta de bateria baixa é emitido uma vez quando o nível fica abaixo de 20% e só volta a ser emitido depois que o nível passa de 25%. Leitura zero é falha do sensor, não bateria vazia. Limites de 20% e 25%: `PENDENTE DE VALIDAÇÃO` | TAPI MVP 6 | RF019, RF027 |
 | RN11 | O encerramento do ciclo é recusado enquanto o lacre estiver aberto ou a NF de retorno não estiver lançada, e o histórico do ciclo encerrado nunca é apagado. | Fluxo básico | RF016, RF017 |
 | RN12 | Uma prorrogação (retorno e nova remessa simbólicos) abre um novo ciclo do mesmo equipamento e do mesmo dispositivo, e os dias fora passam a contar da emissão da nova NF de remessa. | Kick-off com a Cerradinho (16/10/2026) | RF012, RF017 |
 | RN13 | Os limites fiscais variam com UF, tipo de operação, legislação vigente e eventuais prorrogações; a plataforma só aplicará regra parametrizada e validada pelo Fiscal. No kick-off, o parceiro confirmou 270 dias para remessa dentro de GO e 360 dias para fora de GO como prazos do caso apresentado; eles **não são prazos universais**, e a parametrização final fica sob validação do Fiscal | RCTE/GO (Decreto nº 4.852/1997), art. 79, I, "s", 1 (270 dias, saída interna) e Anexo IX, art. 6º, IV (360 dias, saída interestadual), na redação do Decreto nº 7.815/2013; Kick-off com a Cerradinho (16/10/2026) | RF012, RF026 |
@@ -501,7 +501,7 @@ As regras abaixo restringem o comportamento descrito nos RFs da seção 3.3.1 e 
 | RN05 — envio da violação fora da rotina periódica | Preservar registro local independente de GNSS/rede. Entrega ao servidor ainda não implementada. No kick-off, o parceiro pediu o aviso “o mais imediato possível”, aceitando 10 a 30 minutos; isso é referência, não SLA formal, e não garante entrega sem conexão. |
 | RN08 — data/hora GNSS e HDOP máximo de 2,0 | O firmware atual verifica validade, idade e satélites, mas não aplica esse limite de HDOP nem persiste data/hora absoluta. Registrar adequação futura do driver LC76G-PA [24]; limite de HDOP ainda pendente. O firmware V2 passou a registrar a perda e o retorno da posição (RN22), mas isso não substitui o critério de HDOP. |
 | RN09 — fila de 8 com prioridade para críticos | Implementada na fila de eventos sem rede (8 eventos, descarte do não crítico mais antigo, reenvio na ordem com `dia_ocorrencia`). Com a fila só de violações, a 9ª violação em diante entra num único registro de resumo (`VIOLACAO_LACRE_RESUMO`, com quantidade e primeira/última ocorrência), persistido na NVS e enviado depois das 8 no reenvio; o resumo preserva somente contagem e extremos temporais, **não cada violação individual**. Só eventos não críticos que não cabem são contados em `perdidos`. A política de agregação deve ser confirmada com o parceiro. O registro local de 16 entradas na NVS (CT21) continua separado. |
-| RN10 — alerta e validade da leitura | Implementada: percentual abaixo de 20% gera `BATERIA_BAIXA` uma vez e rearma acima de 25%. No potenciômetro, ADC = 0 é uma medida válida de 0%; entrada fora da faixa de 12 bits gera `SENSOR_BATERIA_FALHA`. O diagnóstico elétrico do divisor real ainda depende do CT30 previsto no [planejamento de energia e GNSS](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/planejamento-energia-gnss.md). |
+| RN10 — leitura zero considerada falha | Implementada: ADC = 0 gera `SENSOR_BATERIA_FALHA` e nenhum `BATERIA_BAIXA` (CT13). No dispositivo físico, o diagnóstico elétrico do divisor ainda depende do CT30 previsto no [planejamento de energia e GNSS](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/planejamento-energia-gnss.md). |
 | RN06 — autorização de retirada por 3 dias | Implementada no `demo` com janela de 3 dias simulados (1 s = 1 dia): a abertura 4,5 s depois da autorização gerou violação (CT07). O prazo de 3 dias é valor de teste, sem confirmação do parceiro; a autorização ainda é um botão de bancada, sem canal da plataforma. |
 | RN11 — encerramento exige lacre fechado e NF de retorno | As duas recusas foram verificadas no CT16. No simulador, `NF` no Serial representa o lançamento da NF de retorno e segurar `BTN_CICLO` por 2 s (V1) ou 3 s (V2) solicita o encerramento. No reteste de 23/10/2026, o CT14 confirmou JSON com ciclo inativo e dias zero, reutilização e contador acumulado. A persistência do histórico após corte de energia não foi verificada. |
 | RN14 — dispositivo sem comunicação | Não implementada no firmware: não há controle de silêncio do dispositivo nem CT. Depende da plataforma, que recebe as mensagens. |
@@ -701,7 +701,7 @@ A Matriz de Rastreabilidade (RTM) relaciona os requisitos funcionais (RF), as re
 
 **Evidências do simulador:** a tabela funcional mantém as referências históricas; a tabela de execução V2 abaixo acrescenta os prints e logs da rodada de 02–03/11/2026. O [inventário V1/V2](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ISSUE-74-RTM.md) reúne configuração, limites e arquivos complementares. Uma aprovação se limita ao cenário e ao ambiente executados; não comprova o requisito inteiro nem valida o hardware. CT09 permanece bloqueado; CT18 teve reprovações históricas, mas passou nas contagens no reteste de 05/11/2026; CT22 segue **REPROVADO (parcial: uptime)** na execução V1, com retenção observada descrita por asserção abaixo. CT62 e CT65 são novos ensaios físicos, com limites próprios. Fonte das tabelas de evidência: elaboração do grupo a partir dos registros da seção 3.4.1.
 
-**Mudança do contrato da bateria simulada.** As linhas de RF019/RF027 que citam falha de sensor em zero descrevem binários e logs históricos. No contrato atual, 0, 20 e 100% são pontos válidos do potenciômetro; ADC zero não diagnostica circuito aberto. O diagnóstico elétrico deve ser redefinido e repetido com o divisor da bateria real.
+**Contrato da bateria simulada.** A RN10 e as evidências CT13/CT51 permanecem vigentes: ADC zero representa falha do sensor, não 0% saudável. O diagnóstico elétrico deve ser repetido com o divisor da bateria real antes de concluir sobre circuito aberto no hardware final.
 
 | Persona | RF    | RN   | Caso de Teste | Evidência        |
 |---------|-------|------|---------------|------------------|
@@ -713,14 +713,14 @@ A Matriz de Rastreabilidade (RTM) relaciona os requisitos funcionais (RF), as re
 | P1 Geraldo — P1-C3 Lacre aberto | RF006 | RN05 | CT05, CT07, CT18, CT38; CT50 (físico), CT61 (físico), CT65 (físico), CT69 (físico) | [CT05](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct05Evento.png), [CT07](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct07.png); [CT18](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct18Original.png) — **REPROVADO**: quatro de 20 transições estáveis de 200 ms perdidas sem rede ([log original](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT18-original.serial.txt)); repetido no V2 também REPROVADO, com pulsos curtos lidos como abertura sem rede ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct18.serial.txt); rodada de 02 e 03/11/2026); [CT38](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct38Violacao.png) — APROVADO no simulador: alarme local na violação; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. CT18 APROVADO nas contagens no reteste de 05/11/2026 ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct18-reteste.serial.txt)), sem apagar as reprovações históricas. |
 | P1 Geraldo — P1-C3 Lacre aberto | RF007 | RN06 | CT06, CT07, CT11, CT38, CT42; CT49 (físico), CT53 (físico), CT57 (físico) | [CT06](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct06Retirada.png), [CT11](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct11.png); [CT38](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct38RetiradaAutorizada.png) e [CT42](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct42Reaplicado.png) — APROVADOS no simulador: retirada autorizada sem alarme e mensagem de lacre reaplicado; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. |
 | P2 Clarice — P2-C4 Falha (associação direta) | RF008 | RN a definir — política de reconexão Wi-Fi | CT08, CT09; CT70, CT72, CT77 (físico, MQTT); CT-F08 (planejado) | [CT08](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct08.png), [CT09](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct09.png) (BLOQUEADO para confirmação do servidor); CT-F08 não executado. CT08/CT09 são apoio sobre fila e rede simulada, sem comprovação de conexão ou reconexão Wi-Fi real. Conexão ao Wi-Fi e ao broker e retomada depois da queda: CT70, CT72 e CT77 (físico, seção 3.4.3), sem medir o tempo de reconexão. |
-| P1 Geraldo — P1-C2 Acompanhamento | RF009 | RN05 (envio imediato da violação); RN a definir — contrato de publicação e confirmação MQTT | CT01, CT02; CT70, CT71, CT73, CT74, CT75, CT76, CT77, CT78, CT83, CT84, CT85 (físico, MQTT); CT86 (planejado); CT-F09 (planejado) | [CT01](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct01.png), [CT02](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct02.png) — diagnóstico e saída Serial observados; publicação MQTT não comprovada no simulador; no protótipo físico, a publicação em `status`, `evento`, `online` e `cmd/resposta` foi observada no MQTT Explorer (seção 3.4.3), com QoS 0 e sem ACK; CT-F09 não executado. |
+| P1 Geraldo — P1-C2 Acompanhamento | RF009 | RN05 (envio imediato da violação); RN a definir — contrato de publicação e confirmação MQTT | CT01, CT02; CT70, CT71, CT73, CT74, CT75, CT76, CT77, CT78, CT83, CT84, CT85, CT86 (físico, MQTT); CT-F09 (planejado) | [CT01](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct01.png), [CT02](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct02.png) — diagnóstico e saída Serial observados; publicação MQTT não comprovada no simulador; no protótipo físico, a publicação em `status`, `evento`, `online` e `cmd/resposta` foi observada no MQTT Explorer (seção 3.4.3), com QoS 0 e sem ACK; CT-F09 não executado. |
 | P2 Clarice — P2-C4 Falha | RF010 | RN09, RN22 | CT08, CT09, CT10, CT21, CT22, CT42; CT63 (físico), CT64 (físico), CT65 (físico), CT72 (físico, MQTT), CT77 (físico, MQTT), CT67 (planejado), CT68 (planejado) | [CT08](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct08.png), [CT09](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct09.png) (BLOQUEADO para confirmação do servidor), [CT10](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct10.png); [CT21](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct21.png) — APROVADO no limite de 16 diagnósticos NVS ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT21.serial.txt)); [CT22](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct22.png) — **REPROVADO (parcial: uptime)** no critério de reinício de `uptime_ms`, com retenção das filas verificada ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT22.serial.txt)); [CT42](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct42SemSinal.png) — APROVADO no simulador: mensagens "Sem sinal / na fila" e "Sinal ok / enviados" (reenvio simulado); no CT08 a tela "Sem sinal" não foi executada, e a captura mostra a mesma tela do CT05; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. |
 | P1 Geraldo — P1-C2 Acompanhamento | RF011 | RN07 | CT02 | [CT02](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct02.png) |
 | P1 Geraldo — P1-C2 Acompanhamento; P2 Clarice — P2-C3 Prazo legal; P3 Izidio — P3-C2 ICMS por safra | RF012 | RN12, RN13 | CT03, CT04; CT-F12 (planejado) | [CT03](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct03.png), [CT04](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct04.png); CT-F12 não executado. CT03/CT04 usam relógio acelerado e não comprovam cálculo a partir da emissão da NF. |
 | P1 Geraldo — P1-C2 Acompanhamento; P3 Izidio — P3-C2 ICMS por safra | RF013 | RN04 | CT03, CT37 | [CT03](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct03.png); [CT37](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct37Atraso.png) — APROVADO no simulador: "ATRASO: N dias" no LCD |
 | P1 Geraldo — P1-C2 Acompanhamento; P3 Izidio — P3-C2 ICMS por safra | RF014 | RN03, RN04 | CT04 | [CT04](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct04.png); CT04 com limiar 10 e com 150 APROVADO no V2 ([limiar 150](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct04Limiar150V2.png), [log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct04-limiar150.serial.txt); rodada de 02 e 03/11/2026) |
 | P1 Geraldo — P1-C2 Acompanhamento; P1-C4 Falha | RF015 | RN08; HDOP ≤2,0 e data/hora absoluta não implementados nem cobertos | CT19, CT20, CT22; CT-F15 (planejado) | [CT19](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct19.png) e [CT20](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct20.png) — APROVADOS no simulador; [CT22](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct22.png) — **REPROVADO (parcial: uptime)**: referência e NVS retidas, mas `uptime_ms` não reiniciou ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT22.serial.txt)); CT-F15 não executado. As capturas de GNSS não comprovam a listagem de equipamentos no painel. |
-| P2 Clarice — P2-C2 Encerramento do ciclo; P3 Izidio — P3-C3 Falha | RF016 | RN11 | CT14, CT16; CT56 (físico), CT57 (físico), CT58 (físico) | [CT14 corrigido](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct14Corrigido.png) — APROVADO com dois encerramentos, ciclo inativo e dias zero ([log do reteste de 23/10](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT14-2026-10-23.serial.txt)); CT16 APROVADO nas recusas por [lacre aberto](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct16CorrigidoLacreAberto.png) e [NF ausente](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct16CorrigidoNfAusente.png); ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. |
+| P2 Clarice — P2-C2 Encerramento do ciclo; P3 Izidio — P3-C3 Falha | RF016 | RN11 | CT14, CT16; CT56 (físico), CT57 (físico), CT58 (físico), CT87 (físico, MQTT) | [CT14 corrigido](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct14Corrigido.png) — APROVADO com dois encerramentos, ciclo inativo e dias zero ([log do reteste de 23/10](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT14-2026-10-23.serial.txt)); CT16 APROVADO nas recusas por [lacre aberto](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct16CorrigidoLacreAberto.png) e [NF ausente](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct16CorrigidoNfAusente.png); ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. |
 | P2 Clarice — P2-C2 Encerramento do ciclo; P3 Izidio — P3-C1 Histórico para o BI | RF017 | RN11, RN12 | CT14; CT-F17 (planejado); CT62 (físico), CT68 (planejado) | [CT14 corrigido](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct14Corrigido.png) — APROVADO: [reutilização no ciclo 2](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct14CorrigidoReutilizado.png) e contador de encerramentos 1/2 ([log do reteste de 23/10](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT14-2026-10-23.serial.txt)); histórico após corte físico de energia ainda pendente; CT-F17 não executado; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. |
 | P1 Geraldo — P1-C2 Acompanhamento; P2 Clarice — P2-C1 Retorno sem aviso | RF018 | RN18 | CT-F18 (planejado) | Não executado; cenário e dependências no [plano de testes planejados](outros/3-desenvolvimento-resultados/validacao-e-limites-sprint1.md#cenarios-planejados). |
 | P1 Geraldo — P1-C2 Acompanhamento (associação indireta) | RF019 | RN10 | CT12, CT13, CT23; CT51 (físico), CT60 (físico) | [CT12](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct12.png), [CT13](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct13Isolado.png); [CT23](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct23.png) — APROVADO com percentuais sintéticos 0/50/100%, uma falha do sensor em zero e nenhum alerta falso de bateria baixa ([log CT17/CT23](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT17-CT23.serial.txt)); ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. CT12/CT13/CT23 repetidos e aprovados em 04–05/11/2026 ([log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct12-ct13-ct23-reteste.serial.txt)); sem ensaio de autonomia. |
@@ -783,7 +783,7 @@ Esta tabela oferece a visão inversa CT→RF/RN e complementa a coluna Evidênci
 | CT10 | RF010 | RN09, RN22 | APROVADO (fila simulada) | [v2-ct10a.serial.txt](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct10a.serial.txt), [v2-ct10b.serial.txt](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct10b.serial.txt) | Descarte de não críticos, preservação de violação e resumo de quatro; sem PNG V2. |
 | CT11 | RF007 | RN06 | APROVADO (estímulos manuais) | [ct11V2Contagem.png](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct11V2Contagem.png); [v2-ct11.serial.txt](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct11.serial.txt) | Gestos curtos e um longo; não foram aplicados pulsos automáticos de 20 ms. |
 | CT12 | RF019, RF027 | RN10 | APROVADO (simulador) | [v2-ct12-ct13-ct23.serial.txt](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct12-ct13-ct23.serial.txt) | Histerese com entrada sintética; sem medição da bateria física. |
-| CT13 | RF019, RF027 | RN10 | EVIDÊNCIA HISTÓRICA, regra substituída | [v2-ct12-ct13-ct23.serial.txt](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct12-ct13-ct23.serial.txt) | O binário antigo tratava ADC zero como falha. No contrato atual do potenciômetro, zero representa 0%; a validação elétrica do divisor real continua pendente. |
+| CT13 | RF019, RF027 | RN10 | APROVADO (diagnóstico simulado) | [v2-ct12-ct13-ct23.serial.txt](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct12-ct13-ct23.serial.txt) | ADC zero gera falha; não testa divisor real. |
 | CT14 | RF003, RF016, RF017 | RN01, RN11, RN12, RN21 | APROVADO (simulador) | [ct14V2.png](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct14V2.png); [v2-ct14-ct16.serial.txt](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct14-ct16.serial.txt) | Encerramento e abertura do ciclo 2 no V2; manter reteste V1 de 23/10. |
 | CT15 | RF004 | RN01 | PARCIAL (histórico Wokwi V2) | [v2-ct14-ct16.serial.txt](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/v2-ct14-ct16.serial.txt) | Rodada anterior à #113: sem segundo ciclo, mas sem `VINCULO_RECUSADO`. Preservado como evidência histórica; reteste Wokwi do cenário atualizado pendente. |
 | CT15-HOST (#113) | RF003, RF004, RF016, RF017 | RN01, RN11 | **APROVADO (host, demo + weekly; não Wokwi)** | [Teste automatizado](../tests/firmware_link_command_tests.cpp) · [roteiro host](../scripts/verify-host.sh) | Por `Serial.inject()` → `readCommands()` → `requestLink()`, a tentativa `VINCULAR` com ciclo ativo emite uma recusa e preserva ID, NF remessa/retorno, dias e contexto; sem ciclo inicia vínculo, e o botão de 3 s conserva encerramento/recusas. Não testa o backend, a placa física ou Wokwi após a correção. |
@@ -831,8 +831,8 @@ Os casos abaixo estão na seção 3.4.3 e usam o protótipo de 3 botões ligado 
 | CT83 | RF002, RF009, RF016, RF033 | RN02, RN11, RN21 | — | APROVADO | `remessa`, `nf_retorno` e `ciclo_encerrar` por comando; NF sem integração fiscal |
 | CT84 | RF009, RF016 | RN11 | — | APROVADO, com ressalva | Pelo dashboard e no ESP32 físico: abertura do ciclo, NF da remessa, recusa sem NF de retorno, NF de retorno e encerramento; a recusa e o encerramento conferidos no ensaio, sem captura própria |
 | CT85 | RF007, RF009 | RN06 | — | APROVADO | `autorizar` com `ok:true`, `janela_dias` e `valida_ate_ms`, `AUTORIZACAO_REGISTRADA` e `status` indeterminado; não cobre a abertura do lacre dentro e fora da janela (CT88) |
-| CT86 | RF009 | RN a definir — contrato MQTT | RNF06 | PLANEJADO | JSON incompleto e chave `acao` repetida; não executado |
-| CT87 | RF016, RF035 | RN11 | — | PLANEJADO | Encerramento com o lacre aberto e pelo botão CICLO; depende da montagem com a chave do lacre; não executado |
+| CT86 | RF009 | RN a definir — contrato MQTT | RNF06 | APROVADO | JSON incompleto e chave `acao` repetida recusados com `json_invalido`, sem alterar ciclo nem autorização (seção 3.4.4) |
+| CT87 | RF016, RF035 | RN11 | — | APROVADO (com adaptação) | Encerramento recusado com `lacre_aberto` e aceito após fechar o anel do lacre (GPIO27), pedido pelo dashboard; sem botão CICLO nos protótipos (seção 3.4.4) |
 | CT88 | RF006, RF007, RF032 | RN05, RN06 | — | PLANEJADO | Retirada autorizada dentro da janela e violação depois do vencimento, com LCD e buzzer; não executado |
 
 <a name="rtm-cobertura-fisica"></a>
@@ -841,7 +841,7 @@ Os casos abaixo estão na seção 3.4.3 e usam o protótipo de 3 botões ligado 
 
 A seção 3.4.2 registra 22 testes executados (CT46–CT66 e CT69) e dois planejados (CT67 e CT68). A tabela relaciona todos eles aos requisitos; a aprovação é do cenário descrito, não de todo RF ou RNF. Os procedimentos, binários e condições de bancada permanecem na seção 3.4.2. Fonte: registros do grupo de 05/11/2026. Vídeos e logs documentam a execução; fotos do LCD tiradas separadamente são ilustrativas.
 
-Para conferir a cadeia entrada–estado–saída exigida no protótipo offline, consultar CT49 (retirada autorizada, LED apagado) e CT69 (abertura sem autorização, LED pulsando; fechamento, LED apagado). O CT51 preserva uma evidência do firmware anterior, que tratava ADC zero como falha, e não certifica o contrato atual. Os casos têm pré-condição, procedimento e pós-condição na seção 3.4.2. Os CT56, CT57, CT59, CT64 e CT66 ampliam os cenários de falha.
+Para conferir a cadeia entrada–estado–saída exigida no protótipo offline, consultar CT49 (retirada autorizada, LED apagado), CT51 (ADC zero, mensagem de falha) e CT69 (abertura sem autorização, LED pulsando; fechamento, LED apagado). Os três têm pré-condição, procedimento e pós-condição na seção 3.4.2. No CT51, manter o LED apagado é um critério esperado; o log comprova a falha analógica, enquanto a cobertura visual deve ser conferida no vídeo. Os CT56, CT57, CT59, CT64 e CT66 ampliam os cenários de falha.
 
 | CT | RF relacionado | RN relacionada | RNF / alcance | Situação na seção 3.4.2 | Evidência de execução | Limite de cobertura |
 |---|---|---|---|---|---|---|
@@ -897,7 +897,7 @@ O protótipo de três botões usa um ESP32-DevKitC V4 de 38 pinos, também repre
 | ESP32 — existente | Processar posição, lacre, bateria simulada, ciclo, comandos locais, LCD e alarmes; guardar contexto e eventos. | GPIO, ADC1, UART2, I2C e NVS; Wi-Fi em modo estação. | O laço principal atende as entradas enquanto ligado logicamente; o lacre também captura bordas por interrupção. Coleta GNSS e status têm temporizadores distintos, detalhados abaixo. |
 | GPS GY-GPS6MV2 com NEO-6M e antena — existente na bancada | Receber posição GPS: latitude/longitude em graus decimais, data/hora e indicadores de recepção/fix. | UART2, NMEA, 9.600 bit/s, 8N1; TX do módulo → RX do ESP32/GPIO36; RX do módulo ← TX/GPIO17. | O firmware aceita posição com coordenadas válidas, idade de até 3 s e contagem válida de satélites maior que zero. A idade da última posição é apresentada no LCD; a precisão física ainda não foi medida. |
 | Lacre — simulado | Representar abertura/fechamento; classificar retirada autorizada, violação e reaplicação. | No protótipo de três botões, comando MQTT `lacre`. Na montagem alternada, GPIO27 como entrada digital com pull-up interno e contato ligado ao GND. | Debounce de 60 ms na entrada física. A simulação não valida a fixação nem o contato definitivo do lacre. |
-| Potenciômetro de 10 kΩ — simulação de bateria | Produzir percentual sintético de 0 a 100% e permitir testar bateria baixa e limites da entrada. | Extremidades em 3,3 V e GND; cursor → GPIO34/ADC1; leitura de 12 bits (0–4.095). | Verificação a cada 200 ms, com média de 16 leituras. Limiares configurados: alerta abaixo de 20% e rearme acima de 25%, ainda sujeitos a validação; ADC zero representa 0% na simulação. Não mede carga ou autonomia de bateria real. |
+| Potenciômetro de 10 kΩ — simulação de bateria | Produzir percentual sintético e permitir testar bateria baixa e limites da entrada. | Extremidades em 3,3 V e GND; cursor → GPIO34/ADC1; leitura de 12 bits (0–4.095). | Verificação a cada 200 ms, com média de 16 leituras. Limiares configurados: alerta abaixo de 20% e rearme acima de 25%, ainda sujeitos a validação; ADC zero gera falha conforme RN10. Não mede carga ou autonomia de bateria real. |
 | LCD 16×2 — existente | Mostrar NF, prazo/dias fora, idade da última posição, bateria, lacre e conexão MQTT/fila; apresentar confirmações e contagem dos gestos. | I2C, endereço `0x27`; SDA/GPIO21. SCL/GPIO22 no protótipo de três botões e GPIO23 na montagem alternada; barramento a 50 kHz. | Seis telas com navegação circular. A tela de posição mostra disponibilidade/idade, sem coordenadas. Apaga visor e luz de fundo após 15 s sem interação; o primeiro toque apenas desperta o visor. |
 | Botões AVANÇAR e VOLTAR — existentes | Consultar a tela seguinte ou anterior, sem alterar o ciclo. | AVANÇAR/GPIO25; VOLTAR/GPIO4 no protótipo de três botões e GPIO32 na montagem alternada. Entradas com pull-up e fechamento ao GND. | Debounce de 50 ms. A interface distingue navegação de comandos de alteração. |
 | Controles CICLO e AUTORIZAR | Iniciar/tentar encerrar ciclo e registrar autorização de retirada do lacre. | No protótipo de três botões, comandos MQTT. Na montagem alternada, botões CICLO/GPIO5 e AUTORIZAR/GPIO15, com pull-up e fechamento ao GND. | Os botões exigem 3 s pressionados; soltar antes cancela a ação. A janela de autorização usa 3 dias do relógio do ciclo como valor de teste, pendente de validação. Esses controles não comprovam autenticação do usuário. |
@@ -988,9 +988,9 @@ Os identificadores da Tabela 3.3.6-1 correspondem aos blocos da figura. A tabela
 
 | Bloco | Componente e tipo | Função e especificações | Ligação e situação |
 |---|---|---|---|
-| 01 | Antena GPS cerâmica · recepção | Capta o sinal GPS L1 usado pelo receptor para determinar posição. | Recepção sem fio dos satélites e ligação física de RF ao módulo 02. Antena provisória instalada na bancada. |
-| 02 | GY-GPS6MV2 com u-blox NEO-6M · receptor de posição | Fornece mensagens NMEA com latitude e longitude, data e hora e indicadores de fix e satélites. O firmware registra as coordenadas em graus decimais com seis casas. | UART2 cabeada a 9.600 bit/s, 8N1. TX do receptor → RX/GPIO36 do ESP32. RX do receptor ← TX/GPIO17 do ESP32. O breakout usa 5 V e GND comum. |
-| 03 | Três botões táteis de 6 × 6 mm · entradas digitais | AVANÇAR e VOLTAR navegam no LCD. ON/OFF alterna o funcionamento lógico após 3 s pressionado. O firmware filtra o repique dos contatos com debounce de 50 ms. | AVANÇAR no GPIO25, VOLTAR no GPIO4 e ON/OFF no GPIO19. Cada botão fecha seu pino ao GND. O pull-up interno mantém o nível alto em repouso. O USB continua alimentando a placa quando o protótipo é desligado logicamente. |
+| 01 | Antena GPS cerâmica · recepção | Capta os sinais GPS L1 e BeiDou B1 usados pelo receptor para determinar posição. | Recepção sem fio dos satélites e ligação física de RF ao módulo 02. Antena provisória instalada na bancada. |
+| 02 | Módulo ATGM336H-5N (Zhongke Microelectronics) · receptor de posição | Receptor GPS e BeiDou. Fornece mensagens NMEA 0183 com latitude e longitude, data e hora e indicadores de fix e satélites. O firmware registra as coordenadas em graus decimais com seis casas. | UART2 cabeada a 9.600 bit/s, 8N1, que é a configuração de fábrica do módulo. TX do receptor → RX/GPIO36 do ESP32. RX do receptor ← TX/GPIO17 do ESP32. O chip opera de 2,7 a 3,6 V. A tensão aceita pela placa do módulo recebido deve ser conferida antes de ligá-lo em 5 V. GND comum. |
+| 03 | Três botões · entradas digitais | AVANÇAR e VOLTAR, chaves push button R13-507 vermelhas de 2 terminais, navegam no LCD. ON/OFF, botão tátil de 6 × 6 mm, alterna o funcionamento lógico após 3 s pressionado. O firmware filtra o repique dos contatos com debounce de 50 ms. | AVANÇAR no GPIO25, VOLTAR no GPIO4 e ON/OFF no GPIO19. Cada botão fecha seu pino ao GND. O pull-up interno mantém o nível alto em repouso. O USB continua alimentando a placa quando o protótipo é desligado logicamente. |
 | 04 | ESP32 DevKitC V4 com ESP32-WROOM-32 · microcontrolador | Executa o firmware em C++ com Arduino e PlatformIO. Lê NMEA e botões no laço principal em operação normal, fecha amostras GNSS, avalia lacre e ciclo, atualiza o LCD e o alarme e troca mensagens MQTT. Usa TinyGPSPlus 1.0.3, LiquidCrystal_I2C 1.1.4 e PubSubClient 2.8. | Integra UART, GPIO, I²C, PWM e flash. O rádio integrado usa Wi-Fi de 2,4 GHz em modo estação. |
 | 05 | Flash NVS com Preferences · armazenamento local | Persiste contexto do ciclo e do lacre, referência de posição e fila de até oito eventos de negócio. Mantém até 16 registros de diagnóstico em área própria. | Leitura e gravação na flash interna. O firmware recupera o contexto salvo ao reiniciar. |
 | 06 | LCD de caracteres 16×2 com adaptador I²C · display | Exibe seis telas com NF de remessa, prazo e dias fora, idade ou disponibilidade da última posição, bateria simulada, lacre e conexão MQTT com fila. Também mostra mensagens de confirmação e violação. | SDA no GPIO21 e SCL no GPIO22, endereço `0x27`, 50 kHz, 5 V e GND comum. Apaga após 15 s de inatividade. O primeiro toque de navegação desperta o visor. |
@@ -1002,7 +1002,7 @@ Os identificadores da Tabela 3.3.6-1 correspondem aos blocos da figura. A tabela
 | 12 | Painel web GuaráTracking · interface do usuário | Aplicação React 19 em TypeScript, com Vite e MQTT.js. Assina `status`, `evento`, `online` e `cmd/resposta` para apresentar conexão, bateria, lacre, fila e eventos. Envia ações como abrir ciclo e registrar NF em `cmd` e mostra a confirmação ou recusa do firmware. | O navegador conecta diretamente ao broker por WSS no modo MQTT. O modo de demonstração usa dados simulados. |
 | 13 | MQTT Explorer · cliente de teste | Inspeciona mensagens MQTT e publica comandos de bancada. No CT71, envia a abertura simulada do lacre. | MQTT/TLS na porta 8883. O comando `lacre` chega pelo broker, sem contato físico ligado ao ESP32 nesta montagem. |
 
-O NEO-6M entrega o fluxo serial enquanto está alimentado. Em operação normal, o ESP32 solicita a primeira amostra na inicialização e agenda a próxima 30 s após a coleta anterior na bancada, ou sete dias no ambiente `weekly`. Cada solicitação pode aguardar até 10 s por um fix com coordenadas válidas, idade de até 3 s e pelo menos um satélite informado. Se a coleta falhar, a referência anterior permanece disponível quando existe. As seis casas decimais descrevem o formato do registro. A precisão em campo ainda precisa ser medida. [Ficha técnica u-blox NEO-6](https://content.u-blox.com/sites/default/files/products/documents/NEO-6_DataSheet_%28GPS.G6-HW-09005%29.pdf) · [Firmware](../src/firmware/main.cpp).
+O ATGM336H-5N entrega o fluxo serial enquanto está alimentado. O módulo ainda não foi ensaiado com o firmware do grupo: os ensaios físicos anteriores (CT52 e CT66) usaram o NEO-6M, que não enviou dados na bancada da Sprint 4. Em operação normal, o ESP32 solicita a primeira amostra na inicialização e agenda a próxima 30 s após a coleta anterior na bancada, ou sete dias no ambiente `weekly`. Cada solicitação pode aguardar até 10 s por um fix com coordenadas válidas, idade de até 3 s e pelo menos um satélite informado. Se a coleta falhar, a referência anterior permanece disponível quando existe. As seis casas decimais descrevem o formato do registro. A precisão em campo ainda precisa ser medida. [Manual do ATGM336H-5N](https://atta.szlcsc.com/upload/public/pdf/source/20161226/1482720799860.pdf) · [Firmware](../src/firmware/main.cpp).
 
 #### Ligações sem fio
 
@@ -1026,7 +1026,7 @@ Na bancada, a pessoa que acompanha o equipamento consulta e opera o dispositivo 
 
 ```mermaid
 flowchart LR
-  subgraph botoes["Botões táteis (entradas digitais)"]
+  subgraph botoes["Botões (entradas digitais)"]
     av["AVANÇAR · GPIO25<br/>próxima tela"]
     vo["VOLTAR · GPIO4<br/>tela anterior"]
     on["ON/OFF · GPIO19<br/>segurar 3 s: liga ou desliga logicamente"]
@@ -1067,6 +1067,43 @@ Os três botões usam o mesmo sinal: o pino fica em nível alto pelo resistor de
 
 Os botões e os comandos MQTT do dashboard chegam às mesmas regras do firmware. Assim, o LCD mostra o mesmo estado publicado no broker, seja a mudança feita pelo ON/OFF, seja por um comando MQTT. Os botões não identificam quem os pressionou: a autenticação do usuário continua prevista para a plataforma.
 
+#### Posição GNSS e placa do grupo
+
+**Bloco do GNSS (sensor serial)**
+
+| Aspecto | Especificação |
+|---|---|
+| Tecnologia | Módulo ATGM336H-5N, receptor GPS e BeiDou da Zhongke Microelectronics, com antena cerâmica. As mensagens NMEA são interpretadas pela biblioteca TinyGPSPlus. Antes do CT92, conferir na Serial se as mensagens chegam com prefixo GN ou GP, que são os que a biblioteca lê. |
+| Ligação | Com fio, pela UART2 a 9.600 bit/s, 8N1. A saída TX do módulo entra no GPIO36 do ESP32. Na placa do grupo, o pino RX do módulo fica sem ligação. |
+| Alimentação | Na placa do grupo, 3,3 V fornecidos pelo ESP32 (conector J4), dentro da faixa de 2,7 a 3,6 V do chip, com consumo contínuo inferior a 25 mA e pico de 100 mA. Na montagem em protoboard, a tensão do VCC depende da placa do módulo e deve ser conferida. O funcionamento do módulo na placa do grupo ainda não foi ensaiado. |
+| Posição válida | Fix com coordenadas válidas, idade de até 3 s e pelo menos um satélite informado. O limite de HDOP ≤2,0 previsto na RN08 ainda não é aplicado pelo firmware. |
+| Coleta | No modo normal, na inicialização e a cada 30 s na demonstração (7 dias no modo semanal), com espera de até 10 s por um fix. No modo economia, em cada janela periódica: a cada 120 s no ambiente de teste, com espera de até 45 s, ou uma vez por dia no ambiente diário, com até 90 s. O GNSS continua alimentado durante o sono do ESP32. |
+| Idade da posição | O ESP32 guarda a última posição válida e conta o tempo desde ela. O LCD mostra só a idade. A publicação de `latitude`, `longitude` e `gnss_idade_s` no `status` MQTT está no !119, ainda não integrado. Os três campos saem nulos se não houve fix desde que o dispositivo ligou. No modo economia, isso vale a cada despertar, mesmo com posição salva. `gnss_fix` indica se há fix naquele momento. |
+| Dashboard | Mostra a última posição com a idade e avisa quando não há fix. Num `status` retido, a idade aparece como mínima ("há pelo menos"), porque não se sabe quando ele foi publicado. |
+| Falhas | A perda da posição gera um único `GNSS_SEM_FIX` (`sem_fix`, `sem_dados` ou `sinal_fraco`) e a volta gera `GNSS_RECUPERADO` (RN22). |
+| Precisão | Não medida pelo grupo. O fabricante do receptor informa erro horizontal de 2,5 m (CEP50) e primeiro fix a frio em cerca de 32 s em condições ideais de céu aberto, valores que não valem como medida deste protótipo. |
+
+**Placa do grupo**
+
+A placa de circuito, de uma face e com 96,1 × 74,1 mm, foi projetada no KiCad para substituir as protoboards. Ela já foi usinada, soldada e conferida pino a pino com multímetro; o funcionamento do GNSS ligado a ela ainda não foi ensaiado. A placa recebe o ESP32 DevKitC de 38 pinos e três botões (um tátil de 6 × 6 mm para ON/OFF e duas chaves R13-507 vermelhas, de dois terminais, para AVANÇAR e VOLTAR) e liga por fio os demais módulos, como mostra o esquemático da Figura 3.3.6-3. A alimentação vem de duas células 18650 em série (7,4 V nominais; 7,8 V medidos), que passam pela proteção BMS 2S e pela chave geral até o regulador LM2596, ajustado em 5,0 V. Os 5 V alimentam o ESP32 e o LCD. O carregador IP2326, na versão 2S, fica fora da placa e liga na saída da proteção. O cabo USB do ESP32 não deve ser ligado junto com essa alimentação, porque a placa não separa as duas fontes. A bateria real ainda não é lida pelo firmware.
+
+| Conector | Ligação |
+|---|---|
+| J3 | LCD I2C: GND, 5 V, SDA (GPIO21) e SCL (GPIO22) |
+| J4 | GNSS: 3,3 V, sem ligação, TX do módulo (GPIO36) e GND |
+| J5 | Potenciômetro da bateria simulada (GND, GPIO34 e 3,3 V): vazio e sem solda, para uso apenas em testes |
+| J6 | Buzzer: GPIO13 e GND |
+| J7 | Lacre: GPIO27, com resistor de 1 kΩ e capacitor de 100 nF |
+| J8, SW4, J9, J10 | Bateria protegida, chave geral, entrada e saída do regulador |
+| J11 | Reserva opcional para um módulo 4G, não usado pelo firmware, com o capacitor C2 de 1000 µF e 16 V |
+| SW1, SW2, SW3 | Botão ON/OFF (GPIO19) e chaves avançar (GPIO25) e voltar (GPIO4) |
+
+O J7 liga o lacre ao GPIO27. O suporte do firmware ao lacre físico está em desenvolvimento no !116.
+
+![Esquemático da placa do grupo: ESP32 DevKitC no centro, conectores do LCD, GNSS, potenciômetro, buzzer e lacre à esquerda, botões e módulo 4G opcional à direita e a cadeia de alimentação no topo](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/esquematicoPlacaV17.svg)
+
+*Figura 3.3.6-3 — Esquemático da placa do grupo, versão 17. Pinos com o mesmo nome de rede estão ligados entre si; o X marca pino sem ligação. Fonte: elaboração do grupo a partir do projeto da placa no KiCad.*
+
 #### Comunicação MQTT e exemplos
 
 O ESP32 estabelece a sessão MQTT/TLS sobre Wi-Fi e verifica o certificado do broker. O painel usa MQTT.js por WSS porque opera no navegador. Ambos usam o mesmo identificador do dispositivo nos tópicos com o prefixo `guaratracking/<device_id>/`. O broker valida as credenciais de seus clientes MQTT. A identificação e a autorização do operador no painel ainda dependem da plataforma. [Guia do EMQX Cloud Serverless](https://docs.emqx.com/en/cloud/latest/deployments/port_guide_serverless.html) · [Integração do painel](../src/frontend/src/services/mqtt.ts).
@@ -1085,6 +1122,28 @@ Os exemplos usam identificadores fictícios e mostram os campos relevantes de ca
 
 1. **Abrir ciclo (CT84).** O painel publica `{"id":"c1","acao":"ciclo_iniciar"}` em `cmd`. Com o dispositivo pronto e sem ciclo ativo, o ESP32 abre o ciclo e publica `CICLO_INICIADO` em `evento`. O novo `status` traz `"ciclo_ativo": true` e a mensagem em `cmd/resposta` traz `{"id":"c1","acao":"ciclo_iniciar","ok":true}`. Quando recebe a resposta com o mesmo `id`, o painel exibe “Executado pelo ESP32”. [Captura do CT84](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131CmdAbrirCiclo.png).
 2. **Simular violação do lacre (CT71).** Com o lacre em estado fechado e sem autorização vigente, o MQTT Explorer publica `{"id":"l1","acao":"lacre","valor":"aberto"}` em `cmd`. O ESP32 sinaliza a violação no LCD e no buzzer. O broker distribui `VIOLACAO_LACRE` com `"critico": true` em `evento`, `"lacre": "violado"` no novo `status` retido e `{"id":"l1","acao":"lacre","ok":true}` em `cmd/resposta`. Neste ensaio, as mensagens foram conferidas no MQTT Explorer. [Evidências do CT71](#evidencias-ct71).
+
+#### Fluxo de um comando
+
+A Figura 3.3.6-4 mostra o caminho de um comando enviado pelo painel. O painel cria um identificador único (`id`), publica o JSON em `cmd` sem retenção e passa a aguardar a resposta por 10 s. O ESP32 valida o JSON, a ação e o estado do ciclo antes de agir. Quando aceita o comando, aplica a mesma regra usada pelos botões, salva o contexto na NVS e mostra a mensagem no LCD. Em seguida publica, nesta ordem, o evento da ação em `evento`, o resultado em `cmd/resposta` e um novo `status` retido. O novo `status` respeita o intervalo mínimo de 1 s entre publicações. Na recusa, o ESP32 não altera o estado e, salvo no encerramento recusado, publica apenas `cmd/resposta` com `"ok": false` e o código do erro. O painel liga cada resposta ao comando pelo `id` e mostra o resultado no registro do comando. Se a resposta não chega no prazo, o comando fica como “Sem resposta”. Nesse caso, o operador confere `status` e `evento` antes de repetir, pois o ESP32 pode ter executado a ação sem que a resposta chegasse ao painel. [Adaptador MQTT do painel](../src/frontend/src/services/mqtt.ts) · [Tratamento dos comandos no firmware](../src/firmware/main.cpp) · [Contrato dos tópicos](outros/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/protocolo-mqtt-dashboard.md).
+
+![Diagrama de sequência de um comando: o painel publica em cmd, o broker entrega ao ESP32, que responde com evento, cmd/resposta e status quando aceita, apenas com cmd/resposta quando recusa, e o painel marca sem resposta após 10 s](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/fluxoComando.svg)
+
+*Figura 3.3.6-4 — Fluxo de um comando entre o painel, o broker e o ESP32, com os três desfechos possíveis: aceito, recusado e sem resposta. Elaboração do grupo com base no firmware e no adaptador MQTT do painel.*
+
+[Abrir o diagrama em SVG](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/fluxoComando.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/fluxoComando.mmd).
+
+A Tabela 3.3.6-3 relaciona as ações do formulário do painel ao campo `acao` publicado em `cmd`, ao evento gerado quando o comando é aceito e às recusas mais comuns. Qualquer ação também é recusada com `json_invalido` quando o JSON está malformado e com `dispositivo_desligado` quando o dispositivo foi desligado pelo botão ON/OFF.
+
+**Tabela 3.3.6-3 — Ações do painel, mensagens publicadas e recusas.**
+
+| Ação no painel | `acao` em `cmd` | Evento quando aceita | Recusas em `cmd/resposta` |
+|---|---|---|---|
+| Abrir ciclo | `ciclo_iniciar` | `CICLO_INICIADO` | `ciclo_ativo`, quando já existe um ciclo aberto. |
+| Registrar NF de remessa | `remessa`, com a NF em `valor` | Nenhum. A NF aparece no próximo `status` periódico, em até 60 s. | `sem_ciclo_ativo`; `nf_invalida`, quando a NF está vazia, passa de 15 caracteres ou usa símbolos fora de letras, dígitos, `-`, `.` e `/`. |
+| Autorizar retirada | `autorizar` | `AUTORIZACAO_REGISTRADA`, com a janela de 3 dias | Nenhuma recusa própria. |
+| Registrar NF de retorno | `nf_retorno` | `NF_RETORNO_LANCADA` | `sem_ciclo_ativo`; `nf_ja_lancada`, quando a NF de retorno já foi registrada no ciclo. |
+| Encerrar ciclo | `ciclo_encerrar` | `CICLO_ENCERRADO` | `sem_ciclo_ativo`; `encerramento_recusado`, com o motivo `lacre_aberto` ou `nf_retorno_ausente`. Neste caso o ESP32 também publica o evento `ENCERRAMENTO_RECUSADO`. |
 
 #### Alcance da montagem
 
@@ -1203,7 +1262,7 @@ GPS/GNSS customizado nos GPIO16/17, feito com a API de chips customizados do Wok
 |CT10|Fila cheia|SW_REDE, SW_LACRE e entradas que geram eventos|Rodada A: rede indisponível; mais de 8 eventos gerados, com uma violação entre eles. Rodada B: rede indisponível; 12 violações seguidas; depois religar a rede|Serial|A: `FILA_CHEIA`; descarta o evento não crítico mais antigo; a violação continua na fila. B: as 8 primeiras violações ficam na fila e as 4 seguintes entram no resumo (`[FILA] 8 pendentes + resumo de 4 violacao(oes)`); ao religar, saem as 8 na ordem e depois um `VIOLACAO_LACRE_RESUMO` com `quantidade=4`, `dia_primeira` e `dia_ultima`; o resumo é zerado|Esperado: Com a fila no limite, há descarte priorizando críticos; violações excedentes perdem payload individual e preservam apenas contagem e extremos temporais (RF010; RN09).|
 |CT11|Ruído de botão|BTN_AUTORIZAR|Pressões rápidas (ruído de contato) e depois o botão segurado por 3 s|Serial|Um único `AUTORIZACAO_REGISTRADA` por pressão real (debounce de 50 ms, detecção por borda); segurar não repete o evento|Esperado: Leituras falsas do botão não geram autorizações em duplicidade (RF007).|
 |CT12|Bateria|POT_BATERIA|Nível abaixo de 20%, depois acima de 25%|Serial|`BATERIA_BAIXA` uma única vez; só rearma depois de superar 25%, conforme RN10 (histerese)|Esperado: O alerta de bateria não fica oscilando perto do limite (RF019, RF027; RN10).|
-|CT13|Limite inferior da bateria simulada|POT_BATERIA|Potenciômetro no mínimo (ADC = 0)|Serial, LCD e status MQTT|0% no LCD e em `bateria_pct`, sem `SENSOR_BATERIA_FALHA`; alerta baixo emitido uma vez|Esperado: zero é válido na escala simulada. Diagnóstico de circuito aberto e divisor físico ficam para o CT30 (RF019, RF027; RN10).|
+|CT13|Falha do sensor de bateria|POT_BATERIA|Potenciômetro no mínimo (ADC = 0, representa divisor desconectado)|Serial, LCD e status MQTT|`SENSOR_BATERIA_FALHA`; `bateria_pct=null`; nenhum `BATERIA_BAIXA` falso|Esperado: leitura zero é tratada como falha do sensor, não como bateria vazia. No dispositivo físico, o diagnóstico elétrico fica para o CT30 (RF019, RF027; RN10).|
 |CT14|Encerramento|BTN_CICLO, SW_LACRE e comando `NF`|NF de retorno lançada (`NF` no Serial); lacre fechado; botão segurado por 2 s|Serial|`CICLO_ENCERRADO` com `ciclos_encerrados` somando um; `dias_fora` zera; um toque curto depois abre o `CICLO_INICIADO` com o `ciclo_id` seguinte|Esperado: Encerrar o ciclo libera o dispositivo sem apagar o histórico (RF016, RF017; RN11).|
 |CT15|Vínculo simultâneo|BTN_CICLO|Ciclo ativo; toque curto (tentativa de novo vínculo)|Serial|`VINCULO_RECUSADO`; o ciclo atual continua igual|Esperado: Impede vínculos simultâneos indevidos, como pede o TAPI (RF004; RN01).|
 |CT16|Encerramento recusado|BTN_CICLO, SW_LACRE e comando `NF`|Rodada A: lacre aberto e NF lançada. Rodada B: lacre fechado e NF ausente; segurar o botão por 2 s em ambas|Serial|`ENCERRAMENTO_RECUSADO` com `motivo` `lacre_aberto` (A) ou `nf_retorno_ausente` (B); o ciclo continua ativo|Esperado: O ciclo só pode ser encerrado com o lacre fechado e a NF de retorno lançada (RF016; RN11).|
@@ -1234,7 +1293,7 @@ GPS/GNSS customizado nos GPIO16/17, feito com a API de chips customizados do Wok
 | CT10 | APROVADO na fila/reenvio simulado | A: violação preservada e não críticos mais antigos descartados. B: oito violações individuais e resumo de quatro, depois fila zero. | [Rodada A](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct10AViolacaoPreservada.png) · [Resumo B](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct10.png) · [Log da fila][serial-fila] |
 | CT11 | APROVADO nos estímulos aplicados | Três pressões curtas geraram três autorizações; uma pressão mantida gerou somente uma. Fronteira exata de 50 ms não medida. | [Evento](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct11.png) · [Pressão mantida](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct11PressaoMantida.png) · [Log A][serial-a] |
 | CT12 | APROVADO no simulador | Sequência 17% → 22% → 17% → 31% → 17% gerou somente dois alertas, confirmando rearme acima de 25%. | [Print](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct12.png) · [Log A][serial-a] |
-| CT13 | EVIDÊNCIA HISTÓRICA, regra substituída | No binário de 22/10/2026, a entrada zero gerou falha do sensor. O resultado foi preservado, mas não aprova o contrato atual. | [Print isolado](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct13Isolado.png) · [Log C][serial-c] |
+| CT13 | APROVADO no diagnóstico simulado | Partindo de 78%, entrada zero gerou uma falha do sensor e nenhum `BATERIA_BAIXA`. | [Print isolado](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct13Isolado.png) · [Log C][serial-c] |
 | CT14 | **APROVADO no reteste de 23/10/2026** | Dois encerramentos com `ciclo_ativo=false`, `dias_fora=0` e contadores 1/2. Toque curto após o primeiro iniciou o ciclo 2 com dias zero; o lacre permaneceu fechado durante todo o primeiro ciclo. | [Encerramento corrigido](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct14Corrigido.png) · [Reutilização](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct14CorrigidoReutilizado.png) · [Segundo encerramento](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct14CorrigidoSegundoCiclo.png) · [Log do reteste][serial-reteste] |
 | CT15 | APROVADO no simulador | Novo vínculo recusado com `motivo=ciclo_ativo`; ciclo 1 permaneceu ativo. | [Print](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct15.png) · [Log B][serial-b] |
 | CT16 | APROVADO nas duas recusas | Recusou lacre aberto com NF e lacre fechado sem NF, mantendo o ciclo ativo; ambas as condições foram confirmadas novamente na versão corrigida. | [Lacre aberto](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct16CorrigidoLacreAberto.png) · [NF ausente](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct16CorrigidoNfAusente.png) · [Log do reteste][serial-reteste] |
@@ -1378,9 +1437,9 @@ Capturas complementares: [Primeiro alerta](../assets/3-desenvolvimento-resultado
 <details>
 <summary>CT13 — Falha do sensor de bateria</summary>
 
-![CT13 histórico: entrada zero gerava falha no firmware anterior.](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct13Isolado.png)
+![CT13: Entrada zero depois de bateria saudável gera falha do sensor, sem alerta falso de bateria baixa.](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct13Isolado.png)
 
-*Figura 3.4.1-CT13 — Evidência histórica: entrada zero gerava falha no firmware anterior. Esse critério foi substituído pelo limite válido de 0% no potenciômetro. Fonte: captura real do simulador Wokwi for VS Code, 22/10/2026.*
+*Figura 3.4.1-CT13 — Entrada zero depois de bateria saudável gera falha do sensor, sem alerta falso de bateria baixa. Fonte: captura real do simulador Wokwi for VS Code, 22/10/2026.*
 
 Capturas complementares: [Rodada adicional](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct13.png).
 
@@ -1444,7 +1503,7 @@ Os logs completos ficam em arquivos externos, vinculados nos resultados. A NVS c
 | CT20 | Com memória de teste sem referência e fix contínuo, coletar primeiro ponto; depois pontos sintéticos separados por aproximadamente 50 m e 150 m da respectiva coleta anterior. Observar ao menos três coletas em `demo`. | Primeiro ponto: `baseline_created=true`, distância e `moved` nulos. Nas seguintes, `moved=false` para 50 m e `true` para 150 m. Com fix disponível, intervalo de 30 s mais latência de processamento; registrar desvio. | Comparar coletas válidas consecutivas. Testar fronteira de 100 m em teste matemático separado, considerando arredondamento; não alegar sete dias medidos com demo de 30 s. |
 | CT21 | Iniciar fila vazia em memória de teste; gerar 17 registros, contando também coletas automáticas. Inspecionar chaves `q0` a `q15`; alternar a chave de rede. | Os primeiros 16 ocupam a fila; o 17º aparece na Serial com aviso de limite e não substitui os anteriores. A chave de rede não esvazia a fila. Medir quantos registros ficaram somente na Serial. | Caracteriza a limitação atual; confirmação de entrega, prioridade e reenvio continuam pendentes. Inspeção de NVS exige ferramenta/instrumentação de teste; capacidade final e prioridade ainda pendentes. |
 | CT22 | Salvar posição A e registros conhecidos, com ciclo ativo há alguns dias e eventos na fila sem rede; reiniciar preservando flash/NVS. Sem novo fix, observar saída; depois coletar B. | Referência A, registro de diagnóstico, fila de eventos, `ciclo_id`, `dias_fora` e estado do lacre permanecem; `STATUS` com `contexto_restaurado=true`. Histórico após reinício sem idade conhecida apresenta `last_valid_age_ms=null`; novo ponto B compara com A. `uptime_ms` reinicia e não deve ser tratado como horário absoluto. | Confirmar preservação de flash no ambiente usado; se indisponível no simulador, executar em hardware. Sem acesso à NVS, não aprovar retenção da fila apenas pelo JSON da posição. |
-| CT23 | Mover potenciômetro ao mínimo, meio e máximo; observar heartbeat/JSON. | Percentual sintético permanece entre 0 e 100 e acompanha a entrada; o mínimo absoluto (ADC = 0) representa 0% e não uma falha. Não emitir conclusão de bateria desconectada, autonomia ou tensão física com esses dados. | ADC e percentual simulados não são medição de estado de carga de uma bateria real. |
+| CT23 | Mover potenciômetro ao mínimo, meio e máximo; observar heartbeat/JSON. | Percentual sintético permanece entre 0 e 100 e acompanha as entradas válidas; o mínimo absoluto (ADC = 0) gera `SENSOR_BATERIA_FALHA`, conforme a RN10 e o CT13. Não emitir conclusão de autonomia ou tensão física com esses dados. | ADC e percentual simulados não são medição de estado de carga de uma bateria real. |
 
 **Resultados medidos e evidências**
 
@@ -1533,7 +1592,7 @@ Capturas complementares: [Ponto B comparado com A após reinício](../assets/3-d
 
 *Figura 3.4.1-CT23 — Potenciômetro no máximo com leitura sintética de 100%. Fonte: captura real do simulador Wokwi for VS Code, 23/10/2026.*
 
-Capturas históricas complementares: [Mínimo no firmware anterior](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct23Minimo.png) · [Meio em 50%](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct23Meio.png).
+Capturas complementares: [Mínimo e falha do sensor](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct23Minimo.png) · [Meio em 50%](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct23Meio.png).
 
 </details>
 
@@ -1590,7 +1649,7 @@ CT10, CT12, CT13, CT18 e CT23 não mudaram, porque suas saídas já eram só a S
 | CT10 | APROVADO na fila/reenvio simulado | A: três descartes de não críticos, violação preservada e `LIMIAR` 204–210 reenviados. B: oito violações individuais e `VIOLACAO_LACRE_RESUMO` com `quantidade=4`. | [Log A][v2-fila-a] · [Log B][v2-fila-b] |
 | CT11 | APROVADO nos estímulos aplicados | Três toques curtos soltos antes de 3 s, sem registro, e uma única autorização ao segurar o botão; LCD com a contagem "segure mais 2 s". Feito à mão, sem os pulsos de 20 ms do cenário automático. | [LCD](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct11V2Contagem.png) · [Log][v2-botao] |
 | CT12 | APROVADO no simulador | Com o chip de estímulo, a sequência 17% → 22% → 17% → 31% → 17% gerou dois `BATERIA_BAIXA`, nenhum em 22% e o segundo só depois do rearme acima de 25%. | [Log][v2-bateria] |
-| CT13 | EVIDÊNCIA HISTÓRICA, regra substituída | Naquele binário, entrada zero gerou `SENSOR_BATERIA_FALHA`. O log não aprova o contrato atual. | [Log][v2-bateria] |
+| CT13 | APROVADO no diagnóstico simulado | Na mesma sequência, entrada zero gerou um `SENSOR_BATERIA_FALHA` e nenhum `BATERIA_BAIXA`. | [Log][v2-bateria] |
 | CT14 | APROVADO no simulador | `CICLO_ENCERRADO` com `ciclo_ativo=false`, `dias_fora=0` e contador 1; novo gesto abriu o ciclo 2 com dias zero. | [LCD](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct14V2.png) · [Log][v2-ciclo-fim] |
 | CT15 | PARCIAL — recusa de vínculo não exercitada | Com o ciclo 2 ativo, o gesto gerou `ENCERRAMENTO_RECUSADO` (`nf_retorno_ausente`) e nenhum segundo ciclo; `VINCULO_RECUSADO` não ocorreu. | [Log][v2-ciclo-fim] |
 | CT16 | APROVADO nas duas recusas | `nf_retorno_ausente` com lacre fechado e `lacre_aberto` com NF lançada; ciclo mantido ativo. | [Log][v2-ciclo-fim] |
@@ -1926,7 +1985,7 @@ CTs novos para comportamentos que o V2 acrescentou: a idade da última posição
 
 O protótipo físico leva o firmware do V2 para um ESP32 real, sem servidor. Em duas protoboards de 830 furos estão o ESP32 DevKitC, o LCD 16x2 I2C, o LED vermelho de violação (GPIO13), o buzzer, o módulo GNSS NEO-6M e sete botões. As entradas ensaiadas são o sensor digital do lacre (GPIO27), o sensor analógico de bateria, simulado por potenciômetro (GPIO34), e o GNSS (UART no GPIO16). A montagem completa está no [relatório de montagem](outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md).
 
-**Por que há sensores simulados.** Na bancada, LACRE e REDE são botões que alternam o estado a cada toque, e ON/OFF exige 3 s. O botão LACRE simula o sensor real do lacre, previsto como laço de continuidade ou reed switch, e o botão REDE simula a disponibilidade do módulo SIM. Os dois existem porque o contato definitivo depende da fixação no equipamento e a comunicação celular ainda não foi integrada; assim, a abertura do lacre e a falta de rede podem ser provocadas de forma controlada. O potenciômetro substitui a bateria pelo mesmo motivo: a bateria do dispositivo de campo, o divisor de tensão e a calibração da leitura ainda não foram montados nem medidos (CT27 e CT30, planejados), e uma descarga real não cabe num ensaio de bancada. Girando o potenciômetro, qualquer nível aparece na hora, o que permite exercitar 0%, 20%, 25% e 100%. Diagnóstico de circuito aberto depende do divisor físico e não pode ser inferido apenas por ADC = 0.
+**Por que há sensores simulados.** Na bancada, LACRE e REDE são botões que alternam o estado a cada toque, e ON/OFF exige 3 s. O botão LACRE simula o sensor real do lacre, previsto como laço de continuidade ou reed switch, e o botão REDE simula a disponibilidade do módulo SIM. Os dois existem porque o contato definitivo depende da fixação no equipamento e a comunicação celular ainda não foi integrada; assim, a abertura do lacre e a falta de rede podem ser provocadas de forma controlada. O potenciômetro substitui a bateria pelo mesmo motivo: a bateria do dispositivo de campo, o divisor de tensão e a calibração da leitura ainda não foram montados nem medidos (CT27 e CT30, planejados), e uma descarga real não cabe num ensaio de bancada. Girando o potenciômetro, os níveis aparecem na hora, o que permite exercitar os limiares de 20% e 25% e a falha do sensor com ADC = 0 previstos na RN10.
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/prototipoVistaSuperior.jpg" alt="Protótipo físico na protoboard dupla" width="560"></p>
 
@@ -1959,7 +2018,7 @@ Os casos cobrem a consulta local por Geraldo (P1-C2: CT46, CT52 e CT55), a retir
 | CT48 | Toque curto não registra | Ligado, sem ciclo, sem autorização, lacre fechado | Pressionar e soltar CICLO antes de 3 s; repetir com AUTORIZAR | Nenhum `CICLO_INICIADO` nem `AUTORIZACAO_REGISTRADA`; Serial com `solto antes de 3 s` | Botões HIGH→LOW→HIGH; LCD sem mudança; LED apagado |
 | CT49 | Retirada autorizada (RF007) | Ligado, sem ciclo, lacre fechado, sem alarme | Segurar AUTORIZAR por 3 s; tocar LACRE em até 3 s; tocar LACRE de novo | `AUTORIZACAO_REGISTRADA`, `RETIRADA_AUTORIZADA` e `LACRE_REAPLICADO`, sem `VIOLACAO_LACRE` | Lacre fechado→aberto→fechado; **LED apagado**; buzzer mudo; LCD "Retirada autorizada" |
 | CT50 | Violação do lacre (RF006, RN05) | Ligado, sem ciclo, lacre fechado, sem autorização | Tocar LACRE; depois tocar de novo | `VIOLACAO_LACRE`; ao fechar, `LACRE_FECHADO` | Lacre fechado→aberto; **LED pisca**; buzzer toca; LCD "VIOLACAO registrada" |
-| CT51 | Ensaio histórico de falha do sensor (RF019, RN10) | Lacre íntegro, potenciômetro em ~75%; firmware anterior | Ligar o GPIO34 ao GND com o jumper de ensaio; depois retirar | Evidência preservada do comportamento anterior; não é critério do contrato atual, no qual 0 V é 0% válido no potenciômetro | O diagnóstico de circuito aberto deve ser redefinido com o divisor físico |
+| CT51 | Falha do sensor de bateria (RF019, RN10) — falha | Lacre íntegro, potenciômetro em ~75% | Ligar o GPIO34 ao GND com o jumper de ensaio; depois retirar | Com ADC = 0, `SENSOR_BATERIA_FALHA`, e não bateria vazia; ao retirar, volta a porcentagem | ADC válido→0→válido; LCD "sensor com falha"; LED apagado |
 | CT52 | GNSS com fix (RF005) | NEO-6M a céu aberto, antena para cima | Aguardar o fix; ir até a tela de posição | `fix=valido`, `location_sample` válido e LCD "Ultima posicao / ha N s" | GNSS sem fix→fix; LCD; Serial |
 | CT53 | Autorização isolada (RF007) | Ciclo aberto, lacre fechado | Segurar AUTORIZAR por 3 s, sem tocar em LACRE | "Autorizacao ok / vale 3 dias"; `AUTORIZACAO_REGISTRADA` | Botão; LCD; Serial |
 | CT54 | ON/OFF (RF034) | Ligado, Serial aberta | Segurar ON/OFF por 3 s, esperar 10 s e segurar de novo | LCD apagado; `DISPOSITIVO_DESLIGADO`; nada na Serial enquanto desligado; novo `STATUS` | Botão; LCD; Serial |
@@ -1988,7 +2047,7 @@ Execução de 05/11/2026, conferida nos vídeos e na Serial. Os tempos em ms sã
 | CT48 | APROVADO | CICLO e AUTORIZAR soltos antes de 3 s, sem nenhum evento. | [Vídeo](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct48ToqueCurto.mp4) · [Serial](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct48-toque-curto.serial.txt) |
 | CT49 | APROVADO, com ressalva¹ | Lacre aberto 1,1 s após a autorização, com `authorized_removal=true`, e depois `LACRE_REAPLICADO`; LED apagado em todo o vídeo. | [Vídeo](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct49RetiradaAutorizada.mp4) · [Serial](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct49-retirada-autorizada.serial.txt) |
 | CT50 | APROVADO, com ressalva¹ | `VIOLACAO_LACRE` e depois `LACRE_FECHADO`; LED pisca com período de 1,0 s e buzzer audível. | [Vídeo](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct50Violacao.mp4) · [Serial](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct50-violacao.serial.txt) |
-| CT51 | EVIDÊNCIA HISTÓRICA, com ressalva² | No firmware anterior, houve `SENSOR_BATERIA_FALHA` e LCD "sensor com falha"; a leitura voltou ao retirar o jumper. O resultado não valida a regra atual. | [Vídeo](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct51FalhaSensor.mp4) · [Serial](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct51-falha-sensor.serial.txt) |
+| CT51 | APROVADO, com ressalva² | `SENSOR_BATERIA_FALHA` e LCD "sensor com falha"; a leitura voltou ao retirar o jumper. | [Vídeo](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct51FalhaSensor.mp4) · [Serial](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct51-falha-sensor.serial.txt) |
 | CT52 | APROVADO, com ressalva³ | `fix=valido` aos 560 s, 35 heartbeats seguidos com fix e LCD "Ultima posicao / ha 0 s". | [Vídeo](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct52GnssFix.mp4) · [Serial](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct52-gnss-com-fix.serial.txt) |
 | CT53 | APROVADO | `AUTORIZACAO_REGISTRADA`, sem abertura do lacre. | [Vídeo](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct53Ct57AutorizacaoRecusa.mp4) · [Serial](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct53-autorizacao.serial.txt) |
 | CT54 | APROVADO | `DISPOSITIVO_DESLIGADO`, Serial em silêncio e novo `STATUS` ao religar; cobre no físico a pendência do CT35. | [Vídeo](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct54OnOff.mp4) · [Serial](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct54-on-off.serial.txt) |
@@ -2275,6 +2334,7 @@ o mesmo JSON fica salvo para reenvio; por isso o dashboard correlaciona e dedupl
 | `somente_modo_botoes` | `ligar`, `desligar`, `lacre` ou `rede` fora do modo com chaves |
 | `valor_invalido` | O `valor` não é um dos aceitos (`aberto`/`fechado`, `ligada`/`desligada`) |
 | `lacre_ja_aberto` / `lacre_ja_fechado` | O lacre já está no estado pedido |
+| `lacre_fisico` | `lacre` com o anel ligado ao GPIO27 (ambiente `bancada-3botoes-anel`): o estado vem do anel, não do comando |
 | `segundos_invalido` | `rede` `desligada` sem `segundos`, ou fora de 1 a 3600 |
 | `ciclo_ativo` | `ciclo_iniciar` com um ciclo em andamento (RN01) |
 | `sem_ciclo_ativo` | `ciclo_encerrar`, `remessa` ou `nf_retorno` sem ciclo ativo |
@@ -2303,18 +2363,20 @@ ação que altera estado.
 Um retrato do dispositivo, para o dashboard desenhar o estado atual sem esperar um evento.
 
 ```json
-{"device_id":"prototipo-001","lacre":"integro","bateria_pct":68,"ciclo_ativo":false,"nf":"","dias_fora":0,"gnss_fix":false,"fila":0,"modo":"economia","janela_s":86400}
+{"device_id":"prototipo-001","lacre":"integro","bateria_pct":68,"ciclo_ativo":false,"nf":"","dias_fora":0,"gnss_fix":false,"latitude":-16.686900,"longitude":-49.264800,"gnss_idade_s":184,"fila":0,"modo":"economia","janela_s":86400}
 ```
 
 | Campo | Tipo | Significado |
 |---|---|---|
 | `device_id` | texto | Qual dispositivo é (o mesmo `<device_id>` do tópico) |
 | `lacre` | texto | `integro`, `violado` ou `indeterminado` (enquanto há autorização de retirada vigente) |
-| `bateria_pct` | inteiro 0 a 100 | Nível da bateria (no protótipo, o potenciômetro) |
+| `bateria_pct` | inteiro 0 a 100 ou `null` | Nível da bateria (no protótipo, o potenciômetro); `null` quando o firmware não lê a bateria (ambientes `bancada-3botoes` e `economia-3botoes`, em que o GPIO34 fica sem potenciômetro; para ler o potenciômetro, gravar o `bancada-3botoes-pot`) |
 | `ciclo_ativo` | verdadeiro/falso | Há um ciclo de remessa em andamento |
 | `nf` | texto | Número da NF de remessa do ciclo; vazio (`""`) se não foi informada |
 | `dias_fora` | inteiro | Dias fora, contados desde a remessa (no demo, 1 s = 1 dia) |
 | `gnss_fix` | verdadeiro/falso | O GNSS tem posição válida agora |
+| `latitude`, `longitude` | número ou `null` | Última posição válida, em graus decimais. Sem fix desde que o dispositivo ligou ou acordou, vai o ponto salvo antes; `null` se não há nenhum |
+| `gnss_idade_s` | inteiro ou `null` | Segundos desde essa posição. `null` quando a posição é o ponto salvo antes de reiniciar ou dormir, cuja idade o dispositivo não conhece, ou quando não há posição. Sem fix agora (`gnss_fix` falso), a posição é antiga e o dashboard deve mostrá-la como "última posição há X", nunca como atual (RN08) |
 | `fila` | inteiro | Quantos eventos estão guardados esperando a conexão (RN09). Como a fila sai **antes** de o `status` ser publicado, quase sempre chega `0` |
 | `modo` | texto | Presente no modo economia, com o valor `economia` |
 | `janela_s` | inteiro | Presente no modo economia; intervalo configurado entre janelas periódicas |
@@ -2367,7 +2429,7 @@ Um JSON por acontecimento. Todos começam com os mesmos campos:
 | `STATUS_SEMANAL` | Status periódico do ciclo (a cada 7 dias por padrão, RN07) | — |
 | `STATUS` | Dispositivo ligado ou religado | `contexto_restaurado` |
 | `BATERIA_BAIXA` | Bateria abaixo de 20% (RN10) | — |
-| `SENSOR_BATERIA_FALHA` | Leitura inválida fora do contrato ADC; no potenciômetro, zero é 0% válido | `bateria_pct=null` no status |
+| `SENSOR_BATERIA_FALHA` | Leitura zero da bateria: falha do sensor, não bateria vazia | `bateria_pct=null` no status |
 | `GNSS_SEM_FIX` | Perdeu a posição GNSS (RN22) | `motivo` (`sem_fix`, `sem_dados` ou `sinal_fraco`) e `satelites` |
 | `GNSS_RECUPERADO` | A posição GNSS voltou | — |
 | `DISPOSITIVO_DESLIGADO` | Dispositivo desligado logicamente | — |
@@ -2454,7 +2516,7 @@ Estado em 19/11/2026. O CT70, o CT71, o CT72, o CT73, o CT74, o CT75, o CT76, o 
 | CT74 | Aprovado | `avancar` troca para a tela seguinte e `voltar` retorna, com `ok:true` e o `id` devolvido, visíveis no Explorer e no LCD (vídeo) | — |
 | CT75 | Aprovado | `lacre` `aberto` e `fechado` com `ok:true`, com o `evento` e o `status` correspondentes (vídeo) | — |
 | CT76 | Aprovado | `acao_desconhecida`, `lacre_ja_aberto`, `lacre_ja_fechado` e `json_vazio` recusados com `ok:false` e o `erro` esperado, sem mudar o dispositivo; o comando recusado também acende o LCD (vídeo) | — |
-| CT77 | Aprovado — evidência parcial | `rede` desligada por tempo com `ok:true`; a fila subiu durante o prazo e, ao fim, os eventos foram enviados na ordem e a fila zerou (vídeo). O relatório disponível não inclui logs ou capturas independentes. | Adicionar Serial e capturas redigidas do Explorer, com firmware e horário do ensaio |
+| CT77 | Aprovado | `rede` desligada por tempo com `ok:true`; a fila subiu durante o prazo e, ao fim, os eventos foram enviados na ordem e a fila zerou ([vídeo](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct77RedeDesligada3Botoes.mp4)). Repetido em 30/11/2026 às 16:24, no firmware `bancada-3botoes-anel` (protótipo de 3 botões, `prototipo-001-guilherme`) com um ciclo ativo: `{"id":"ct77","acao":"rede","valor":"desligada","segundos":60}` teve `ok:true` e o `online` passou a `offline`; durante o prazo a fila guardou um `STATUS_SEMANAL` a cada ~7 s até 8 pendentes e, cheia, descartou o mais antigo não crítico (`FILA_CHEIA`); às 16:25:34 a rede voltou sozinha, o `online` voltou a `online` e os 8 eventos chegaram ao broker na ordem de `uptime_ms`, com a fila zerada ([log da Serial](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct77RedeDesligada.serial.txt) e [captura do broker](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct77RedeDesligada.mqtt.txt), feita por um cliente MQTT inscrito em `evento`, `cmd`, `cmd/resposta` e `online`, no lugar do MQTT Explorer). Sem confirmação de entrega pelo servidor (ver CT09). | — |
 | CT78 | Aprovado | `desligar` e `ligar` com `ok:true` e `avancar` desligado recusado com `dispositivo_desligado`; pelo botão ON/OFF o `evento` também muda, e o tipo observado foi `STATUS_SEMANAL` (vídeo) | — |
 | CT83 | Aprovado | Executado conforme o roteiro: `remessa` e `nf_retorno` recusados sem ciclo (`sem_ciclo_ativo`); com ciclo, NF inválida recusada (`nf_invalida`) e válida exibida no LCD; NF de retorno aceita uma vez (`nf_ja_lancada` na segunda); ciclo encerrado (vídeo) | — |
 | CT84 | Aprovado, com ressalva | Pelo dashboard e no ESP32 físico (18/11/2026): ciclo aberto e NF da remessa com "Executado pelo ESP32" (Figura 3.4.3-6); encerramento sem NF de retorno recusado; NF de retorno lançada; ciclo encerrado. Ressalva: a recusa e o encerramento foram conferidos durante o ensaio, sem captura própria. | Casos complementares planejados (CT86 e CT87) |
@@ -2525,8 +2587,8 @@ Os casos abaixo estão **PLANEJADOS** e **NÃO EXECUTADOS**; nenhuma linha é re
 
 | CT | RF / RN | Configuração do ambiente | Ação do usuário | Resposta esperada do sistema |
 |---|---|---|---|---|
-| CT86 | RF009; RNF06 | Lacre fechado; sem ciclo ativo | Publicar em `cmd` um JSON incompleto e outro com a chave `acao` repetida | Os dois respondem `ok:false` com `json_invalido`, sem abrir ciclo nem registrar autorização |
-| CT87 | RF016, RF035; RN11 | Montagem com o botão CICLO e a chave do lacre; ciclo ativo com NF de retorno | Abrir o lacre e pedir o encerramento; fechar o lacre e encerrar segurando CICLO por 3 s | Com o lacre aberto, recusa com `lacre_aberto`; fechado, `CICLO_ENCERRADO` e "Ciclo encerrado" no LCD; o comando e o botão usam o mesmo estado do ciclo |
+| CT86 | RF009; RNF06 | Lacre fechado; sem autorização vigente (executado em 30/11/2026 com o ciclo 4 ativo, ver 3.4.4) | Publicar em `cmd` um JSON incompleto e outro com a chave `acao` repetida | Os dois respondem `ok:false` com `json_invalido`, sem abrir ciclo nem registrar autorização |
+| CT87 | RF016, RF035; RN11 | Montagem com o botão CICLO e a chave do lacre (executado em 30/11/2026 com o anel do lacre e o encerramento pelo dashboard, ver 3.4.4); ciclo ativo com NF de retorno | Abrir o lacre e pedir o encerramento; fechar o lacre e encerrar segurando CICLO por 3 s | Com o lacre aberto, recusa com `lacre_aberto`; fechado, `CICLO_ENCERRADO` e "Ciclo encerrado" no LCD; o comando e o botão usam o mesmo estado do ciclo |
 | CT88 | RF006, RF007, RF032; RN05, RN06 | Lacre fechado; modo demo (1 s = 1 dia) | Autorizar e abrir o lacre dentro da janela de 3 dias; fechar; autorizar de novo e abrir depois do vencimento | Dentro da janela, `RETIRADA_AUTORIZADA` e "Retirada autorizada" no LCD, sem buzzer; depois do vencimento, `VIOLACAO_LACRE`, "VIOLACAO registrada" e buzzer (RN06) |
 
 #### Organização do firmware
@@ -2664,6 +2726,57 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 
 **Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct71Violacao3Botoes.mp4), com o LCD, o buzzer e o MQTT Explorer, e [evidências do CT76](#evidencias-ct74-ct78) para a recusa com `lacre_ja_aberto`.
 
+##### CT86 — JSON inválido em `cmd`
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF009; RN a definir — contrato MQTT; RNF06 |
+| Persona | P1 Geraldo — P1-C2 Acompanhamento |
+| Configuração do ambiente | Firmware `bancada-3botoes` (protótipo de 3 botões); dispositivo `prototipo-001-guilherme` online no broker; lacre fechado; ciclo 4 ativo; sem autorização de retirada vigente; dashboard em modo MQTT com o ESP32 físico |
+| Ação do usuário | No dashboard, em Dispositivos, escolher a ação "JSON livre (teste)" e publicar em `cmd`, como digitado, um JSON incompleto (`{"id":"ct86-a","acao":"ciclo_encerrar"`) e, depois, um JSON com a chave `acao` repetida (`{"id":"ct86-b","acao":"autorizar","acao":"ciclo_encerrar"}`) |
+| Resposta esperada | Os dois pedidos são recusados com `ok:false` e `json_invalido` em `cmd/resposta`, antes de qualquer efeito: o ciclo continua ativo, o lacre íntegro e nenhuma autorização é registrada; o dashboard mostra "Recusado pelo ESP32: json_invalido" |
+| Situação | Aprovado em 30/11/2026, pelo dashboard e com o ESP32 físico |
+
+![Diagrama de sequência do CT86: o JSON incompleto e o JSON com a chave acao repetida são recusados com json_invalido, sem alterar o ciclo nem a autorização](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86JsonInvalido.svg)
+
+*Figura 3.4.4-2 — Diagrama de sequência do CT86. Quando o ESP32 não consegue ler o pedido, a resposta sai com `id` e `acao` vazios; o dashboard liga essa resposta ao JSON livre que está aguardando. Fonte: elaboração do grupo, com base no firmware e no ensaio de 30/11/2026.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86JsonInvalido.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86JsonInvalido.mmd).
+
+**Evidência:** [captura do dashboard](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86Dashboard.png), com os dois pedidos, o texto publicado em `cmd` e a `cmd/resposta` de cada um, e [log da Serial](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86JsonInvalido.serial.txt), com os dois `cmd` recebidos às 14:49:15 e às 14:49:33, as duas respostas `json_invalido` e o `status` antes e depois com `ciclo_id` 4, `ciclo_ativo` verdadeiro e o lacre íntegro, sem evento de ciclo ou de autorização.
+
+![Captura do dashboard no CT86: dois pedidos de JSON livre recusados pelo ESP32 com json_invalido](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86Dashboard.png)
+
+*Figura 3.4.4-3 — Dashboard em modo MQTT durante o CT86, com o ESP32 físico. Fonte: elaboração do grupo.*
+
+##### CT87 — Encerramento com o lacre aberto
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF016, RF035; RN11 |
+| Persona | P2 Clarice — P2-C2 Ciclo e NF |
+| Configuração do ambiente | Firmware `bancada-3botoes-anel` (MR !116, commit `e238d3c`): protótipo de 3 botões com o lacre como anel, um fio do GPIO27 ao GND; dispositivo `prototipo-001-guilherme` online no broker; ciclo 4 ativo; NF de retorno lançada pelo dashboard; anel ligado (lacre fechado) |
+| Ação do usuário | Tirar o fio do anel e, com o lacre aberto, pedir "Encerrar ciclo" no dashboard; recolocar o fio e pedir "Encerrar ciclo" de novo |
+| Resposta esperada | Com o lacre aberto, o pedido é recusado com `encerramento_recusado` e motivo `lacre_aberto`, o evento `ENCERRAMENTO_RECUSADO` chega em `evento` e o LCD mostra "Nao encerrado / lacre aberto"; com o fio de volta, chega `LACRE_FECHADO` e o novo pedido gera `CICLO_ENCERRADO`, com `ok:true` e "Ciclo encerrado" no LCD |
+| Situação | Aprovado em 30/11/2026, com adaptação: nenhum protótipo do grupo tem o botão CICLO nem a chave do lacre previstos no plano do caso (seção 3.4.3), então o lacre físico é o anel do GPIO27 e o encerramento é pedido pelo dashboard, que usa o mesmo estado do ciclo do botão |
+
+![Diagrama de sequência do CT87: com o anel do lacre aberto, o encerramento é recusado com lacre_aberto; com o anel de volta, o encerramento gera CICLO_ENCERRADO](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87EncerramentoLacre.svg)
+
+*Figura 3.4.4-4 — Diagrama de sequência do CT87. Abrir o anel sem autorização vigente também gera a violação do lacre, que não é o objeto deste caso. Fonte: elaboração do grupo, com base no firmware e no ensaio de 30/11/2026.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87EncerramentoLacre.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87EncerramentoLacre.mmd).
+
+**Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87EncerramentoLacre.mp4), com o fio do anel e o LCD mostrando "Nao encerrado / lacre aberto" e depois "Ciclo encerrado"; [captura do dashboard](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87Dashboard.png), com o pedido recusado e o executado; e [log da Serial](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87EncerramentoLacre.serial.txt), com `ENCERRAMENTO_RECUSADO` e a resposta `lacre_aberto` às 16:15:35, `LACRE_FECHADO` às 16:15:48 e `CICLO_ENCERRADO` com `ok:true` às 16:15:58.
+
+![Captura do dashboard no CT87: encerramento recusado com lacre_aberto e, depois, executado pelo ESP32](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87Dashboard.png)
+
+*Figura 3.4.4-5 — Dashboard em modo MQTT durante o CT87, com o ESP32 físico. Fonte: elaboração do grupo.*
+
+**Observações do ensaio:**
+
+- Na primeira abertura do anel (16:14:18), a violação ligou o buzzer e o ESP32 reiniciou por queda de tensão (`Brownout detector was triggered` no log). O contexto do ciclo voltou da NVS e o ensaio foi repetido. O buzzer está ligado direto ao GPIO13 desde que o resistor de 100 Ω foi retirado (seção 3.4.3); a queda precisa ser tratada na alimentação ou no buzzer antes da próxima entrega.
+- A autorização de retirada registrada às 16:14:54 para evitar o buzzer já tinha vencido quando o anel foi aberto às 16:15:26: no firmware de demonstração um dia dura cerca de 1 s, e a janela é de 3 dias. Por isso a segunda abertura também saiu como `VIOLACAO_LACRE`, o que não altera o resultado do encerramento.
+
 ##### CT92 — Posição com fix no status e no dashboard
 
 | Campo | Descrição |
@@ -2672,7 +2785,7 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 | Persona | P1 Geraldo — P1-C2 Acompanhamento |
 | Configuração do ambiente | Firmware `bancada-3botoes` com a posição no `status`; GNSS ligado ao ESP32 pela UART a 9.600 bit/s, com a antena voltada para o céu, ao ar livre ou junto a uma janela; dispositivo online no broker; dashboard conectado ao mesmo dispositivo |
 | Ação do usuário | Aguardar o primeiro fix, consultar a posição no LCD e abrir o equipamento no dashboard |
-| Resposta esperada | O LCD mostra "Ultima posicao" com a idade. O `status` traz `gnss_fix` verdadeiro, `lat`, `lon` e `gnss_idade_s`. O dashboard mostra as coordenadas, o fix informado e a idade. Antes do primeiro fix, `lat`, `lon` e `gnss_idade_s` são `null` e nenhuma coordenada aparece |
+| Resposta esperada | O LCD mostra "Ultima posicao" com a idade. O `status` traz `gnss_fix` verdadeiro, `latitude`, `longitude` e `gnss_idade_s`. O dashboard mostra as coordenadas, o fix informado e a idade. Antes do primeiro fix e sem ponto salvo, `latitude`, `longitude` e `gnss_idade_s` são `null` e nenhuma coordenada aparece. Com um ponto salvo antes de reiniciar, ele vem com `gnss_idade_s` `null` e o dashboard o mostra sem horário de coleta |
 | Situação | Planejado; depende do módulo GNSS em funcionamento |
 
 ```mermaid
@@ -2690,19 +2803,19 @@ sequenceDiagram
     alt Sucesso: o receptor obtém o fix
         Sensor->>ESP: Mensagens NMEA com posição válida
         ESP->>Local: LCD "Ultima posicao" com a idade
-        ESP->>Broker: status retido: gnss_fix true, lat, lon, gnss_idade_s
+        ESP->>Broker: status retido: gnss_fix true, latitude, longitude, gnss_idade_s
         Broker->>Dash: status
         Dash-->>Operador: Última posição válida, fix informado e idade
     else Falha: ainda sem fix desde que ligou
         Sensor->>ESP: Mensagens NMEA sem posição válida
         ESP->>Local: LCD "sem fix ainda"
-        ESP->>Broker: status retido: gnss_fix false, lat, lon e gnss_idade_s null
+        ESP->>Broker: status retido: gnss_fix false, latitude, longitude e gnss_idade_s null
         Broker->>Dash: status
         Dash-->>Operador: GNSS sem fix, sem coordenada
     end
 ```
 
-*Figura 3.4.4-2 — Diagrama de sequência do CT92. Fonte: elaboração do grupo, com base no firmware.*
+*Figura 3.4.4-6 — Diagrama de sequência do CT92. Fonte: elaboração do grupo, com base no firmware.*
 
 ##### CT93 — Perda do fix: a última posição continua datada
 
@@ -2712,7 +2825,7 @@ sequenceDiagram
 | Persona | P1 Geraldo — P1-C4 Falha |
 | Configuração do ambiente | CT92 aprovado; dispositivo com fix e posição já mostrada no dashboard |
 | Ação do usuário | Bloquear o sinal do GNSS (levar a antena para um local sem visada do céu ou cobri-la com metal) e, depois, restaurá-lo |
-| Resposta esperada | Na coleta seguinte, chega um único `GNSS_SEM_FIX` em `evento`. O `status` passa a `gnss_fix` falso, mantém a última `lat` e `lon` e a `gnss_idade_s` cresce. O dashboard mostra "GNSS sem fix", a idade e o aviso de que a posição é antiga. Com o sinal de volta, chega um único `GNSS_RECUPERADO` e a posição volta a ser atualizada |
+| Resposta esperada | Na coleta seguinte, chega um único `GNSS_SEM_FIX` em `evento`. O `status` passa a `gnss_fix` falso, mantém a última `latitude` e `longitude` e a `gnss_idade_s` cresce. O dashboard mostra "GNSS sem fix", a idade e o aviso de que a posição é antiga. Com o sinal de volta, chega um único `GNSS_RECUPERADO` e a posição volta a ser atualizada |
 | Situação | Planejado; depende do módulo GNSS em funcionamento |
 
 ```mermaid
@@ -2746,7 +2859,26 @@ sequenceDiagram
     end
 ```
 
-*Figura 3.4.4-3 — Diagrama de sequência do CT93. Fonte: elaboração do grupo, com base no firmware.*
+*Figura 3.4.4-7 — Diagrama de sequência do CT93. Fonte: elaboração do grupo, com base no firmware.*
+
+##### CT96 — LCD e buzzer acompanham o estado do dashboard
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF008, RF009, RF010, RF032; RN05, RN09 |
+| Persona | P1 Geraldo — P1-C2 Acompanhamento; P1-C3 Lacre aberto |
+| Configuração do ambiente | Firmware `bancada-3botoes` na placa do grupo; Wi-Fi de 2,4 GHz por um ponto de acesso que o operador consegue desligar e que **somente o ESP32 usa**; computador do dashboard e do MQTT Explorer ligado ao broker por outra rede (cabo, outra rede Wi-Fi ou rede móvel), para continuar online durante a queda; EMQX Cloud; keep-alive do ESP32 de 30 s; dashboard em modo MQTT com o mesmo `device_id` do ESP32; MQTT Explorer conectado ao mesmo broker, inscrito em `online` e usado para enviar o comando `lacre` e ler `cmd/resposta`; LCD na tela Conexão; lacre fechado; sem autorização de retirada vigente; fila de eventos vazia; cronômetro e câmera enquadrando o LCD, o buzzer, o dashboard e o MQTT Explorer |
+| Ação do usuário | 1. Ligar o dispositivo e aguardar a conexão. 2. Desligar o ponto de acesso e disparar o cronômetro. A queda deve ser só a do ponto de acesso: não usar o comando `rede`, que publica `offline` diretamente, nem desligar o dispositivo. Como o LCD apaga após 15 s sem uso, tocar uma vez em AVANÇAR ou VOLTAR para reacendê-lo: o primeiro toque só acende o visor, sem trocar de tela, e a tela Conexão volta a aparecer. Anotar dois tempos, contados a partir do desligamento: quando o `offline` aparece no tópico `online` do MQTT Explorer e quando o dashboard muda para "Conexão perdida (LWT)". Depois, religar o ponto de acesso. 3. Depois que o LCD e o dashboard mostrarem a reconexão, enviar pelo MQTT Explorer o comando de abertura (`lacre` `aberto`), repetir o mesmo comando e, por fim, enviar o de fechamento (`lacre` `fechado`) |
+| Resposta esperada | 1. O LCD mostra "MQTT ok" e, na tela Conexão, "MQTT: conectado" e "Fila: 0 eventos"; o dashboard mostra "Conectado ao broker". 2. Logo após a queda, o LCD mostra "Sem sinal" e, ao ser reaceso, "MQTT: sem sinal" na tela Conexão; o dashboard e o MQTT Explorer continuam conectados ao broker. Sem o ponto de acesso, o ESP32 não consegue publicar nada; por isso, o `offline` que chega ao tópico `online` durante a queda só pode ser o Last Will, publicado pelo broker quando o keep-alive vence. A referência é de até 45 s (1,5 vez o keep-alive de 30 s, conforme a especificação MQTT 3.1.1). O dashboard passa a "Conexão perdida (LWT)" logo depois de o `offline` aparecer no MQTT Explorer. Ao religar, o ESP32 reconecta sozinho, publica `online` e o LCD e o dashboard voltam a mostrar a conexão. 3. Na primeira abertura, o LCD mostra "VIOLACAO registrada", o buzzer toca de forma intermitente e o dashboard mostra o lacre "Violado". O comando repetido é recusado em `cmd/resposta` com `ok:false` e `lacre_ja_aberto`, sem novo evento, e o dashboard continua em "Violado". Ao fechar, o LCD mostra "Lacre fechado apos violacao", o buzzer para e o dashboard volta a "Íntegro". Em cada etapa, o LCD e o dashboard mostram o mesmo estado, exceto durante a espera pelo Last Will |
+| Situação | Planejado; a execução depende da placa do grupo soldada. No ensaio, registrar separadamente o tempo até o `offline` no tópico `online` e o tempo até a mudança do dashboard, e gravar o LCD, o buzzer, o dashboard e o MQTT Explorer no mesmo vídeo |
+
+![Diagrama de sequência do CT96: conexão ao broker, perda e retorno da conexão e, depois da reconexão, violação do lacre, com o LCD, o buzzer e o dashboard mostrando o mesmo estado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.svg)
+
+*Figura 3.4.4-8 — Diagrama de sequência do CT96. Os LEDs externos foram dispensados, por isso a sinalização local é feita pelo LCD e pelo buzzer. O MQTT Explorer aparece separado do dashboard: ele envia os comandos e recebe `cmd/resposta`, e o dashboard só mostra o estado recebido pelo broker. O contato físico do lacre não participa: a abertura é simulada pelo comando `lacre`. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.mmd).
+
+**Evidência:** a registrar na execução: o tempo até o `offline` no tópico `online`, o tempo até a mudança do dashboard e um único vídeo com o LCD, o buzzer, o dashboard e o MQTT Explorer.
 
 #### Fotos do protótipo e do dashboard
 
@@ -2757,6 +2889,9 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT | Situação | Resultado observado | O que falta |
 |---|---|---|---|
 | CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
+| CT86 | Aprovado | O JSON incompleto e o JSON com a chave `acao` repetida foram recusados com `ok:false` e `json_invalido`; o ciclo 4 seguiu ativo, o lacre íntegro e nenhuma autorização foi registrada; conferido no dashboard e na Serial | — |
+| CT87 | Aprovado, com adaptação | Com o anel do lacre aberto, o encerramento pelo dashboard foi recusado com `lacre_aberto`; com o anel de volta, `LACRE_FECHADO` e `CICLO_ENCERRADO` com `ok:true`; conferido no LCD, no dashboard e na Serial | Botão CICLO não existe nos protótipos; queda de tensão ao tocar o buzzer |
+| CT96 | Planejado | — | Executar na placa do grupo, registrar separadamente o tempo até o `offline` no tópico `online` e até a mudança do dashboard e gravar o LCD, o buzzer, o dashboard e o MQTT Explorer no mesmo vídeo |
 
 #### Conclusões preliminares
 

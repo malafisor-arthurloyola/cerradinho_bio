@@ -7,6 +7,7 @@
 #define GUARA_HOST_INTEGRATION 1
 #define DEMO_MODE 1
 #define SWITCH_BUTTONS 1
+#define BATTERY_INPUT_ENABLED 1
 #include "../src/firmware/main.cpp"
 
 FakeSerial Serial, Serial2;
@@ -70,17 +71,18 @@ int main() {
   setup();
   mqtt.connectedState = true;
 
-  readAndPublish(0, 0);
+  // Percentual arredondado para 0% ainda e valido quando o ADC bruto e maior que zero.
+  readAndPublish(1, 0);
   readAndPublish(819, 20);
   readAndPublish(4095, 100);
 
   // Leitura invalida nao reaproveita a porcentagem anterior como se fosse uma medida atual.
-  fakeAdc = -1;
+  fakeAdc = 0;
   analogReads = 0;
   batteryInit(&battery, Config::BatteryLowPct, Config::BatteryRecoverPct);
   fakeMs += Config::BatteryCheckMs;
   readBattery(fakeMs);
-  assert(analogReads == 1 && !batteryReadingValid && battery.failureSent);
+  assert(analogReads == 16 && !batteryReadingValid && battery.failureSent);
   screens.show(Screen::Battery);
   lastInteractionAt = fakeMs;
   updateDisplay(fakeMs, clockMs());
@@ -94,6 +96,6 @@ int main() {
   assert(contains(invalidStatus, "\"bateria_pct\":null"));
   assert(contains(invalidStatus, "\"bateria_sensor_ok\":false"));
 
-  std::puts("PASS: GPIO34 usa a mesma porcentagem em 0/20/100 no LCD e MQTT; invalido vira null");
+  std::puts("PASS: GPIO34 usa uma leitura em 0/20/100 no LCD e MQTT; ADC zero vira falha e null");
   return 0;
 }

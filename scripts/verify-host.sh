@@ -13,6 +13,8 @@ mkdir -p build
 ./build/firmware_persistence_host
 "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude -Itests/firmware_stubs tests/firmware_seal_isr_tests.cpp -o build/firmware_seal_isr_host
 ./build/firmware_seal_isr_host
+"$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude -Itests/firmware_stubs tests/firmware_seal_ring_tests.cpp -o build/firmware_seal_ring_host
+./build/firmware_seal_ring_host
 "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude -Itests/firmware_stubs tests/firmware_interface_tests.cpp -o build/firmware_interface_host
 ./build/firmware_interface_host
 "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude -Itests/firmware_stubs tests/firmware_buttons_tests.cpp -o build/firmware_buttons_host
@@ -25,6 +27,8 @@ mkdir -p build
 ./build/firmware_battery_contract_host
 "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude -Itests/firmware_stubs tests/firmware_economy_compile_tests.cpp -o build/firmware_economy_compile_host
 ./build/firmware_economy_compile_host
+"$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Itests/mqtt_stubs -Iinclude -Itests/firmware_stubs tests/firmware_battery_disabled_tests.cpp -o build/firmware_battery_disabled_host
+./build/firmware_battery_disabled_host
 # Issue #113: exercitar entrada serial VINCULAR por loop/readCommands em demo e weekly.
 for mode in 1 0; do
   "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -DDEMO_MODE="$mode" \
