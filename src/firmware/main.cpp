@@ -60,7 +60,7 @@ SealState seal;
 EventQueue pending;
 BatteryState battery;
 uint32_t lastBatteryCheck = 0;
-int batteryPct = 0;  // ultima leitura, usada pelo LCD sem ler o ADC a cada volta
+int batteryPct = -1;  // ultima leitura usada pelo LCD; -1 = entrada desabilitada ou ainda sem leitura
 bool batteryReadingValid = false;
 int wakeReferencePct = -100;  // bateria no ultimo despertar do LCD; -100 = sem referencia
 bool poweredOn = true;
@@ -243,7 +243,7 @@ String baseRecord(const char *type) {
   result += ",\"seal\":\"";
   result += stableSeal ? "violated" : "intact";
   result += "\",\"battery_sim_pct\":";
-  if (batteryReadingValid) result += batteryPct;
+  if (Config::BatteryInputEnabled && batteryReadingValid) result += batteryPct;
   else result += "null";
   result += ",\"wifi_connected\":";
   result += WiFi.status() == WL_CONNECTED ? "true" : "false";
@@ -878,6 +878,7 @@ void readButtons(uint32_t now, uint64_t clock) {
 
 // Le a bateria a cada BatteryCheckMs e emite alerta baixo ou falha do sensor (RN10).
 void readBattery(uint32_t now) {
+  if (!Config::BatteryInputEnabled) return;  // GPIO34 sem sensor: nada a ler nem a alertar
   if (now - lastBatteryCheck < Config::BatteryCheckMs) return;
   lastBatteryCheck = now;
   int raw = -1;
@@ -1444,11 +1445,14 @@ void publishMqttStatus() {
   json += "\",\"lacre\":\"";
   json += sealStatus;
   json += "\",\"bateria_pct\":";
-  if (batteryReadingValid && !battery.failureSent) json += batteryPct;
+  const bool batteryAvailable = Config::BatteryInputEnabled && batteryReadingValid &&
+                                !battery.failureSent;
+  if (batteryAvailable) json += batteryPct;
   else json += "null";
   json += ",\"bateria_sensor_ok\":";
-  json += (batteryReadingValid && !battery.failureSent) ? "true" : "false";
-  json += ",\"bateria_origem\":\"potenciometro_gpio34\"";
+  json += batteryAvailable ? "true" : "false";
+  json += ",\"bateria_origem\":";
+  json += Config::BatteryInputEnabled ? "\"potenciometro_gpio34\"" : "null";
   json += ",\"ciclo_ativo\":";
   json += cycleActive ? "true" : "false";
   json += ",\"nf\":\"";
@@ -1457,6 +1461,14 @@ void publishMqttStatus() {
   json += cycle.daysOut;
   json += ",\"gnss_fix\":";
   json += freshFix() ? "true" : "false";
+  // Ultima posicao valida e idade (#149, RN08): o dashboard mostra "ha X s", nunca "agora".
+  char position[80];
+  // Sem fix nesta execucao, o ponto da NVS vai como referencia historica, com idade null.
+  if (gnssPositionFields(position, sizeof position, haveLatest || havePrevious, haveLatest,
+                         haveLatest ? latestLat : previousLat, haveLatest ? latestLon : previousLon,
+                         millis() - latestAt) > 0) {
+    json += position;
+  }
   json += ",\"fila\":";
   json += pending.count;
   if (Config::EconomyMode) {
@@ -1718,8 +1730,12 @@ void setup() {
   ledcAttachPin(Config::BuzzerPin, Config::BuzzerChannel);
   ledcWrite(Config::BuzzerChannel, 0);
   initLcd();
-  pinMode(Config::BatteryPin, INPUT);
-  analogReadResolution(12);
+  if (Config::BatteryInputEnabled) {
+    pinMode(Config::BatteryPin, INPUT);
+    analogReadResolution(12);
+  } else {
+    Serial.println("[bateria] entrada desabilitada: GPIO34 sem sensor");
+  }
   Serial2.begin(Config::GpsBaud, SERIAL_8N1, Config::GpsRx, Config::GpsTx);
   storageReady = storage.begin("tracker", false);
   restorePendingCmdResponses();
@@ -1744,10 +1760,12 @@ void setup() {
   gnssInit(&gnssHealth);
   restorePending();
   batteryInit(&battery, Config::BatteryLowPct, Config::BatteryRecoverPct);
-  int initialBatteryRaw = -1;
-  int initialBatteryPct = -1;
-  batteryReadingValid = readSimulatedBattery(initialBatteryRaw, initialBatteryPct);
-  if (batteryReadingValid) batteryPct = initialBatteryPct;
+  if (Config::BatteryInputEnabled) {
+    int initialBatteryRaw = -1;
+    int initialBatteryPct = -1;
+    batteryReadingValid = readSimulatedBattery(initialBatteryRaw, initialBatteryPct);
+    if (batteryReadingValid) batteryPct = initialBatteryPct;
+  }
   networkWasAvailable = networkOnline();  // com MQTT, falso ate o broker conectar
   poweredOn = powerSwitchOn();
   StoredContext context{};

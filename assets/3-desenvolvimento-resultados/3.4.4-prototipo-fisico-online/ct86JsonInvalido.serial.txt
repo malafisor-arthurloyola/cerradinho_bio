@@ -1,0 +1,93 @@
+14:49:04 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":29467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23611,"dia_ocorrencia":31053,"atraso":true,"permanencia":true,"critico":false}
+14:49:04 [vivo] tempo=30 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23611 fila=0
+14:49:06 [vivo] tempo=32 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23613 fila=0
+14:49:08 [vivo] tempo=34 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23615 fila=0
+14:49:10 [vivo] tempo=36 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23617 fila=0
+14:49:11 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":36467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23618,"dia_ocorrencia":31060,"atraso":true,"permanencia":true,"critico":false}
+14:49:12 [vivo] tempo=38 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23619 fila=0
+14:49:14 [vivo] tempo=40 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23621 fila=0
+14:49:15 [mqtt] cmd recebido em guaratracking/prototipo-001-guilherme/cmd (38 bytes): {"id":"ct86-a","acao":"ciclo_encerrar"
+14:49:15 [cmd] resposta {"id":"","acao":"","ok":false,"erro":"json_invalido"}
+14:49:17 [vivo] tempo=42 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23624 fila=0
+14:49:17 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":43467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23625,"dia_ocorrencia":31067,"atraso":true,"permanencia":true,"critico":false}
+14:49:19 [vivo] tempo=44 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23626 fila=0
+14:49:21 [vivo] tempo=46 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23628 fila=0
+14:49:23 [vivo] tempo=48 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23630 fila=0
+14:49:24 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":50467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23632,"dia_ocorrencia":31074,"atraso":true,"permanencia":true,"critico":false}
+14:49:25 [vivo] tempo=50 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23632 fila=0
+14:49:27 [gps] sem fix recente; referencia anterior preservada
+14:49:27 {"device_id":"prototipo-001-guilherme","type":"location_unavailable","uptime_ms":52578,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"fix_valid":false,"latitude":null,"longitude":null,"moved":null,"last_valid_latitude":-16.686900,"last_valid_longitude":-49.264800,"last_valid_age_ms":null}
+14:49:27 [registro] limite de 16 registros de diagnostico; antigos preservados, novo apenas na serial
+14:49:27 [vivo] tempo=52 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23634 fila=0
+14:49:29 [vivo] tempo=54 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23636 fila=0
+14:49:30 [vivo] tempo=56 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23638 fila=0
+14:49:31 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":57467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23639,"dia_ocorrencia":31081,"atraso":true,"permanencia":true,"critico":false}
+14:49:32 [vivo] tempo=58 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23640 fila=0
+14:49:33 [mqtt] cmd recebido em guaratracking/prototipo-001-guilherme/cmd (58 bytes): {"id":"ct86-b","acao":"autorizar","acao":"ciclo_encerrar"}
+14:49:33 [cmd] resposta {"id":"","acao":"","ok":false,"erro":"json_invalido"}
+14:49:34 [vivo] tempo=60 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23642 fila=0
+14:49:36 [vivo] tempo=62 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23644 fila=0
+14:49:38 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":64467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23646,"dia_ocorrencia":31088,"atraso":true,"permanencia":true,"critico":false}
+14:49:38 [vivo] tempo=64 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23646 fila=0
+14:49:40 [vivo] tempo=66 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23648 fila=0
+14:49:42 [vivo] tempo=68 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23650 fila=0
+14:49:44 [vivo] tempo=70 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23652 fila=0
+14:49:45 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":71467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23653,"dia_ocorrencia":31095,"atraso":true,"permanencia":true,"critico":false}
+14:49:45 [mqtt] status publicado (160 bytes)
+14:49:47 [vivo] tempo=72 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23654 fila=0
+14:49:49 [vivo] tempo=74 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23656 fila=0
+14:49:51 [vivo] tempo=76 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23658 fila=0
+14:49:53 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":78467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23660,"dia_ocorrencia":31102,"atraso":true,"permanencia":true,"critico":false}
+14:49:53 [vivo] tempo=78 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23660 fila=0
+14:49:55 [vivo] tempo=80 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23662 fila=0
+14:49:57 [vivo] tempo=82 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23664 fila=0
+14:49:59 [vivo] tempo=84 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23666 fila=0
+14:50:00 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":85467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23667,"dia_ocorrencia":31109,"atraso":true,"permanencia":true,"critico":false}
+14:50:01 [vivo] tempo=86 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23668 fila=0
+14:50:03 [vivo] tempo=88 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23670 fila=0
+14:50:05 [vivo] tempo=90 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23672 fila=0
+14:50:07 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":92467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23674,"dia_ocorrencia":31116,"atraso":true,"permanencia":true,"critico":false}
+14:50:07 [gps] sem fix recente; referencia anterior preservada
+14:50:07 {"device_id":"prototipo-001-guilherme","type":"location_unavailable","uptime_ms":92576,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"fix_valid":false,"latitude":null,"longitude":null,"moved":null,"last_valid_latitude":-16.686900,"last_valid_longitude":-49.264800,"last_valid_age_ms":null}
+14:50:07 [registro] limite de 16 registros de diagnostico; antigos preservados, novo apenas na serial
+14:50:07 [vivo] tempo=92 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23674 fila=0
+14:50:09 [vivo] tempo=94 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23676 fila=0
+14:50:11 [vivo] tempo=96 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23678 fila=0
+14:50:13 [vivo] tempo=98 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23680 fila=0
+14:50:14 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":99467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23681,"dia_ocorrencia":31123,"atraso":true,"permanencia":true,"critico":false}
+14:50:15 [vivo] tempo=100 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23682 fila=0
+14:50:17 [vivo] tempo=102 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23684 fila=0
+14:50:19 [vivo] tempo=104 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23686 fila=0
+14:50:21 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":106467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23688,"dia_ocorrencia":31130,"atraso":true,"permanencia":true,"critico":false}
+14:50:21 [vivo] tempo=106 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23688 fila=0
+14:50:23 [vivo] tempo=108 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23690 fila=0
+14:50:25 [vivo] tempo=110 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23692 fila=0
+14:50:27 [vivo] tempo=112 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23694 fila=0
+14:50:27 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":113467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23695,"dia_ocorrencia":31137,"atraso":true,"permanencia":true,"critico":false}
+14:50:29 [vivo] tempo=114 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23696 fila=0
+14:50:31 [vivo] tempo=116 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23698 fila=0
+14:50:33 [vivo] tempo=118 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23700 fila=0
+14:50:34 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":120467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23702,"dia_ocorrencia":31144,"atraso":true,"permanencia":true,"critico":false}
+14:50:35 [vivo] tempo=120 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23702 fila=0
+14:50:36 [vivo] tempo=122 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23704 fila=0
+14:50:38 [vivo] tempo=124 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23706 fila=0
+14:50:40 [vivo] tempo=126 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23708 fila=0
+14:50:41 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":127467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23709,"dia_ocorrencia":31151,"atraso":true,"permanencia":true,"critico":false}
+14:50:42 [vivo] tempo=128 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23710 fila=0
+14:50:44 [vivo] tempo=130 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23712 fila=0
+14:50:45 [mqtt] status publicado (160 bytes)
+14:50:46 [gps] sem fix recente; referencia anterior preservada
+14:50:46 {"device_id":"prototipo-001-guilherme","type":"location_unavailable","uptime_ms":132576,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"fix_valid":false,"latitude":null,"longitude":null,"moved":null,"last_valid_latitude":-16.686900,"last_valid_longitude":-49.264800,"last_valid_age_ms":null}
+14:50:46 [registro] limite de 16 registros de diagnostico; antigos preservados, novo apenas na serial
+14:50:46 [vivo] tempo=132 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23714 fila=0
+14:50:48 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":134467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23716,"dia_ocorrencia":31158,"atraso":true,"permanencia":true,"critico":false}
+14:50:48 [vivo] tempo=134 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23716 fila=0
+14:50:50 [vivo] tempo=136 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23718 fila=0
+14:50:52 [vivo] tempo=138 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23720 fila=0
+14:50:55 [vivo] tempo=140 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23722 fila=0
+14:50:56 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":141467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23723,"dia_ocorrencia":31165,"atraso":true,"permanencia":true,"critico":false}
+14:50:57 [vivo] tempo=142 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23724 fila=0
+14:50:59 [vivo] tempo=144 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23726 fila=0
+14:51:01 [vivo] tempo=146 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23728 fila=0
+14:51:03 {"device_id":"prototipo-001-guilherme","type":"STATUS_SEMANAL","uptime_ms":148467,"clock":"uptime_only","demo":true,"seal":"intact","battery_sim_pct":41,"wifi_connected":true,"network_sim_available":true,"ciclo_id":4,"ciclo_ativo":true,"dias_fora":23730,"dia_ocorrencia":31172,"atraso":true,"permanencia":true,"critico":false}
+14:51:03 [vivo] tempo=148 s gps_chars=1 fix=ausente lacre=integro bateria_sim=41% wifi=on rede_sim=on autorizar=0 ciclo=0 avancar=0 voltar=0 tela=1 dias_fora=23730 fila=0
