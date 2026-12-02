@@ -22,6 +22,9 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de ba
 | 19/11/2026 | 0.5 | Grupo G01 | Preenchimento inicial da seção 6 com orientações de reaproveitamento, manuseio e descarte dos componentes atuais e nota sobre a bateria prevista. |
 | 20/11/2026 | 0.6 | Grupo G01 | Revisão de entrega: substituição de exemplos genéricos do template pelos requisitos reais de conectividade e delimitação explícita das seções ainda previstas. |
 | 26/11/2026 | 0.7 | Grupo G01 | Seção 6: inclusão da Tabela 5, com vida útil estimada, método de descarte e riscos do LCD, das protoboards e dos jumpers. O protótipo não usa LEDs externos de sinalização. |
+| 26/11/2026 | 0.8 | Grupo G01 | Inclusão do guia de instalação do dashboard e da verificação de telemetria em bancada na seção 3. |
+| 30/11/2026 | 0.9 | Grupo G01 | Retirada do potenciômetro da montagem: remoção do item da Tabela 1, renumeração dos itens, nova contagem de 26 jumpers e ajuste das orientações de descarte. |
+| 30/11/2026 | 1.0 | Grupo G01 | Troca dos botões AVANÇAR e VOLTAR por chaves push button R13-507 vermelhas, de 2 terminais, já soldadas; o ON/OFF segue com o botão tátil 6 × 6 mm. |
 
 ---
 
@@ -40,27 +43,26 @@ A Figura 1 mostra a disposição dos principais componentes no simulador. A Tabe
 
 ![Diagrama do protótipo com ESP32 sobre duas protoboards, três botões, potenciômetro, buzzer e LCD 16×2 ligado por I2C](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/diagramaWokwi3Botoes.png)
 
-*Figura 1 — Componentes do protótipo de três botões representados no Wokwi. O módulo GNSS não aparece na captura. Fonte: captura do simulador pelo grupo G01, 15/11/2026.*
+*Figura 1 — Componentes do protótipo de três botões representados no Wokwi. O módulo GNSS não aparece na captura. O potenciômetro que aparece no simulador foi retirado da montagem física. Fonte: captura do simulador pelo grupo G01, 15/11/2026.*
 
 **Tabela 1 — Componentes da montagem atual, por protótipo.**
 
 | Item | Componente / Descrição | Quantidade | Observações / Especificações |
 | :---: | :--- | :---: | :--- |
 | **1** | ESP32 DevKitC V4 (38 pinos) | 1 unidade | 48 × 28 × 13 mm. |
-| **2** | Botão tátil (ON/OFF, AVANÇAR e VOLTAR) | 3 unidades | 6 × 6 mm. Um botão por função. |
+| **2** | Botões (ON/OFF, AVANÇAR e VOLTAR) | 3 unidades | Um botão por função. ON/OFF: botão tátil 6 × 6 mm. AVANÇAR e VOLTAR: chave botão push button R13-507, 2 terminais, vermelha (2 unidades). |
 | **3** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Quatro fios: VCC, GND, SDA e SCL. Endereço I2C: 0x27. |
 | **4** | Módulo GNSS GY-GPS6MV2 (NEO-6M) | 1 unidade | Placa: 35,7 × 26,53 ± 0,05 mm. Altura: 3,6 ± 0,05 mm sem pinos e 11,2 mm com pinos. Quatro fios: VCC, GND, TX e RX. |
 | **5** | Antena GNSS cerâmica, provisória | 1 unidade | Comprimento e largura: 25 ± 0,25 × 25 ± 0,25 mm. Altura: 8 mm. Fornecida com o módulo GNSS do item 4. |
 | **6** | Buzzer (avisador sonoro) | 1 unidade | Diâmetro: 11,95 ± 0,05 mm. Altura do corpo: 9,50 ± 0,5 mm. Altura com a perna longa: 15,95 mm; com a curta: 14,35 ± 0,05 mm. |
-| **7** | Potenciômetro B10K | 1 unidade | Simula a bateria no GPIO34. Dimensões: —. |
-| **8** | Protoboard de 830 furos | 2 unidades | Bases de montagem sem solda. Dimensões: —. |
-| **9** | Cabo USB | 1 unidade | Alimentação do protótipo. Para gravar o firmware, use um cabo que também transmita dados. Dimensões: —. |
-| **10** | Jumper macho-macho | 21 unidades | Botões (6), potenciômetro (3), buzzer (2), alimentação do ESP32 (3), união dos GND (2) e pontes dos trilhos divididos (5). Dimensões: —. |
-| **11** | Jumper macho-fêmea | 8 unidades | LCD (4) e GNSS (4). Dimensões: —. |
+| **7** | Protoboard de 830 furos | 2 unidades | Bases de montagem sem solda. Dimensões: —. |
+| **8** | Cabo USB | 1 unidade | Alimentação do protótipo. Para gravar o firmware, use um cabo que também transmita dados. Dimensões: —. |
+| **9** | Jumper macho-macho | 18 unidades | Botões (6), buzzer (2), alimentação do ESP32 (3), união dos GND (2) e pontes dos trilhos divididos (5). Dimensões: —. |
+| **10** | Jumper macho-fêmea | 8 unidades | LCD (4) e GNSS (4). Dimensões: —. |
 
 *Fonte: medidas informadas pelo grupo; quantidades conferidas no [diagrama de três botões](../src/firmware/prototipo_3botoes/diagram.json) e na [descrição da montagem](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3). Lista consolidada na aba “Protótipo atual” da [BOM, revisada em 18/11/2026](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx).*
 
-O símbolo **—** indica uma medida ainda não registrada. Os **29 jumpers** foram contados no diagrama, excluindo os encaixes dos componentes na protoboard e as conexões virtuais do monitor serial. Confira a quantidade na bancada antes de reproduzir a montagem; fios adicionais ou ausentes devem ser refletidos nesta lista.
+O símbolo **—** indica uma medida ainda não registrada. Os **26 jumpers** foram contados no diagrama, excluindo os encaixes dos componentes na protoboard, as conexões virtuais do monitor serial e os três fios do potenciômetro retirado da montagem. Confira a quantidade na bancada antes de reproduzir a montagem; fios adicionais ou ausentes devem ser refletidos nesta lista.
 
 O resistor de 100 Ω do buzzer foi retirado na Sprint 3. Na montagem atual, o buzzer está ligado diretamente ao GPIO13, conforme o diagrama.
 
@@ -81,7 +83,7 @@ Na montagem atual, comandos MQTT simulam a abertura e o fechamento do lacre. O L
 | **7** | Git | 1 instalação por computador de preparação | Obtém os arquivos do projeto. Opcional ao receber um pacote completo dos arquivos. |
 | **8** | MQTT Explorer | 1 instalação por computador de diagnóstico, opcional | Consulta mensagens no broker e envia comandos de teste ao dispositivo. |
 | **9** | Wokwi | 1 ambiente de simulação, opcional | Permite inspecionar e simular o circuito. A simulação local inclui o GNSS customizado. |
-| **10** | Node.js 22.16 ou superior e npm | 1 instalação por computador que executa o painel | Prepara e executa o painel web. |
+| **10** | Node.js e npm | 1 instalação por computador que executa o painel | Prepara e executa o painel web. Consulte as versões compatíveis na [seção 3.1](#31-instalar-e-abrir-o-dashboard). |
 | **11** | Painel web GuaráTracking | 1 instância | Oferece modo de demonstração e modo MQTT para trocar mensagens e comandos com o protótipo. A posição GNSS ainda não é enviada pelo firmware ao painel. |
 
 *Fonte: [configuração de compilação do firmware](../platformio.ini), [guia de comunicação MQTT](outros/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/orientacao-grupo-mqtt.md), [broker local](../docker/emqx/README.md) e [guia do painel de demonstração](../src/frontend/README.md).*
@@ -140,11 +142,40 @@ O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [
 
 ## 3. Guia de Instalação
 
-> 📌 **Cronograma de Preenchimento:**
-> * **Entrega Oficial e Consolidada:** Sprint 4.
-> * **Refinamento Final:** Sprint 5.
+### 3.1 Instalar e abrir o dashboard
 
-**Prevista para a Sprint 4.** Não há procedimento de instalação em equipamento real nesta versão. O protótipo não tem bateria, gabinete homologado, grau de proteção, fixação definitiva ou canal de comunicação de campo validados; portanto, não deve ser instalado em ambiente industrial.
+Tenha uma cópia dos arquivos do projeto e o npm instalado. Use Node.js 22.22.2 ou posterior da série 22, ou Node.js 24.15.0 ou posterior da série 24, para atender às versões exigidas pelas dependências do painel.
+
+Na raiz do projeto, abra um terminal e execute:
+
+```text
+cd src/frontend
+npm ci
+npm run dev
+```
+
+Mantenha o terminal aberto e acesse `http://localhost:5173` ou o endereço informado pelo Vite. Para conferir se o painel abriu, selecione **Demonstração**. Esse modo usa dados fictícios e funciona com a ESP32 desligada.
+
+### 3.2 Conectar o dashboard à ESP32 em bancada
+
+Para usar o modo **Dispositivo real**, a ESP32 deve estar ligada e publicando no EMQX Cloud. Em `src/frontend`, copie o arquivo `.env.mqtt.example` para `.env.local` se este ainda não existir. No PowerShell, use `Copy-Item .env.mqtt.example .env.local`. Abra o `.env.local` e ajuste as variáveis conforme o exemplo:
+
+```dotenv
+VITE_DATA_SOURCE=mqtt
+VITE_MQTT_SOURCE=esp32
+VITE_MQTT_URL=wss://broker.exemplo.invalid:8084/mqtt
+VITE_MQTT_DEVICE_ID=prototipo-exemplo
+VITE_MQTT_USERNAME=usuario-de-teste
+VITE_MQTT_PASSWORD=senha-de-teste
+```
+
+Substitua a URL fictícia pelo endpoint **WebSocket seguro (WSS)** informado pelo EMQX Cloud para o mesmo broker da placa. Use em `VITE_MQTT_DEVICE_ID` o mesmo identificador configurado no firmware. As variáveis `VITE_*` ficam acessíveis no navegador. Use uma credencial temporária, restrita aos tópicos e às operações do ensaio, e mantenha o `.env.local` fora do controle de versão e das capturas de tela.
+
+Se o Vite estiver rodando, pare-o com `Ctrl+C` e execute `npm run dev` novamente. No painel, selecione **Dispositivo real** e abra **Dispositivos**. Confira se aparece o identificador configurado e se a área **Comunicação** indica conexão com o broker. Aguarde uma nova mensagem `status` da placa e confira se o horário de **Último contato** é atualizado. Se não houver atualização, confira o modo selecionado, o endereço WSS, o identificador e se a ESP32 está online.
+
+### 3.3 Limites da instalação física
+
+O procedimento acima instala o painel para uso em bancada. O protótipo ainda não tem bateria, gabinete homologado, grau de proteção, fixação definitiva ou comunicação de campo validados. Use a montagem apenas em bancada.
 
 ---
 
@@ -165,6 +196,56 @@ O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [
 > * **Refinamento Final:** Sprint 5.
 
 **Prevista para a Sprint 4.** Os fluxos do dashboard e os comandos MQTT existentes são roteiros de demonstração e teste, não instruções de operação em campo. Eles usam lacre e bateria simulados e não validam autorização de usuário, precisão de localização, histórico persistente ou alertas de produção. Os cenários reproduzíveis e seus limites estão registrados na [seção 3.4.3](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3).
+
+### 5.4. Acompanhamento pelo painel
+
+Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo de manutenção: abrir o ciclo, registrar as NFs, autorizar a retirada e encerrar o ciclo. Antes de começar, instale o painel e conecte-o à ESP32 conforme a seção 3.2. A ESP32 precisa estar ligada e com a área **Comunicação** indicando "Conectado ao broker".
+
+**Consultar o estado do dispositivo**
+
+1. No menu lateral, no grupo **TAG E DISPOSITIVOS**, abra **Dispositivos**. Em telas estreitas, o menu abre pelo botão ☰ no canto superior esquerdo.
+2. Em **Selecionar equipamento / TAG**, confira se aparece o identificador configurado na ESP32.
+3. Leia os cartões de estado:
+   - **Lacre:** "Íntegro", "Retirada autorizada" ou "Violado".
+   - **Bateria:** percentual informado pelo dispositivo e o aviso "Bateria baixa" abaixo de 20%.
+   - **Comunicação:** "Conectado ao broker" quando a ESP32 está online. "Conexão perdida (LWT)" indica que a ESP32 caiu sem se despedir do broker. O **Último contato** mostra quando chegou a última mensagem.
+   - **Fila local:** quantos eventos aguardam envio na memória da ESP32, de um máximo de 8.
+   - **Última posição válida:** a última coordenada recebida e a idade dela. Ela não representa a localização em tempo real.
+4. Para ver as ocorrências, abra **Alertas** no mesmo grupo do menu. A violação do lacre aparece primeiro. Também aparece uma faixa de alerta em **Visão da TAG** enquanto houver lacre violado.
+
+**Enviar um comando**
+
+1. Em **Dispositivos**, vá até **Central de comandos**. O mesmo formulário aparece no detalhe do equipamento e em **Ciclos e retornos**, pelo botão **Operar ciclo**.
+2. Em **Ação**, escolha o comando.
+3. Para **Registrar NF de remessa**, preencha **Número anonimizado da NF** com até 15 caracteres, usando letras, dígitos, `-`, `.` ou `/`. O painel converte as letras para maiúsculas.
+4. Para **Autorizar retirada** e **Encerrar ciclo**, marque a caixa "Confirmo …" depois de conferir o identificador do dispositivo.
+5. Clique em **Enviar comando ao ESP32**. Enquanto o dispositivo não responde, o botão mostra "Aguardando resposta…" e não aceita outro comando.
+6. Acompanhe o registro que aparece abaixo do formulário. A sequência normal é "Criado", "Publicado no broker" e "Executado pelo ESP32". O LCD da placa também mostra uma mensagem curta, como "Ciclo iniciado" ou "Autorizacao ok".
+
+**Ordem dos comandos em um ciclo**
+
+1. **Abrir ciclo** quando o equipamento sair para a manutenção. O dispositivo aceita um ciclo aberto por vez.
+2. **Registrar NF de remessa** com o número da nota de saída. A NF aparece no painel com o próximo envio de estado da ESP32, em até 1 min.
+3. **Autorizar retirada** antes de abrir o lacre de forma planejada, como na entrega ou no retorno do equipamento. A autorização vale por 3 dias; abrir o lacre sem ela registra violação.
+4. **Registrar NF de retorno** quando a nota de retorno for emitida. Ela só pode ser registrada uma vez por ciclo.
+5. **Encerrar ciclo** com o lacre fechado e a NF de retorno registrada. O histórico do ciclo é mantido.
+
+**Quando o comando não é executado**
+
+Se o registro mostrar "Recusado pelo ESP32", leia o motivo exibido e corrija a situação antes de repetir:
+
+- `ciclo_ativo`: já existe um ciclo aberto. Encerre-o antes de abrir outro.
+- `sem_ciclo_ativo`: não há ciclo aberto. Use **Abrir ciclo** primeiro.
+- `nf_invalida`: a NF está vazia, passa de 15 caracteres ou tem símbolos não aceitos. Corrija o número e envie de novo.
+- `nf_ja_lancada`: a NF de retorno deste ciclo já foi registrada. Não é preciso repetir.
+- `encerramento_recusado`: falta uma condição para encerrar. O LCD mostra o motivo: com "lacre aberto", feche o lacre; com "falta NF retorno", registre a NF de retorno.
+- `dispositivo_desligado`: o dispositivo foi desligado pelo botão ON/OFF. Ligue-o segurando o botão por 3 s.
+
+Se o registro mostrar "Sem resposta", nenhuma resposta chegou em 10 s. Não repita o comando de imediato: confira **Comunicação** e **Último contato** e veja se o estado ou os eventos já mostram a mudança, pois a ESP32 pode ter executado o comando sem que a resposta chegasse ao painel. Se a ESP32 estiver desconectada, aguarde a reconexão antes de enviar de novo.
+
+**O que fica salvo**
+
+O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com justificativa) e o histórico de comandos ficam apenas nesta aba do navegador e se perdem ao recarregar a página ou ao clicar em **Limpar sessão local**, na página **Alertas**. O estado do ciclo, as NFs e a autorização ficam salvos na memória da ESP32. A [seção 3.3.6](documentacao.md#336-arquitetura-do-protótipo-sprint-4) descreve as mensagens trocadas em cada comando.
 
 ---
 
@@ -192,7 +273,7 @@ Os itens sem condições de uso devem seguir para coleta de resíduos eletroelet
 | Grupo de Componentes | Tipo de Material | Instrução de Descarte Consciente |
 | :--- | :--- | :--- |
 | **ESP32, módulo GNSS com antena e LCD com interface I2C** | Placas e conjuntos eletrônicos | Entregue inteiros a um ponto de coleta que aceite placas e módulos eletrônicos. |
-| **Botões, potenciômetro e buzzer** | Componentes com metais e materiais isolantes | Encaminhe com os demais componentes eletrônicos, conforme o aceite do coletor. |
+| **Botões e buzzer** | Componentes com metais e materiais isolantes | Encaminhe com os demais componentes eletrônicos, conforme o aceite do coletor. |
 | **Protoboards** | Plástico com contatos metálicos | Encaminhe inteiras para coleta de eletrônicos; os contatos metálicos fazem parte do conjunto. |
 | **Cabo USB e jumpers** | Condutores metálicos com revestimento isolante | Entregue em coleta que aceite cabos e fios. Não queime o revestimento para retirar o metal. |
 
@@ -210,12 +291,12 @@ A Tabela 5 indica, para o visor e os materiais de montagem, quando cada item dev
 | **Protoboard de 830 furos** — base plástica com tiras de contato metálicas e fita adesiva no fundo | Reutilizável em muitas montagens. Descarte quando os contatos ficarem frouxos (componentes soltos ou mau contato intermitente que some ao trocar de furo), quando o plástico rachar ou quando a fita do fundo descolar e expuser as tiras metálicas. | Retire todos os componentes e fios e entregue a protoboard inteira em coleta de eletroeletrônicos. Não arranque as tiras de metal. | Queimada, a base plástica libera fumaça tóxica; no lixo comum, o metal das tiras não é recuperado. Com a fita descolada, as tiras expostas podem causar curto-circuito se a placa for reaproveitada. |
 | **Jumpers macho-macho e macho-fêmea** — fio de cobre com isolamento plástico e pontas metálicas | Reutilizáveis enquanto estiverem íntegros. Descarte quando o isolamento estiver cortado ou ressecado, quando a ponta macho entortar ou oxidar, ou quando a ponta fêmea não segurar mais o pino. | Junte os fios em um maço e entregue em coleta que aceite cabos e fios, junto com o cabo USB. | Queimar o isolamento para retirar o cobre libera fumaça tóxica, que faz mal a quem respira e polui o ar. No lixo comum, o cobre deixa de ser reciclado. Fio com isolamento danificado, se reutilizado, pode causar curto-circuito. |
 
-*Fonte: componentes da seção 1.1, regras de funcionamento do visor descritas na [seção 3.3.6 da documentação](documentacao.md#336-arquitetura-do-protótiposprint-4) e orientações do [SINIR sobre resíduos eletroeletrônicos](https://sinir.gov.br/perfis/logistica-reversa/logistica-reversa/eletroeletronicos), consultadas em 19/11/2026. A vida útil é uma estimativa a partir do uso na bancada, não uma medição.*
+*Fonte: componentes da seção 1.1, regras de funcionamento do visor descritas na [seção 3.3.6 da documentação](documentacao.md#336-arquitetura-do-protótipo-sprint-4) e orientações do [SINIR sobre resíduos eletroeletrônicos](https://sinir.gov.br/perfis/logistica-reversa/logistica-reversa/eletroeletronicos), consultadas em 19/11/2026. A vida útil é uma estimativa a partir do uso na bancada, não uma medição.*
 
 
 ### Bateria prevista
 
-O protótipo atual não utiliza bateria real; o potenciômetro apenas simula seu nível. Quando a bateria for incorporada, encaminhe-a ao canal de coleta indicado para seu tipo e confirme o aceite com o fabricante ou coletor. Não a misture aos demais resíduos. A retirada, o armazenamento e o transporte serão detalhados após a definição do modelo.
+O protótipo atual não utiliza bateria real. Quando a bateria for incorporada, encaminhe-a ao canal de coleta indicado para seu tipo e confirme o aceite com o fabricante ou coletor. Não a misture aos demais resíduos. A retirada, o armazenamento e o transporte serão detalhados após a definição do modelo.
 
 Consulte as orientações do [SINIR para pilhas e baterias](https://sinir.gov.br/perfis/logistica-reversa/logistica-reversa/pilhas-e-baterias/). Na próxima revisão, também será identificado o canal de coleta aplicável à instituição ou ao local de uso.
 
