@@ -39,6 +39,20 @@ test('falha do potenciômetro fica indisponível e sinalizada', () => {
   assert.equal(target.batteryFault, true);
 });
 
+test('evento com battery_sim_pct nulo não apaga falha conhecida', () => {
+  const target = {battery: null, batteryFault: true, batteryLatched: false};
+  assert.equal(applyBatteryTelemetry(target, {battery_sim_pct: null, type: 'location_sample'}), false);
+  assert.equal(target.battery, null);
+  assert.equal(target.batteryFault, true);
+});
+
+test('sensor saudável sem porcentagem preserva a leitura válida', () => {
+  const target = initial();
+  assert.equal(applyBatteryTelemetry(target, {bateria_sensor_ok: true}), false);
+  assert.equal(target.battery, 68);
+  assert.equal(target.batteryFault, false);
+});
+
 test('valores fora da faixa são rejeitados, não limitados silenciosamente', () => {
   for (const value of [-1, 101, Number.NaN]) {
     const target = initial();

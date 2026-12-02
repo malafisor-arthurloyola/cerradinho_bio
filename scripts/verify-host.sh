@@ -13,6 +13,8 @@ mkdir -p build
 ./build/firmware_persistence_host
 "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude -Itests/firmware_stubs tests/firmware_seal_isr_tests.cpp -o build/firmware_seal_isr_host
 ./build/firmware_seal_isr_host
+"$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude -Itests/firmware_stubs tests/firmware_seal_ring_tests.cpp -o build/firmware_seal_ring_host
+./build/firmware_seal_ring_host
 "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude -Itests/firmware_stubs tests/firmware_interface_tests.cpp -o build/firmware_interface_host
 ./build/firmware_interface_host
 "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude -Itests/firmware_stubs tests/firmware_buttons_tests.cpp -o build/firmware_buttons_host
