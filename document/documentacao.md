@@ -1002,11 +1002,43 @@ Os identificadores da Tabela 3.3.6-1 correspondem aos blocos da figura. A tabela
 
 O NEO-6M entrega o fluxo serial enquanto está alimentado. Em operação normal, o ESP32 solicita a primeira amostra na inicialização e agenda a próxima 30 s após a coleta anterior na bancada, ou sete dias no ambiente `weekly`. Cada solicitação pode aguardar até 10 s por um fix com coordenadas válidas, idade de até 3 s e pelo menos um satélite informado. Se a coleta falhar, a referência anterior permanece disponível quando existe. As seis casas decimais descrevem o formato do registro. A precisão em campo ainda precisa ser medida. [Ficha técnica u-blox NEO-6](https://content.u-blox.com/sites/default/files/products/documents/NEO-6_DataSheet_%28GPS.G6-HW-09005%29.pdf) · [Firmware](../src/firmware/main.cpp).
 
+#### Alimentação e leitura da bateria (planejamento da E2)
+
+A montagem validada nesta seção continua alimentada por USB e não mede uma bateria real. Para a E2, o bloco planejado usa duas células 18650 em série, com faixa de trabalho provisória de 6,0 V a 8,4 V. Proteção, carga e regulação são funções independentes: o **BMS 2S** protege cada célula contra condições anormais; o **IP2326**, quando instalado e configurado para 2S, aplica o perfil de recarga; e o **LM2596** reduz a tensão do pack para 5,0 V. O caminho de descarga previsto é `2 × 18650 → BMS 2S → SW4 → LM2596 → J10/5 V`. O carregador fica no caminho de recarga do pack protegido e não substitui o BMS nem o regulador.
+
+A tensão do pack não pode ser ligada diretamente ao GPIO34. O divisor provisório usa **100 kΩ** entre o positivo protegido e o GPIO34 (`R_s`) e **33 kΩ** entre o GPIO34 e GND (`R_i`). A necessidade de filtragem e o tempo de acomodação devem ser decididos a partir do ruído medido, sem acrescentar um capacitor não validado ao circuito. A relação calculada é:
+
+$$
+V_{GPIO34}=V_{pack}\frac{R_i}{R_s+R_i}
+=V_{pack}\frac{33}{100+33}
+\approx 0{,}24812\,V_{pack}
+$$
+
+$$
+V_{pack}=V_{GPIO34}\frac{R_s+R_i}{R_i}
+\approx 4{,}0303\,V_{GPIO34}
+$$
+
+**Tabela 3.3.6-2 — Faixa calculada do divisor provisório da bateria.**
+
+| Estado usado no planejamento | Tensão do pack | Tensão calculada no GPIO34 | Situação |
+|---|---:|---:|---|
+| Limite inferior provisório | 6,0 V | 1,489 V | Valor ainda não validado como 0% nem como ponto seguro de desligamento. |
+| Tensão nominal do pack 2S | 7,4 V | 1,836 V | Cálculo nominal; não é medição nem porcentagem de carga. |
+| Duas células a 4,2 V | 8,4 V | 2,084 V | Abaixo de 3,3 V e da faixa superior mensurável de 3,1 V do ADC com 11 dB. |
+| Pior caso dos resistores de 1% | 8,4 V | 2,116 V | Usa `R_s = 99 kΩ` e `R_i = 33,33 kΩ`; conserva margem de 1,184 V até 3,3 V. |
+
+O GPIO34 é o canal 6 do ADC1, compatível com o uso simultâneo do Wi-Fi. A API Arduino do ESP32 entrega por padrão **12 bits**, isto é, 4.096 códigos de 0 a 4.095. Para a E2, o firmware deve configurar explicitamente a atenuação de 11 dB; a documentação da Espressif informa, para o ESP32, faixa mensurável aproximada de 0,15 V a 3,10 V nessa atenuação. Considerando 3,10 V apenas como escala nominal, a quantização teórica é `3,10 / 4.095 ≈ 0,757 mV` no pino, equivalente a cerca de `3,05 mV` no pack após desfazer a relação do divisor. Quantização não é exatidão: referência interna, atenuação, não linearidade, tolerância dos resistores e ruído exigem calibração e comparação com multímetro. [API oficial do ADC no Arduino-ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html) · [Calibração oficial do ADC no ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/adc/index.html).
+
+Com 133 kΩ totais, o divisor consome continuamente cerca de **45 µA a 6,0 V** e **63 µA a 8,4 V**. Se ficar permanentemente conectado, isso corresponde, por cálculo, a aproximadamente 0,39–0,55 Ah por ano, antes das demais cargas. Portanto, o divisor ainda não está aprovado para a meta de autonomia: o ensaio deve medir seu consumo e decidir entre mantê-lo ativo, elevar impedâncias com validação do ADC ou chaveá-lo somente durante a leitura.
+
+Os valores acima são **calculados e planejados**, não medidos. A validação física deve registrar no mesmo ponto a tensão do pack, a saída do divisor, o valor do ADC e a leitura do LCD/`status`; também deve verificar polaridade, tolerâncias e tensão máxima antes de conectar o GPIO34. A porcentagem não pode ser inferida por uma regra linear sem calibração, pois a curva de descarga das células não é linear. Até esse ensaio, o firmware mantém a entrada da bateria desabilitada na montagem de três botões e publica a leitura como indisponível.
+
 #### Ligações sem fio
 
-A Tabela 3.3.6-2 reúne os enlaces sem fio da Figura 3.3.6-1. Para cada um, a tabela indica o protocolo, a porta e a proteção aplicada. As demais ligações do dispositivo são cabeadas e estão descritas na Tabela 3.3.6-1.
+A Tabela 3.3.6-3 reúne os enlaces sem fio da Figura 3.3.6-1. Para cada um, a tabela indica o protocolo, a porta e a proteção aplicada. As demais ligações do dispositivo são cabeadas e estão descritas na Tabela 3.3.6-1.
 
-**Tabela 3.3.6-2 — Ligações sem fio, protocolos, portas e segurança.**
+**Tabela 3.3.6-3 — Ligações sem fio, protocolos, portas e segurança.**
 
 | Enlace | Protocolo | Porta | Segurança |
 |---|---|---|---|
@@ -1094,9 +1126,9 @@ A Figura 3.3.6-4 mostra o caminho de um comando enviado pelo painel. O painel cr
 
 [Abrir o diagrama em SVG](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/fluxoComando.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/fluxoComando.mmd).
 
-A Tabela 3.3.6-3 relaciona as ações do formulário do painel ao campo `acao` publicado em `cmd`, ao evento gerado quando o comando é aceito e às recusas mais comuns. Qualquer ação também é recusada com `json_invalido` quando o JSON está malformado e com `dispositivo_desligado` quando o dispositivo foi desligado pelo botão ON/OFF.
+A Tabela 3.3.6-4 relaciona as ações do formulário do painel ao campo `acao` publicado em `cmd`, ao evento gerado quando o comando é aceito e às recusas mais comuns. Qualquer ação também é recusada com `json_invalido` quando o JSON está malformado e com `dispositivo_desligado` quando o dispositivo foi desligado pelo botão ON/OFF.
 
-**Tabela 3.3.6-3 — Ações do painel, mensagens publicadas e recusas.**
+**Tabela 3.3.6-4 — Ações do painel, mensagens publicadas e recusas.**
 
 | Ação no painel | `acao` em `cmd` | Evento quando aceita | Recusas em `cmd/resposta` |
 |---|---|---|---|

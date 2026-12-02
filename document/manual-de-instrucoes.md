@@ -25,6 +25,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de ba
 | 26/11/2026 | 0.8 | Grupo G01 | Inclusão do guia de instalação do dashboard e da verificação de telemetria em bancada na seção 3. |
 | 30/11/2026 | 0.9 | Grupo G01 | Retirada do potenciômetro da montagem: remoção do item da Tabela 1, renumeração dos itens, nova contagem de 26 jumpers e ajuste das orientações de descarte. |
 | 30/11/2026 | 1.0 | Grupo G01 | Troca dos botões AVANÇAR e VOLTAR por chaves push button R13-507 vermelhas, de 2 terminais, já soldadas; o ON/OFF segue com o botão tátil 6 × 6 mm. |
+| 02/12/2026 | 1.2 | Grupo G01 | Seções 2 e 4: alimentação, desligamento e recarga do pack 2S, separando a montagem USB validada do procedimento previsto e das condições ainda não validadas. |
 
 ---
 
@@ -97,21 +98,24 @@ Os itens da Tabela 3 ainda dependem de definição ou testes. As quantidades sã
 | **1** | ESP32 DevKit V1, referência inicial da BOM | 1 unidade por dispositivo | Alternativa à DevKitC. Confira a disposição dos pinos e a compatibilidade antes da troca. |
 | **2** | Receptor GNSS Quectel LC76G-PA / LC76GPATA | 1 unidade por dispositivo | Alternativa ao NEO-6M. Modelo, disponibilidade e compatibilidade a confirmar. |
 | **3** | Antena GNSS ativa de 28 dB, conector SMA | 1 unidade por dispositivo com o GNSS alternativo | Prevista para o receptor Quectel. Conector e alimentação a confirmar. |
-| **4** | Bateria LiPo de 3,7 V e 2000 mAh, com proteção | 1 unidade por dispositivo | Capacidade de referência. Autonomia e circuito de alimentação dependem de testes. |
-| **5** | Módulo carregador TP4056 com proteção | 1 unidade por dispositivo | Previsto para carregar a bateria. Compatibilidade do conjunto de carga e alimentação a validar. |
-| **6** | Sensor magnético de lacre MC-38, com contato reed e ímã | 1 conjunto por dispositivo | Detecta a abertura do lacre físico. Instalação e fixação a validar. |
-| **7** | Gabinete de proteção | 1 unidade por dispositivo | Referência: caixa ABS de 100 × 68 × 50 mm, anunciada como IP65. Dimensões, vedação e condições de uso a validar; avaliar IP67/IP68. |
-| **8** | Abraçadeira de nylon de 300 mm | 4 unidades por equipamento e por ciclo | Consumível de fixação. Embalagem comercial: 100 unidades. |
-| **9** | Placa de fenolite perfurada de 10 × 10 cm | 1 unidade por dispositivo | Prevista para substituir as protoboards após a definição do circuito. |
-| **10** | Módulo SIM7080G LTE-M/NB-IoT | 1 unidade por dispositivo | Opção de comunicação celular. Cobertura, alimentação, antena e consumo a avaliar. |
-| **11** | Chip M2M/IoT e ativação | 1 linha por dispositivo com comunicação celular | Depende da escolha do modem e da operadora. |
-| **12** | Plano de dados M2M/IoT | 6 mensalidades por linha no piloto previsto | Contratação prevista para seis meses. Franquia e cobertura a definir. |
-| **13** | Lacre numerado de 30 cm | 1 pacote de 100 unidades para o piloto | Referência de aquisição da BOM. Consumo por ciclo e integração com o sensor a definir. |
-| **14** | Chave liga/desliga | 1 unidade por dispositivo | Prevista para interromper a alimentação. Instalação elétrica a definir. |
-| **15** | Fonte de alimentação de 5 V e 2 A | 1 unidade para avaliação na bancada | Alternativa ainda não testada para reduzir os reinícios na partida do Wi-Fi. |
-| **16** | Capacitor de 470 a 1000 µF | 1 unidade para avaliação na bancada | Alternativa ainda não testada para estabilizar a alimentação. Valor, tensão nominal e instalação a definir. |
+| **4** | Células recarregáveis 18650 para pack 2S | 2 unidades por dispositivo | Ligadas em série: 7,4 V nominais e 8,4 V no fim da carga. Fabricante, modelo, capacidade, estado e compatibilidade das unidades físicas devem ser confirmados antes da montagem. |
+| **5** | Proteção BMS 2S | 1 unidade por dispositivo | Obrigatória no conjunto. O módulo comprado é anunciado como 20 A, mas modelo, pinagem, limiares e balanceamento ainda precisam ser identificados. |
+| **6** | Carregador IP2326 configurado para 2S | 1 unidade por dispositivo, se houver recarga embarcada | Aplica a recarga normal do pack; não substitui o BMS. Revisão, corrente, tensão final, NTC e balanceamento do módulo físico ainda precisam ser conferidos. |
+| **7** | Regulador LM2596 HW-411 | 1 unidade por dispositivo | Ajustado para 5,0 V antes de ligar a placa. Regulação, corrente e temperatura ainda precisam ser ensaiadas na faixa do pack e com os picos da carga. |
+| **8** | Resistores de 100 kΩ e 33 kΩ, tolerância de 1%, para o divisor do GPIO34 | 1 unidade de cada por dispositivo | Relação calculada para reduzir 8,4 V a aproximadamente 2,08 V. Valores ainda não montados nem conferidos com multímetro. |
+| **9** | Sensor magnético de lacre MC-38, com contato reed e ímã | 1 conjunto por dispositivo | Detecta a abertura do lacre físico. Instalação e fixação a validar. |
+| **10** | Gabinete de proteção | 1 unidade por dispositivo | Referência: caixa ABS de 100 × 68 × 50 mm, anunciada como IP65. Dimensões, vedação e condições de uso a validar; avaliar IP67/IP68. |
+| **11** | Abraçadeira de nylon de 300 mm | 4 unidades por equipamento e por ciclo | Consumível de fixação. Embalagem comercial: 100 unidades. |
+| **12** | Placa de fenolite perfurada de 10 × 10 cm | 1 unidade por dispositivo | Prevista para substituir as protoboards após a definição do circuito. |
+| **13** | Módulo SIM7080G LTE-M/NB-IoT | 1 unidade por dispositivo | Opção de comunicação celular. Cobertura, alimentação, antena e consumo a avaliar. |
+| **14** | Chip M2M/IoT e ativação | 1 linha por dispositivo com comunicação celular | Depende da escolha do modem e da operadora. |
+| **15** | Plano de dados M2M/IoT | 6 mensalidades por linha no piloto previsto | Contratação prevista para seis meses. Franquia e cobertura a definir. |
+| **16** | Lacre numerado de 30 cm | 1 pacote de 100 unidades para o piloto | Referência de aquisição da BOM. Consumo por ciclo e integração com o sensor a definir. |
+| **17** | Chave liga/desliga | 1 unidade por dispositivo | SW4 interrompe o caminho do pack antes do regulador; o botão ON/OFF do firmware é apenas lógico. Instalação elétrica a validar. |
+| **18** | Fonte de alimentação de 5 V e 2 A | 1 unidade para avaliação na bancada | Alternativa ainda não testada para reduzir os reinícios na partida do Wi-Fi. |
+| **19** | Capacitor de 470 a 1000 µF | 1 unidade para avaliação na bancada | Alternativa ainda não testada para estabilizar a alimentação. Valor, tensão nominal e instalação a definir. |
 
-*Fonte: proposta de campo de 04/11/2026 preservada nas abas de planejamento da [BOM](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) e [registro das limitações de alimentação](outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md#7-problemas-encontrados).*
+*Fonte: proposta de campo de 04/11/2026 preservada nas abas de planejamento da [BOM](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx), arquitetura elétrica da [placa do grupo](../src/firmware/placa_do_grupo/README.md) e [registro das limitações de alimentação](outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md#7-problemas-encontrados).*
 
 ### 1.2. Requisitos de Conectividade
 
@@ -135,7 +139,39 @@ O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [
 > * **Entrega Oficial e Consolidada:** Sprint 4 — O protótipo físico estará montado e integrado.
 > * **Refinamento Final:** Sprint 5.
 
-**Prevista para a Sprint 4.** A versão inicial não inclui um guia reproduzível passo a passo, pois a versão de campo (bateria, lacre definitivo, gabinete e alimentação) ainda não foi validada. A figura e a lista de componentes da seção 1.1 descrevem apenas a montagem de bancada atualmente evidenciada. Não use exemplos de fixação, ferramentas ou ligação elétrica de outros projetos para montar o GuaráTracking.
+### 2.1 Alimentação validada na bancada
+
+A montagem validada é alimentada pelo conector USB do ESP32. Ela não usa células 18650, BMS, carregador ou LM2596 e não comprova autonomia. O botão **ON/OFF** apenas interrompe logicamente as tarefas e apaga o LCD; enquanto o cabo USB estiver conectado, a placa continua energizada. Para retirar a alimentação da bancada, encerre o ensaio e desconecte o cabo USB.
+
+Não conecte simultaneamente o USB e uma fonte em J10. A placa ainda não possui seleção automática nem isolamento comprovado entre essas entradas, e uma corrente de retorno pode danificar o computador, o ESP32 ou o regulador.
+
+### 2.2 Alimentação prevista com bateria 2S
+
+O caminho previsto para a versão de campo é:
+
+`duas células 18650 em série → BMS 2S → chave SW4 → LM2596 ajustado em 5,0 V → J10 da placa`
+
+As funções não são intercambiáveis:
+
+| Componente | Função | Situação |
+|---|---|---|
+| BMS 2S | Supervisionar cada célula e interromper sobrecarga, descarga excessiva, sobrecorrente e curto-circuito. | **Obrigatório**, mas o módulo comprado ainda precisa ter modelo, pinagem, limiares e balanceamento conferidos. |
+| Carregador IP2326 | Aplicar a recarga CC/CV de um pack 2S. | Pode ficar fora do dispositivo somente quando existir carregador externo 2S apropriado. O módulo físico ainda não foi validado. |
+| Regulador LM2596 HW-411 | Reduzir a tensão do pack para 5,0 V. | Ainda precisa manter a saída sob carga em toda a faixa de uso; próximo de 6,0 V pode faltar margem. |
+| Divisor de 100 kΩ / 33 kΩ | Reduzir a tensão medida pelo GPIO34. | Dimensionamento calculado; ainda não montado nem conferido com multímetro. Não alimenta a placa. |
+
+### 2.3 Preparação e desligamento seguros
+
+Este procedimento é exclusivo de bancada e deve ser executado por pessoa técnica. Ele não autoriza montar o pack enquanto as células e o BMS não estiverem identificados.
+
+1. Mantenha as células fora do suporte ou eletricamente desconectadas enquanto confere o esquema e a pinagem do BMS. Não use a marcação genérica “2S 20 A” como substituta do datasheet.
+2. Confira polaridade, tensão individual e correspondência das duas células. Não combine células de modelo, estado de carga ou condição física diferentes.
+3. Ajuste o LM2596 para **5,0 V sem a placa conectada**, usando uma fonte com limite de corrente. Confirme a saída e a polaridade com multímetro antes de ligar J10.
+4. Conecte a placa somente pela saída protegida do BMS, passando por SW4 e pelo regulador. Não ligue o pack diretamente ao GPIO34 nem a J10.
+5. Para desligar fisicamente, encerre o ensaio, abra SW4, remova qualquer carregador e confirme ausência de tensão em J10 antes de tocar na montagem. O botão ON/OFF não substitui SW4.
+6. Interrompa o uso diante de aquecimento, odor, inchaço, dano, corrosão, ruído no regulador, queda da saída de 5 V ou reinício do ESP32.
+
+Os pontos elétricos acima são preparação para o ensaio; a montagem com bateria permanece **não validada** até que as tensões do pack, do divisor, do regulador e do GPIO34 sejam registradas sob carga.
 
 
 ---
@@ -185,7 +221,41 @@ O procedimento acima instala o painel para uso em bancada. O protótipo ainda n�
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-**Prevista para a Sprint 4.** Na bancada, a configuração é feita por pessoa técnica antes da gravação do firmware, por meio de parâmetros privados que não podem aparecer neste manual. O ESP32 não cria um ponto de acesso nem possui tela de configuração. A versão para usuário final deverá definir um fluxo seguro de credenciais, permissões e recuperação de falhas antes de ser documentada.
+Na bancada, a configuração é feita por pessoa técnica antes da gravação do firmware, por meio de parâmetros privados que não podem aparecer neste manual. O ESP32 não cria um ponto de acesso nem possui tela de configuração. A versão para usuário final deverá definir um fluxo seguro de credenciais, permissões e recuperação de falhas antes de ser documentada.
+
+### 4.1 Configurar a medição da bateria
+
+O divisor planejado usa 100 kΩ entre o positivo protegido do pack e o GPIO34 e 33 kΩ entre o GPIO34 e GND. Para um pack de 8,4 V, a saída calculada é aproximadamente 2,08 V; mesmo considerando resistores de 1% no pior sentido, permanece em aproximadamente 2,12 V, abaixo de 3,3 V. Esses valores são cálculos, não medições.
+
+Antes de habilitar a entrada no firmware:
+
+1. alimente o divisor por fonte com limite de corrente, sem ligar o nó ao GPIO34;
+2. confira com multímetro a tensão de entrada, a saída do divisor e a polaridade;
+3. repita a conferência em 6,0 V, 7,4 V e 8,4 V;
+4. conecte o GPIO34 somente depois de confirmar tensão inferior a 3,3 V em toda a faixa;
+5. configure explicitamente o ADC1/GPIO34 com 12 bits e atenuação de 11 dB; registre tensão do pack, tensão no pino e valor do ADC para calibrar cada ESP32;
+6. só então habilite a leitura e compare a mesma porcentagem no LCD, no `status` MQTT e no painel.
+
+O ADC tem 12 bits, mas a quantização de 4.096 códigos não equivale à exatidão. A calibração deve considerar a referência interna, a atenuação, a tolerância dos resistores e o ruído. A curva de descarga das células também não é linear; portanto, não trate 6,0–8,4 V como porcentagem definitiva sem ensaio.
+
+### 4.2 Recarga do pack 2S
+
+O protótipo USB não possui bateria para recarregar. A recarga abaixo é uma **condição de projeto**, não um procedimento liberado ao usuário final. Ela só poderá ser executada depois que células, BMS, portas de carga e limites de corrente estiverem identificados.
+
+**Com IP2326 embarcado:** confirme que o módulo físico está configurado para 2S, tensão final compatível com as células, corrente de carga permitida, polaridade, ligação ao BMS, NTC e presença ou ausência de balanceamento. A compatibilidade do circuito integrado IP2326 com 2S não comprova a configuração da placa comercial.
+
+**Sem carregador embarcado:** retire o pack do protótipo e use somente um carregador externo especificado para duas células de íons de lítio em série, com perfil CC/CV, limite de corrente compatível e supervisão ou balanceamento por célula. Mantenha o BMS no conjunto e use a porta de carga indicada pelo fabricante. Confira as tensões individuais antes e depois da carga.
+
+Nunca:
+
+- ligue 5 V USB diretamente ao pack;
+- use carregador TP4056 de uma célula em um pack 2S;
+- trate o BMS como carregador;
+- carregue o pack com fonte de bancada sem controle CC/CV e supervisão por célula;
+- recarregue células danificadas, aquecidas, inchadas ou com identificação incompatível;
+- mantenha o protótipo ligado ou conectado ao USB durante a recarga até que o caminho elétrico seja validado.
+
+Se não houver carregador externo 2S apropriado e o IP2326 físico não puder ser identificado e conferido, **não recarregue nem reutilize o pack**. Obtenha um carregador 2S documentado antes de prosseguir. As condições do IP2326 seguem seu [datasheet](https://datasheet.lcsc.com/datasheet/pdf/6aa3821340da5e73caf821c7fe4760e8.pdf); os limites do regulador devem ser conferidos no [datasheet do LM2596](https://www.ti.com/lit/ds/symlink/lm2596.pdf).
 
 ---
 
