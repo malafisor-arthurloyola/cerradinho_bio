@@ -1,10 +1,10 @@
 %%{init: {"theme":"base","htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"linear","nodeSpacing":20,"rankSpacing":38,"padding":10,"wrappingWidth":280},"themeCSS":"text, .label, .nodeLabel, .edgeLabel { font-family: Arial, sans-serif !important; } .edgeLabel rect { opacity: 1 !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"16px","primaryTextColor":"#183729","lineColor":"#536478","edgeLabelBackground":"#ffffff","background":"#ffffff"}}}%%
 flowchart TB
     accTitle: GuaráTracking — arquitetura tecnológica do protótipo físico online
-    accDescr: O GPS NEO-6M recebe o sinal pela antena e envia posição ao ESP32 por UART. Os três botões usam entradas digitais cabeadas. O ESP32 opera o LCD por I2C, sinaliza violação no buzzer por PWM e persiste dados em NVS. Dispositivo e navegador trocam mensagens pelo EMQX Cloud. O MQTT Explorer é usado para simular o lacre por comando.
+    accDescr: O GPS ATGM336H-5N recebe o sinal pela antena e envia posição ao ESP32 por UART. Os três botões usam entradas digitais cabeadas. O ESP32 opera o LCD por I2C, sinaliza violação no buzzer por PWM e persiste dados em NVS. Dispositivo e navegador trocam mensagens pelo EMQX Cloud. O MQTT Explorer é usado para simular o lacre por comando.
 
     ANT["01 · Antena GPS cerâmica<br/>Recepção sem fio · L1"]
-    GNSS["02 · GY-GPS6MV2 / NEO-6M<br/>Latitude, longitude e fix"]
+    GNSS["02 · ATGM336H-5N<br/>Latitude, longitude e fix"]
     BTN["03 · Três botões táteis<br/>Avançar, voltar e ON/OFF"]
     ESP["04 · ESP32 DevKitC V4<br/>Firmware Arduino<br/>Posição, ciclo, alertas e comandos<br/>Coleta GNSS a cada 30 s na bancada"]
     NVS["05 · Flash NVS / Preferences<br/>Contexto, posição e fila"]
