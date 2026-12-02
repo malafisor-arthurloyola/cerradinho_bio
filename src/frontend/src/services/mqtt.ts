@@ -76,7 +76,20 @@ const snapshot: Snapshot = {
   archived: [],
 };
 
-const asset = () => snapshot.assets[0];
+// Dispositivo da mensagem em tratamento; o tópico guaratracking/<id>/... define qual é.
+let activeDevice = mqttRuntime.deviceId;
+const placeholderUntouched = (item: Asset) => item.cycleId === 'Aguardando status' && !item.lastContact && item.connection === 'unknown';
+function asset(): Asset {
+  const id = deviceAssetId(activeDevice);
+  let found = snapshot.assets.find(item => item.id === id);
+  if (!found) {
+    found = blankAsset(activeDevice);
+    // O espaço reservado do dispositivo configurado some quando outro dispositivo aparece.
+    snapshot.assets = snapshot.assets.filter(item => !placeholderUntouched(item) || item.id === id);
+    snapshot.assets.push(found);
+  }
+  return found;
+}
 const eventTitle = (type: string) => ({
   VIOLACAO_LACRE: 'Violação do lacre',
   VIOLACAO_LACRE_RESUMO: 'Resumo de violações do lacre',
@@ -248,10 +261,9 @@ class MqttGateway {
     if (!this.client) this.createClient();
     this.connecting = new Promise<void>((resolve, reject) => {
       const client = this.client!;
-      const prefix = `guaratracking/${mqttRuntime.deviceId}/`;
       const timer = setTimeout(() => reject(new Error('Tempo esgotado ao conectar e assinar o broker MQTT.')), 6000);
       const subscribe = () => {
-        client.subscribe([`${prefix}status`, `${prefix}evento`, `${prefix}online`, `${prefix}cmd/resposta`], {qos: 0}, error => {
+        client.subscribe(['guaratracking/+/status', 'guaratracking/+/evento', 'guaratracking/+/online', 'guaratracking/+/cmd/resposta'], {qos: 0}, error => {
           clearTimeout(timer);
           if (error) reject(error); else { this.subscribed = true; resolve(); }
         });
@@ -272,11 +284,13 @@ class MqttGateway {
       };
       const client = mqtt.connect(mqttRuntime.url, options);
       this.client = client;
-      const prefix = `guaratracking/${mqttRuntime.deviceId}/`;
       client.on('message', (topic, payload, packet) => {
         const receivedAt = now();
         snapshot.asOf = receivedAt;
-        const suffix = topic.slice(prefix.length);
+        const [root, deviceId, ...rest] = topic.split('/');
+        if (root !== 'guaratracking' || !deviceId) return;
+        activeDevice = deviceId;
+        const suffix = rest.join('/');
         if (suffix === 'online') receiveOnline(payload, packet, receivedAt);
         else {
           const message = parseJson(payload);
@@ -287,8 +301,10 @@ class MqttGateway {
         }
       });
       client.on('offline', () => {
-        asset().connection = 'unknown';
-        asset().connectionReason = 'unknown';
+        for (const item of snapshot.assets) {
+          item.connection = 'unknown';
+          item.connectionReason = 'unknown';
+        }
       });
       client.on('end', () => { this.subscribed = false; });
   }
@@ -308,6 +324,7 @@ class MqttGateway {
     if (raw && !rawText.trim()) throw new Error('Informe o JSON a publicar em cmd.');
     if (raw && payloadBytes(rawText) > MAX_PAYLOAD_BYTES) throw new Error(`O JSON passa de ${MAX_PAYLOAD_BYTES} bytes, o limite do ESP32.`);
     if (!this.client?.connected) throw new Error('Dashboard desconectado do broker MQTT.');
+    activeDevice = mqttRuntime.deviceId; // comandos vão para o dispositivo configurado
     const id = `web-${Date.now().toString(36)}`;
     const issuedAt = now();
     const record: CommandRecord = {
