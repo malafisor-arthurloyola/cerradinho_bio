@@ -1,9 +1,9 @@
 # Bancada com 3 botoes (ON/OFF, AVANCAR e VOLTAR) e pinos afastados: VOLTAR 4, buzzer 13, SCL 22.
-# Compile antes: pio run -e bancada-3botoes. Lacre, rede, autorizacao e ciclo ficam fora do diagrama.
+# Compile antes: pio run -e bancada-3botoes-pot (o diagrama tem o potenciometro no GPIO34). Lacre, rede, autorizacao e ciclo ficam fora do diagrama.
 [wokwi]
 version = 1
-firmware = "../../../.pio/build/bancada-3botoes/firmware.bin"
-elf = "../../../.pio/build/bancada-3botoes/firmware.elf"
+firmware = "../../../.pio/build/bancada-3botoes-pot/firmware.bin"
+elf = "../../../.pio/build/bancada-3botoes-pot/firmware.elf"
 
 [[chip]]
 name = "gps"
