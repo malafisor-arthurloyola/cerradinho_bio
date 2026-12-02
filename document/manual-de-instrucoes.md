@@ -144,11 +144,11 @@ Ferramentas necessárias e preparo das peças antes da solda.
 
 ### 2.2. Solda das peças na placa
 
-Ordem de solda dos componentes e dos conectores na placa.
+Ordem de solda dos componentes e dos conectores na placa. O ON/OFF (SW1) usa o botão tátil de 6 × 6 mm, e AVANÇAR (SW2) e VOLTAR (SW3) usam chaves push button R13-507 vermelhas, de 2 terminais. O conector do potenciômetro (J5) fica vazio e sem solda, reservado para testes, se necessário.
 
 ### 2.3. Ligação dos módulos
 
-Ligação do ESP32, do LCD, do módulo GNSS, do potenciômetro e do buzzer aos conectores da placa.
+Ligação do ESP32, do LCD, do módulo GNSS e do buzzer aos conectores da placa. O modelo do módulo GNSS ainda está pendente.
 
 ### 2.4. Montagem do anel do lacre
 
