@@ -34,6 +34,8 @@ node scripts/test-emqx-local.cjs
 
 O teste usa tópicos temporários e dados fictícios. Ele verifica os dois sentidos sem depender do ESP32: um dispositivo simulado publica `status` por MQTT TCP e um dashboard simulado recebe por WebSocket; depois o dashboard publica `cmd` por WebSocket e o dispositivo simulado recebe por MQTT TCP. O teste não altera o broker nem deixa mensagens retidas.
 
+**Resultado em 02/12/2026.** O teste com clientes simulados passou nos dois sentidos. O cliente WebSocket recebeu `status` em `ws://127.0.0.1:8083/mqtt`, e o cliente MQTT TCP recebeu `cmd` em `127.0.0.1:1883`.
+
 ## Vários ESP32 no mesmo broker
 
 Cada ESP32 precisa de um nome de conexão único, senão um derruba o outro: defina `MQTT_CLIENT_ID` (e, se quiser separar os tópicos, `MQTT_DEVICE_ID`) no `include/secrets.h`, como mostra `include/secrets.example.h`. Quem muda o `MQTT_DEVICE_ID` publica em `guaratracking/<nome>/...` e continua visível para quem assina `guaratracking/#`.
