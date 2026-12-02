@@ -1559,7 +1559,7 @@ void updateMqtt(uint32_t now) {
 
 // Alimentacao do GNSS por chave externa (GNSS_POWER_PIN). Sem o pino (-1) o modulo fica ligado.
 void gnssPower(bool on) {
-  if (Config::GnssPowerPin < 0) return;
+  if (!Config::GnssPowerControlAvailable) return;
   const gpio_num_t pin = static_cast<gpio_num_t>(Config::GnssPowerPin);
   gpio_hold_dis(pin);
   pinMode(Config::GnssPowerPin, OUTPUT);
@@ -1586,6 +1586,9 @@ void economyBegin() {
   // Checagem rapida nao mede posicao: so Wi-Fi/MQTT para ler o comando retido.
   sampleRequested = economyKind != POWER_KIND_CHECK;
   if (sampleRequested) gnssPower(true);
+  Serial.printf("[economia] corte_gnss=%s despertar_lacre=%s\r\n",
+                Config::GnssPowerControlAvailable ? "configurado" : "indisponivel; GNSS permanece alimentado",
+                Config::SealWakeEnabled ? "habilitado" : "desabilitado");
   Serial.printf("[economia] despertar=%s janela=%s acordadas=%lu intervalo=%lu s gnss_max=%lu s rede_max=%lu s\r\n",
                 economyWake == POWER_WAKE_TIMER ? "timer" : economyWake == POWER_WAKE_SEAL ? "lacre" : "reset",
                 economyKind == POWER_KIND_PERIODIC ? "periodica" : economyKind == POWER_KIND_CHECK ? "checagem" : "lacre",
@@ -1629,10 +1632,10 @@ void economySleep() {
   Serial.printf("[economia] janela %s; fila=%u; dormindo %lu s; despertar_lacre=%s\r\n",
                 windowEndName(economyWindow.end), pending.count,
                 (unsigned long)(sleepUs / 1000000ULL),
-                Config::SealInputEnabled ? (level ? "nivel_alto" : "nivel_baixo") : "desabilitado");
+                Config::SealWakeEnabled ? (level ? "nivel_alto" : "nivel_baixo") : "desabilitado");
   Serial.flush();
   esp_sleep_enable_timer_wakeup(sleepUs);
-  if (Config::SealInputEnabled) {
+  if (Config::SealWakeEnabled) {
     esp_sleep_enable_ext0_wakeup(static_cast<gpio_num_t>(Config::SealPin), level);
     // Pull-up no dominio RTC: com o lacre aberto o pino precisa ficar alto durante o sono.
     rtc_gpio_pullup_en(static_cast<gpio_num_t>(Config::SealPin));

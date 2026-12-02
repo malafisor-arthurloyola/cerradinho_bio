@@ -52,6 +52,8 @@ O firmware tem dois modos de energia, escolhidos **na hora de gravar**, pelo amb
 | Economia, teste | `economia-3botoes` | Deep sleep; janela a cada 120 s (GNSS até 45 s, rede até 45 s). |
 | Economia, produção | `economia-3botoes-diario` | Deep sleep; 1 janela por dia (GNSS até 90 s, rede até 60 s). |
 
+A [auditoria técnica de 30/11/2026](../../../document/outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/auditoria-modo-economia.md) classifica o modo como **implementado em software, mas ainda dependente de ajustes e validação física**. No início de cada janela, a Serial informa `corte_gnss` e `despertar_lacre`; esses campos devem ser conferidos antes de atribuir economia ao conjunto completo.
+
 **Como trocar (placa na COM5):**
 
 ```powershell
