@@ -21,6 +21,8 @@ mkdir -p build
 ./build/firmware_dashboard_cmd_host
 "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Itests/mqtt_stubs -Iinclude -Itests/firmware_stubs tests/firmware_mqtt_response_tests.cpp -o build/firmware_mqtt_response_host
 ./build/firmware_mqtt_response_host
+"$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Itests/mqtt_stubs -Iinclude -Itests/firmware_stubs tests/firmware_battery_contract_tests.cpp -o build/firmware_battery_contract_host
+./build/firmware_battery_contract_host
 "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Iinclude -Itests/firmware_stubs tests/firmware_economy_compile_tests.cpp -o build/firmware_economy_compile_host
 ./build/firmware_economy_compile_host
 "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -Itests/mqtt_stubs -Iinclude -Itests/firmware_stubs tests/firmware_battery_disabled_tests.cpp -o build/firmware_battery_disabled_host
