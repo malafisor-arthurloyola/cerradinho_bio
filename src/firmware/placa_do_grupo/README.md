@@ -23,6 +23,8 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 
 Idêntica à v17, sem o conector J5 e sem as trilhas dele (87 furos: 83 de 1,2 mm e 4 de 3,2 mm; 96 × 74 mm, chapa de 106 × 84 mm). DRC sem pads desconectados e sem novo aviso em relação à v17. A comparação está em [`previas/placa-v17-vs-sem-pot.png`](previas/placa-v17-vs-sem-pot.png).
 
+**SW1 (ON/OFF) reforçado:** como o botão estava com mau contato, nesta variante os pads dele passaram de 2,4 para 2,8 mm e a trilha do GPIO19 entre os pinos de 0,8 para 1,2 mm. Com 3,0 mm de pad o DRC já acusa folga abaixo de 0,4 mm, então 2,8 mm é o limite sem mexer no resto. Ao soldar, usar solda suficiente e o furo de 1,2 mm.
+
 **Atenção ao firmware:** o GPIO34 é a leitura de bateria (`Config::BatteryPin`, `simulatedBatteryPercent()` em `main.cpp`), hoje alimentada só pelo potenciômetro. Sem o J5 o pino fica flutuando: o nível lido é ruído e o alerta de bateria baixa pode disparar à toa. Esta placa só serve com firmware que não dependa dessa leitura, ou depois de ligar o divisor de tensão real da bateria no GPIO34 por fio.
 
 ![Prévia do cobre da v17-sem-pot](previas/placa-v17-sem-pot.png)
