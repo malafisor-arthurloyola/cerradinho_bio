@@ -22,7 +22,7 @@ Posição = contagem de 1 a 19 a partir do USB. A coluna do furo é a do diagram
 | 6 | GND.1 | 25 | GND (livre) |
 | 7 | GPIO12 | 26 | (não usado) |
 | 8 | GPIO14 | 27 | (não usado) |
-| 9 | GPIO27 | 28 | (não usado) |
+| 9 | GPIO27 | 28 | anel do lacre até o GND, só no ambiente `bancada-3botoes-anel`; nos demais, não usado |
 | 10 | GPIO26 | 29 | (não usado) |
 | 11 | GPIO25 | 30 | botão AVANÇAR |
 | 12 | GPIO33 | 31 | (não usado) |
