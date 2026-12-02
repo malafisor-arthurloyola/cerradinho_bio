@@ -1,18 +1,15 @@
 # Avaliação da proteção da bateria 2S
 
 **Data da avaliação:** 30/11/2026
-**Decisão:** o BMS 2S é obrigatório na arquitetura atual; não montar, carregar ou operar o pack sem uma proteção identificada e compatível.
+**Decisão:** o BMS 2S é obrigatório na arquitetura atual; o módulo comprado precisa ser identificado e testado antes de alimentar a placa por J8.
 
 ## Conjunto avaliado
 
 A placa v17 recebe em J8 a saída `P+` e `P−` de um BMS externo. O conjunto previsto usa duas células 18650 em série, carregador IP2326 configurado para 2S e regulador LM2596 ajustado para 5 V. O KiCad e o README já tratam J8 como entrada de uma bateria protegida.
 
-Há duas lacunas de identificação:
+As duas células foram identificadas como **Samsung 22P**. Em bancada, o conjunto em série apresentou **7,8 V**, e o LM2596 foi ajustado para **5,0 V**, ambos sem carga. Essas medições confirmam tensão e polaridade naquele ponto, mas não ensaiam proteção, capacidade, autonomia ou comportamento sob carga.
 
-- a lista de materiais informa apenas “bateria 18650”, sem fabricante, modelo, capacidade ou ficha técnica;
-- o BMS aparece como módulo genérico “2S 20 A”, sem fabricante, código do circuito integrado, limiares, pinout documentado ou informação de balanceamento.
-
-O modelo 3D citava células Samsung ICR18650-22P, mas essa representação não comprova quais células físicas serão usadas. Enquanto a marcação das células não for registrada e comparada com uma ficha técnica, elas devem ser tratadas como células sem proteção eletrônica individual comprovada.
+O BMS aparece como módulo genérico “2S 20 A”. Ele já foi comprado, mas ainda não foi testado e não há fabricante, código do circuito integrado, limiares, pinout documentado ou informação de balanceamento registrados.
 
 ## Funções que não podem ser removidas
 
@@ -34,9 +31,9 @@ Retirar o carregador embarcado pode ser estudado separadamente, desde que exista
 
 ## Proteção interna das células
 
-Não há foto, marcação ou ficha das células físicas no repositório. Portanto, a presença de proteção interna não foi verificada. Mesmo que cada célula possua uma placa individual, isso não demonstra, por si só, supervisão coordenada, balanceamento ou compatibilidade do pack 2S com o carregador. A dispensa de um BMS separado só pode ser reconsiderada se o fornecedor documentar o conjunto completo como um pack 2S protegido e compatível com a aplicação.
+A identificação Samsung 22P não demonstra proteção eletrônica individual nem supervisão coordenada do pack. Mesmo que cada célula possuísse uma placa individual, isso não comprovaria balanceamento ou compatibilidade do conjunto 2S com o carregador. A dispensa de um BMS separado só pode ser reconsiderada se o fornecedor documentar o conjunto completo como um pack 2S protegido e compatível com a aplicação.
 
-Se as células forem realmente Samsung ICR18650-22P, a especificação de produto da Samsung SDI define carga CC-CV até 4,2 V por célula e descarga até 2,75 V, mas essa ficha não substitui a identificação das unidades físicas nem um circuito de proteção do pack.
+A especificação de produto da Samsung SDI para a ICR18650-22P define carga CC-CV até 4,2 V por célula e descarga até 2,75 V, mas a ficha das células não substitui um circuito de proteção do pack.
 
 ## Requisitos mínimos para o BMS
 
@@ -52,11 +49,11 @@ Antes de energizar J8, registrar e conferir:
 
 A documentação da ABLIC para o S-8252, um exemplo de protetor para duas células em série, mostra que proteção 2S envolve medição individual de sobretensão e subtensão, detecção de sobrecorrente e curto e controle separado dos caminhos de carga e descarga. A Texas Instruments apresenta balanceamento automático como uma função explícita em dispositivos próprios para packs 2S, o que confirma que “possuir BMS” não permite presumir balanceamento.
 
-## Encaminhamento para aquisição
+## Encaminhamento e próximo ensaio
 
-O componente é necessário. Solicitar ao responsável pela aquisição, antes da montagem, **um BMS 2S com modelo ou CI identificável e datasheet**, adequado às células escolhidas e com as proteções listadas acima. Se o módulo disponível não declarar balanceamento, confirmar também a estratégia de balanceamento ou recarga do pack. A solicitação deve incluir a identificação exata das duas células.
+O BMS 2S 20 A necessário já foi comprado. Antes de alimentar a placa por J8, identificar o módulo ou o CI, conferir o pinout e testar os cortes de proteção compatíveis com as células Samsung 22P. Se o módulo não declarar balanceamento, confirmar também a estratégia de balanceamento ou recarga do pack.
 
-Até essa confirmação, manter as células fora do suporte ou eletricamente desconectadas, não pontear o BMS e não ligar o pack diretamente a J8.
+As células e o regulador já foram energizados para as medições sem carga de 7,8 V e 5,0 V. Até o ensaio do BMS, não alimentar a placa por J8, não pontear a proteção e não apresentar essas duas medições como validação do conjunto protegido.
 
 ## Referências técnicas
 
