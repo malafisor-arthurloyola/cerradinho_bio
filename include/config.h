@@ -17,6 +17,12 @@
 #ifndef SEAL_INPUT_ENABLED
 #define SEAL_INPUT_ENABLED 1
 #endif
+// Entrada da bateria no GPIO34. Na placa do grupo o J5 (potenciometro) fica vazio e o
+// GPIO34 nao tem pull-up/pull-down interno: solto, ele flutua e daria leituras aleatorias.
+// Com 0, o firmware nao le o ADC, nao emite alertas de bateria e publica a bateria como null.
+#ifndef BATTERY_INPUT_ENABLED
+#define BATTERY_INPUT_ENABLED 1
+#endif
 #ifndef SEAL_INPUT_BUTTON
 #define SEAL_INPUT_BUTTON SWITCH_BUTTONS
 #endif
@@ -155,6 +161,7 @@ static_assert(hasPullUp(SealPin) && hasPullUp(NextButtonPin) && hasPullUp(Previo
 // Botoes no lugar das chaves: toque alterna entradas habilitadas; ON/OFF exige LongPressMs.
 constexpr bool SwitchButtons = SWITCH_BUTTONS;
 constexpr bool SealInputEnabled = SEAL_INPUT_ENABLED;
+constexpr bool BatteryInputEnabled = BATTERY_INPUT_ENABLED;
 constexpr bool SealIsButton = SEAL_INPUT_ENABLED && SEAL_INPUT_BUTTON && !POWER_MODE_ECONOMY;
 constexpr uint32_t GpsBaud = 9600;
 constexpr uint32_t ConsoleBaud = 115200;
