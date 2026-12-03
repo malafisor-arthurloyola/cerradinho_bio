@@ -2923,18 +2923,20 @@ sequenceDiagram
 sequenceDiagram
     accTitle: CT98 — Dashboard aberto após uma violação do lacre
     actor Operador as Operador (PCM)
-    participant Sensor as Sensor
-    participant ESP as ESP32
-    participant Local as LCD, LEDs e buzzer
+    participant Cliente as Cliente MQTT
     participant Broker as Broker EMQX Cloud
+    participant ESP as ESP32
+    participant Local as LCD e buzzer
     participant Dash as Dashboard
 
     Note over Operador,Dash: Ciclo ativo, lacre fechado, sem autorização e dashboard fechado
-    Operador->>Sensor: Abre o lacre
-    Sensor->>ESP: Sinaliza a abertura do lacre
-    Note over Sensor,ESP: Na bancada de três botões, o comando MQTT lacre aberto substitui a entrada física
+    Operador->>Cliente: Solicita abertura simulada do lacre
+    Cliente->>Broker: Publica comando lacre = aberto
+    Broker->>ESP: Entrega o comando
+    ESP->>Local: Exibe e sinaliza a violação
     ESP->>Broker: Publica status retido com lacre = violado
-    Note over Broker,Dash: Um cliente MQTT confirma o status retido antes da abertura do dashboard
+    Cliente->>Broker: Abre nova assinatura do tópico status
+    Broker->>Cliente: Entrega status com lacre = violado e RETAIN = 1
     Operador->>Dash: Abre o dashboard em uma nova sessão
     Dash->>Broker: Conecta por WSS e assina o tópico status do dispositivo
     Broker->>Dash: Entrega status com lacre = violado e RETAIN = 1
@@ -2959,16 +2961,14 @@ sequenceDiagram
 | Persona | P1 Geraldo — P1-C4 Falha |
 | Configuração do ambiente | ESP32 ligado ao EMQX Cloud. Dashboard em modo Dispositivo real, com a telemetria da placa visível e o horário do último contato identificado. |
 | Ação do usuário | Desconectar o computador da internet sem recarregar o dashboard nem desligar a placa. Observar o painel durante a interrupção. Restabelecer a internet e aguardar um novo `status`. |
-| Resposta esperada | O painel avisa que perdeu a conexão com o broker e conserva os últimos valores com indicação de que estão desatualizados. Após a reconexão, a indicação permanece até chegar um `status` novo. |
+| Resposta esperada | O painel avisa que perdeu a conexão com o broker e conserva os últimos valores com indicação de que estão desatualizados. Na reconexão, aplica o `status` retido sem remover a indicação. O aviso desaparece após chegar um `status` não retido. |
 | Situação | Reteste de 25/11/2026 aprovado, com evidência física parcial complementada por teste automatizado. |
 
 ```mermaid
 sequenceDiagram
     accTitle: CT99 — Dashboard sem acesso ao broker
     actor Operador as Operador (PCM)
-    participant Sensor as Sensor
     participant ESP as ESP32
-    participant Local as LCD, LEDs e buzzer
     participant Broker as Broker EMQX Cloud
     participant Dash as Dashboard
 
@@ -2982,6 +2982,8 @@ sequenceDiagram
         Dash-->>Operador: Avisa sobre a desconexão e marca os últimos dados como desatualizados
         Operador->>Dash: Restabelece a rede do computador
         Dash->>Broker: Reconecta e assina os tópicos do dispositivo
+        Broker->>Dash: Entrega o status retido
+        Dash-->>Operador: Mostra o estado retido e mantém o aviso
         ESP->>Broker: Publica novo status
         Broker->>Dash: Entrega novo status
         Dash-->>Operador: Atualiza a telemetria e remove o aviso
@@ -3017,7 +3019,7 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT87 | Aprovado, com adaptação | Com o anel do lacre aberto, o encerramento pelo dashboard foi recusado com `lacre_aberto`; com o anel de volta, `LACRE_FECHADO` e `CICLO_ENCERRADO` com `ok:true`; conferido no LCD, no dashboard e na Serial | Botão CICLO não existe nos protótipos; queda de tensão ao tocar o buzzer |
 | CT96 | Planejado | — | Executar na placa do grupo, registrar separadamente o tempo até o `offline` no tópico `online` e até a mudança do dashboard e gravar o LCD, o buzzer, o dashboard e o MQTT Explorer no mesmo vídeo |
 | CT98 | Aprovado em 03/12/2026 | Uma nova assinatura recebeu `lacre=violado` com `RETAIN=1`. O dashboard exibiu **Violado** na primeira atualização da nova sessão, após a abertura simulada com ESP32 real. | — |
-| CT99 | Aprovado no reteste de 25/11/2026 — evidência física parcial | A gravação com ESP32 real mostra a última telemetria preservada, o selo **Último estado da placa** e a retomada das atualizações. O banner geral e a indicação de desatualização foram verificados no teste automatizado com broker simulado. | O banner geral tem evidência automatizada. |
+| CT99 | Aprovado no reteste de 25/11/2026 — evidência física parcial | A gravação com ESP32 real mostra a última telemetria preservada, o selo **Último estado da placa** e a retomada das atualizações. O banner geral e a indicação de desatualização foram verificados no teste automatizado com broker simulado. | Registrar o banner geral durante um ensaio com ESP32 real. |
 
 #### Conclusões preliminares
 

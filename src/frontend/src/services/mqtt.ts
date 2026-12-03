@@ -260,12 +260,11 @@ class MqttGateway {
   private timeoutHandles = new Map<string, ReturnType<typeof setTimeout>>();
 
   private isConnected() {
-    return navigator.onLine && this.client?.connected === true && this.subscribed;
+    return this.client?.connected === true && this.subscribed;
   }
 
   connect() {
     if (this.isConnected()) return Promise.resolve();
-    if (!navigator.onLine) return Promise.reject(new Error('Dashboard desconectado do broker MQTT.'));
     if (this.connecting) return this.connecting;
     if (!this.client) this.createClient();
     this.connecting = new Promise<void>((resolve, reject) => {
@@ -318,7 +317,6 @@ class MqttGateway {
       void subscription.catch(() => {});
     });
     client.on('message', (topic, payload, packet) => {
-      if (!navigator.onLine) return;
       const [root, deviceId, ...rest] = topic.split('/');
       if (root !== 'guaratracking' || !deviceId) return;
       activeDevice = deviceId;
@@ -331,11 +329,12 @@ class MqttGateway {
       const message = parseJson(payload);
       if (!message) return;
       if (suffix === 'status') {
-        // Uma mensagem retida após a reconexão pode conter o mesmo estado anterior à queda.
-        if (this.awaitingFreshStatus && packet.cmd === 'publish' && packet.retain) return;
         receiveStatus(message, packet, receivedAt);
-        this.lastUpdateAt = receivedAt;
-        this.awaitingFreshStatus = false;
+        // O retido repõe o estado conhecido. Só um status novo confirma a retomada.
+        if (packet.cmd === 'publish' && !packet.retain) {
+          this.lastUpdateAt = receivedAt;
+          this.awaitingFreshStatus = false;
+        }
       }
       if (suffix === 'evento') {
         receiveEvent(message, receivedAt);
@@ -344,7 +343,6 @@ class MqttGateway {
       if (suffix === 'cmd/resposta') receiveResponse(message, receivedAt);
     });
     const markStale = () => { if (this.hasSnapshot) this.awaitingFreshStatus = true; };
-    window.addEventListener('offline', markStale);
     client.on('close', () => {
       this.subscribed = false;
       this.subscription = null;

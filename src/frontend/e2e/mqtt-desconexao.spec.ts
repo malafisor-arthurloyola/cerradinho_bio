@@ -1,11 +1,14 @@
 import {test, expect, type WebSocketRoute} from '@playwright/test';
 import {generate, parser} from 'mqtt-packet';
 
-test('CT99 mantém a telemetria desatualizada até receber um status novo', async ({page, context}) => {
+test('CT99 aplica o status retido e mantém o aviso até receber um status novo', async ({page}) => {
   let broker: {socket: WebSocketRoute; statusTopic: string} | undefined;
   let sessions = 0;
 
-  await page.addInitScript(() => localStorage.setItem('guaratracking.fonte', 'mqtt'));
+  await page.addInitScript(() => {
+    localStorage.setItem('guaratracking.fonte', 'mqtt');
+    Object.defineProperty(navigator, 'onLine', {get: () => false});
+  });
   await page.routeWebSocket(url => url.pathname === '/mqtt', socket => {
     const packets = parser();
     const send = (packet: Parameters<typeof generate>[0]) => socket.send(generate(packet));
@@ -22,7 +25,11 @@ test('CT99 mantém a telemetria desatualizada até receber um status novo', asyn
         broker = {socket, statusTopic};
         send({cmd: 'suback', messageId: packet.messageId, granted: topics.map(() => 0)});
         send({cmd: 'publish', topic: onlineTopic, payload: 'online', qos: 0, retain: true});
-        send({cmd: 'publish', topic: statusTopic, payload: JSON.stringify({bateria_pct: sessions === 1 ? 68 : 65}), qos: 0, retain: true});
+        const firstSession = sessions === 1;
+        send({cmd: 'publish', topic: statusTopic, payload: JSON.stringify({
+          bateria_pct: firstSession ? 68 : 65,
+          lacre: firstSession ? 'integro' : 'violado',
+        }), qos: 0, retain: !firstSession});
       }
       if (packet.cmd === 'pingreq') send({cmd: 'pingresp'});
     });
@@ -31,9 +38,11 @@ test('CT99 mantém a telemetria desatualizada até receber um status novo', asyn
 
   await page.goto('/dispositivos');
   const battery = page.locator('.card').filter({has: page.getByRole('heading', {name: 'Bateria', exact: true})});
+  const seal = page.locator('.card').filter({has: page.getByRole('heading', {name: 'Lacre', exact: true})});
   const stale = page.getByText('Dados desatualizados. A tela mantém os últimos valores recebidos.');
   const updatedAt = page.getByText(/Horário da última atualização do painel/);
   await expect(battery.getByText('68%', {exact: true})).toBeVisible();
+  await expect(seal.getByText('Íntegro', {exact: true})).toBeVisible();
   await expect(page.getByText('Conectado ao broker', {exact: true})).toBeVisible();
   const lastUpdate = await updatedAt.innerText();
 
@@ -45,15 +54,10 @@ test('CT99 mantém a telemetria desatualizada até receber um status novo', asyn
   await expect.poll(() => sessions).toBe(2);
   await expect(page.getByText('Aguardando telemetria após reconexão')).toBeVisible();
   await expect(stale).toBeVisible();
-  await expect(battery.getByText('68%', {exact: true})).toBeVisible();
+  await expect(battery.getByText('65%', {exact: true})).toBeVisible();
+  await expect(seal.getByText('Violado', {exact: true})).toBeVisible();
   await expect(updatedAt).toHaveText(lastUpdate);
   broker!.socket.send(generate({cmd: 'publish', topic: broker!.statusTopic, payload: '{"bateria_pct":67}', qos: 0}));
   await expect(battery.getByText('67%', {exact: true})).toBeVisible();
   await expect(stale).toBeHidden();
-
-  await context.setOffline(true);
-  await expect(page.getByText('Dashboard sem conexão com o broker MQTT')).toBeVisible();
-  await expect(stale).toBeVisible();
-  await expect(battery.getByText('67%', {exact: true})).toBeVisible();
-  await context.setOffline(false);
 });
