@@ -208,7 +208,11 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   // sincronizado com o snapshot do broker, em vez de ser trocado por ele, para não perder o que a cerca decidiu.
   const snapshot = useSnapshot();
   useEffect(() => {
-    if (isMqttMode) localDispatch({ type: 'mqtt_sync', state: portfolioFromSnapshot(snapshot.data) });
+    if (!isMqttMode) return;
+    const all = portfolioFromSnapshot(snapshot.data);
+    // VITE_MQTT_SOMENTE_DISPOSITIVO=1: só o dispositivo do .env.local (VITE_MQTT_DEVICE_ID) aparece como ativo.
+    const only = import.meta.env.VITE_MQTT_SOMENTE_DISPOSITIVO === '1' ? (import.meta.env.VITE_MQTT_DEVICE_ID as string | undefined) : undefined;
+    localDispatch({ type: 'mqtt_sync', state: only ? { ...all, assets: all.assets.filter(a => a.tag === only) } : all });
   }, [snapshot.data]);
   const dispatch = useCallback((a: Action) => { if (!isMqttMode || MQTT_ACTIONS.has(a.type)) localDispatch(a); }, []);
   const [persona, setPersonaState] = useState<Persona>(() => {

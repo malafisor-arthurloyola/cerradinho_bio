@@ -924,3 +924,5 @@ span.thumb.thumb-empty svg { display: block; }
 .device-chip.ok { border-color: var(--gt-folha); color: var(--gt-folha); }
 .device-chip.off { color: var(--gt-primary); }
 @media (max-width: 760px) { .device-chip { display: none; } }
+
+.real-banner { display: flex; align-items: center; gap: 8px; background: #e9f3ec; color: #245a33; border: 1px solid var(--gt-folha); border-radius: 8px; padding: 8px 12px; font-size: 16px; margin: 0; }
