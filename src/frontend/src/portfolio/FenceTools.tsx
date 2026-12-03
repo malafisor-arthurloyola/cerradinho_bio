@@ -307,7 +307,7 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
     const onClick = (e: maplibregl.MapMouseEvent) => {
       const hit = map.queryRenderedFeatures(e.point, { layers: ['fences-fill'] })[0];
       const f = hit && live.current.fences.find(x => x.id === hit.properties?.id);
-      if (!f || live.current.edit) return;
+      if (!f || live.current.edit || map.getCanvas().dataset.drawing === '1') return; // desenhando um trajeto: o clique é do trajeto
       // Popup: quem está dentro da cerca agora; "Editar" abre o formulário.
       const box = document.createElement('div');
       const title = document.createElement('strong');

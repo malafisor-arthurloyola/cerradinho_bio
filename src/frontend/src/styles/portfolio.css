@@ -871,3 +871,36 @@ span.thumb.thumb-empty svg { display: block; }
 
 /* O painel de cercas fica acima do de teste de campo e deixa o cabeçalho dele livre embaixo */
 .fence-panel { z-index: 6; max-height: calc(100% - 96px); }
+
+/* Teste de trajeto */
+.traj-test { margin-top: 16px; background: white; border: 1px solid var(--gt-border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 16px; }
+.traj-head h2 { display: flex; align-items: center; gap: 8px; }
+.traj-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.traj-controls { display: flex; flex-direction: column; gap: 10px; }
+.traj-controls label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.traj-controls label.check-field { flex-direction: row; font-weight: 400; }
+.traj-controls input:not([type=radio]):not([type=checkbox]), .traj-controls select { min-height: 44px; border: 1px solid var(--gt-border); border-radius: 8px; padding: 6px 10px; font-size: 16px; }
+.traj-controls progress { width: 100%; height: 12px; accent-color: var(--gt-primary); }
+.traj-modes { border: 1px solid var(--gt-border); border-radius: 8px; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.traj-modes legend { font-weight: 700; padding: 0 4px; }
+.traj-stage { padding-left: 10px; border-left: 6px solid var(--gt-pedra, #888); }
+.traj-stage.com-nf { border-color: var(--gt-folha); }
+.traj-stage.sem-nf { border-color: var(--gt-terra, #a65a2e); }
+.traj-alarm { display: flex; align-items: center; gap: 8px; background: var(--gt-primary); color: white; border-radius: 8px; padding: 10px 12px; font-weight: 700; animation: traj-pulse 0.9s ease-in-out infinite; }
+@keyframes traj-pulse { 50% { box-shadow: 0 0 0 8px rgb(200 35 44 / 30%); } }
+.traj-timeline h3 { margin-bottom: 8px; }
+.traj-timeline ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
+.traj-timeline li button { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; background: transparent; border: 1px solid var(--gt-border); border-left-width: 6px; border-radius: 8px; padding: 8px 10px; font-size: 16px; min-height: 44px; }
+.traj-timeline li.com-nf button { border-left-color: var(--gt-folha); }
+.traj-timeline li.sem-nf button { border-left-color: var(--gt-terra, #a65a2e); }
+.traj-timeline li.alarm button { background: #fdf0f0; border-color: var(--gt-primary); }
+.tl-num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--gt-semente); color: white; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+.traj-timeline li.alarm .tl-num { background: var(--gt-primary); }
+.sim-truck.com-nf { background: var(--gt-folha); }
+.sim-truck.sem-nf { background: var(--gt-terra, #a65a2e); }
+.tl-dot { width: 26px; height: 26px; border-radius: 50%; color: white; display: grid; place-items: center; font-size: 14px; font-weight: 700; border: 2px solid white; box-shadow: 0 1px 4px rgb(0 0 0 / 40%); }
+.tl-dot.com-nf { background: var(--gt-folha); }
+.tl-dot.sem-nf { background: var(--gt-terra, #a65a2e); }
+.tl-alarm { width: 38px; height: 38px; border-radius: 50%; background: var(--gt-primary); color: white; display: grid; place-items: center; border: 3px solid white; animation: traj-pulse 0.9s ease-in-out infinite; }
+.traj-handle { width: 28px; height: 28px; border-radius: 50%; background: white; border: 3px solid var(--gt-primary); color: var(--gt-primary); display: grid; place-items: center; font-size: 14px; font-weight: 700; cursor: grab; box-shadow: 0 1px 4px rgb(0 0 0 / 35%); }
+@media (max-width: 900px) { .traj-grid { grid-template-columns: 1fr; } }

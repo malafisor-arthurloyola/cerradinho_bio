@@ -13,6 +13,7 @@ import { FenceTools } from './FenceTools';
 import { MapControls } from './MapControls';
 import { FenceSimulator } from './FenceSimulator';
 import { ScenarioPanel } from './ScenarioPanel';
+import { TrajetoTest } from './TrajetoTest';
 
 /**
  * Mapa real (OpenStreetMap) da região da usina em Goiás e das oficinas.
@@ -163,6 +164,7 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       <ScenarioPanel />
       {fenceError && <p className="map-error">{fenceError}</p>}
     </div>
+    <TrajetoTest map={mapObj} />
     <WhereList assets={assets} map={mapObj} />
     </>
   );
