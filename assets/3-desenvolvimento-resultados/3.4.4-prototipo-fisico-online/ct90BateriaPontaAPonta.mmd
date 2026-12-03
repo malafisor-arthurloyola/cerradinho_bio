@@ -1,17 +1,17 @@
 %%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
 sequenceDiagram
     accTitle: CT90 — bateria baixa de ponta a ponta
-    accDescr: O operador reduz a bateria simulada de 26 para 19 por cento. O ESP32 mostra e publica a mesma porcentagem, emite BATERIA_BAIXA abaixo de 20 por cento e o dashboard mostra a leitura e o alerta. Sem sensor, o status envia nulo e o dashboard mostra leitura indisponível.
+    accDescr: O operador acompanha o pack real e o divisor nos pontos de 26, 20 e 19 por cento. O ESP32 mostra e publica a mesma porcentagem, emite BATERIA_BAIXA abaixo de 20 por cento e o dashboard mostra a leitura e o alerta. Sem leitura válida, o status envia nulo e o dashboard mostra leitura indisponível.
     actor Operador as Operador (PCM)
-    participant Sensor as Sensor (potenciômetro no GPIO34)
+    participant Pack as Pack 2S e divisor
     participant ESP as ESP32
-    participant Local as LCD, LEDs e buzzer
+    participant Local as LCD
     participant Broker as Broker EMQX Cloud
     participant Dash as Dashboard ou MQTT Explorer
 
-    Note over Operador,Dash: Configuração necessária: BATTERY_INPUT_ENABLED=1, potenciômetro em J5, dispositivo e dashboard no mesmo broker
-    Operador->>Sensor: Ajustar para 26%, depois 20% e 19%
-    Sensor->>ESP: ADC1 no GPIO34
+    Note over Operador,Dash: Pack protegido, divisor 100 kΩ / 33 kΩ medido, firmware de bateria real e dashboard no mesmo broker
+    Operador->>Pack: Acompanhar 26%, depois 20% e 19%
+    Pack->>ESP: Tensão reduzida no ADC1/GPIO34
     alt Sucesso: entrada válida e abaixo de 20%
         ESP->>Local: LCD "Bateria: 19%" e "BAIXA"
         ESP->>Broker: status retido com bateria_pct 19
