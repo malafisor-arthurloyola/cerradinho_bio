@@ -75,11 +75,17 @@ export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState)
   const assets = incoming.assets.map(s => {
     const e = state.assets.find(x => x.id === s.id);
     if (!e) return s;
+    // Novo ciclo depois de um ciclo encerrado: recomeça do que o broker informa, sem o que a cerca decidiu antes.
+    if (e.stage === 'encerrado' && s.stage !== 'encerrado') return s;
     // Entradas do histórico que o broker não conhece: as da automação da cerca, dos prazos e do sinal do dispositivo.
     const mine = e.history.filter(h => h.who === 'Sistema (cerca)' || h.who === 'Sistema (prazo)' || (h.who === 'Dispositivo' && h.text.includes('sinal do dispositivo')));
     const history = [...mine, ...s.history].sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
-    // Depois que a cerca assumiu o ativo (há estado de cerca), a etapa, a posição e as datas dela valem sobre o broker.
-    const auto = e.fenceState
+    // A cerca só assume o ativo quando existe cerca de fato (estado de cerca com alguma entrada); sem cerca desenhada o
+    // estado fica vazio e a etapa continua sendo a do broker.
+    const withFence = !!e.fenceState && Object.keys(e.fenceState).length > 0;
+    // O ciclo encerrado e a volta à usina informados pelo broker sempre valem, mesmo depois de a cerca ter mudado a etapa.
+    const brokerFinal = s.stage === 'encerrado' || s.stage === 'na_usina';
+    const auto = withFence && !brokerFinal
       ? { stage: e.stage, position: e.position, departedAt: e.departedAt ?? s.departedAt, arrivedSupplierAt: e.arrivedSupplierAt, dueAt: e.dueAt ?? s.dueAt, returnStartedAt: e.returnStartedAt, arrivedPlantAt: e.arrivedPlantAt ?? s.arrivedPlantAt }
       : {};
     return { ...s, ...auto, history, fenceState: e.fenceState, geoAlerts: e.geoAlerts };

@@ -77,3 +77,25 @@ test('dispositivo com NF no status parte de aguardando coleta, com a NF como rem
   assert.equal(p.assets[0].stage, 'aguardando_coleta');
   assert.equal(p.assets[0].remittance.number, 'NF-000123');
 });
+
+test('mergeFromBroker: sem cerca de fato a etapa é a do broker; encerramento e volta à usina do broker sempre valem', async () => {
+  const { mergeFromBroker } = await import('../src/portfolio/mqttPortfolio.ts');
+  const first = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1' })] });
+  const withState = (fenceState, stage) => ({ ...first, assets: first.assets.map(a => ({ ...a, stage, fenceState, position: { lat: 1, lng: 2, label: 'Posição do dispositivo', at: '2026-12-03T14:00:10Z' } })) });
+  const closed = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1', closedAt: '2026-12-03T15:00:00Z' })] });
+  const back = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1', returnedAt: '2026-12-03T15:00:00Z' })] });
+  const same = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1' })] });
+
+  // applyPosition deixa fenceState = {} quando não há nenhuma cerca: não é "cerca de fato"
+  assert.equal(mergeFromBroker(withState({}, 'ida'), same).assets[0].stage, 'aguardando_coleta'); // vale o broker
+  assert.equal(mergeFromBroker(withState({}, 'aguardando_coleta'), closed).assets[0].stage, 'encerrado');
+  // com cerca de fato: a etapa local vale, exceto encerramento e volta à usina do broker
+  const fence = { u: { confirmed: 'fora', candidate: null, count: 0 } };
+  assert.equal(mergeFromBroker(withState(fence, 'ida'), same).assets[0].stage, 'ida');
+  assert.equal(mergeFromBroker(withState(fence, 'ida'), closed).assets[0].stage, 'encerrado');
+  assert.equal(mergeFromBroker(withState(fence, 'retorno'), back).assets[0].stage, 'na_usina');
+  // novo ciclo depois do encerrado: recomeça do broker, sem o estado de cerca antigo
+  const next = mergeFromBroker(mergeFromBroker(withState(fence, 'ida'), closed), same).assets[0];
+  assert.equal(next.stage, 'aguardando_coleta');
+  assert.equal(next.fenceState, undefined);
+});
