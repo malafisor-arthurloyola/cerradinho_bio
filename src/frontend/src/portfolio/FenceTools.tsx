@@ -198,6 +198,11 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
     if (!edit || edit.kind !== 'oficina' || edit.supplierId || !suppliers.length) return;
     const c = centerOf(edit.shape);
     const nearest = suppliers.reduce((best, sp) => (distanceM(c, sp) < distanceM(c, best) ? sp : best), suppliers[0]);
+    // Só sugere a oficina do cadastro se ela estiver por perto (3 km); longe disso o lugar é novo.
+    if (distanceM(c, nearest) > 3000) {
+      setEdit(e => (e && e.kind === 'oficina' && !e.supplierId ? { ...e, supplierId: NEW_SUP, newSup: { name: e.name.replace(/^Oficina /, ''), city: '', uf: 'SP', contact: '' } } : e));
+      return;
+    }
     setEdit(e => (e && e.kind === 'oficina' && !e.supplierId ? { ...e, supplierId: nearest.id, name: e.name.trim() ? e.name : `Oficina ${nearest.name}`.slice(0, 40) } : e));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [edit?.kind, edit?.id, edit === null]);
