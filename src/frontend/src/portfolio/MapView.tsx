@@ -20,7 +20,7 @@ import { ScenarioPanel } from './ScenarioPanel';
  * As posições dos ativos são fictícias.
  */
 export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; height?: number }) {
-  const { state, fences, setFences, fenceError } = usePortfolio();
+  const { state, fences, setFences, fenceError, dispatch } = usePortfolio();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const markers = useRef<maplibregl.Marker[]>([]);
@@ -158,7 +158,7 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       <div ref={el} className="map-el" role="region" aria-label="Mapa da usina, das oficinas e dos ativos em trânsito" />
       {error && <p className="map-error">{error}</p>}
       <MapControls map={mapObj} assets={assets} />
-      <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} assetsIn={assetsIn} onOpenAsset={id => navRef.current(`/ativos/${id}`)} />
+      <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} assetsIn={assetsIn} onOpenAsset={id => navRef.current(`/ativos/${id}`)} onNewSupplier={supplier => dispatch({ type: 'add_supplier', supplier })} />
       <FenceSimulator map={mapObj} />
       <ScenarioPanel />
       {fenceError && <p className="map-error">{fenceError}</p>}

@@ -4,13 +4,22 @@ import maplibregl from 'maplibre-gl';
 import { Check, Circle, Hexagon, PenTool, Pencil, Trash2, Undo2, X } from 'lucide-react';
 import { FloatingPanel } from './FloatingPanel';
 import { PENDING_FENCE_KEY } from './ExpectationNote';
+import { reversePlace } from './nominatim';
 import type { FenceRequest } from './ExpectationNote';
 import { centerOf, circleRing, distanceM, simplifyPath, validShape } from './geofence';
 import { useNavigate } from 'react-router-dom';
 import type { Fence, FenceKind, FenceShape, LatLng } from './geofence';
+import type { Supplier } from './types';
 
 type Tool = 'polygon' | 'freehand' | 'circle';
-type Edit = { id: string | null; name: string; kind: FenceKind; shape: FenceShape; supplierId?: string };
+type Edit = { id: string | null; name: string; kind: FenceKind; shape: FenceShape; supplierId?: string; newSup?: { name: string; city: string; uf: string; contact: string } };
+const NEW_SUP = '__nova__';
+const TYPE_HELP: Record<FenceKind, string> = {
+  usina: 'Usina: origem e destino da carteira. Sair dela sem NF de remessa gera alerta.',
+  oficina: 'Oficina: fornecedor do conserto. Entrar = chegou na oficina; sair = voltando para a usina.',
+  autorizada: 'Área autorizada: ponto onde o ativo pode estar com o lacre aberto ou violado sem alerta (pátio, almoxarifado, transportadora parceira).',
+};
+const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
 
 // Uma cor, um significado: usina escura, oficina terra, área autorizada verde.
 const COLOR: Record<FenceKind, string> = { usina: '#161414', oficina: '#a65a2e', autorizada: '#3f7d4e' };
@@ -32,7 +41,7 @@ const empty = { type: 'FeatureCollection' as const, features: [] as unknown[] };
 /** Desenho, edição e exibição das cercas virtuais sobre um mapa MapLibre. */
 export type FenceAsset = { id: string; name: string; stageLabel: string; since: string };
 
-export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, onOpenAsset, canEdit = true }: { map: maplibregl.Map | null; fences: Fence[]; onChange: (f: Fence[]) => void; suppliers?: { id: string; name: string; lat: number; lng: number }[]; assetsIn?: (fenceId: string) => FenceAsset[]; onOpenAsset?: (id: string) => void; canEdit?: boolean }) {
+export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, onOpenAsset, onNewSupplier, canEdit = true }: { map: maplibregl.Map | null; fences: Fence[]; onChange: (f: Fence[]) => void; suppliers?: { id: string; name: string; lat: number; lng: number }[]; assetsIn?: (fenceId: string) => FenceAsset[]; onOpenAsset?: (id: string) => void; onNewSupplier?: (s: Supplier) => void; canEdit?: boolean }) {
   const [tool, setTool] = useState<Tool | null>(null);
   const [edit, setEdit] = useState<Edit | null>(null);
   const [pts, setPts] = useState<LatLng[]>([]); // desenho em andamento (polígono ou mão livre)
@@ -170,6 +179,19 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
     window.addEventListener('gt:criar-cerca', onEvent);
     return () => window.removeEventListener('gt:criar-cerca', onEvent);
   }, [map, ready]);
+
+  // Oficina nova: preenche cidade e UF pelo centro da cerca (Nominatim /reverse); o usuário pode editar.
+  useEffect(() => {
+    if (!edit || edit.supplierId !== NEW_SUP || !edit.newSup || edit.newSup.city.trim()) return;
+    const ctl = new AbortController();
+    const c = centerOf(edit.shape);
+    reversePlace(c.lat, c.lng, ctl.signal).then(r => {
+      if (!r) return;
+      setEdit(e => (e && e.supplierId === NEW_SUP && e.newSup && !e.newSup.city.trim() ? { ...e, newSup: { ...e.newSup, city: r.city, uf: UFS.includes(r.uf) ? r.uf : e.newSup.uf } } : e));
+    }, () => undefined);
+    return () => ctl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [edit?.supplierId]);
 
   // Cerca de oficina sem vínculo: sugere a oficina do cadastro mais próxima do centro da cerca.
   useEffect(() => {
@@ -325,7 +347,16 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
   const save = () => {
     if (!edit || !edit.name.trim() || !validShape(edit.shape)) return;
     if (edit.kind === 'oficina' && !edit.supplierId) return; // cerca de oficina sempre ligada a uma oficina
-    const f: Fence = { id: edit.id ?? `cerca-${Date.now().toString(36)}`, name: edit.name.trim(), kind: edit.kind, shape: edit.shape, ...(edit.kind === 'oficina' && edit.supplierId ? { supplierId: edit.supplierId } : {}) };
+    let supplierId = edit.supplierId;
+    if (edit.kind === 'oficina' && supplierId === NEW_SUP) {
+      // Oficina que ainda não existe no cadastro: cria o fornecedor no centro da cerca e liga a cerca a ele.
+      const n = edit.newSup;
+      if (!n || !n.name.trim() || !n.city.trim() || !onNewSupplier) return;
+      const c = centerOf(edit.shape);
+      supplierId = `SUP-${Date.now().toString(36)}`;
+      onNewSupplier({ id: supplierId, name: n.name.trim(), city: n.city.trim(), uf: n.uf, contact: n.contact.trim(), email: '', phone: '', lat: c.lat, lng: c.lng });
+    }
+    const f: Fence = { id: edit.id ?? `cerca-${Date.now().toString(36)}`, name: edit.name.trim(), kind: edit.kind, shape: edit.shape, ...(edit.kind === 'oficina' && supplierId ? { supplierId } : {}) };
     onChange(edit.id ? fences.map(x => (x.id === f.id ? f : x)) : [...fences, f]);
     const to = returnTo.current;
     cancel();
@@ -375,24 +406,38 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
               {(Object.keys(KIND_LABEL) as FenceKind[]).map(k => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
             </select>
           </label>
+          <p className="fence-hint" id="tipo-desc">{TYPE_HELP[edit.kind]}</p>
           {edit.kind === 'oficina' && (
             <label>Oficina do cadastro (obrigatória)
               <select required value={edit.supplierId ?? ''} onChange={e => {
+                if (e.target.value === NEW_SUP) return setEdit({ ...edit, supplierId: NEW_SUP, newSup: edit.newSup ?? { name: edit.name.replace(/^Oficina /, ''), city: '', uf: 'SP', contact: '' } });
                 const sp = suppliers.find(x => x.id === e.target.value);
-                setEdit({ ...edit, supplierId: sp?.id, name: sp && (!edit.name.trim() || edit.name.startsWith('Oficina ')) ? `Oficina ${sp.name}`.slice(0, 40) : edit.name });
+                setEdit({ ...edit, newSup: undefined, supplierId: sp?.id, name: sp && (!edit.name.trim() || edit.name.startsWith('Oficina ')) ? `Oficina ${sp.name}`.slice(0, 40) : edit.name });
               }}>
                 <option value="">Escolha a oficina</option>
+                {onNewSupplier && <option value={NEW_SUP}>+ Nova oficina (cadastrar com esta cerca)</option>}
                 {suppliers.map(sp => <option key={sp.id} value={sp.id}>{sp.name}</option>)}
               </select>
               {!edit.supplierId && <span className="fence-warn">A cerca de oficina precisa estar ligada a uma oficina do cadastro.</span>}
             </label>
+          )}
+          {edit.kind === 'oficina' && edit.supplierId === NEW_SUP && edit.newSup && (
+            <>
+              <label>Nome do lugar (oficina)<input value={edit.newSup.name} maxLength={40} required onChange={e => setEdit({ ...edit, newSup: { ...edit.newSup!, name: e.target.value } })} placeholder="Ex.: USP, Oficina São José" /></label>
+              <label>Cidade<input value={edit.newSup.city} maxLength={40} required onChange={e => setEdit({ ...edit, newSup: { ...edit.newSup!, city: e.target.value } })} placeholder="Ex.: São Paulo" /></label>
+              <label>UF
+                <select value={edit.newSup.uf} onChange={e => setEdit({ ...edit, newSup: { ...edit.newSup!, uf: e.target.value } })}>{UFS.map(u => <option key={u}>{u}</option>)}</select>
+              </label>
+              <label>Contato (opcional)<input value={edit.newSup.contact} maxLength={60} onChange={e => setEdit({ ...edit, newSup: { ...edit.newSup!, contact: e.target.value } })} placeholder="Nome ou telefone" /></label>
+              <p className="fence-hint">A cidade e a UF vêm do endereço do centro da cerca; corrija se precisar. A oficina nova fica nesse centro e passa a aparecer no cadastro de ativos.</p>
+            </>
           )}
           {edit.shape.type === 'circle' && (
             <label>Raio (metros)<input type="number" min={10} max={200000} value={Math.round(edit.shape.radiusM)} onChange={e => edit.shape.type === 'circle' && setEdit({ ...edit, shape: { ...edit.shape, radiusM: Number(e.target.value) } })} /></label>
           )}
           <p className="fence-hint">{edit.shape.type === 'polygon' ? 'Arraste os pontos brancos para ajustar o contorno.' : 'Arraste o ponto branco para mover o centro.'}</p>
           <div className="fence-row">
-            <button type="submit" className="btn btn-primary" disabled={!edit.name.trim() || !validShape(edit.shape) || (edit.kind === 'oficina' && !edit.supplierId)}><Check size={18} aria-hidden /> Salvar cerca</button>
+            <button type="submit" className="btn btn-primary" disabled={!edit.name.trim() || !validShape(edit.shape) || (edit.kind === 'oficina' && (!edit.supplierId || (edit.supplierId === NEW_SUP && (!edit.newSup?.name.trim() || !edit.newSup?.city.trim()))))}><Check size={18} aria-hidden /> Salvar cerca</button>
             {edit.id && <button type="button" className="btn btn-secondary" onClick={remove}><Trash2 size={18} aria-hidden /> Remover</button>}
             <button type="button" className="btn btn-ghost" onClick={cancel}><X size={18} aria-hidden /> Cancelar</button>
           </div>

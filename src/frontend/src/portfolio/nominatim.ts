@@ -22,3 +22,22 @@ export async function searchPlaces(term: string, signal?: AbortSignal): Promise<
     box: r.boundingbox ? ([Number(r.boundingbox[2]), Number(r.boundingbox[0]), Number(r.boundingbox[3]), Number(r.boundingbox[1])] as [number, number, number, number]) : undefined,
   }));
 }
+
+export type Reverse = { city: string; uf: string; label: string };
+
+/** Cidade e UF do ponto (geocodificação reversa), para preencher a oficina nova. Mesma regra de 1 consulta por segundo. */
+export async function reversePlace(lat: number, lng: number, signal?: AbortSignal): Promise<Reverse | null> {
+  const wait = Math.max(0, lastCall + MIN_GAP_MS - Date.now());
+  await new Promise(r => setTimeout(r, wait));
+  if (signal?.aborted) throw new DOMException('cancelado', 'AbortError');
+  lastCall = Date.now();
+  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=14&addressdetails=1&accept-language=pt-BR`;
+  const res = await fetch(url, { signal, headers: { 'Accept-Language': 'pt-BR' } });
+  if (!res.ok) throw new Error(String(res.status));
+  const j = (await res.json()) as { display_name?: string; address?: Record<string, string> };
+  const a = j.address ?? {};
+  const city = a.city || a.town || a.village || a.municipality || a.suburb || '';
+  const uf = (a['ISO3166-2-lvl4'] ?? '').replace('BR-', '');
+  if (!city && !uf) return null;
+  return { city, uf, label: j.display_name ?? '' };
+}

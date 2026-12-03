@@ -868,3 +868,6 @@ span.thumb.thumb-empty svg { display: block; }
 .sig-box { border: 1px solid var(--gt-border); border-radius: 8px; padding: 8px 10px; background: var(--gt-polpa); }
 .sig-box.ok { border-color: var(--gt-folha); }
 .sig-box.off { border-color: var(--gt-primary); }
+
+/* O painel de cercas fica acima do de teste de campo e deixa o cabeçalho dele livre embaixo */
+.fence-panel { z-index: 6; max-height: calc(100% - 96px); }
