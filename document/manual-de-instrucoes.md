@@ -25,6 +25,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de ba
 | 26/11/2026 | 0.8 | Grupo G01 | Inclusão do guia de instalação do dashboard e da verificação de telemetria em bancada na seção 3. |
 | 30/11/2026 | 0.9 | Grupo G01 | Retirada do potenciômetro da montagem: remoção do item da Tabela 1, renumeração dos itens, nova contagem de 26 jumpers e ajuste das orientações de descarte. |
 | 30/11/2026 | 1.0 | Grupo G01 | Troca dos botões AVANÇAR e VOLTAR por chaves push button R13-507 vermelhas, de 2 terminais, já soldadas; o ON/OFF segue com o botão tátil 6 × 6 mm. |
+| 30/11/2026 | 2.1 | Grupo G01 | Abertura das seções 2 a 5, com a estrutura das subseções de montagem, instalação, configuração e operação. |
 
 ---
 
@@ -83,7 +84,7 @@ Na montagem atual, comandos MQTT simulam a abertura e o fechamento do lacre. O L
 | **7** | Git | 1 instalação por computador de preparação | Obtém os arquivos do projeto. Opcional ao receber um pacote completo dos arquivos. |
 | **8** | MQTT Explorer | 1 instalação por computador de diagnóstico, opcional | Consulta mensagens no broker e envia comandos de teste ao dispositivo. |
 | **9** | Wokwi | 1 ambiente de simulação, opcional | Permite inspecionar e simular o circuito. A simulação local inclui o GNSS customizado. |
-| **10** | Node.js e npm | 1 instalação por computador que executa o painel | Prepara e executa o painel web. Consulte as versões compatíveis na [seção 3.1](#31-instalar-e-abrir-o-dashboard). |
+| **10** | Node.js e npm | 1 instalação por computador que executa o painel | Prepara e executa o painel web. Consulte as versões compatíveis na [seção 3.2](#32-instalar-e-abrir-o-dashboard). |
 | **11** | Painel web GuaráTracking | 1 instância | Oferece modo de demonstração e modo MQTT para trocar mensagens e comandos com o protótipo. A posição GNSS ainda não é enviada pelo firmware ao painel. |
 
 *Fonte: [configuração de compilação do firmware](../platformio.ini), [guia de comunicação MQTT](outros/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/orientacao-grupo-mqtt.md), [broker local](../docker/emqx/README.md) e [guia do painel de demonstração](../src/frontend/README.md).*
@@ -135,14 +136,43 @@ O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [
 > * **Entrega Oficial e Consolidada:** Sprint 4 — O protótipo físico estará montado e integrado.
 > * **Refinamento Final:** Sprint 5.
 
-**Prevista para a Sprint 4.** A versão inicial não inclui um guia reproduzível passo a passo, pois a versão de campo (bateria, lacre definitivo, gabinete e alimentação) ainda não foi validada. A figura e a lista de componentes da seção 1.1 descrevem apenas a montagem de bancada atualmente evidenciada. Não use exemplos de fixação, ferramentas ou ligação elétrica de outros projetos para montar o GuaráTracking.
+Esta seção descreve a montagem do protótipo na placa do grupo, com os componentes da Tabela 1 da seção 1.1. Cada etapa terá os passos numerados e as figuras correspondentes, com base no esquemático da placa.
 
+### 2.1. Preparação e ferramentas
+
+Ferramentas necessárias e preparo das peças antes da solda.
+
+### 2.2. Solda das peças na placa
+
+Ordem de solda dos componentes e dos conectores na placa. O ON/OFF (SW1) usa o botão tátil de 6 × 6 mm, e AVANÇAR (SW2) e VOLTAR (SW3) usam chaves push button R13-507 vermelhas, de 2 terminais. O conector do potenciômetro (J5) fica vazio e sem solda, reservado para testes, se necessário.
+
+### 2.3. Ligação dos módulos
+
+Ligação do ESP32, do LCD, do módulo GNSS e do buzzer aos conectores da placa. O modelo do módulo GNSS ainda está pendente.
+
+### 2.4. Montagem do anel do lacre
+
+Montagem do anel do lacre e sua ligação à placa.
+
+### 2.5. Alimentação e recarga
+
+Ligação das células, da proteção, da chave liga/desliga, do regulador de 5 V e do carregador.
+
+### 2.6. Conferência antes de ligar
+
+Verificações com multímetro antes de alimentar a placa pela primeira vez.
 
 ---
 
 ## 3. Guia de Instalação
 
-### 3.1 Instalar e abrir o dashboard
+Esta seção descreve a instalação do dispositivo e do painel web. Os limites da instalação estão na seção 3.4.
+
+### 3.1. Instalação do dispositivo e da antena
+
+Posicionamento do dispositivo e da antena GNSS para a recepção do sinal.
+
+### 3.2. Instalar e abrir o dashboard
 
 Tenha uma cópia dos arquivos do projeto e o npm instalado. Use Node.js 22.22.2 ou posterior da série 22, ou Node.js 24.15.0 ou posterior da série 24, para atender às versões exigidas pelas dependências do painel.
 
@@ -156,7 +186,7 @@ npm run dev
 
 Mantenha o terminal aberto e acesse `http://localhost:5173` ou o endereço informado pelo Vite. Para conferir se o painel abriu, selecione **Demonstração**. Esse modo usa dados fictícios e funciona com a ESP32 desligada.
 
-### 3.2 Conectar o dashboard à ESP32 em bancada
+### 3.3. Conectar o dashboard à ESP32 em bancada
 
 Para usar o modo **Dispositivo real**, a ESP32 deve estar ligada e publicando no EMQX Cloud. Em `src/frontend`, copie o arquivo `.env.mqtt.example` para `.env.local` se este ainda não existir. No PowerShell, use `Copy-Item .env.mqtt.example .env.local`. Abra o `.env.local` e ajuste as variáveis conforme o exemplo:
 
@@ -173,7 +203,7 @@ Substitua a URL fictícia pelo endpoint **WebSocket seguro (WSS)** informado pel
 
 Se o Vite estiver rodando, pare-o com `Ctrl+C` e execute `npm run dev` novamente. No painel, selecione **Dispositivo real** e abra **Dispositivos**. Confira se aparece o identificador configurado e se a área **Comunicação** indica conexão com o broker. Aguarde uma nova mensagem `status` da placa e confira se o horário de **Último contato** é atualizado. Se não houver atualização, confira o modo selecionado, o endereço WSS, o identificador e se a ESP32 está online.
 
-### 3.3 Limites da instalação física
+### 3.4. Limites da instalação física
 
 O procedimento acima instala o painel para uso em bancada. O protótipo ainda não tem bateria, gabinete homologado, grau de proteção, fixação definitiva ou comunicação de campo validados. Use a montagem apenas em bancada.
 
@@ -185,7 +215,27 @@ O procedimento acima instala o painel para uso em bancada. O protótipo ainda n�
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-**Prevista para a Sprint 4.** Na bancada, a configuração é feita por pessoa técnica antes da gravação do firmware, por meio de parâmetros privados que não podem aparecer neste manual. O ESP32 não cria um ponto de acesso nem possui tela de configuração. A versão para usuário final deverá definir um fluxo seguro de credenciais, permissões e recuperação de falhas antes de ser documentada.
+Esta seção descreve como preparar o protótipo para se conectar à rede e ao broker. A configuração é feita por pessoa técnica antes da gravação do firmware, por meio de parâmetros privados que não podem aparecer neste manual. O ESP32 não cria um ponto de acesso nem possui tela de configuração.
+
+### 4.1. Preparação do computador de gravação
+
+Instalação das ferramentas da Tabela 2 usadas na gravação e conexão do ESP32 pelo cabo USB.
+
+### 4.2. Parâmetros de rede e do broker
+
+Preenchimento dos parâmetros privados do firmware: rede Wi-Fi de 2,4 GHz, endereço e credenciais do broker e identificador do dispositivo.
+
+### 4.3. Gravação do firmware
+
+Compilação e gravação do firmware no ESP32 e conferência da conexão pelo monitor serial.
+
+### 4.4. Identificador do dispositivo no painel
+
+Configuração do painel com o mesmo identificador do dispositivo usado no firmware.
+
+### 4.5. Recarga da bateria
+
+Como recarregar as células pelo carregador e quando fazer a recarga.
 
 ---
 
@@ -195,7 +245,23 @@ O procedimento acima instala o painel para uso em bancada. O protótipo ainda n�
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-**Prevista para a Sprint 4.** Os fluxos do dashboard e os comandos MQTT existentes são roteiros de demonstração e teste, não instruções de operação em campo. Eles usam lacre e bateria simulados e não validam autorização de usuário, precisão de localização, histórico persistente ou alertas de produção. Os cenários reproduzíveis e seus limites estão registrados na [seção 3.4.3](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3).
+Esta seção descreve o uso do protótipo pelo LCD, pelos botões e pelo painel. Os fluxos do painel e os comandos MQTT existentes são roteiros de demonstração e teste, não instruções de operação em campo. Eles usam lacre e bateria simulados e não validam autorização de usuário, precisão de localização, histórico persistente ou alertas de produção. Os cenários reproduzíveis e seus limites estão registrados na [seção 3.4.3](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3).
+
+### 5.1. Ligar e desligar
+
+Uso da chave SW4, que liga e corta a alimentação, e do botão ON/OFF, que liga e desliga o funcionamento lógico ao ser mantido pressionado por 3 segundos.
+
+### 5.2. Telas do LCD
+
+Navegação pelas seis telas com AVANÇAR e VOLTAR e o significado de cada uma: NF da remessa, prazo, última posição, bateria, lacre e conexão.
+
+### 5.3. Alertas
+
+Sinalização da violação do lacre pelo LCD e pelo buzzer e o que fazer quando ela ocorrer.
+
+### 5.4. Acompanhamento pelo painel
+
+Consulta do estado do dispositivo e envio de comandos pelo painel GuaráTracking.
 
 ### 5.4. Acompanhamento pelo painel
 
