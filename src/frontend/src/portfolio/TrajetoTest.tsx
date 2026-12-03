@@ -1,83 +1,81 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import maplibregl from 'maplibre-gl';
-import { Bell, Pause, Play, Plus, RotateCcw, Route as RouteIcon, Square, Trash2, Undo2, Check, X } from 'lucide-react';
-import { usePortfolio } from './store';
-import { buildScenario, isScenarioAsset, SCENARIO, scenarioFence } from './scenario';
-import { fetchRoute, buildRoute, pointAt, straightLine } from './simRoute';
+import { Bell, Check, ExternalLink, Pause, Play, RotateCcw, Route as RouteIcon, Square, Trash2, Undo2 } from 'lucide-react';
+import { FloatingPanel } from './FloatingPanel';
+import { buildRoute, fetchRoute, straightLine } from './simRoute';
 import type { LatLng } from './geofence';
-import { setLinkedAsset } from './devicePosition';
-import type { HistoryEntry } from './types';
+import { LABEL, ll, useTrajeto, WITH, WITHOUT } from './TrajetoRun';
+import type { Mode, Trajeto } from './TrajetoRun';
+import { usePortfolio } from './store';
 
-type Trajeto = { id: string; name: string; waypoints: LatLng[]; snap: boolean; path: LatLng[] };
-type TimelineItem = { key: string; assetId: string; label: string; text: string; tone: HistoryEntry['tone']; alarm: boolean; pct: number; point: LatLng; time: string };
-type Mode = 'com' | 'sem' | 'ambos';
-
-const KEY = 'guaratracking.trajetos.v1';
-const STEP_M = 25; // uma leitura a cada 25 m, para dar 3 leituras seguidas mesmo numa cerca pequena
-const BASE_MS = 20000; // duração do trajeto inteiro em 1x
-const WITH = SCENARIO.withNfId;
-const WITHOUT = SCENARIO.noNfId;
-const LABEL: Record<string, string> = { [WITH]: 'Com NF', [WITHOUT]: 'Sem NF' };
-const TRUCK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>';
 const BELL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
-const ll = (p: LatLng): [number, number] => [p.lng, p.lat];
-const load = (): Trajeto[] => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
-const save = (l: Trajeto[]) => { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch { /* sem armazenamento */ } };
 const km = (m: number) => `${(m / 1000).toFixed(2).replace('.', ',')} km`;
+const empty = { type: 'FeatureCollection', features: [] } as never;
+const lineData = (pts: LatLng[]) => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts.map(ll) } }) as never;
 
-function ensureLayer(map: maplibregl.Map, id: string, color: string, dashed = false) {
+/** Roda `fn` quando o estilo do mapa terminou de carregar (um mapa recém-aberto ainda não aceita camadas). */
+function whenReady(map: maplibregl.Map, fn: () => void): () => void {
+  if (map.loaded() && map.isStyleLoaded()) {
+    fn();
+    return () => undefined;
+  }
+  const once = () => fn();
+  map.once('load', once);
+  return () => void map.off('load', once);
+}
+
+function ensureLine(map: maplibregl.Map, id: string, color: string, dashed = false) {
   if (map.getSource(id)) return map.getSource(id) as maplibregl.GeoJSONSource;
-  map.addSource(id, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addSource(id, { type: 'geojson', data: empty });
   map.addLayer({ id: `${id}-line`, type: 'line', source: id, paint: { 'line-color': color, 'line-width': 4, ...(dashed ? { 'line-dasharray': [2, 1.2] } : {}) } });
   return map.getSource(id) as maplibregl.GeoJSONSource;
 }
-const lineData = (pts: LatLng[]) => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts.map(ll) } }) as never;
 
-/** Teste de trajeto: desenha um caminho no mapa e faz os ativos de teste (com NF e sem NF) percorrê-lo, passando pelas cercas. */
-export function TrajetoTest({ map }: { map: maplibregl.Map | null }) {
-  const { state, fences, setFences, dispatch } = usePortfolio();
-  const [list, setList] = useState<Trajeto[]>(load);
-  const [selId, setSelId] = useState<string>(() => load()[0]?.id ?? '');
-  const [draw, setDraw] = useState<{ name: string; pts: LatLng[]; snap: boolean } | null>(null);
-  const [busy, setBusy] = useState('');
+/**
+ * Painel do teste de trajeto (canto de baixo à direita): traçar o caminho no mapa, escolher quem percorre, rodar, pausar,
+ * parar. A execução fica no TrajetoProvider, então pausar e abrir a ficha de um ativo não perde o ponto.
+ */
+export function TrajetoPanel({ map }: { map: maplibregl.Map | null }) {
+  const t = useTrajeto();
+  const { state } = usePortfolio();
+  const [draw, setDraw] = useState<{ pts: LatLng[]; snap: boolean } | null>(null);
   const [mode, setMode] = useState<Mode>('ambos');
-  const [speed, setSpeed] = useState(2);
-  const [run, setRun] = useState<{ pct: number; paused: boolean; total: number } | null>(null);
-  const [timeline, setTimeline] = useState<TimelineItem[]>([]);
-  const [alarmUntil, setAlarmUntil] = useState(0);
-  const [now, setNow] = useState(Date.now());
-  const sel = list.find(t => t.id === selId) ?? null;
-
-  const live = useRef({ fences, speed, setFences });
-  live.current = { fences, speed, setFences };
-  const ctl = useRef({ elapsed: 0, last: 0, sent: 0, paused: false, stop: false, pct: 0, d: 0 });
-  const routeRef = useRef<ReturnType<typeof buildRoute> | null>(null);
-  const trucks = useRef<Map<string, maplibregl.Marker>>(new Map());
-  const dots = useRef<maplibregl.Marker[]>([]);
+  const [busy, setBusy] = useState('');
   const handles = useRef<maplibregl.Marker[]>([]);
-  const seen = useRef<Map<string, number>>(new Map());
-  const raf = useRef(0);
-  const runIds = useRef<string[]>([]);
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, []);
+  const drawRef = useRef(draw);
+  drawRef.current = draw;
+  const sel = t.list.find(x => x.id === t.selId) ?? null;
+  const { run } = t;
 
-  const persist = (next: Trajeto[]) => { setList(next); save(next); };
+  useEffect(() => { t.attachMap(map); return () => t.attachMap(null); }, [map]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ---- desenho do trajeto ----
+  // Traçado: cada clique é um ponto; duplo clique ou Enter conclui; Esc cancela; Backspace desfaz.
   useEffect(() => {
     if (!map || !draw) return;
     const canvas = map.getCanvas();
     canvas.dataset.drawing = '1';
     canvas.style.cursor = 'crosshair';
     map.doubleClickZoom.disable();
-    const onClick = (e: maplibregl.MapMouseEvent) => setDraw(d => (d ? { ...d, pts: [...d.pts, { lat: e.lngLat.lat, lng: e.lngLat.lng }] } : d));
+    const onClick = (e: maplibregl.MapMouseEvent) => {
+      const d = drawRef.current;
+      if (!d) return;
+      const last = d.pts[d.pts.length - 1];
+      if (last) { const a = map.project(ll(last) as never); if (Math.hypot(a.x - e.point.x, a.y - e.point.y) < 6) return; } // segundo clique do duplo clique
+      setDraw({ ...d, pts: [...d.pts, { lat: e.lngLat.lat, lng: e.lngLat.lng }] });
+    };
+    const onDbl = () => void finish();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setDraw(null);
-      if ((e.key === 'Backspace' || (e.key === 'z' && (e.ctrlKey || e.metaKey))) && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); setDraw(d => (d ? { ...d, pts: d.pts.slice(0, -1) } : d)); }
+      else if (e.key === 'Enter') void finish();
+      else if ((e.key === 'Backspace' || (e.key === 'z' && (e.ctrlKey || e.metaKey))) && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); setDraw(d => (d ? { ...d, pts: d.pts.slice(0, -1) } : d)); }
     };
     map.on('click', onClick);
+    map.on('dblclick', onDbl);
     window.addEventListener('keydown', onKey);
     return () => {
       map.off('click', onClick);
+      map.off('dblclick', onDbl);
       window.removeEventListener('keydown', onKey);
       delete canvas.dataset.drawing;
       canvas.style.cursor = '';
@@ -85,14 +83,13 @@ export function TrajetoTest({ map }: { map: maplibregl.Map | null }) {
     };
   }, [map, !!draw]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // rascunho: linha e pontos arrastáveis
+  // rascunho: linha tracejada e pontos numerados arrastáveis
   useEffect(() => {
     if (!map) return;
-    const src = ensureLayer(map, 'traj-draft', '#c8232c', true);
-    src.setData(draw && draw.pts.length > 1 ? lineData(draw.pts) : ({ type: 'FeatureCollection', features: [] } as never));
+    const stopWait = whenReady(map, () => ensureLine(map, 'traj-draft', '#c8232c', true).setData(draw && draw.pts.length > 1 ? lineData(draw.pts) : empty));
     handles.current.forEach(h => h.remove());
     handles.current = [];
-    if (!draw) return;
+    if (!draw) return stopWait;
     draw.pts.forEach((p, i) => {
       const el = document.createElement('div');
       el.className = 'traj-handle';
@@ -101,222 +98,124 @@ export function TrajetoTest({ map }: { map: maplibregl.Map | null }) {
       h.on('dragend', () => { const q = h.getLngLat(); setDraw(d => (d ? { ...d, pts: d.pts.map((x, j) => (j === i ? { lat: q.lat, lng: q.lng } : x)) } : d)); });
       handles.current.push(h);
     });
-    return () => { handles.current.forEach(h => h.remove()); handles.current = []; };
+    return () => { stopWait(); handles.current.forEach(h => h.remove()); handles.current = []; };
   }, [map, draw?.pts]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // trajeto escolhido: linha azul no mapa
+  // trajeto escolhido em azul
   useEffect(() => {
     if (!map) return;
-    const src = ensureLayer(map, 'traj-path', '#234c76');
-    src.setData(sel && !draw ? lineData(sel.path) : ({ type: 'FeatureCollection', features: [] } as never));
+    return whenReady(map, () => ensureLine(map, 'traj-path', '#234c76').setData(sel && !draw ? lineData(sel.path) : empty));
   }, [map, sel, draw]);
 
-  const finishDraw = async () => {
-    if (!draw || draw.pts.length < 2) return;
-    setBusy(draw.snap ? 'Buscando as ruas entre os pontos…' : '');
+  async function finish() {
+    const d = drawRef.current;
+    if (!d || d.pts.length < 2) return;
+    setBusy(d.snap ? 'Buscando as ruas entre os pontos…' : '');
     let path: LatLng[] = [];
-    for (let i = 1; i < draw.pts.length; i++) {
-      const seg = draw.snap ? (await fetchRoute(draw.pts[i - 1], draw.pts[i])).points : straightLine(draw.pts[i - 1], draw.pts[i]);
+    for (let i = 1; i < d.pts.length; i++) {
+      const seg = d.snap ? (await fetchRoute(d.pts[i - 1], d.pts[i])).points : straightLine(d.pts[i - 1], d.pts[i]);
       path = path.concat(i === 1 ? seg : seg.slice(1));
     }
-    const t: Trajeto = { id: `traj-${Date.now().toString(36)}`, name: draw.name.trim() || `Trajeto ${list.length + 1}`, waypoints: draw.pts, snap: draw.snap, path };
-    persist([...list, t]);
-    setSelId(t.id);
+    const tr: Trajeto = { id: `traj-${Date.now().toString(36)}`, name: `Trajeto ${t.list.length + 1}`, waypoints: d.pts, snap: d.snap, path };
+    t.addTrajeto(tr);
     setDraw(null);
     setBusy('');
-  };
-  const removeSel = () => { if (!sel) return; const next = list.filter(t => t.id !== sel.id); persist(next); setSelId(next[0]?.id ?? ''); };
+  }
 
-  // ---- execução ----
-  const clearRunVisual = () => {
-    cancelAnimationFrame(raf.current);
-    trucks.current.forEach(m => m.remove());
-    trucks.current.clear();
-  };
-  const clearDots = () => { dots.current.forEach(m => m.remove()); dots.current = []; };
-  useEffect(() => () => { ctl.current.stop = true; clearRunVisual(); clearDots(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const stageOf = (id: string) => state.assets.find(a => a.id === id)?.stage ?? '—';
+  const names: Record<string, string> = { aguardando_nf: 'Aguardando NF', aguardando_coleta: 'Aguardando coleta', ida: 'Indo para a oficina', oficina: 'Em reparo', retorno: 'Voltando', na_usina: 'Na usina sem baixa' };
+  const shown = run.running ? run.mode : mode;
+  const ids = shown === 'ambos' ? [WITH, WITHOUT] : shown === 'com' ? [WITH] : [WITHOUT];
+  const alarming = Date.now() < t.alarmUntil;
 
-  const resetScenario = () => {
-    const plan = buildScenario(new Date().toISOString(), live.current.fences);
-    dispatch({ type: 'scenario_add', supplier: plan.supplier, assets: plan.assets });
-    live.current.setFences([...live.current.fences.filter(f => !scenarioFence(f.id)), ...plan.fences]);
-  };
-  const restart = () => {
-    ctl.current.stop = true;
-    clearRunVisual();
-    clearDots();
-    setRun(null);
-    setTimeline([]);
-    setAlarmUntil(0);
-    resetScenario();
-  };
+  return (
+    <FloatingPanel id="trajeto" title="Teste de trajeto" icon={<RouteIcon size={18} aria-hidden />} className="traj-panel" corner="br" reopenLabel="Abrir o teste de trajeto" escCloses={!draw} onClose={() => { setDraw(null); if (run.running) t.stop(); }}>
+      {draw ? (
+        <>
+          <p className="fence-hint"><b>Clique no mapa</b> para marcar os pontos do caminho. <b>Duplo clique</b> ou <b>Enter</b> conclui. Arraste um ponto para ajustar. Comece dentro da cerca da usina (o Inteli). {draw.pts.length} ponto(s).</p>
+          <label className="check-field"><input type="checkbox" checked={draw.snap} onChange={e => setDraw({ ...draw, snap: e.target.checked })} /> Seguir as ruas</label>
+          <div className="fence-row">
+            <button type="button" className="btn btn-primary" disabled={draw.pts.length < 2 || !!busy} onClick={() => void finish()}><Check size={18} aria-hidden /> Concluir</button>
+            <button type="button" className="btn btn-secondary" disabled={!draw.pts.length} onClick={() => setDraw({ ...draw, pts: draw.pts.slice(0, -1) })}><Undo2 size={18} aria-hidden /> Desfazer</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setDraw(null)}>Cancelar</button>
+          </div>
+          {busy && <p className="fence-hint" role="status">{busy}</p>}
+        </>
+      ) : (
+        <>
+          <div className="fence-row">
+            <button type="button" className="btn btn-primary" disabled={run.running} onClick={() => setDraw({ pts: [], snap: true })}><RouteIcon size={18} aria-hidden /> Traçar trajeto</button>
+            {sel && !run.running && <button type="button" className="btn btn-ghost" aria-label={`Apagar ${sel.name}`} onClick={() => t.removeTrajeto(sel.id)}><Trash2 size={18} aria-hidden /></button>}
+          </div>
+          <label>Trajeto
+            <select value={t.selId} disabled={run.running} onChange={e => t.setSelId(e.target.value)}>
+              <option value="">{t.list.length ? 'Escolha um trajeto' : 'Trace o primeiro trajeto'}</option>
+              {t.list.map(x => <option key={x.id} value={x.id}>{x.name} ({km(buildRoute(x.path, 'reta').total)})</option>)}
+            </select>
+          </label>
+          <fieldset className="traj-modes" disabled={run.running}>
+            <legend>Quem percorre</legend>
+            {([['com', 'Com NF'], ['sem', 'Sem NF'], ['ambos', 'Os dois']] as [Mode, string][]).map(([m, label]) => (
+              <label key={m} className="check-field"><input type="radio" name="traj-mode" checked={mode === m} onChange={() => setMode(m)} /> {label}</label>
+            ))}
+          </fieldset>
+          <div className="fence-row" role="group" aria-label="Velocidade">
+            {[1, 2, 4, 8].map(s => <button key={s} type="button" aria-pressed={t.speed === s} className={`btn btn-secondary ${t.speed === s ? 'on' : ''}`} onClick={() => t.setSpeed(s)}>{s}x</button>)}
+          </div>
+          {!run.running ? (
+            <button type="button" className="btn btn-primary btn-big" disabled={!sel} onClick={() => sel && t.play(sel, mode)}><Play size={22} aria-hidden /> Iniciar trajeto</button>
+          ) : (
+            <div className="fence-row">
+              <button type="button" className={`btn btn-big ${run.paused ? 'btn-go' : 'btn-pause'}`} onClick={t.pause}>{run.paused ? <><Play size={22} aria-hidden /> Continuar</> : <><Pause size={22} aria-hidden /> Pausar</>}</button>
+              <button type="button" className="btn btn-secondary btn-big" onClick={t.stop}><Square size={20} aria-hidden /> Parar</button>
+            </div>
+          )}
+          {run.running && <progress max={100} value={run.pct} aria-label="Progresso do trajeto" />}
+          {run.running && run.paused && <p className="fence-warn" role="status">Pausado em {run.pct}%. Abra a ficha de um ativo para conferir; ao voltar, clique em Continuar e ele segue deste ponto.</p>}
+          <div className="traj-stages" aria-live="polite">
+            {ids.map(id => (
+              <p key={id} className={`traj-stage ${id === WITH ? 'com-nf' : 'sem-nf'}`}>
+                <b>{LABEL[id]}:</b> {names[stageOf(id)] ?? stageOf(id)}{' '}
+                <Link className="link" to={`/ativos/${id}`} aria-label={`Abrir a ficha do ativo ${LABEL[id]}`}><ExternalLink size={14} aria-hidden /> ficha</Link>
+              </p>
+            ))}
+          </div>
+          {alarming && <p className="traj-alarm" role="alert"><Bell size={20} aria-hidden /> ALARME tocando no dispositivo (10 s)</p>}
+          <button type="button" className="btn btn-ghost" onClick={t.restart}><RotateCcw size={18} aria-hidden /> Reiniciar cenário</button>
+        </>
+      )}
+    </FloatingPanel>
+  );
+}
 
-  const play = () => {
-    if (!map || !sel || sel.path.length < 2) return;
-    const ids = mode === 'com' ? [WITH] : mode === 'sem' ? [WITHOUT] : [WITH, WITHOUT];
-    ctl.current.stop = true;
-    clearRunVisual();
-    clearDots();
-    setTimeline([]);
-    setAlarmUntil(0);
-    resetScenario(); // começa sempre do estado inicial dos ativos de teste
-    setLinkedAsset(WITH);
-    const route = buildRoute(sel.path, sel.snap ? 'ruas' : 'reta');
-    routeRef.current = route;
-    runIds.current = ids;
-    ctl.current = { elapsed: 0, last: 0, sent: 0, paused: false, stop: false, pct: 0, d: 0 };
-    seen.current = new Map(ids.map(id => [id, 1])); // cada ativo de teste nasce com 1 linha de histórico
-    const b = new maplibregl.LngLatBounds();
-    route.points.forEach(p => b.extend(ll(p)));
-    map.fitBounds(b, { padding: 80, maxZoom: 17, duration: 700 });
-    ids.forEach(id => {
-      const el = document.createElement('div');
-      el.className = `sim-truck ${id === WITH ? 'com-nf' : 'sem-nf'}`;
-      el.title = LABEL[id];
-      el.innerHTML = TRUCK;
-      trucks.current.set(id, new maplibregl.Marker({ element: el }).setLngLat(ll(route.points[0])).addTo(map));
-    });
-    // leituras de partida (3) para cada ativo: fixam o lado inicial
-    window.setTimeout(() => {
-      ids.forEach(id => { for (let i = 0; i < 3; i++) dispatch({ type: 'position', id, lat: route.points[0].lat, lng: route.points[0].lng, fences: live.current.fences, source: 'simulador' }); });
-    }, 50);
-    setRun({ pct: 0, paused: false, total: route.total });
-    const tick = (t: number) => {
-      const c = ctl.current;
-      if (c.stop) return;
-      if (!c.last) c.last = t;
-      const dt = t - c.last;
-      c.last = t;
-      if (!c.paused) c.elapsed += dt * live.current.speed;
-      const frac = Math.min(1, c.elapsed / BASE_MS);
-      const d = frac * route.total;
-      c.d = d; c.pct = Math.round(frac * 100);
-      const p = pointAt(route, d);
-      trucks.current.forEach(m => m.setLngLat(ll(p)));
-      while ((c.sent + 1) * STEP_M <= d) { c.sent++; const q = pointAt(route, c.sent * STEP_M); ids.forEach(id => dispatch({ type: 'position', id, lat: q.lat, lng: q.lng, fences: live.current.fences, source: 'simulador' })); }
-      setRun(r => (r ? { ...r, pct: c.pct, paused: c.paused } : r));
-      if (frac >= 1) {
-        const e = route.points[route.points.length - 1];
-        ids.forEach(id => { for (let i = 0; i < 3; i++) dispatch({ type: 'position', id, lat: e.lat, lng: e.lng, fences: live.current.fences, source: 'simulador' }); });
-        c.stop = true;
-        setRun(null);
-        return;
-      }
-      raf.current = requestAnimationFrame(tick);
-    };
-    raf.current = requestAnimationFrame(tick);
-  };
-  const pause = () => { ctl.current.paused = !ctl.current.paused; ctl.current.last = 0; setRun(r => (r ? { ...r, paused: ctl.current.paused } : r)); };
-  const stop = () => { ctl.current.stop = true; clearRunVisual(); setRun(null); };
-
-  // ---- linha do tempo: novas linhas de histórico dos ativos de teste viram eventos com ponto no trajeto ----
-  useEffect(() => {
-    const route = routeRef.current;
-    if (!route || !runIds.current.length) return;
-    const fresh: TimelineItem[] = [];
-    for (const id of runIds.current) {
-      const a = state.assets.find(x => x.id === id);
-      if (!a) continue;
-      const before = seen.current.get(id) ?? a.history.length;
-      if (a.history.length > before) {
-        const added = a.history.slice(0, a.history.length - before).reverse();
-        for (const h of added) {
-          if (isScenarioAsset(id) && h.who !== 'Sistema (cerca)' && h.who !== 'Sistema (prazo)') continue;
-          const alarm = h.tone === 'critical' && /sem NF|desvio|lacre violado/.test(h.text);
-          fresh.push({ key: `${id}-${h.at}-${h.text.slice(0, 20)}-${Math.random().toString(36).slice(2, 6)}`, assetId: id, label: LABEL[id] ?? id, text: h.text, tone: h.tone, alarm, pct: ctl.current.pct, point: pointAt(route, ctl.current.d), time: new Date().toLocaleTimeString('pt-BR') });
-        }
-      }
-      seen.current.set(id, a.history.length);
-    }
-    if (!fresh.length) return;
-    setTimeline(t => [...t, ...fresh]);
-    if (fresh.some(f => f.alarm)) setAlarmUntil(Date.now() + 10000);
-  }, [state.assets]);
-
+/** Linha do tempo do trajeto e lista dos trajetos salvos, abaixo do mapa. */
+export function TrajetoTimeline({ map }: { map: maplibregl.Map | null }) {
+  const t = useTrajeto();
+  const dots = useRef<maplibregl.Marker[]>([]);
   // pontos dos eventos no trajeto (alarme = sino pulsando)
   useEffect(() => {
+    dots.current.forEach(m => m.remove());
+    dots.current = [];
     if (!map) return;
-    clearDots();
-    timeline.forEach((ev, i) => {
+    t.timeline.forEach((ev, i) => {
       const el = document.createElement('div');
       el.className = ev.alarm ? 'tl-alarm' : `tl-dot ${ev.assetId === WITH ? 'com-nf' : 'sem-nf'}`;
       el.title = `${ev.label}: ${ev.text}`;
       el.innerHTML = ev.alarm ? BELL : String(i + 1);
       dots.current.push(new maplibregl.Marker({ element: el }).setLngLat(ll(ev.point)).addTo(map));
     });
-    return clearDots;
-  }, [map, timeline]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const prepared = state.assets.some(a => a.id === WITH);
-  const alarming = now < alarmUntil;
-  const totalM = sel ? buildRoute(sel.path, 'reta').total : 0;
-  const stageOf = (id: string) => state.assets.find(a => a.id === id)?.stage ?? '—';
-  const stageNames = useMemo(() => ({ aguardando_nf: 'Aguardando NF', aguardando_coleta: 'Aguardando coleta', ida: 'Indo para a oficina', oficina: 'Em reparo', retorno: 'Voltando', na_usina: 'Na usina sem baixa' } as Record<string, string>), []);
+    return () => { dots.current.forEach(m => m.remove()); dots.current = []; };
+  }, [map, t.timeline]);
 
   return (
     <section className="traj-test" aria-labelledby="traj-h">
-      <div className="traj-head">
-        <h2 id="traj-h"><RouteIcon size={22} aria-hidden /> Teste de trajeto</h2>
-        <p className="muted">Desenhe um caminho no mapa e veja o ativo de teste percorrê-lo, passando pelas cercas, com a NF de remessa vinculada e sem ela. Só mexe nos ativos <b>AT-TESTE</b>.</p>
-      </div>
+      <h2 id="traj-h"><RouteIcon size={22} aria-hidden /> Linha do tempo do trajeto</h2>
+      <p className="muted">Cada mudança de etapa, aviso e alarme dos ativos <b>AT-TESTE</b> aparece aqui, com o ponto marcado no trajeto. Clique num evento para ver o ponto no mapa.</p>
       <div className="traj-grid">
-        <div className="traj-controls">
-          {!draw ? (
-            <>
-              <div className="fence-row">
-                <button type="button" className="btn btn-primary" onClick={() => setDraw({ name: '', pts: [], snap: true })}><Plus size={18} aria-hidden /> Novo trajeto</button>
-                {sel && <button type="button" className="btn btn-secondary" onClick={removeSel}><Trash2 size={18} aria-hidden /> Apagar</button>}
-              </div>
-              <label>Trajeto
-                <select value={selId} onChange={e => setSelId(e.target.value)} disabled={!!run}>
-                  <option value="">{list.length ? 'Escolha um trajeto' : 'Nenhum ainda: crie o primeiro'}</option>
-                  {list.map(t => <option key={t.id} value={t.id}>{t.name} ({km(buildRoute(t.path, 'reta').total)})</option>)}
-                </select>
-              </label>
-              {sel && <p className="fence-hint">{sel.waypoints.length} pontos, {km(totalM)}, {sel.snap ? 'seguindo as ruas' : 'linha livre'}. Comece o trajeto <b>dentro da cerca da usina</b> (o Inteli) para a saída ser detectada.</p>}
-              <fieldset className="traj-modes">
-                <legend>Quem percorre</legend>
-                {([['com', 'Ativo com NF'], ['sem', 'Ativo sem NF'], ['ambos', 'Os dois juntos']] as [Mode, string][]).map(([m, label]) => (
-                  <label key={m} className="check-field"><input type="radio" name="traj-mode" checked={mode === m} disabled={!!run} onChange={() => setMode(m)} /> {label}</label>
-                ))}
-              </fieldset>
-              {!prepared && <p className="fence-hint">Os ativos de teste ainda não existem: ao rodar, o cenário é criado automaticamente (oficina "USP (teste)" e dois ativos).</p>}
-              <div className="fence-row">
-                <button type="button" className="btn btn-primary" disabled={!sel || !!run} onClick={play}><Play size={18} aria-hidden /> Rodar trajeto</button>
-                <button type="button" className="btn btn-secondary" disabled={!run} onClick={pause}>{run?.paused ? <><Play size={18} aria-hidden /> Continuar</> : <><Pause size={18} aria-hidden /> Pausar</>}</button>
-                <button type="button" className="btn btn-secondary" disabled={!run} onClick={stop}><Square size={18} aria-hidden /> Parar</button>
-                <button type="button" className="btn btn-secondary" onClick={restart}><RotateCcw size={18} aria-hidden /> Reiniciar cenário</button>
-              </div>
-              <div className="fence-row" role="group" aria-label="Velocidade">
-                {[1, 2, 4, 8].map(s => <button key={s} type="button" aria-pressed={speed === s} className={`btn btn-secondary ${speed === s ? 'on' : ''}`} onClick={() => setSpeed(s)}>{s}x</button>)}
-              </div>
-              {run && <progress max={100} value={run.pct} aria-label="Progresso do trajeto" />}
-              <div className="traj-stages" aria-live="polite">
-                {(mode === 'ambos' ? [WITH, WITHOUT] : mode === 'com' ? [WITH] : [WITHOUT]).map(id => (
-                  <p key={id} className={`traj-stage ${id === WITH ? 'com-nf' : 'sem-nf'}`}><b>{LABEL[id]}:</b> {stageNames[stageOf(id)] ?? stageOf(id)}</p>
-                ))}
-              </div>
-              {alarming && <p className="traj-alarm" role="alert"><Bell size={20} aria-hidden /> ALARME tocando no dispositivo (10 s)</p>}
-            </>
-          ) : (
-            <>
-              <label>Nome do trajeto<input value={draw.name} maxLength={40} onChange={e => setDraw({ ...draw, name: e.target.value })} placeholder="Ex.: Inteli até a USP" /></label>
-              <label className="check-field"><input type="checkbox" checked={draw.snap} onChange={e => setDraw({ ...draw, snap: e.target.checked })} /> Seguir as ruas (OSRM) entre os pontos</label>
-              <p className="fence-hint">Clique no mapa para marcar os pontos, na ordem do percurso. Arraste um ponto para ajustar. Comece dentro da cerca da usina. {draw.pts.length} ponto(s).</p>
-              <div className="fence-row">
-                <button type="button" className="btn btn-secondary" disabled={!draw.pts.length} onClick={() => setDraw({ ...draw, pts: draw.pts.slice(0, -1) })}><Undo2 size={18} aria-hidden /> Desfazer ponto</button>
-                <button type="button" className="btn btn-primary" disabled={draw.pts.length < 2 || !!busy} onClick={() => void finishDraw()}><Check size={18} aria-hidden /> Concluir e salvar</button>
-                <button type="button" className="btn btn-ghost" onClick={() => setDraw(null)}><X size={18} aria-hidden /> Cancelar (Esc)</button>
-              </div>
-              {busy && <p className="fence-hint" role="status">{busy}</p>}
-            </>
-          )}
-        </div>
         <div className="traj-timeline">
-          <h3>Linha do tempo</h3>
-          {timeline.length === 0 ? <p className="muted">Rode o trajeto: cada mudança de etapa, aviso e alarme aparece aqui, com o ponto marcado no mapa.</p> : (
+          {t.timeline.length === 0 ? <p className="muted">Nenhum evento ainda. Trace um trajeto no painel do mapa e clique em Iniciar.</p> : (
             <ol>
-              {timeline.map((ev, i) => (
+              {t.timeline.map((ev, i) => (
                 <li key={ev.key} className={`${ev.alarm ? 'alarm' : ''} ${ev.assetId === WITH ? 'com-nf' : 'sem-nf'}`}>
                   <button type="button" onClick={() => map?.flyTo({ center: ll(ev.point), zoom: Math.max(map.getZoom(), 16), duration: 600 })}>
                     <span className="tl-num">{ev.alarm ? <Bell size={16} aria-hidden /> : i + 1}</span>
@@ -326,6 +225,20 @@ export function TrajetoTest({ map }: { map: maplibregl.Map | null }) {
               ))}
             </ol>
           )}
+        </div>
+        <div className="traj-saved">
+          <h3>Trajetos salvos</h3>
+          {t.list.length === 0 ? <p className="muted">Nenhum trajeto salvo neste navegador.</p> : (
+            <ul>
+              {t.list.map(x => (
+                <li key={x.id} className={x.id === t.selId ? 'on' : ''}>
+                  <button type="button" onClick={() => t.setSelId(x.id)} disabled={t.run.running}>{x.name} · {km(buildRoute(x.path, 'reta').total)} · {x.snap ? 'ruas' : 'linha livre'}</button>
+                  <button type="button" className="icon-btn" aria-label={`Apagar ${x.name}`} disabled={t.run.running} onClick={() => t.removeTrajeto(x.id)}><Trash2 size={18} aria-hidden /></button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="muted">Os trajetos ficam só neste navegador.</p>
         </div>
       </div>
     </section>

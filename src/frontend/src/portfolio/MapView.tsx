@@ -11,9 +11,8 @@ import { WhereList } from './WhereList';
 import type { PortfolioAsset } from './types';
 import { FenceTools } from './FenceTools';
 import { MapControls } from './MapControls';
-import { FenceSimulator } from './FenceSimulator';
 import { ScenarioPanel } from './ScenarioPanel';
-import { TrajetoTest } from './TrajetoTest';
+import { TrajetoPanel, TrajetoTimeline } from './TrajetoTest';
 
 /**
  * Mapa real (OpenStreetMap) da região da usina em Goiás e das oficinas.
@@ -160,11 +159,11 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       {error && <p className="map-error">{error}</p>}
       <MapControls map={mapObj} assets={assets} />
       <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} assetsIn={assetsIn} onOpenAsset={id => navRef.current(`/ativos/${id}`)} onNewSupplier={supplier => dispatch({ type: 'add_supplier', supplier })} />
-      <FenceSimulator map={mapObj} />
+      <TrajetoPanel map={mapObj} />
       <ScenarioPanel />
       {fenceError && <p className="map-error">{fenceError}</p>}
     </div>
-    <TrajetoTest map={mapObj} />
+    <TrajetoTimeline map={mapObj} />
     <WhereList assets={assets} map={mapObj} />
     </>
   );
