@@ -49,7 +49,8 @@ function toPortfolioAsset(a: Asset, events: Event[]): PortfolioAsset {
     seal: SEAL[a.seal],
     battery: a.battery,
     lastSignalAt: a.lastContact,
-    position: a.position && a.position.at ? { lat: a.position.lat, lng: a.position.lng, label: a.position.label, at: a.position.at } : null,
+    // Sem idade informada (referência antiga da NVS) a posição continua valendo, com `at` vazio: o mapa a mostra como antiga.
+    position: a.position ? { lat: a.position.lat, lng: a.position.lng, label: a.position.label, at: a.position.at ?? '' } : null,
     lastFollowUpAt: null,
     history: events
       .filter(e => e.assetId === a.id)

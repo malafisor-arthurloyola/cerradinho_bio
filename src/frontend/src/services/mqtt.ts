@@ -166,6 +166,8 @@ function applyPosition(message: Json, receivedAt: string, retained = false) {
     ? reportedPosition(lat, lng, ageSeconds, receivedAt, retained, current.position)
     : {label: 'Última posição válida do ESP32', lat, lng, at: capturedAt};
   current.position = position;
+  // Posição recente com fix: vale mais que um status retido antigo que dizia "sem fix" (o status sai a cada 60 s).
+  if (!retained && ageSeconds !== null && ageSeconds < 60 && asBoolean(message.fix_valid) !== false && asBoolean(message.gnss_fix) !== false) current.gnss = 'fix';
   const history = current.positions || [];
   const last = history.at(-1);
   // Cada status repete a última posição: o histórico só ganha uma linha quando ela muda.
@@ -214,6 +216,9 @@ function receiveEvent(message: Json, receivedAt: string) {
     asset().seal = 'violated';
     addAlert('seal', occurredAt);
   }
+  // O evento de recuperação do GNSS não traz campo de fix: sem isto o painel ficava em "sem fix" até o próximo status.
+  if (type === 'GNSS_RECUPERADO') asset().gnss = 'fix';
+  if (type === 'GNSS_SEM_FIX') asset().gnss = 'no_fix';
   if (type === 'BATERIA_BAIXA') addAlert('battery', occurredAt);
   if (type === 'SENSOR_BATERIA_FALHA') {
     asset().battery = null;

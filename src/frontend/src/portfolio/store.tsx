@@ -27,7 +27,7 @@ type Action =
   | { type: 'add_supplier'; supplier: Supplier }
   | { type: 'read_notices'; to: Persona }
   | { type: 'reset' }
-  | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source?: 'simulador' | 'dispositivo' } // leitura de posição: roda as cercas
+  | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source?: 'simulador' | 'dispositivo'; at?: string | null } // leitura de posição: roda as cercas
   | { type: 'alarms_done'; ids: string[] }
   | { type: 'mqtt_sync'; state: PortfolioState } // modo MQTT: ativos do broker, preservando o que a automação da cerca decidiu
   | { type: 'device_update'; id: string; seal?: SealState; battery?: number | null; lastSignalAt?: string | null } // lacre, bateria e sinal do dispositivo ligado
@@ -120,7 +120,7 @@ function reducer(state: PortfolioState, action: Action): PortfolioState {
       break;
     }
     case 'position': {
-      const r = applyPosition(a, { lat: action.lat, lng: action.lng }, action.fences, state.suppliers, now, action.source === 'simulador' ? 'Posição simulada' : 'Posição do dispositivo');
+      const r = applyPosition(a, { lat: action.lat, lng: action.lng }, action.fences, state.suppliers, now, action.source === 'simulador' ? 'Posição simulada' : 'Posição do dispositivo', action.source === 'dispositivo' ? action.at ?? null : undefined);
       a = r.asset;
       for (const n of r.notices) next = notice(next, n.to, a, n.text);
       if (r.alarms.length) {

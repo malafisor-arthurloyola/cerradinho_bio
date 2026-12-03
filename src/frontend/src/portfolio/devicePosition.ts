@@ -52,7 +52,7 @@ export function pickDevice(assets: Asset[]): Asset | null {
 }
 
 export type DeviceAction =
-  | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source: 'dispositivo' }
+  | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source: 'dispositivo'; at?: string | null }
   | { type: 'device_update'; id: string; seal?: SealState; battery?: number | null; lastSignalAt?: string | null };
 
 /**
@@ -81,7 +81,7 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
           const stamp = `${id}|${pos.lat},${pos.lng},${pos.at ?? ''}`;
           if (stamp !== s.pos) {
             s.pos = stamp;
-            dispatch({ type: 'position', id, lat: pos.lat, lng: pos.lng, fences: latest.current.fences, source: 'dispositivo' });
+            dispatch({ type: 'position', id, lat: pos.lat, lng: pos.lng, fences: latest.current.fences, source: 'dispositivo', at: pos.at });
           }
         }
         // Lacre, bateria e último contato: só se mudaram desde a última leitura aplicada a este ativo.

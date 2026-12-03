@@ -72,10 +72,10 @@ const ALARM_FENCES: FenceKind[] = ['usina', 'autorizada'];
 const authorized = (a: PortfolioAsset, fences: Fence[]) =>
   fences.filter(f => ALARM_FENCES.includes(f.kind) || (f.kind === 'oficina' && (!f.supplierId || f.supplierId === a.supplierId)));
 
-export function applyPosition(asset: PortfolioAsset, pos: LatLng, drawn: Fence[], suppliers: Supplier[], now: string, label = 'Posição do dispositivo'): GeoResult {
+export function applyPosition(asset: PortfolioAsset, pos: LatLng, drawn: Fence[], suppliers: Supplier[], now: string, label = 'Posição do dispositivo', capturedAt?: string | null): GeoResult {
   const fences = effectiveFences(asset, drawn, suppliers);
   const r = evaluateFences(seedTrackers(asset, fences, pos), pos, fences);
-  let a: PortfolioAsset = { ...asset, position: { lat: pos.lat, lng: pos.lng, label, at: now }, lastSignalAt: now, fenceState: r.trackers };
+  let a: PortfolioAsset = { ...asset, position: { lat: pos.lat, lng: pos.lng, label, at: capturedAt === undefined ? now : (capturedAt ?? '') }, lastSignalAt: now, fenceState: r.trackers };
   const flags = new Set(a.geoAlerts ?? []);
   const notices: GeoNotice[] = [];
   const alarms: string[] = [];
