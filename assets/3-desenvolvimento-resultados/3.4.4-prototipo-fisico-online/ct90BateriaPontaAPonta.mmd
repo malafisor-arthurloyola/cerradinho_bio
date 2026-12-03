@@ -3,15 +3,15 @@ sequenceDiagram
     accTitle: CT90 — bateria baixa de ponta a ponta
     accDescr: O operador acompanha o pack real e o divisor nos pontos de 26, 20 e 19 por cento. O ESP32 mostra e publica a mesma porcentagem, emite BATERIA_BAIXA abaixo de 20 por cento e o dashboard mostra a leitura e o alerta. Sem leitura válida, o status envia nulo e o dashboard mostra leitura indisponível.
     actor Operador as Operador (PCM)
-    participant Pack as Pack 2S e divisor
+    participant Sensor as Sensor (bateria no GPIO34)
     participant ESP as ESP32
-    participant Local as LCD
+    participant Local as LCD, LEDs e buzzer
     participant Broker as Broker EMQX Cloud
     participant Dash as Dashboard ou MQTT Explorer
 
     Note over Operador,Dash: Pack protegido, divisor 100 kΩ / 33 kΩ medido, firmware de bateria real e dashboard no mesmo broker
-    Operador->>Pack: Acompanhar 26%, depois 20% e 19%
-    Pack->>ESP: Tensão reduzida no ADC1/GPIO34
+    Operador->>Sensor: Acompanhar 26%, depois 20% e 19%
+    Sensor->>ESP: Tensão reduzida no ADC1/GPIO34
     alt Sucesso: entrada válida e abaixo de 20%
         ESP->>Local: LCD "Bateria: 19%" e "BAIXA"
         ESP->>Broker: status retido com bateria_pct 19
