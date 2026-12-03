@@ -836,7 +836,7 @@ Os casos abaixo estão na seção 3.4.3 e usam o protótipo de 3 botões ligado 
 | CT86 | RF009 | RN a definir — contrato MQTT | RNF06 | APROVADO | JSON incompleto e chave `acao` repetida recusados com `json_invalido`, sem alterar ciclo nem autorização (seção 3.4.4) |
 | CT87 | RF016, RF035 | RN11 | — | APROVADO (com adaptação) | Encerramento recusado com `lacre_aberto` e aceito após fechar o anel do lacre (GPIO27), pedido pelo dashboard; sem botão CICLO nos protótipos (seção 3.4.4) |
 | CT88 | RF006, RF007, RF032 | RN05, RN06 | — | PLANEJADO | Retirada autorizada dentro da janela e violação depois do vencimento, com LCD e buzzer; não executado |
-| CT90 | RF009, RF019, RF027, RF034 | RN10 | Adequação funcional | REPROVADO (ponta a ponta) | Contratos de firmware e dashboard implementados; montagem atual usa `BATTERY_INPUT_ENABLED=0` e não possui potenciômetro, portanto broker, LCD e dashboard não foram exercitados juntos |
+| CT90 | RF009, RF019, RF027, RF034 | RN10 | Apoio RNF01 | REPROVADO (ponta a ponta) | Contratos de firmware e dashboard implementados; montagem atual usa `BATTERY_INPUT_ENABLED=0` e não possui potenciômetro, portanto broker, LCD e dashboard não foram exercitados juntos |
 | CT91 | RF009, RF019, RF027 | RN10 | Adequação funcional | NÃO EXECUTADO (físico) | Regra 20/25 e conversão calculada do divisor cobertas em teste host; faltam pack, multímetro, calibração, captura conjunta e vídeo |
 
 #### Protótipo físico online (CT89 a CT99)
@@ -846,7 +846,6 @@ Os casos abaixo são os da seção 3.4.4 e cobrem o protótipo físico ligado ao
 | CT | RF relacionado | RN relacionada | RNF / alcance | Situação | Cenário previsto |
 |---|---|---|---|---|---|
 | CT89 | RF006, RF009, RF032 | RN05 | Apoio RNF02.1 | PLANEJADO | Abertura do lacre sem autorização, com ciclo ativo: LCD, buzzer e alerta no dashboard |
-| CT90 | RF019, RF027 | RN10 | — | PLANEJADO | Bateria abaixo de 20%: `BATERIA_BAIXA` no broker e alerta no dashboard e no LCD |
 | CT91 | RF019, RF027 | RN10 | — | PLANEJADO | Bateria oscilando entre 20% e 25%: um único alerta, com rearme acima de 25% |
 | CT92 | RF005, RF009, RF015 | RN08 | RNF01.1, RNF04.2 | PLANEJADO | GNSS com fix, com o módulo ATGM336H-5N: posição e idade no `status` e no dashboard; HDOP não verificado |
 | CT93 | RF005, RF009, RF031 | RN08, RN22 | RNF04.2 | PLANEJADO | Perda do fix: `GNSS_SEM_FIX` único e última posição mostrada como antiga |
@@ -3022,7 +3021,7 @@ sequenceDiagram
 
 ![Diagrama de sequência do CT96: conexão ao broker, perda e retorno da conexão e, depois da reconexão, violação do lacre, com o LCD, o buzzer e o dashboard mostrando o mesmo estado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.svg)
 
-*Figura 3.4.4-8 — Diagrama de sequência do CT96. Os LEDs externos foram dispensados, por isso a sinalização local é feita pelo LCD e pelo buzzer. O MQTT Explorer aparece separado do dashboard: ele envia os comandos e recebe `cmd/resposta`, e o dashboard só mostra o estado recebido pelo broker. O contato físico do lacre não participa: a abertura é simulada pelo comando `lacre`. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
+*Figura 3.4.4-10 — Diagrama de sequência do CT96. Os LEDs externos foram dispensados, por isso a sinalização local é feita pelo LCD e pelo buzzer. O MQTT Explorer aparece separado do dashboard: ele envia os comandos e recebe `cmd/resposta`, e o dashboard só mostra o estado recebido pelo broker. O contato físico do lacre não participa: a abertura é simulada pelo comando `lacre`. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.mmd).
 
