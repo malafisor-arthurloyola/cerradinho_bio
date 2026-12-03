@@ -2980,7 +2980,11 @@ manual e gravar a execução contínua no pack real.
 
 #### Fotos do protótipo e do dashboard
 
-As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta parte à medida que os casos forem executados.
+A Figura 3.4.4-11 mostra a placa do grupo (versão 17, descrita na seção 3.3.6) na bancada, com o ESP32 encaixado e o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos aos conectores da placa. As capturas do dashboard em modo MQTT com o ESP32 físico estão junto dos casos em que foram registradas (Figuras 3.4.4-3 e 3.4.4-5).
+
+![Placa do grupo na bancada, vista de cima, com o ESP32, o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/placaGrupoBancada.png)
+
+*Figura 3.4.4-11 — Placa do grupo montada na bancada. Fonte: elaboração do grupo.*
 
 #### Resultados
 
