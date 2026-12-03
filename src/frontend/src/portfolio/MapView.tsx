@@ -9,7 +9,7 @@ import { supplierOf } from './logic';
 import type { PortfolioAsset } from './types';
 import { FenceTools } from './FenceTools';
 import { MapControls } from './MapControls';
-import { useFences } from './fenceStore';
+import { FenceSimulator } from './FenceSimulator';
 
 /**
  * Mapa real (OpenStreetMap) da região da usina em Goiás e das oficinas.
@@ -17,13 +17,12 @@ import { useFences } from './fenceStore';
  * As posições dos ativos são fictícias.
  */
 export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; height?: number }) {
-  const { state } = usePortfolio();
+  const { state, fences, setFences, fenceError } = usePortfolio();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const markers = useRef<maplibregl.Marker[]>([]);
   const [error, setError] = useState('');
   const [mapObj, setMapObj] = useState<maplibregl.Map | null>(null);
-  const { fences, setFences, error: fenceError } = useFences();
   const nav = useNavigate();
   const navRef = useRef(nav);
   const fitted = useRef(false);
@@ -118,7 +117,8 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       <div ref={el} className="map-el" role="region" aria-label="Mapa da usina, das oficinas e dos ativos em trânsito" />
       {error && <p className="map-error">{error}</p>}
       <MapControls map={mapObj} />
-      <FenceTools map={mapObj} fences={fences} onChange={setFences} />
+      <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} />
+      <FenceSimulator />
       {fenceError && <p className="map-error">{fenceError}</p>}
     </div>
   );

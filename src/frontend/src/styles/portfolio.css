@@ -778,3 +778,10 @@ span.thumb.thumb-empty svg { display: block; }
 .map-layers button { min-height: 38px; padding: 0 12px; border-radius: 8px; border: 0; background: transparent; font-size: 16px; font-weight: 700; }
 .map-layers button.on { background: var(--gt-semente); color: white; }
 @media (max-width: 760px) { .map-top { left: 12px; top: auto; bottom: 28px; right: 12px; flex-direction: column-reverse; align-items: stretch; } .map-search { max-width: none; } .map-results { position: absolute; bottom: 100%; left: 0; right: 0; margin: 0 0 6px; } }
+
+/* Simulador de movimento do ativo */
+.fence-sim { position: absolute; right: 12px; bottom: 28px; z-index: 5; width: min(340px, calc(100% - 24px)); background: white; border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 10px rgb(0 0 0 / 18%); font-size: 16px; }
+.fence-sim strong { display: flex; gap: 8px; align-items: center; }
+.fence-sim label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.fence-sim select, .fence-form select { min-height: 44px; font-size: 16px; }
+@media (max-width: 760px) { .fence-sim { position: static; width: auto; margin: 8px; } }

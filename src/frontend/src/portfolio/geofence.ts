@@ -1,13 +1,13 @@
 // Cerca virtual (geofence): funções puras, sem React nem rede, para decidir pela posição do GNSS
 // quando o ativo saiu da usina, entrou na oficina e voltou. Distâncias em metros.
-import type { Stage } from './types';
+import type { Stage } from './types.ts';
 
 export type LatLng = { lat: number; lng: number };
 export type FenceShape =
   | { type: 'polygon'; points: LatLng[] } // 3 pontos ou mais; o último liga ao primeiro
   | { type: 'circle'; center: LatLng; radiusM: number };
 export type FenceKind = 'usina' | 'oficina' | 'autorizada';
-export type Fence = { id: string; name: string; kind: FenceKind; shape: FenceShape };
+export type Fence = { id: string; name: string; kind: FenceKind; shape: FenceShape; supplierId?: string }; // supplierId: oficina a que a cerca pertence
 
 export const FENCE_MARGIN_M = 20; // folga do GNSS: só vale dentro/fora além desta distância da borda
 export const FENCE_CONFIRMATIONS = 3; // leituras seguidas iguais para confirmar a mudança
@@ -169,4 +169,11 @@ export function simplifyPath(points: LatLng[], toleranceM: number): LatLng[] {
 /** Forma válida: polígono com 3 pontos ou mais, ou círculo com raio de pelo menos 10 m. */
 export function validShape(s: FenceShape): boolean {
   return s.type === 'circle' ? s.radiusM >= 10 : s.points.length >= 3;
+}
+
+/** Ponto central da cerca (média dos vértices, ou o centro do círculo). */
+export function centerOf(shape: FenceShape): LatLng {
+  if (shape.type === 'circle') return shape.center;
+  const n = shape.points.length || 1;
+  return { lat: shape.points.reduce((s, p) => s + p.lat, 0) / n, lng: shape.points.reduce((s, p) => s + p.lng, 0) / n };
 }

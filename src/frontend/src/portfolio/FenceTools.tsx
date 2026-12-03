@@ -6,7 +6,7 @@ import { circleRing, distanceM, simplifyPath, validShape } from './geofence';
 import type { Fence, FenceKind, FenceShape, LatLng } from './geofence';
 
 type Tool = 'polygon' | 'freehand' | 'circle';
-type Edit = { id: string | null; name: string; kind: FenceKind; shape: FenceShape };
+type Edit = { id: string | null; name: string; kind: FenceKind; shape: FenceShape; supplierId?: string };
 
 // Uma cor, um significado: usina escura, oficina terra, área autorizada verde.
 const COLOR: Record<FenceKind, string> = { usina: '#161414', oficina: '#a65a2e', autorizada: '#3f7d4e' };
@@ -26,7 +26,7 @@ const polyFeature = (s: FenceShape, props: Record<string, unknown>) => {
 const empty = { type: 'FeatureCollection' as const, features: [] as unknown[] };
 
 /** Desenho, edição e exibição das cercas virtuais sobre um mapa MapLibre. */
-export function FenceTools({ map, fences, onChange, canEdit = true }: { map: maplibregl.Map | null; fences: Fence[]; onChange: (f: Fence[]) => void; canEdit?: boolean }) {
+export function FenceTools({ map, fences, onChange, suppliers = [], canEdit = true }: { map: maplibregl.Map | null; fences: Fence[]; onChange: (f: Fence[]) => void; suppliers?: { id: string; name: string }[]; canEdit?: boolean }) {
   const [tool, setTool] = useState<Tool | null>(null);
   const [edit, setEdit] = useState<Edit | null>(null);
   const [pts, setPts] = useState<LatLng[]>([]); // desenho em andamento (polígono ou mão livre)
@@ -224,7 +224,7 @@ export function FenceTools({ map, fences, onChange, canEdit = true }: { map: map
     const onClick = (e: maplibregl.MapMouseEvent) => {
       const hit = map.queryRenderedFeatures(e.point, { layers: ['fences-fill'] })[0];
       const f = hit && live.current.fences.find(x => x.id === hit.properties?.id);
-      if (f && !live.current.edit) setEdit({ id: f.id, name: f.name, kind: f.kind, shape: f.shape });
+      if (f && !live.current.edit) setEdit({ id: f.id, name: f.name, kind: f.kind, shape: f.shape, supplierId: f.supplierId });
     };
     map.on('click', onClick);
     return () => void map.off('click', onClick);
@@ -232,7 +232,7 @@ export function FenceTools({ map, fences, onChange, canEdit = true }: { map: map
 
   const save = () => {
     if (!edit || !edit.name.trim() || !validShape(edit.shape)) return;
-    const f: Fence = { id: edit.id ?? `cerca-${Date.now().toString(36)}`, name: edit.name.trim(), kind: edit.kind, shape: edit.shape };
+    const f: Fence = { id: edit.id ?? `cerca-${Date.now().toString(36)}`, name: edit.name.trim(), kind: edit.kind, shape: edit.shape, ...(edit.kind === 'oficina' && edit.supplierId ? { supplierId: edit.supplierId } : {}) };
     onChange(edit.id ? fences.map(x => (x.id === f.id ? f : x)) : [...fences, f]);
     cancel();
   };
@@ -281,6 +281,14 @@ export function FenceTools({ map, fences, onChange, canEdit = true }: { map: map
               {(Object.keys(KIND_LABEL) as FenceKind[]).map(k => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
             </select>
           </label>
+          {edit.kind === 'oficina' && (
+            <label>Oficina do cadastro
+              <select value={edit.supplierId ?? ''} onChange={e => setEdit({ ...edit, supplierId: e.target.value || undefined })}>
+                <option value="">Qualquer oficina</option>
+                {suppliers.map(sp => <option key={sp.id} value={sp.id}>{sp.name}</option>)}
+              </select>
+            </label>
+          )}
           {edit.shape.type === 'circle' && (
             <label>Raio (metros)<input type="number" min={10} max={200000} value={Math.round(edit.shape.radiusM)} onChange={e => edit.shape.type === 'circle' && setEdit({ ...edit, shape: { ...edit.shape, radiusM: Number(e.target.value) } })} /></label>
           )}

@@ -34,7 +34,11 @@ export const remoteFenceStore: FenceStore = {
   async load() {
     const { data, error } = await supabase!.from('cercas').select('id,name,kind,shape').order('updated_at');
     if (error) throw error;
-    const list = (data as Row[]).map(r => ({ id: r.id, name: r.name, kind: r.kind, shape: r.shape }));
+    // A tabela não tem coluna da oficina: o vínculo viaja dentro do jsonb de `shape`.
+    const list = (data as Row[]).map(r => {
+      const { supplierId, ...shape } = r.shape as Fence['shape'] & { supplierId?: string };
+      return { id: r.id, name: r.name, kind: r.kind, shape: shape as Fence['shape'], ...(supplierId ? { supplierId } : {}) };
+    });
     localStorage.setItem(KEY, JSON.stringify(list)); // cache para abrir sem rede
     return list;
   },
@@ -45,7 +49,7 @@ export const remoteFenceStore: FenceStore = {
     if (error) throw error;
     const gone = (data as { id: string }[]).map(r => r.id).filter(id => !fences.some(f => f.id === id));
     if (fences.length) {
-      const up = await db.from('cercas').upsert(fences.map(f => ({ id: f.id, name: f.name, kind: f.kind, shape: f.shape, updated_at: new Date().toISOString() })));
+      const up = await db.from('cercas').upsert(fences.map(f => ({ id: f.id, name: f.name, kind: f.kind, shape: f.supplierId ? { ...f.shape, supplierId: f.supplierId } : f.shape, updated_at: new Date().toISOString() })));
       if (up.error) throw up.error;
     }
     if (gone.length) {

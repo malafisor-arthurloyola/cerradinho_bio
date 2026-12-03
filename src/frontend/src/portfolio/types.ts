@@ -1,6 +1,8 @@
 // Carteira de ativos em manutenção externa (visões por persona).
 // Todos os dados de demonstração são fictícios: ativos, oficinas, contatos e NFs.
 
+import type { Trackers } from './geofence';
+
 export type Stage =
   | 'planejamento' // PCM recebeu a demanda e está cotando oficina, preço e prazo
   | 'aguardando_nf' // PCM pediu a NF de remessa ao Fiscal
@@ -71,9 +73,14 @@ export type PortfolioAsset = {
   position: { lat: number; lng: number; label: string; at: string } | null;
   lastFollowUpAt: string | null; // última cobrança registrada ao fornecedor
   watchers?: string[]; // pessoas da empresa que acompanham o ativo
+  fenceState?: Trackers; // confirmação dentro/fora de cada cerca (motor geofence.ts)
+  geoAlerts?: string[]; // alertas de cerca já emitidos, para não repetir a cada leitura
   history: HistoryEntry[];
 };
 
 export type Notice = { id: string; to: Persona; at: string; assetId: string; text: string; read: boolean };
 
-export type PortfolioState = { now: string; assets: PortfolioAsset[]; suppliers: Supplier[]; notices: Notice[]; freeTags: string[] };
+/** Pedido de alarme sonoro no dispositivo (comando `alarme` do cmd). Enviado quando há conexão MQTT. */
+export type AlarmRequest = { id: string; assetId: string; reason: string; seconds: number; at: string };
+
+export type PortfolioState = { now: string; assets: PortfolioAsset[]; suppliers: Supplier[]; notices: Notice[]; freeTags: string[]; alarms?: AlarmRequest[] };

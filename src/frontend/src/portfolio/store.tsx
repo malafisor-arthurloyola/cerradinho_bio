@@ -2,6 +2,11 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useS
 import { createPortfolio, PLANT } from './seed';
 import { cfopFor, supplierOf } from './logic';
 import type { HistoryEntry, Invoice, Notice, Persona, PortfolioAsset, PortfolioState, Supplier } from './types';
+import { applyPosition } from './geoAutomation';
+import { sendAlarm } from './alarm';
+import { useDevicePosition } from './devicePosition';
+import { useFences } from './fenceStore';
+import type { Fence } from './geofence';
 import { deleteAssets, deleteNotices, fetchPortfolio, remoteEnabled, subscribePortfolio, upsertAssets, upsertNotices } from './remote';
 
 type Action =
@@ -17,6 +22,8 @@ type Action =
   | { type: 'add_supplier'; supplier: Supplier }
   | { type: 'read_notices'; to: Persona }
   | { type: 'reset' }
+  | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[] } // leitura de posição: roda as cercas
+  | { type: 'alarms_done'; ids: string[] }
   | { type: 'remote_load'; assets: PortfolioAsset[]; notices: Notice[] } // carga inicial do banco compartilhado
   | { type: 'remote_asset'; asset: PortfolioAsset } // mudança vinda de outro computador
   | { type: 'remote_asset_delete'; id: string }
@@ -36,6 +43,7 @@ function notice(state: PortfolioState, to: Persona, a: PortfolioAsset, text: str
 
 function reducer(state: PortfolioState, action: Action): PortfolioState {
   if (action.type === 'reset') return createPortfolio();
+  if (action.type === 'alarms_done') return { ...state, alarms: (state.alarms ?? []).filter(x => !action.ids.includes(x.id)) };
   if (action.type === 'remote_load') return { ...state, assets: action.assets, notices: action.notices };
   if (action.type === 'remote_asset')
     return { ...state, assets: state.assets.some(a => a.id === action.asset.id) ? state.assets.map(a => (a.id === action.asset.id ? action.asset : a)) : [action.asset, ...state.assets] };
@@ -89,6 +97,16 @@ function reducer(state: PortfolioState, action: Action): PortfolioState {
       }
       break;
     }
+    case 'position': {
+      const r = applyPosition(a, { lat: action.lat, lng: action.lng }, action.fences, state.suppliers, now);
+      a = r.asset;
+      for (const n of r.notices) next = notice(next, n.to, a, n.text);
+      if (r.alarms.length) {
+        const reqs = r.alarms.map((reason, i) => ({ id: `AL-${Date.now().toString(36)}${i}`, assetId: a.id, reason, seconds: 10, at: now }));
+        next = { ...next, alarms: [...(next.alarms ?? []), ...reqs] };
+      }
+      break;
+    }
     case 'share':
       a = log({ ...a, watchers: Array.from(new Set([...(a.watchers ?? []), ...action.names])) }, 'Geraldo (PCM)', `Acompanhamento compartilhado com ${action.names.join(', ')}.`);
       break;
@@ -120,6 +138,9 @@ function load(): PortfolioState {
 
 type Ctx = {
   state: PortfolioState;
+  fences: Fence[];
+  setFences: (f: Fence[]) => void;
+  fenceError: string;
   sync: 'local' | 'conectando' | 'online' | 'offline'; // local = sem banco configurado
   dispatch: (a: Action) => void;
   persona: Persona;
@@ -137,6 +158,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       return 'pcm';
     }
   });
+  const { fences, setFences, error: fenceError } = useFences();
   const [sync, setSync] = useState<Ctx['sync']>(remoteEnabled ? 'conectando' : 'local');
   // O que o banco já conhece: id -> objeto. Só o que mudou de referência é gravado.
   const known = useRef<{ assets: Map<string, PortfolioAsset>; notices: Map<string, Notice>; ready: boolean; wrote: Map<string, number> }>({
@@ -221,6 +243,17 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     );
   }, [state.assets, state.notices]);
 
+  useDevicePosition(state.assets, fences, dispatch);
+
+  // Pedidos de alarme gerados pelas cercas: publica no cmd (se houver MQTT) e tira da fila.
+  useEffect(() => {
+    const list = state.alarms ?? [];
+    if (!list.length) return;
+    const ids = list.map(x => x.id);
+    dispatch({ type: 'alarms_done', ids });
+    list.forEach(req => void sendAlarm(req));
+  }, [state.alarms]);
+
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
@@ -231,6 +264,9 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       state,
+      fences,
+      setFences,
+      fenceError,
       sync,
       dispatch,
       persona,
@@ -243,7 +279,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [state, persona, sync],
+    [state, persona, sync, fences, fenceError, setFences],
   );
   return <PortfolioContext.Provider value={value}>{children}</PortfolioContext.Provider>;
 }
