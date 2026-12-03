@@ -848,7 +848,6 @@ Os casos abaixo são os da seção 3.4.4 e cobrem o protótipo físico ligado ao
 | CT91 | RF019, RF027 | RN10 | — | PLANEJADO | Bateria oscilando entre 20% e 25%: um único alerta, com rearme acima de 25% |
 | CT92 | RF005, RF009, RF015 | RN08 | RNF01.1, RNF04.2 | APROVADO (evidência parcial) | GNSS com fix, com o módulo ATGM336H-5N: posição e idade no `status` e no dashboard; HDOP não verificado |
 | CT93 | RF005, RF009, RF031 | RN08, RN22 | RNF04.2 | APROVADO | Perda do fix: `GNSS_SEM_FIX` único e última posição mostrada como antiga |
-| CT94 | RF006, RF008, RF010 | RN05, RN09 | RNF05.3 | PLANEJADO | Queda do Wi-Fi durante uma violação: evento na fila e reenvio na ordem |
 | CT95 | RF008, RF009, RF010 | RN09 | Apoio RNF06.4 | PLANEJADO | Senha do broker incorreta: conexão recusada, aviso no LCD e fila preservada |
 | CT96 | RF008, RF009, RF010, RF032 | RN05, RN09 | — | PLANEJADO | LCD e buzzer acompanham conexão, perda do broker e violação mostradas no dashboard |
 | CT97 | RF034 | — | Apoio à interface | PLANEJADO | AVANÇAR e VOLTAR: cada tela mostra o mesmo valor do dashboard |
