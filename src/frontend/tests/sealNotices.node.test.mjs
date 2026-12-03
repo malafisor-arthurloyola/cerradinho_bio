@@ -12,8 +12,13 @@ test('lacre que passa a violado avisa as três personas e registra no histórico
   assert.equal(out.assets[0].history[0].tone, 'critical');
 });
 test('já violado antes não avisa de novo', () => assert.equal(sealNotices(st('violado'), st('violado')).notices.length, 0));
-test('ativo novo, já violado, não avisa (primeiro status)', () => {
+test('painel aberto com o lacre já violado também avisa (primeiro status)', () => {
   const out = sealNotices({ ...st('integro'), assets: [] }, st('violado'));
-  assert.equal(out.notices.length, 0);
+  assert.equal(out.notices.length, 3);
+});
+test('não repete o aviso que ainda não foi lido', () => {
+  const first = sealNotices({ ...st('integro'), assets: [] }, st('violado'));
+  const again = sealNotices({ ...st('integro'), assets: [] }, st('violado', first.notices));
+  assert.equal(again.notices.length, 3);
 });
 test('lacre íntegro não avisa', () => assert.equal(sealNotices(st('integro'), st('integro')).notices.length, 0));
