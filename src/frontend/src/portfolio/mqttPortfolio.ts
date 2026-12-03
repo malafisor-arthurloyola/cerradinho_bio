@@ -93,3 +93,24 @@ export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState)
   });
   return { ...state, now: incoming.now, assets };
 }
+
+/**
+ * Lacre que passa a violado no status do dispositivo: avisa PCM, Logística e Fiscal e registra no histórico do ativo,
+ * como o `device_update` faz fora do modo MQTT. Só vale para ativo já conhecido (o primeiro status não avisa) e um
+ * aviso por mudança.
+ */
+export function sealNotices(before: PortfolioState, after: PortfolioState): PortfolioState {
+  const at = new Date().toISOString();
+  let notices = after.notices;
+  const assets = after.assets.map(a => {
+    const was = before.assets.find(x => x.id === a.id);
+    if (!was || was.seal === 'violado' || a.seal !== 'violado') return a;
+    const text = `ALTA PRIORIDADE: ${a.name} (${a.id}) está com o lacre violado.`;
+    notices = [
+      ...(['pcm', 'logistica', 'fiscal'] as const).map(to => ({ id: `NT-lacre-${a.id}-${to}-${Date.parse(at)}`, to, at, assetId: a.id, text, read: false })),
+      ...notices,
+    ];
+    return { ...a, history: [{ at, who: 'Dispositivo', text: 'Lacre violado (sinal do dispositivo).', tone: 'critical' as const }, ...a.history] };
+  });
+  return { ...after, assets, notices };
+}

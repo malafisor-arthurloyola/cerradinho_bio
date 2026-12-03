@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Camera, Check, Tag, Search, Plus, Repeat, Package, TriangleAlert, Building2, Handshake, Send, RotateCcw, RotateCw, MapPin, PenTool } from 'lucide-react';
+import { isMqttMode } from '@/services/runtime';
+import { OpenCyclePage } from '@/portfolio/DeviceCommandBox';
 import { usePortfolio } from '@/portfolio/store';
 import { legalLimitDays, money, supplierStats, dateBr } from '@/portfolio/logic';
 import { AssetThumb, Avatar } from '@/portfolio/ui';
@@ -81,6 +83,10 @@ const STEPS = [
  * Termina com o pedido de NF de remessa, que passa o ativo para a mesa da Clarice (Fiscal).
  */
 export function NewAsset() {
+  return isMqttMode ? <OpenCyclePage /> : <NewAssetWizard />;
+}
+
+function NewAssetWizard() {
   const { state, dispatch, fences, setFences } = usePortfolio();
   const nav = useNavigate();
   const [draft] = useState(takeDraft);

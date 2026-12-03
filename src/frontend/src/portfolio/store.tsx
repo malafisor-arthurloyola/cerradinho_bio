@@ -3,7 +3,7 @@ import { createPortfolio, PLANT } from './seed';
 import { cfopFor, supplierOf } from './logic';
 import { isMqttMode } from '@/services/runtime';
 import { useSnapshot } from '@/services/useSnapshot';
-import { mergeFromBroker, portfolioFromSnapshot } from './mqttPortfolio';
+import { mergeFromBroker, portfolioFromSnapshot, sealNotices } from './mqttPortfolio';
 import type { HistoryEntry, Invoice, Notice, Persona, PortfolioAsset, PortfolioState, Supplier } from './types';
 import { applyPosition, checkDeadlines } from './geoAutomation';
 import { isScenarioAsset, SCENARIO } from './scenario';
@@ -62,7 +62,7 @@ function reducer(state: PortfolioState, action: Action): PortfolioState {
     return { ...state, suppliers: state.suppliers.some(x => x.id === action.supplier.id) ? state.suppliers.map(x => (x.id === action.supplier.id ? action.supplier : x)) : [...state.suppliers, action.supplier], assets: [...action.assets, ...state.assets.filter(a => !action.assets.some(n => n.id === a.id))], notices: state.notices.filter(n => !isScenarioAsset(n.assetId)) };
   if (action.type === 'scenario_clear')
     return { ...state, assets: state.assets.filter(a => !isScenarioAsset(a.id)), suppliers: state.suppliers.filter(x => x.id !== SCENARIO.supplierId), notices: state.notices.filter(n => !isScenarioAsset(n.assetId)), alarms: (state.alarms ?? []).filter(x => !isScenarioAsset(x.assetId)) };
-  if (action.type === 'mqtt_sync') return mergeFromBroker(state, action.state);
+  if (action.type === 'mqtt_sync') return sealNotices(state, mergeFromBroker(state, action.state));
   if (action.type === 'alarms_done') return { ...state, alarms: (state.alarms ?? []).filter(x => !action.ids.includes(x.id)) };
   if (action.type === 'remote_load') return { ...state, assets: action.assets, notices: action.notices, ...(action.suppliers ? { suppliers: action.suppliers } : {}) };
   if (action.type === 'remote_suppliers') return { ...state, suppliers: action.suppliers };
@@ -207,7 +207,7 @@ type Ctx = {
 const PortfolioContext = createContext<Ctx | null>(null);
 
 // No modo MQTT a carteira vem do broker (só leitura para o cadastro), mas a automação da cerca e o `alarme` seguem valendo.
-const MQTT_ACTIONS = new Set<Action['type']>(['position', 'observe_position', 'device_update', 'alarms_done', 'mqtt_sync']);
+const MQTT_ACTIONS = new Set<Action['type']>(['position', 'observe_position', 'device_update', 'alarms_done', 'mqtt_sync', 'read_notices']);
 
 export function PortfolioProvider({ children }: { children: ReactNode }) {
   const [state, localDispatch] = useReducer(reducer, undefined, () => (isMqttMode ? portfolioFromSnapshot(undefined) : load()));

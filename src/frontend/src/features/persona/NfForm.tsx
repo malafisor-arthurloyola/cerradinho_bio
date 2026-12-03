@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { cfopFor, normalizeNf, supplierOf, validNf } from '@/portfolio/logic';
 import { makeInvoice, usePortfolio } from '@/portfolio/store';
 import type { PortfolioAsset } from '@/portfolio/types';
+import { isMqttMode } from '@/services/runtime';
+import { CmdStatus, useDeviceCommand } from '@/portfolio/DeviceCommandBox';
 
 /**
  * Registro da NF emitida no sistema fiscal (SAP/Gama Soft). O GuaráTracking não emite NF-e:
@@ -15,6 +17,7 @@ export function NfForm({ asset, kind, onDone }: { asset: PortfolioAsset; kind: '
   const [key, setKey] = useState('');
   const [danfe, setDanfe] = useState(false);
   const [error, setError] = useState('');
+  const cmd = useDeviceCommand();
   const cfop = cfopFor(kind, supplier);
 
   const submit = (e: React.FormEvent) => {
@@ -24,6 +27,11 @@ export function NfForm({ asset, kind, onDone }: { asset: PortfolioAsset; kind: '
     if (!Number.isFinite(v) || v <= 0) return setError('Informe o valor do bem que consta na NF.');
     if (key && !/^\d{44}$/.test(key)) return setError('A chave de acesso tem 44 dígitos.');
     if (kind === 'remessa' && !danfe) return setError('Confirme que a DANFE foi impressa para acompanhar o ativo.');
+    if (isMqttMode) { // dados reais: a NF vai para a placa (comando `remessa` ou `nf_retorno`), que a registra e responde
+      setError('');
+      void cmd.run(kind === 'remessa' ? 'remittance' : 'return_nf', asset, number); // a linha sai da lista sozinha quando o status da placa traz a NF
+      return;
+    }
     const invoice = makeInvoice(kind, asset, state, number, v, key ? { accessKey: key } : {});
     dispatch(kind === 'remessa' ? { type: 'issue_nf', id: asset.id, invoice } : { type: 'return_nf', id: asset.id, invoice });
     onDone?.();
@@ -66,6 +74,7 @@ export function NfForm({ asset, kind, onDone }: { asset: PortfolioAsset; kind: '
         </label>
       )}
       {error && <p role="alert" className="form-error">{error}</p>}
+      <CmdStatus out={cmd.out} />
       <div className="row-gap">
         <button className="btn btn-primary" type="submit">
           {kind === 'remessa' ? 'Vincular NF de remessa ao ativo' : 'Lançar NF de retorno e encerrar'}
