@@ -97,12 +97,12 @@ export function applyPosition(asset: PortfolioAsset, pos: LatLng, drawn: Fence[]
     if (e.kind === 'usina' && e.change === 'saiu' && !a.remittance && !['oficina', 'retorno', 'na_usina', 'encerrado'].includes(a.stage)) {
       raise('sem_nf', ['fiscal', 'pcm'], 'saiu da usina sem NF de remessa.', { alarm: true, high: true });
     }
+    // Uma vez por saída: voltar para dentro da usina rearma o aviso e o alarme para a próxima saída sem NF.
+    if (e.kind === 'usina' && e.change === 'entrou') flags.delete('sem_nf');
     if (wrongWorkshop && e.change === 'entrou' && (a.stage === 'ida' || a.stage === 'retorno')) {
       raise(`desvio:${e.fenceId}`, ['pcm', 'logistica'], `entrou em ${fence!.name}, que não é a oficina do envio (desvio de rota).`, { alarm: true });
     }
     if (wrongWorkshop && e.change === 'saiu') flags.delete(`desvio:${e.fenceId}`);
-    // Voltou para dentro da usina: o alerta de saída sem NF é rearmado e pode disparar de novo na próxima saída.
-    if (e.kind === 'usina' && e.change === 'entrou') flags.delete('sem_nf');
     if (wrongWorkshop && e.change === 'entrou' && a.stage !== 'ida' && a.stage !== 'retorno') {
       const mine = suppliers.find(s => s.id === a.supplierId)?.name ?? 'outra';
       log(`Entrou na cerca ${fence!.name}, que é de outra oficina (a deste ativo é ${mine}). Sem mudança de etapa.`, 'info');

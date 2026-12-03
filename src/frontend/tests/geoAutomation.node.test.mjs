@@ -127,15 +127,16 @@ test('entrar em cerca de outra oficina fora de ida/retorno registra o motivo e n
   assert.ok(!['oficina'].includes(a.stage));
 });
 
-test('o alerta de saída sem NF é rearmado quando o ativo volta para dentro da usina', () => {
-  const noNf = { ...base('aguardando_nf'), remittance: null, supplierId: sup1.id, fenceState: undefined, geoAlerts: [] };
-  let a = feed(noNf, at(0)).asset;
-  const first = feed(a, at(1000)); // sai: alarme
-  assert.equal(first.alarms.length, 1);
-  const again = feed(first.asset, at(1200)); // continua fora: nada novo
-  assert.equal(again.alarms.length, 0);
-  const home = feed(again.asset, at(0)); // volta para dentro da usina: rearma
-  assert.ok(!(home.asset.geoAlerts ?? []).includes('sem_nf'));
-  const second = feed(home.asset, at(1000)); // sai de novo: novo alarme
-  assert.equal(second.alarms.length, 1);
+test('saída sem NF: aviso e alarme uma vez por saída, rearmados ao voltar para a usina', () => {
+  let a = { ...base('aguardando_nf'), remittance: null, supplierId: sup1.id, fenceState: undefined, geoAlerts: [], seal: 'integro' };
+  a = feed(a, at(0)).asset;
+  let r = feed(a, at(1000));
+  assert.equal(r.alarms.length, 1);
+  assert.equal(r.notices.filter(n => n.text.includes('sem NF de remessa')).length, 2); // fiscal e PCM
+  r = feed(r.asset, at(1100));
+  assert.equal(r.alarms.length, 0, 'continuar fora não repete');
+  a = feed(r.asset, at(0)).asset; // voltou para a usina
+  assert.ok(!(a.geoAlerts ?? []).includes('sem_nf'));
+  r = feed(a, at(1000));
+  assert.equal(r.alarms.length, 1, 'nova saída, novo alarme');
 });

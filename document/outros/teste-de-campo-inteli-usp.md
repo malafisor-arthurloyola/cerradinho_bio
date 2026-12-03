@@ -143,3 +143,13 @@ Para ver o detalhe: abra a **ficha do ativo** pelo link "ficha" ou em "Onde est�
 - **O buzzer não toca:** o dashboard só envia o `alarme` se a aba estiver aberta, o broker conectado e o ativo ligado for o **sem NF**. Confira o topo ("conectado") e se a placa está online.
 - **Atenção à placa:** abrir o monitor serial (USB) reinicia a placa. Não deixe o monitor aberto durante o teste.
 - **Dashboard travado ou sem dados:** recarregue com Ctrl+Shift+R (a configuração é lembrada). Se a tela não abrir, o `npm run dev` caiu: `cd src/frontend && npm run dev -- --host 127.0.0.1 --port 5174`.
+
+## 10. Modo observador (segundo painel acompanhando o mesmo teste)
+
+Só um painel roda o motor de cercas: é ele que muda a etapa, grava os avisos no Supabase e envia o `alarme` e o `posicao` à placa. Qualquer outro painel aberto no mesmo teste deve ficar em modo observador. Ele recebe a posição e a trilha pelo broker e os avisos pelo Realtime do banco, mas não roda as cercas, não publica no `cmd` e não grava no banco, então o aviso e o alarme saem uma vez só por saída, mesmo com os dois painéis abertos. A cada aviso de alta prioridade gravado pelo motor (saída sem NF, lacre violado), o observador mostra um aviso na tela com o ativo, a hora e a posição, toca um bipe curto e, se permitido, mostra a notificação do navegador.
+
+1. No `src/frontend/.env.local` de quem vai observar, que já tem as variáveis do Supabase e do EMQX, acrescente a linha `VITE_GEOFENCE_OBSERVADOR=1` e confira que não há `VITE_DATA_SOURCE=mqtt`. As senhas continuam só nesse arquivo, sem passar pelo chat.
+2. Rode `cd src/frontend && npm run dev -- --host 127.0.0.1 --port 5174` (reinicie se já estava rodando) e abra `/onde-estao`. No topo aparece a faixa "Modo observador". Clique em "Ativar notificações" e permita.
+3. No painel "Teste de campo", escolha o mesmo ativo do motor, marque "Conectar dispositivo (MQTT)" e, se aparecer "Dispositivo acompanhado", escolha a placa do teste. Para voltar a ser o painel motor, apague a linha do passo 1 e reinicie o `npm run dev`.
+
+No observador, o que for feito à mão (cadastro, NF, cenário de teste) fica só naquele navegador e não vai para o banco.

@@ -935,3 +935,11 @@ span.thumb.thumb-empty svg { display: block; }
 @keyframes dev-pulse { 70% { box-shadow: 0 0 0 14px rgb(200 35 44 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(200 35 44 / 0%); } }
 .map-follow { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 5; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; background: white; border: 1px solid var(--line); border-radius: 999px; font-size: 16px; font-weight: 700; box-shadow: 0 2px 10px rgb(0 0 0 / 25%); }
 .map-follow.on { border-color: var(--gt-primary); color: var(--gt-primary); }
+
+/* Modo observador (VITE_GEOFENCE_OBSERVADOR=1) */
+.observer-banner { background: #eef2f8; color: #234c76; border-color: #234c76; flex-wrap: wrap; }
+.observer-banner .btn { margin-left: auto; }
+.observer-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 32px)); }
+.observer-toast { position: relative; display: flex; flex-direction: column; gap: 4px; background: #fff; border: 2px solid #b3261e; border-left-width: 8px; border-radius: 8px; padding: 12px 40px 12px 14px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.18); font-size: 15px; }
+.observer-toast b { color: #b3261e; }
+.observer-toast button { position: absolute; top: 8px; right: 8px; background: none; border: 0; cursor: pointer; padding: 4px; }
