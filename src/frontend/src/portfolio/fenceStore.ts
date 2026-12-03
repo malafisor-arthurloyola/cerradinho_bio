@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Fence } from './geofence';
 import { supabase } from './supabase';
 
 /** Onde as cercas ficam guardadas. Trocar a implementação (por exemplo, Supabase) não muda a interface do mapa. */
 export interface FenceStore {
   load(): Promise<Fence[]>;
-  save(fences: Fence[]): Promise<void>;
+  /** Grava a lista nova. `prev` é a lista anterior: só o que mudou entre as duas vai para o banco (nunca a lista inteira). */
+  save(fences: Fence[], prev: Fence[]): Promise<void>;
   /** Avisa quando outro computador muda as cercas. Devolve a função que cancela. */
   subscribe?(onChange: () => void): () => void;
 }
@@ -42,14 +43,16 @@ export const remoteFenceStore: FenceStore = {
     localStorage.setItem(KEY, JSON.stringify(list)); // cache para abrir sem rede
     return list;
   },
-  async save(fences) {
+  async save(fences, prev) {
     localStorage.setItem(KEY, JSON.stringify(fences));
     const db = supabase!;
-    const { data, error } = await db.from('cercas').select('id');
-    if (error) throw error;
-    const gone = (data as { id: string }[]).map(r => r.id).filter(id => !fences.some(f => f.id === id));
-    if (fences.length) {
-      const up = await db.from('cercas').upsert(fences.map(f => ({ id: f.id, name: f.name, kind: f.kind, shape: f.supplierId ? { ...f.shape, supplierId: f.supplierId } : f.shape, updated_at: new Date().toISOString() })));
+    // Só a cerca criada ou alterada sobe, e só a removida aqui é apagada: duas pessoas desenhando ao mesmo tempo
+    // não apagam a cerca uma da outra.
+    const before = new Map(prev.map(f => [f.id, JSON.stringify(f)]));
+    const changed = fences.filter(f => before.get(f.id) !== JSON.stringify(f));
+    const gone = prev.map(f => f.id).filter(id => !fences.some(f => f.id === id));
+    if (changed.length) {
+      const up = await db.from('cercas').upsert(changed.map(f => ({ id: f.id, name: f.name, kind: f.kind, shape: f.supplierId ? { ...f.shape, supplierId: f.supplierId } : f.shape, updated_at: new Date().toISOString() })));
       if (up.error) throw up.error;
     }
     if (gone.length) {
@@ -67,7 +70,12 @@ export const remoteFenceStore: FenceStore = {
 export const defaultFenceStore: FenceStore = supabase ? remoteFenceStore : localFenceStore;
 
 export function useFences(store: FenceStore = defaultFenceStore) {
-  const [fences, setLocal] = useState<Fence[]>([]);
+  const [fences, setLocalState] = useState<Fence[]>([]);
+  const listRef = useRef<Fence[]>([]); // última lista conhecida, para gravar só a diferença
+  const setLocal = useCallback((f: Fence[]) => {
+    listRef.current = f;
+    setLocalState(f);
+  }, []);
   const [error, setError] = useState('');
   useEffect(() => {
     let alive = true;
@@ -89,8 +97,9 @@ export function useFences(store: FenceStore = defaultFenceStore) {
   }, [store]);
   const setFences = useCallback(
     (next: Fence[]) => {
+      const prev = listRef.current;
       setLocal(next);
-      store.save(next).then(() => setError(''), () => setError('Não foi possível salvar as cercas.'));
+      store.save(next, prev).then(() => setError(''), () => setError('Não foi possível salvar as cercas.'));
     },
     [store],
   );
