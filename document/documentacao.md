@@ -2559,7 +2559,7 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 | Configuração do ambiente | ESP32 online no EMQX Cloud, com ciclo ativo, lacre fechado e sem autorização de retirada vigente. Dashboard fechado, com o modo Dispositivo real configurado para o mesmo broker e `device_id`. |
 | Ação do usuário | Com o dashboard fechado, provocar a violação e usar um cliente MQTT para verificar que o broker entrega `status` com `lacre = violado` e `RETAIN = 1` a uma nova assinatura. Em seguida, abrir o dashboard em uma nova sessão com o mesmo dispositivo, sem provocar outra violação. Se a montagem de três botões for usada, acionar a violação por comando `lacre` com valor `aberto` e registrar que a entrada foi simulada no firmware. |
 | Resposta esperada | Após conectar e assinar o tópico `guaratracking/<device_id>/status`, o dashboard exibe **Violado** na primeira atualização com o `status` retido, sem depender de um novo evento `VIOLACAO_LACRE` nem de uma nova publicação periódica. O caso falha se, tendo recebido o `status` retido de violação, o painel exibir outro estado ou só mostrar a violação após uma nova publicação. |
-| Situação | Planejado. Execução no protótipo e coleta de evidências pendentes. |
+| Situação | Aprovado em 03/12/2026 com ESP32 real e abertura do lacre simulada por comando MQTT. |
 
 ```mermaid
 sequenceDiagram
@@ -2587,7 +2587,11 @@ sequenceDiagram
     end
 ```
 
-**Evidência prevista:** gravação mostrando o `status` retido no cliente MQTT e a primeira exibição do lacre como violado no dashboard. A captura do painel e o resultado observado serão registrados após a execução.
+**Evidência de bancada (03/12/2026).** O ensaio usou um ESP32 real na protoboard com o perfil `bancada-3botoes` e ciclo ativo. O comando MQTT `lacre=aberto` simulou a abertura sem autorização vigente.
+
+- **Broker MQTT.** Após a abertura, um cliente abriu uma nova assinatura do tópico `guaratracking/<device_id>/status` e recebeu `lacre=violado`, `ciclo_ativo=true` e `RETAIN=1`. O indicador `RETAIN` veio do pacote MQTT.
+- **Nova sessão do dashboard.** A violação foi provocada com o painel fechado. A gravação mostra o LCD indicando a violação, a abertura de uma janela anônima por volta de `00:20`, a conexão ao broker e a exibição de **Violado** assim que os dados da TAG aparecem, por volta de `00:30`. Nenhuma nova abertura do lacre foi provocada durante o carregamento. [Vídeo da nova sessão](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct98AberturaNovaSessao.mp4)
+- **Evidência complementar.** Na primeira gravação, o painel já estava aberto quando ocorreu a violação. Em `00:24`, o dashboard e o LCD indicam **Violado**. [Vídeo com o painel aberto](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct98ViolacaoDashboard.mp4)
 
 ##### CT99 — Dashboard sem acesso ao broker
 
@@ -2634,6 +2638,14 @@ sequenceDiagram
 
 As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta parte à medida que os casos forem executados.
 
+![CT98: lacre violado na nova sessão do dashboard, conectado ao broker](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct98AberturaNovaSessao.png)
+
+*CT98 — Estado Violado após a abertura de uma nova sessão. Fonte: gravação de bancada de 03/12/2026, em 00:31.*
+
+![CT98: dashboard e LCD do protótipo indicando lacre violado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct98ViolacaoDashboard.png)
+
+*CT98 — Estado Violado no dashboard e no LCD do protótipo. Fonte: gravação de bancada de 03/12/2026, em 00:24.*
+
 ![Captura do CT99 com os valores de lacre e bateria preservados e o selo de último estado da placa durante a interrupção](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99UltimoEstadoDashboard.png)
 
 *CT99 — Telemetria preservada durante a interrupção de acesso do dashboard ao broker. Fonte: gravação de tela do reteste de 25/11/2026.*
@@ -2643,7 +2655,7 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT | Situação | Resultado observado | O que falta |
 |---|---|---|---|
 | CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
-| CT98 | Planejado | — | Executar com o ESP32, confirmar a entrega retida do `status` e registrar a primeira exibição da violação no dashboard. |
+| CT98 | Aprovado em 03/12/2026 | Uma nova assinatura recebeu `lacre=violado` com `RETAIN=1`. O dashboard exibiu **Violado** na primeira atualização da nova sessão, após a abertura simulada com ESP32 real. | — |
 | CT99 | Aprovado no reteste de 25/11/2026 — evidência física parcial | O dashboard preservou a última telemetria e identificou o estado da placa como o último conhecido. A atualização voltou após a reconexão. O aviso de desconexão e de dados desatualizados foi confirmado no teste automatizado com broker simulado. | Capturar o banner do topo durante o ensaio com a placa real. |
 
 #### Conclusões preliminares
