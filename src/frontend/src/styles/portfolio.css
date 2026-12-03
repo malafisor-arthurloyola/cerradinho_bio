@@ -122,12 +122,12 @@ button.fig:hover { background: rgb(255 255 255 / 60%); }
 .map-wrap { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #e9e5de; }
 .map-el { position: absolute; inset: 0; }
 .map-error { position: absolute; inset: auto 12px 12px; background: white; padding: 10px 14px; border-radius: 10px; font-size: 15px; }
-.mk-supplier { width: var(--s); height: var(--s); border-radius: 50%; background: rgb(166 90 46 / 22%); border: 2.5px solid var(--gt-terra); display: grid; place-items: center; position: relative; cursor: pointer; }
+.mk-supplier { width: var(--s); height: var(--s); border-radius: 50%; background: rgb(166 90 46 / 22%); border: 2.5px solid var(--gt-terra); display: grid; place-items: center; cursor: pointer; }
 .mk-supplier b { font: 600 14px var(--gt-font-data); color: var(--gt-terra); }
 .mk-supplier i { position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; border-radius: 99px; background: var(--t-alert); color: white; font: 700 12px/20px var(--gt-font-data); font-style: normal; text-align: center; }
 .mk-truck { width: 26px; height: 26px; border-radius: 50%; border: 2px solid white; background: var(--gt-semente); color: white; font: 700 14px/1 var(--gt-font-data); cursor: pointer; box-shadow: 0 1px 4px rgb(0 0 0 / 30%); }
 .mk-truck.alert { background: var(--t-alert); }
-.mk-plant { width: 18px; height: 18px; border-radius: 4px; background: var(--gt-semente); border: 3px solid white; box-shadow: 0 0 0 6px rgb(22 20 20 / 18%); position: relative; }
+.mk-plant { width: 18px; height: 18px; border-radius: 4px; background: var(--gt-semente); border: 3px solid white; box-shadow: 0 0 0 6px rgb(22 20 20 / 18%); }
 .mk-plant span { position: absolute; left: 22px; top: -4px; font: 700 14px var(--gt-font-body); color: var(--gt-semente); background: rgb(255 255 255 / 85%); padding: 0 6px; border-radius: 4px; }
 .maplibregl-popup-content { font: 15px var(--gt-font-body); padding: 10px 14px; }
 .map-legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 15px; color: var(--gt-pedra); }
