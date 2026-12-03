@@ -836,6 +836,8 @@ Os casos abaixo estão na seção 3.4.3 e usam o protótipo de 3 botões ligado 
 | CT86 | RF009 | RN a definir — contrato MQTT | RNF06 | APROVADO | JSON incompleto e chave `acao` repetida recusados com `json_invalido`, sem alterar ciclo nem autorização (seção 3.4.4) |
 | CT87 | RF016, RF035 | RN11 | — | APROVADO (com adaptação) | Encerramento recusado com `lacre_aberto` e aceito após fechar o anel do lacre (GPIO27), pedido pelo dashboard; sem botão CICLO nos protótipos (seção 3.4.4) |
 | CT88 | RF006, RF007, RF032 | RN05, RN06 | — | PLANEJADO | Retirada autorizada dentro da janela e violação depois do vencimento, com LCD e buzzer; não executado |
+| CT90 | RF009, RF019, RF027, RF034 | RN10 | Adequação funcional | REPROVADO (ponta a ponta) | Contratos de firmware e dashboard implementados; montagem atual usa `BATTERY_INPUT_ENABLED=0` e não possui potenciômetro, portanto broker, LCD e dashboard não foram exercitados juntos |
+| CT91 | RF009, RF019, RF027 | RN10 | Adequação funcional | NÃO EXECUTADO (físico) | Regra 20/25 e conversão calculada do divisor cobertas em teste host; faltam pack, multímetro, calibração, captura conjunta e vídeo |
 
 #### Protótipo físico online (CT89 a CT99)
 
@@ -1025,11 +1027,44 @@ Os identificadores da Tabela 3.3.6-1 correspondem aos blocos da figura. A tabela
 
 O ATGM336H-5N entrega o fluxo serial enquanto está alimentado. O módulo ainda não foi ensaiado com o firmware do grupo: os ensaios físicos anteriores (CT52 e CT66) usaram o NEO-6M, que não enviou dados na bancada da Sprint 4. Em operação normal, o ESP32 solicita a primeira amostra na inicialização e agenda a próxima 30 s após a coleta anterior na bancada, ou sete dias no ambiente `weekly`. Cada solicitação pode aguardar até 10 s por um fix com coordenadas válidas, idade de até 3 s e pelo menos um satélite informado. Se a coleta falhar, a referência anterior permanece disponível quando existe. As seis casas decimais descrevem o formato do registro. A precisão em campo ainda precisa ser medida. [Manual do ATGM336H-5N](https://atta.szlcsc.com/upload/public/pdf/source/20161226/1482720799860.pdf) · [Firmware](../src/firmware/main.cpp).
 
+#### Alimentação e leitura da bateria (planejamento da E2)
+
+A montagem validada nesta seção continua alimentada por USB e não mede uma bateria real. Para a E2, o bloco planejado usa duas células 18650 em série, com máximo de 8,4 V e escala provisória de 7,0 V a 8,4 V no firmware de ensaio. O limite inferior efetivo do sistema deve ser fixado por ensaio entre **6,5 V e 7,0 V**: com 6,0 V na entrada, o LM2596 não tem margem suficiente para garantir 5,0 V sob carga. Proteção, carga e regulação são funções independentes: o **BMS 2S** protege cada célula contra condições anormais; o **IP2326**, quando instalado e configurado para 2S, aplica o perfil de recarga; e o **LM2596** reduz a tensão do pack para 5,0 V. O caminho de descarga previsto é `2 × 18650 → BMS 2S → SW4 → LM2596 → J10/5 V`. O carregador fica no caminho de recarga do pack protegido e não substitui o BMS nem o regulador.
+
+A tensão do pack não pode ser ligada diretamente ao GPIO34. O divisor provisório usa **100 kΩ** entre o nó protegido **posterior à SW4 e anterior ao LM2596** e o GPIO34 (`R_s`) e **33 kΩ** entre o GPIO34 e GND (`R_i`). Ligá-lo antes da SW4 faria o divisor drenar o pack e poderia retroalimentar o GPIO34 com a placa desligada; uma alternativa futura é comutá-lo somente durante a leitura. A relação calculada é:
+
+$$
+V_{GPIO34}=V_{pack}\frac{R_i}{R_s+R_i}
+=V_{pack}\frac{33}{100+33}
+\approx 0{,}24812\,V_{pack}
+$$
+
+$$
+V_{pack}=V_{GPIO34}\frac{R_s+R_i}{R_i}
+\approx 4{,}0303\,V_{GPIO34}
+$$
+
+**Tabela 3.3.6-2 — Faixa calculada do divisor provisório da bateria.**
+
+| Estado usado no planejamento | Tensão do pack | Tensão calculada no GPIO34 | Situação |
+|---|---:|---:|---|
+| Ponto inferior de ensaio | 6,5 V | 1,613 V | Pode não sustentar 5,0 V sob carga; serve para determinar o limite efetivo. |
+| Limite operacional provisório | 7,0 V | 1,737 V | Deve ser confirmado sob carga, incluindo as quedas no BMS e no regulador. |
+| Tensão nominal do pack 2S | 7,4 V | 1,836 V | Cálculo nominal; não é medição nem porcentagem de carga. |
+| Duas células a 4,2 V | 8,4 V | 2,084 V | Abaixo de 3,3 V e dos limites documentados para 11 dB nas APIs adotadas. |
+| Pior caso dos resistores de 1% | 8,4 V | 2,116 V | Usa `R_s = 99 kΩ` e `R_i = 33,33 kΩ`; fica abaixo de 2,45 V e conserva margem de 1,184 V até 3,3 V. |
+
+O GPIO34 é o canal 6 do ADC1, compatível com o uso simultâneo do Wi-Fi. A API Arduino do ESP32 entrega por padrão **12 bits**, isto é, 4.096 códigos de 0 a 4.095. O ambiente `bancada-3botoes-bateria-real` configura explicitamente a atenuação de 11 dB, lê a tensão calibrada em milivolts, aplica média de 16 amostras e desfaz a relação do divisor. Há duas faixas oficiais que precisam ser distinguidas: a API Arduino-ESP32 documenta aproximadamente **0,15 V a 3,10 V**, enquanto a documentação do ESP-IDF 4.x recomenda aproximadamente **0,15 V a 2,45 V** para o ESP32. O pior caso calculado, 2,116 V, cabe nas duas. Considerando 3,10 V apenas como escala nominal da API Arduino, a quantização teórica é `3,10 / 4.095 ≈ 0,757 mV` no pino, equivalente a cerca de `3,05 mV` no pack após desfazer a relação do divisor. Quantização não é exatidão: referência interna, atenuação, não linearidade, tolerância dos resistores, impedância da fonte e ruído exigem calibração e comparação com multímetro. [API oficial do ADC no Arduino-ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html) · [ADC no ESP-IDF 4.4](https://docs.espressif.com/projects/esp-idf/en/v4.4/esp32/api-reference/peripherals/adc.html) · [Calibração oficial do ADC](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/adc/index.html).
+
+Com 133 kΩ totais, o divisor consome cerca de **49 µA a 6,5 V** e **63 µA a 8,4 V** enquanto SW4 está fechada. Isso corresponde, por cálculo, a aproximadamente 0,43–0,55 Ah por ano, antes das demais cargas. A impedância de Thévenin vista pelo ADC é `100 kΩ || 33 kΩ ≈ 24,8 kΩ`; com 100 nF entre GPIO34 e GND, a constante de tempo calculada é aproximadamente 2,48 ms. Portanto, o divisor ainda não está aprovado para a meta de autonomia nem para a precisão do ADC. O CT91 deve comparar o circuito **sem capacitor** e **com aproximadamente 100 nF**, registrando ruído, erro contra o multímetro, tempo de acomodação e resposta a degraus; o resultado decidirá se o capacitor entra no circuito e qual espera precede a amostragem.
+
+Os valores acima são **calculados e planejados**, não medidos. A validação física deve registrar, para 6,5 V, 7,0 V, 7,4 V e 8,4 V, a tensão do pack, a saída do divisor, a saída do regulador sob carga, o valor obtido pelo ADC e a leitura do LCD/`status`; também deve verificar polaridade, tolerâncias e tensão máxima antes de conectar o GPIO34. A conversão linear provisória usa 7,0 V como 0% e 8,4 V como 100% somente para permitir o ensaio dos limiares; ela não representa a curva real de estado de carga. No perfil real, 0 mV indica pack ausente, divisor interrompido ou sinal preso ao GND: o firmware emite `SENSOR_BATERIA_FALHA`, publica `bateria_pct: null` e `bateria_sensor_ok: false`, nunca 0% saudável. A montagem usual de três botões continua com a entrada desabilitada e publica a leitura como indisponível. O ambiente de bateria real é opt-in e só pode ser usado depois da conferência com multímetro.
+
 #### Ligações sem fio
 
-A Tabela 3.3.6-2 reúne os enlaces sem fio da Figura 3.3.6-1. Para cada um, a tabela indica o protocolo, a porta e a proteção aplicada. As demais ligações do dispositivo são cabeadas e estão descritas na Tabela 3.3.6-1.
+A Tabela 3.3.6-3 reúne os enlaces sem fio da Figura 3.3.6-1. Para cada um, a tabela indica o protocolo, a porta e a proteção aplicada. As demais ligações do dispositivo são cabeadas e estão descritas na Tabela 3.3.6-1.
 
-**Tabela 3.3.6-2 — Ligações sem fio, protocolos, portas e segurança.**
+**Tabela 3.3.6-3 — Ligações sem fio, protocolos, portas e segurança.**
 
 | Enlace | Protocolo | Porta | Segurança |
 |---|---|---|---|
@@ -1157,9 +1192,9 @@ A Figura 3.3.6-4 mostra o caminho de um comando enviado pelo painel. O painel cr
 
 [Abrir o diagrama em SVG](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/fluxoComando.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/fluxoComando.mmd).
 
-A Tabela 3.3.6-3 relaciona as ações do formulário do painel ao campo `acao` publicado em `cmd`, ao evento gerado quando o comando é aceito e às recusas mais comuns. Qualquer ação também é recusada com `json_invalido` quando o JSON está malformado e com `dispositivo_desligado` quando o dispositivo foi desligado pelo botão ON/OFF.
+A Tabela 3.3.6-4 relaciona as ações do formulário do painel ao campo `acao` publicado em `cmd`, ao evento gerado quando o comando é aceito e às recusas mais comuns. Qualquer ação também é recusada com `json_invalido` quando o JSON está malformado e com `dispositivo_desligado` quando o dispositivo foi desligado pelo botão ON/OFF.
 
-**Tabela 3.3.6-3 — Ações do painel, mensagens publicadas e recusas.**
+**Tabela 3.3.6-4 — Ações do painel, mensagens publicadas e recusas.**
 
 | Ação no painel | `acao` em `cmd` | Evento quando aceita | Recusas em `cmd/resposta` |
 |---|---|---|---|
@@ -2805,6 +2840,91 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 - Na primeira abertura do anel (16:14:18), a violação ligou o buzzer e o ESP32 reiniciou por queda de tensão (`Brownout detector was triggered` no log). O contexto do ciclo voltou da NVS e o ensaio foi repetido. O buzzer está ligado direto ao GPIO13 desde que o resistor de 100 Ω foi retirado (seção 3.4.3); a queda precisa ser tratada na alimentação ou no buzzer antes da próxima entrega.
 - A autorização de retirada registrada às 16:14:54 para evitar o buzzer já tinha vencido quando o anel foi aberto às 16:15:26: no firmware de demonstração um dia dura cerca de 1 s, e a janela é de 3 dias. Por isso a segunda abertura também saiu como `VIOLACAO_LACRE`, o que não altera o resultado do encerramento.
 
+##### CT90 — Bateria baixa de ponta a ponta
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF009, RF019, RF027 e RF034; RN10 |
+| Persona | P1 Geraldo — P1-C2 Acompanhamento |
+| Configuração do ambiente | Firmware com `BATTERY_INPUT_ENABLED=1`, potenciômetro ligado ao J5/GPIO34, LCD ativo, ESP32 e dashboard conectados ao mesmo broker MQTT |
+| Ação do usuário | Partir de 26%, passar por 20% e reduzir o potenciômetro até 19%; depois observar o LCD, o tópico `status`, o tópico `evento` e a tela do equipamento no dashboard |
+| Resposta esperada | Em cada ponto, LCD e `status.bateria_pct` mostram a mesma porcentagem. Abaixo de 20%, o LCD mostra `BAIXA`, o ESP32 publica um único `BATERIA_BAIXA` e o dashboard mostra 19% e abre o alerta `Bateria baixa`. Com valor ausente, o dashboard mostra `Sem leitura`; uma falha declarada mostra `Falha de leitura`, sem reaproveitar a porcentagem anterior nem inventar 0% |
+| Situação | **Reprovado na execução ponta a ponta de 02/12/2026.** A montagem atual de três botões não tem potenciômetro e compila com `BATTERY_INPUT_ENABLED=0`, logo a pré-condição física não foi atendida. O contrato do dashboard foi executado em teste automatizado; o contrato do firmware está coberto por teste host, mas não pôde ser executado nesta estação por ausência de compilador C/C++. Não houve passagem conjunta por LCD, broker e dashboard |
+
+```mermaid
+sequenceDiagram
+    accTitle: CT90 — bateria baixa de ponta a ponta
+    accDescr: O operador reduz a bateria simulada de 26 para 19 por cento. O ESP32 mostra e publica a mesma porcentagem, emite BATERIA_BAIXA abaixo de 20 por cento e o dashboard mostra a leitura e o alerta. Sem sensor, o status envia nulo e o dashboard mostra leitura indisponível.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor (potenciômetro no GPIO34)
+    participant ESP as ESP32
+    participant Local as LCD, LEDs e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard ou MQTT Explorer
+
+    Note over Operador,Dash: Configuração necessária: BATTERY_INPUT_ENABLED=1, potenciômetro em J5, dispositivo e dashboard no mesmo broker
+    Operador->>Sensor: Ajustar para 26%, depois 20% e 19%
+    Sensor->>ESP: ADC1 no GPIO34
+    alt Sucesso: entrada válida e abaixo de 20%
+        ESP->>Local: LCD "Bateria: 19%" e "BAIXA"
+        ESP->>Broker: status retido com bateria_pct 19
+        ESP->>Broker: evento BATERIA_BAIXA
+        Broker->>Dash: status e evento
+        Dash-->>Operador: 19% e alerta "Bateria baixa"
+    else Falha ou entrada desabilitada
+        ESP->>Local: "sensor com falha" ou "sem sensor"
+        ESP->>Broker: status com bateria_pct null
+        Broker->>Dash: status
+        Dash-->>Operador: "Falha de leitura" ou "Sem leitura", nunca 0% inventado
+    end
+```
+
+*Figura 3.4.4-6 — Diagrama de sequência do CT90. A coluna de sinalização local conserva o nome do molde UML do projeto; neste caso, somente o LCD participa. Fonte: elaboração do grupo, com base no firmware e no contrato MQTT.*
+
+[Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct90BateriaPontaAPonta.mmd) · [Registro da execução](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct90Resultado.md).
+
+**Evidências e limites:** o teste `src/frontend/tests/batteryContract.node.test.mjs` cobre 0%, 20%, 100%, ausência, falha, faixa inválida e histerese; `tests/firmware_battery_contract_tests.cpp` compara a mesma leitura no LCD e no MQTT. O simulador MQTT reproduz 26% → 20% → 19% e `BATERIA_BAIXA` quando iniciado com `MQTT_BATTERY_CT90=1`, permitindo repetir o trecho broker–dashboard. A [evidência anterior de 32% no LCD e no dashboard](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131PrototipoDashboardBateria.png) comprova uma integração anterior, mas não substitui o CT90: não mostra o limiar de 20%, o evento nem o alerta, e foi produzida antes de a entrada ser desabilitada na montagem atual.
+
+##### CT91 — Rearme da bateria real acima de 25%
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF009, RF019 e RF027; RN10 |
+| Persona | P1 Geraldo — P1-C2 Acompanhamento |
+| Configuração do ambiente | Pack 2S protegido, divisor de 100 kΩ / 33 kΩ conferido com multímetro, firmware `bancada-3botoes-bateria-real`, LCD ativo e dashboard conectado ao mesmo broker |
+| Ação do usuário | Partir de 26%, descer a 19%, passar por 20% e 25%, voltar a 19%, subir a 26% e cair novamente a 19% |
+| Resposta esperada | O primeiro 19% gera um único `BATERIA_BAIXA`. Leituras de 20% e 25% e a queda seguinte para 19% não repetem o alerta. Somente 26% rearma a regra; a nova queda para 19% gera o segundo evento. LCD, `status` e dashboard mostram a mesma porcentagem |
+| Situação | **Não executado no protótipo físico em 02/12/2026.** A regra e o roteiro broker–dashboard possuem cobertura automatizada, mas não existem medição real, captura conjunta nem vídeo para aprovar o caso |
+
+```mermaid
+sequenceDiagram
+    accTitle: CT91 — rearme da bateria real
+    accDescr: A primeira queda abaixo de 20 por cento gera um alerta. A faixa de 20 a 25 e uma nova queda não repetem o alerta. Somente acima de 25 a regra rearma.
+    actor Operador
+    participant Pack as Pack 2S e divisor
+    participant ESP as ESP32
+    participant Broker as Broker MQTT
+    participant Dash as Dashboard
+    Operador->>Pack: 26% e depois 19%
+    Pack->>ESP: Tensão no GPIO34
+    ESP->>Broker: status 19% + BATERIA_BAIXA
+    Broker->>Dash: Primeiro alerta
+    Operador->>Pack: 20%, 25% e 19%
+    ESP->>Broker: status, sem novo evento
+    Operador->>Pack: 26% e depois 19%
+    ESP->>Broker: Segundo BATERIA_BAIXA
+    Broker->>Dash: Segundo alerta após o rearme
+```
+
+*Figura 3.4.4-7 — Diagrama de sequência do CT91. Fonte: elaboração do grupo com base na RN10 e no contrato implementado.*
+
+[Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct91HistereseBateriaReal.mmd) · [Registro da preparação e do resultado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct91Resultado.md).
+
+Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_real_tests.cpp` cobrem a conversão calculada do divisor, 0 mV como falha com telemetria nula, os
+pontos provisórios de 7,0 V e 8,4 V e a sequência completa da histerese. O simulador MQTT usa
+essa sequência com `MQTT_BATTERY_CT91=1`. A aprovação ainda exige preencher as medições do
+manual e gravar a execução contínua no pack real.
+
 ##### CT92 — Posição com fix no status e no dashboard
 
 | Campo | Descrição |
@@ -2843,7 +2963,7 @@ sequenceDiagram
     end
 ```
 
-*Figura 3.4.4-6 — Diagrama de sequência do CT92. Fonte: elaboração do grupo, com base no firmware.*
+*Figura 3.4.4-8 — Diagrama de sequência do CT92. Fonte: elaboração do grupo, com base no firmware.*
 
 ##### CT93 — Perda do fix: a última posição continua datada
 
@@ -2887,7 +3007,7 @@ sequenceDiagram
     end
 ```
 
-*Figura 3.4.4-7 — Diagrama de sequência do CT93. Fonte: elaboração do grupo, com base no firmware.*
+*Figura 3.4.4-9 — Diagrama de sequência do CT93. Fonte: elaboração do grupo, com base no firmware.*
 
 ##### CT96 — LCD e buzzer acompanham o estado do dashboard
 
@@ -2919,6 +3039,8 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
 | CT86 | Aprovado | O JSON incompleto e o JSON com a chave `acao` repetida foram recusados com `ok:false` e `json_invalido`; o ciclo 4 seguiu ativo, o lacre íntegro e nenhuma autorização foi registrada; conferido no dashboard e na Serial | — |
 | CT87 | Aprovado, com adaptação | Com o anel do lacre aberto, o encerramento pelo dashboard foi recusado com `lacre_aberto`; com o anel de volta, `LACRE_FECHADO` e `CICLO_ENCERRADO` com `ok:true`; conferido no LCD, no dashboard e na Serial | Botão CICLO não existe nos protótipos; queda de tensão ao tocar o buzzer |
+| CT90 | **Reprovado (ponta a ponta)** | Contratos automatizados do firmware e do dashboard cobrem os valores e a indisponibilidade; a foto anterior mostra 32% nas duas interfaces | Repetir com `BATTERY_INPUT_ENABLED=1`, potenciômetro em J5 e captura conjunta de LCD, broker, evento e alerta no dashboard |
+| CT91 | **Não executado no protótipo físico** | Teste host cobre divisor, escala provisória e sequência 26→19→20→25→19→26→19; simulador cobre broker–dashboard | Montar e medir o divisor, calibrar a porcentagem e anexar vídeo/log com pack real, LCD, broker e dashboard |
 | CT96 | Planejado | — | Executar na placa do grupo, registrar separadamente o tempo até o `offline` no tópico `online` e até a mudança do dashboard e gravar o LCD, o buzzer, o dashboard e o MQTT Explorer no mesmo vídeo |
 
 #### Conclusões preliminares

@@ -13,6 +13,7 @@ import type {
 import {mqttRuntime} from './runtime';
 import {expectedResponseId, findCommand, MAX_PAYLOAD_BYTES, payloadBytes} from './cmdContract';
 import {reportedPosition} from './domain';
+import {applyBatteryTelemetry} from './batteryContract';
 
 type Json = Record<string, unknown>;
 
@@ -122,10 +123,9 @@ function updateCommonState(message: Json, receivedAt: string) {
   if (seal === 'integro' || seal === 'intact') current.seal = 'intact';
   if (seal === 'autorizado' || seal === 'authorized') current.seal = 'authorized';
 
-  const battery = asNumber(message.bateria_pct) ?? asNumber(message.battery_pct) ?? asNumber(message.battery_sim_pct);
-  if (battery !== null) {
-    current.battery = Math.max(0, Math.min(100, battery));
-    current.batteryFault = false;
+  const batteryTelemetry = applyBatteryTelemetry(current, message);
+  if (batteryTelemetry.lowTransition) {
+    addAlert('battery', receivedAt);
   }
 
   const cycleActive = asBoolean(message.ciclo_ativo);
@@ -219,7 +219,13 @@ function receiveEvent(message: Json, receivedAt: string) {
   // O evento de recuperação do GNSS não traz campo de fix: sem isto o painel ficava em "sem fix" até o próximo status.
   if (type === 'GNSS_RECUPERADO') asset().gnss = 'fix';
   if (type === 'GNSS_SEM_FIX') asset().gnss = 'no_fix';
-  if (type === 'BATERIA_BAIXA') addAlert('battery', occurredAt);
+  if (type === 'BATERIA_BAIXA') {
+    const wasLatched = asset().batteryLatched === true;
+    asset().batteryLatched = true;
+    // O evento e o status podem chegar em qualquer ordem. So a transicao apos
+    // um rearme abre ocorrencia; resolver no painel nao rearma o dispositivo.
+    if (!wasLatched) addAlert('battery', occurredAt);
+  }
   if (type === 'SENSOR_BATERIA_FALHA') {
     asset().battery = null;
     asset().batteryFault = true;
