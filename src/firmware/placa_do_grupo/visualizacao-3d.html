@@ -534,7 +534,7 @@ var STEPS=[
 {t:'J9: entrada do regulador',focus:['J9','REG'],cam:[8,80,105],wires:['J9'],mod:['REG'],
  li:['Ligue o pino 1 do J9 ao IN+ do LM2596.','Ligue o pino 2 do J9 ao IN− do LM2596.','Ainda não ligue nada na saída do regulador.'],pins:[[R,'J9 · 1','IN+ (positivo, vindo da chave)'],[K,'J9 · 2','IN− (GND)']]},
 {t:'J8: bateria pela proteção',focus:['J8','BMS','CELL'],cam:[36,98,150],wires:['J8','PW'],mod:['BMS','CELL'],
- li:['Com a chave SW4 desligada, ligue P+ da proteção (BMS 2S) ao pino 1 do J8.','Ligue P− da proteção ao pino 2 do J8.','Antes de encaixar, meça entre P+ e P−: as 2 células em série dão de 6,0 a 8,4 V.'],pins:[[R,'J8 · 1','P+ da proteção'],[K,'J8 · 2','P− (GND)']],
+ li:['Com a chave SW4 desligada, meça entre P+ e P− da proteção (BMS 2S), antes de ligar qualquer fio ao J8: as 2 células em série dão de 6,0 a 8,4 V.','Ligue P+ da proteção ao pino 1 do J8.','Ligue P− da proteção ao pino 2 do J8.'],pins:[[R,'J8 · 1','P+ da proteção'],[K,'J8 · 2','P− (GND)']],
  warn:'Nunca ligue as células direto na placa. Inverter os fios pode danificar a montagem.'},
 {t:'Chave SW4 e ajuste em 5,0 V',focus:['SW4','REG'],cam:[5,82,115],wires:['J8','J9','PW'],mod:['BMS','CELL','REG'],
  li:['Confira que o J10 está vazio e o ESP32 fora da placa.','Ligue a chave SW4.','Meça a saída do LM2596 (OUT+ e OUT−) e gire o parafuso do regulador até marcar 5,0 V.','Desligue a chave SW4.'],
@@ -556,7 +556,7 @@ var STEPS=[
  li:['Com a chave SW4 desligada, alinhe o DevKitC aos dois soquetes.','O conector USB fica virado para a borda de cima.','Pressione por igual, sem entortar os pinos.'],
  warn:'Não ligue o cabo USB junto com a bateria: a placa não tem diodo de proteção entre as duas fontes.'},
 {t:'Conferência final',focus:['SW4','SW1','SW2','SW3'],cam:[44,62,150],mod:['KIT','LCD','BUZ','GNSS','REG','BMS','CELL','LACRE'],wires:['J3','J4','J6','J8','J9','J10','LACRE','PW'],
- li:['Confira cada fio contra os passos anteriores.','Ligue a chave SW4.','Mantenha ON/OFF por 3 segundos.','Use AVANÇAR e VOLTAR para trocar as telas do LCD.']}
+ li:['Confira cada fio contra os passos anteriores.','Ligue a chave SW4: o dispositivo inicia ligado e o LCD acende.','Não segure ON/OFF: segurar por 3 segundos desliga o dispositivo, e segurar de novo o religa.','Use AVANÇAR e VOLTAR para trocar as telas do LCD.']}
 ];
 var i=Math.max(0,Math.min(STEPS.length-1,(+q.get('passo')||1)-1));
 document.body.classList.add('guia');if(q.has('print'))document.body.classList.add('print'),document.documentElement.setAttribute('data-theme','light');

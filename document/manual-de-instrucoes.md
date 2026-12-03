@@ -174,14 +174,14 @@ Se o Vite estiver rodando, pare-o com `Ctrl+C` e execute `npm run dev` novamente
 
 ### 3.3 Instalar o dispositivo e a antena
 
-Esta instalação vale para o protótipo em bancada ou em teste acompanhado, com a placa do grupo já montada conforme a seção 2.
+Esta instalação vale apenas para o protótipo em bancada ou em teste acompanhado, com a placa do grupo já montada conforme a seção 2. A bateria e a proteção BMS ainda não foram validadas.
 
 1. Desligue a chave SW4.
 2. Apoie a placa sobre uma superfície seca, firme e que não conduza eletricidade.
 3. Prenda a placa pelos quatro furos de 3,2 mm dos cantos, com parafusos M3 e espaçadores de nylon, para que as soldas não encostem na superfície.
 4. Encaixe o cabo da antena no conector u.FL do módulo GNSS, sem torcer nem puxar o fio. A Figura 2 mostra a ligação do módulo ao conector J4.
 5. Posicione a antena na horizontal, com a face cerâmica voltada para o céu e sem metal por cima. Em local coberto, o sinal pode não ser recebido.
-6. Ligue a chave SW4 e acompanhe a tela de última posição no LCD.
+6. Ligue a chave SW4. O dispositivo inicia ligado. Acompanhe o LCD e use o botão AVANÇAR até chegar à tela de última posição.
 
 ![Ligação do módulo GNSS ao conector J4 da placa do grupo](../assets/manual-de-instrucoes/montagem-placa-v17/passo-08-j4-gnss-e-antena.png)
 
@@ -189,7 +189,7 @@ Esta instalação vale para o protótipo em bancada ou em teste acompanhado, com
 
 ### 3.4 Limites da instalação física
 
-O procedimento acima instala o painel para uso em bancada. O protótipo ainda não tem bateria, gabinete homologado, grau de proteção, fixação definitiva ou comunicação de campo validados. Use a montagem apenas em bancada.
+O procedimento da seção 3.3 vale só para bancada ou teste acompanhado. A bateria e a proteção BMS ainda não foram validadas para uso em campo, e o protótipo ainda não tem gabinete homologado, grau de proteção, fixação definitiva ou comunicação de campo validados. Não use o dispositivo fora da bancada.
 
 ---
 
