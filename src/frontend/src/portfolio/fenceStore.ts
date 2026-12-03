@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Fence } from './geofence';
+import { supabase } from './supabase';
 
 /** Onde as cercas ficam guardadas. Trocar a implementação (por exemplo, Supabase) não muda a interface do mapa. */
 export interface FenceStore {
   load(): Promise<Fence[]>;
   save(fences: Fence[]): Promise<void>;
+  /** Avisa quando outro computador muda as cercas. Devolve a função que cancela. */
+  subscribe?(onChange: () => void): () => void;
 }
 
 const KEY = 'guaratracking.cercas.v1';
@@ -24,14 +27,60 @@ export const localFenceStore: FenceStore = {
   },
 };
 
-export function useFences(store: FenceStore = localFenceStore) {
+type Row = { id: string; name: string; kind: Fence['kind']; shape: Fence['shape'] };
+
+/** Cercas no banco compartilhado (tabela `cercas`), com Realtime para refletir mudanças de outro computador. */
+export const remoteFenceStore: FenceStore = {
+  async load() {
+    const { data, error } = await supabase!.from('cercas').select('id,name,kind,shape').order('updated_at');
+    if (error) throw error;
+    const list = (data as Row[]).map(r => ({ id: r.id, name: r.name, kind: r.kind, shape: r.shape }));
+    localStorage.setItem(KEY, JSON.stringify(list)); // cache para abrir sem rede
+    return list;
+  },
+  async save(fences) {
+    localStorage.setItem(KEY, JSON.stringify(fences));
+    const db = supabase!;
+    const { data, error } = await db.from('cercas').select('id');
+    if (error) throw error;
+    const gone = (data as { id: string }[]).map(r => r.id).filter(id => !fences.some(f => f.id === id));
+    if (fences.length) {
+      const up = await db.from('cercas').upsert(fences.map(f => ({ id: f.id, name: f.name, kind: f.kind, shape: f.shape, updated_at: new Date().toISOString() })));
+      if (up.error) throw up.error;
+    }
+    if (gone.length) {
+      const del = await db.from('cercas').delete().in('id', gone);
+      if (del.error) throw del.error;
+    }
+  },
+  subscribe(onChange) {
+    const ch = supabase!.channel('cercas').on('postgres_changes', { event: '*', schema: 'public', table: 'cercas' }, onChange).subscribe();
+    return () => void supabase!.removeChannel(ch);
+  },
+};
+
+/** Banco quando configurado; senão o localStorage. Se o banco falhar ao carregar, a UI cai no cache local. */
+export const defaultFenceStore: FenceStore = supabase ? remoteFenceStore : localFenceStore;
+
+export function useFences(store: FenceStore = defaultFenceStore) {
   const [fences, setLocal] = useState<Fence[]>([]);
   const [error, setError] = useState('');
   useEffect(() => {
     let alive = true;
-    store.load().then(f => alive && setLocal(f), () => alive && setError('Não foi possível carregar as cercas.'));
+    const pull = () =>
+      store.load().then(
+        f => alive && setLocal(f),
+        () => {
+          if (!alive) return;
+          setError('Sem conexão com o banco: mostrando as cercas deste computador.');
+          localFenceStore.load().then(f => alive && setLocal(f));
+        },
+      );
+    pull();
+    const stop = store.subscribe?.(pull);
     return () => {
       alive = false;
+      stop?.();
     };
   }, [store]);
   const setFences = useCallback(

@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { createPortfolio, PLANT } from './seed';
 import { cfopFor, supplierOf } from './logic';
-import type { HistoryEntry, Invoice, Persona, PortfolioAsset, PortfolioState, Supplier } from './types';
+import type { HistoryEntry, Invoice, Notice, Persona, PortfolioAsset, PortfolioState, Supplier } from './types';
+import { deleteAssets, deleteNotices, fetchPortfolio, remoteEnabled, subscribePortfolio, upsertAssets, upsertNotices } from './remote';
 
 type Action =
   | { type: 'create'; asset: PortfolioAsset; requestNf: boolean }
@@ -15,7 +16,12 @@ type Action =
   | { type: 'share'; id: string; names: string[] }
   | { type: 'add_supplier'; supplier: Supplier }
   | { type: 'read_notices'; to: Persona }
-  | { type: 'reset' };
+  | { type: 'reset' }
+  | { type: 'remote_load'; assets: PortfolioAsset[]; notices: Notice[] } // carga inicial do banco compartilhado
+  | { type: 'remote_asset'; asset: PortfolioAsset } // mudança vinda de outro computador
+  | { type: 'remote_asset_delete'; id: string }
+  | { type: 'remote_notice'; notice: Notice }
+  | { type: 'remote_notice_delete'; id: string };
 
 const KEY = 'guaratracking.portfolio.v1';
 const nowIso = () => new Date().toISOString();
@@ -30,6 +36,13 @@ function notice(state: PortfolioState, to: Persona, a: PortfolioAsset, text: str
 
 function reducer(state: PortfolioState, action: Action): PortfolioState {
   if (action.type === 'reset') return createPortfolio();
+  if (action.type === 'remote_load') return { ...state, assets: action.assets, notices: action.notices };
+  if (action.type === 'remote_asset')
+    return { ...state, assets: state.assets.some(a => a.id === action.asset.id) ? state.assets.map(a => (a.id === action.asset.id ? action.asset : a)) : [action.asset, ...state.assets] };
+  if (action.type === 'remote_asset_delete') return { ...state, assets: state.assets.filter(a => a.id !== action.id) };
+  if (action.type === 'remote_notice')
+    return { ...state, notices: state.notices.some(n => n.id === action.notice.id) ? state.notices.map(n => (n.id === action.notice.id ? action.notice : n)) : [action.notice, ...state.notices] };
+  if (action.type === 'remote_notice_delete') return { ...state, notices: state.notices.filter(n => n.id !== action.id) };
   if (action.type === 'add_supplier') return { ...state, suppliers: [...state.suppliers, action.supplier] };
   if (action.type === 'read_notices') return { ...state, notices: state.notices.map(n => (n.to === action.to ? { ...n, read: true } : n)) };
   if (action.type === 'create') {
@@ -107,6 +120,7 @@ function load(): PortfolioState {
 
 type Ctx = {
   state: PortfolioState;
+  sync: 'local' | 'conectando' | 'online' | 'offline'; // local = sem banco configurado
   dispatch: (a: Action) => void;
   persona: Persona;
   setPersona: (p: Persona) => void;
@@ -123,6 +137,90 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       return 'pcm';
     }
   });
+  const [sync, setSync] = useState<Ctx['sync']>(remoteEnabled ? 'conectando' : 'local');
+  // O que o banco já conhece: id -> objeto. Só o que mudou de referência é gravado.
+  const known = useRef<{ assets: Map<string, PortfolioAsset>; notices: Map<string, Notice>; ready: boolean; wrote: Map<string, number> }>({
+    assets: new Map(), notices: new Map(), ready: false, wrote: new Map(),
+  });
+  const latest = useRef(state);
+  latest.current = state;
+
+  // Carga inicial: se o banco está vazio, semeia com a carteira local; senão, o banco manda.
+  useEffect(() => {
+    if (!remoteEnabled) return;
+    let alive = true;
+    const k = known.current;
+    const fail = (e: unknown) => {
+      console.warn('[carteira] banco indisponível, seguindo com o cache local', e);
+      if (alive) setSync('offline');
+    };
+    fetchPortfolio()
+      .then(async remote => {
+        if (!alive) return;
+        if (remote.assets.length === 0) {
+          const cur = latest.current;
+          await upsertAssets(cur.assets);
+          await upsertNotices(cur.notices);
+          cur.assets.forEach(a => k.assets.set(a.id, a));
+          cur.notices.forEach(n => k.notices.set(n.id, n));
+        } else {
+          remote.assets.forEach(a => k.assets.set(a.id, a));
+          remote.notices.forEach(n => k.notices.set(n.id, n));
+          dispatch({ type: 'remote_load', assets: remote.assets, notices: remote.notices });
+        }
+        k.ready = true;
+        setSync('online');
+      })
+      .catch(fail);
+    const stop = subscribePortfolio(e => {
+      const recent = (id: string) => Date.now() - (k.wrote.get(id) ?? 0) < 1500; // eco da nossa própria gravação
+      if (e.table === 'ativos') {
+        if (e.type === 'delete') {
+          k.assets.delete(e.id);
+          dispatch({ type: 'remote_asset_delete', id: e.id });
+        } else if (!recent(e.asset.id)) {
+          k.assets.set(e.asset.id, e.asset);
+          dispatch({ type: 'remote_asset', asset: e.asset });
+        }
+      } else if (e.type === 'delete') {
+        k.notices.delete(e.id);
+        dispatch({ type: 'remote_notice_delete', id: e.id });
+      } else if (!recent(e.notice.id)) {
+        k.notices.set(e.notice.id, e.notice);
+        dispatch({ type: 'remote_notice', notice: e.notice });
+      }
+    });
+    return () => {
+      alive = false;
+      stop();
+    };
+  }, []);
+
+  // Grava no banco só o que mudou desde a última sincronização.
+  useEffect(() => {
+    const k = known.current;
+    if (!remoteEnabled || !k.ready) return;
+    const changedA = state.assets.filter(a => k.assets.get(a.id) !== a);
+    const changedN = state.notices.filter(n => k.notices.get(n.id) !== n);
+    const ids = new Set(state.assets.map(a => a.id));
+    const nIds = new Set(state.notices.map(n => n.id));
+    const goneA = [...k.assets.keys()].filter(id => !ids.has(id));
+    const goneN = [...k.notices.keys()].filter(id => !nIds.has(id));
+    if (!changedA.length && !changedN.length && !goneA.length && !goneN.length) return;
+    const stamp = Date.now();
+    changedA.forEach(a => { k.assets.set(a.id, a); k.wrote.set(a.id, stamp); });
+    changedN.forEach(n => { k.notices.set(n.id, n); k.wrote.set(n.id, stamp); });
+    goneA.forEach(id => k.assets.delete(id));
+    goneN.forEach(id => k.notices.delete(id));
+    Promise.all([upsertAssets(changedA), upsertNotices(changedN), deleteAssets(goneA), deleteNotices(goneN)]).then(
+      () => setSync('online'),
+      e => {
+        console.warn('[carteira] não gravou no banco', e);
+        setSync('offline');
+      },
+    );
+  }, [state.assets, state.notices]);
+
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
@@ -133,6 +231,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       state,
+      sync,
       dispatch,
       persona,
       setPersona: (p: Persona) => {
@@ -144,7 +243,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [state, persona],
+    [state, persona, sync],
   );
   return <PortfolioContext.Provider value={value}>{children}</PortfolioContext.Provider>;
 }
