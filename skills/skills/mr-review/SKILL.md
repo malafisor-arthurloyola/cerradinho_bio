@@ -1,11 +1,29 @@
 ---
 name: mr-review
-description: Revisa merge requests (MRs) do GitLab do projeto GuaráTracking (graduacao/2026-2b/t24/g01 em git.inteli.edu.br). Confere o MR contra as regras do grupo (branch, título e commits da seção 7 do AGENT.md, issue certa, revisor, conflitos, card na coluna certa, report usado como evidência, IDs de RF/RN/CT inexistentes, figura sem legenda, seção apagada), revisa o conteúdo contra os critérios do card e a avaliação (exigência do Adalove, template do drive, limite de tamanho da seção, lógica do framework, clareza para quem lê) e redige o parecer no formato do grupo. Publica ou edita o comentário só depois do OK de quem revisa e nunca aprova nem faz merge. Use sempre que alguém pedir para revisar, ver, conferir, comentar ou dar parecer num MR (inclusive só com o link ou "!20"), fazer a segunda rodada de revisão ("revisão atualizada"), reescrever comentários já postados ou checar se um MR está pronto para merge.
+description: Abre e revisa merge requests (MRs) do GitLab do projeto GuaráTracking (graduacao/2026-2b/t24/g01 em git.inteli.edu.br). Confere o MR contra as regras do grupo (branch, título e commits da seção 7 do AGENT.md, issue certa, revisor, conflitos, card na coluna certa, report usado como evidência, IDs de RF/RN/CT inexistentes, figura sem legenda, seção apagada), revisa o conteúdo contra os critérios do card e a avaliação (exigência do Adalove, template do drive, limite de tamanho da seção, lógica do framework, clareza para quem lê) e redige o parecer no formato do grupo. Também traz o checklist de abertura de MR (modelo de descrição, labels do card, assignee, reviewer, milestone). Publica ou edita o comentário só depois do OK de quem revisa e nunca aprova nem faz merge. Use sempre que alguém for abrir um MR ou pedir para revisar, ver, conferir, comentar ou dar parecer num MR (inclusive só com o link ou "!20"), fazer a segunda rodada de revisão ("revisão atualizada"), reescrever comentários já postados ou checar se um MR está pronto para merge.
 ---
 
-# Revisão de MR (GitLab)
+# Abertura e revisão de MR (GitLab)
 
 Projeto `graduacao/2026-2b/t24/g01` em `https://git.inteli.edu.br`. Os MRs vão para a `develop`; só a branch de snapshot (skill `repo-snapshot`) vai para a `main`.
+
+## Abertura de MR (antes de pedir revisão)
+
+O modelo de descrição está em `.gitlab/merge_request_templates/Default.md` e o GitLab o preenche ao criar o MR. Todo MR sai com:
+
+1. **Título** `tipo(#N): resumo` (AGENT.md, seção 7), em português, com o número do card do trabalho (não o de outra entrega que vai junto).
+2. **Descrição** no modelo: Descrição (cita o card), O que foi feito, Como revisar, Verificações realizadas (só o que foi rodado), Pendências e a linha final `Relaciona #N` ou `Fecha #N`. Sem rodapé de IA nem coautoria.
+3. **Labels** = labels do card (Artefato, tipo, tamanho, área, pessoa, prioridade) + `Review`; se o MR soma outro tipo de trabalho, some também o tipo (ex.: `CODE`).
+4. **Milestone** da sprint do card, **assignee** = quem fez o MR e **reviewer** = outro integrante.
+5. Sem `Draft:` quando for pedir revisão.
+
+Com o `glab` (defina `GITLAB_HOST=git.inteli.edu.br`):
+
+```
+glab mr create --title "..." --description-file corpo.md --label "A,B,Review" --assignee arthur.loyola --reviewer fulano --milestone "Sprint 04" --target-branch develop
+```
+
+Depois de abrir, confira labels, assignee, reviewer e milestone com `glab api projects/graduacao%2F2026-2b%2Ft24%2Fg01/merge_requests/N`. O `check_mr.py` aponta MR sem reviewer ou com o próprio autor como reviewer; as labels do MR você confere na mão.
 
 ## Requisitos
 

@@ -29,6 +29,23 @@ A tela inicial partia do dispositivo: lacre, bateria, fila e comandos de 6 equip
 
 As telas da TAG (telemetria, comandos MQTT, alertas, mapa e dispositivos) continuam no grupo **TAG e dispositivos** do menu. A antiga visão geral passou para `/telemetria`.
 
+## 3.1 De onde vêm os dados em cada modo (#158)
+
+| Modo | Fonte da carteira | Quando usar |
+|---|---|---|
+| Demonstração (padrão) | Carteira fictícia de `seed.ts` (70 ativos, oficinas, contatos e NFs), guardada no navegador | Validar as telas e os fluxos com o grupo e o parceiro |
+| MQTT (`VITE_DATA_SOURCE=mqtt`) | Só os dispositivos que publicam no broker, um ativo por dispositivo (`DEVICE-<ID>`) | Ver o protótipo físico nas telas por persona |
+
+No modo MQTT (!138, card #158):
+
+- O dashboard assina `guaratracking/+/status`, `+/evento`, `+/online` e `+/cmd/resposta`. Cada dispositivo novo no broker vira um ativo; o espaço reservado do dispositivo configurado some quando outro aparece.
+- A carteira é montada de `mqttPortfolio.ts` a partir do snapshot: lacre, bateria, último contato, posição (latitude, longitude e idade) e o histórico dos eventos daquele dispositivo. Não há ativo, oficina, NF nem aviso fictício.
+- A etapa é derivada do que o dispositivo informa (`planejamento`, `oficina`, `na_usina` ou `encerrado`). O firmware não publica NF, oficina nem prazo combinado, então esses campos ficam vazios neste modo.
+- As ações do cadastro (Novo envio, NF, compartilhar) não gravam nada no modo MQTT: a carteira é só leitura do broker.
+- Teste automatizado: `tests/mqttPortfolio.node.test.mjs` (dois dispositivos, nenhum ativo do seed, lacre e histórico de cada um).
+
+**Relação com o banco compartilhado (#223, outro MR).** No modo demonstração, a carteira (ativos, avisos e oficinas) e as cercas virtuais passam a ser guardadas no Supabase, com Realtime e RLS aberta de protótipo (dados fictícios), para PCM e Logística em computadores diferentes verem os mesmos ativos. A chave publishable fica só em `.env.local`, nunca no repositório. O motor de cercas (`geofence.ts`, margem de 20 m e 3 leituras seguidas) muda a etapa do ativo pela posição, e as cercas de oficina ficam ligadas a uma oficina do cadastro. Nada disso está nesta branch. Quando os dois MRs forem integrados, o modo MQTT continua com o broker como fonte da carteira (sem sincronizar com o Supabase), e a posição de cada dispositivo pode alimentar o motor de cercas. O `store.tsx` é alterado pelos dois MRs e vai pedir uma resolução de conflito na integração.
+
 ## 4. Benchmark
 
 | Referência | O que aproveitamos |
