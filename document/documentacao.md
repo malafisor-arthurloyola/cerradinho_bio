@@ -830,6 +830,7 @@ Os casos abaixo estão na seção 3.4.3 e usam o protótipo de 3 botões ligado 
 | CT76 | RF009 | RN a definir — contrato MQTT | — | APROVADO | Recusas com motivo (`acao_desconhecida`, `lacre_ja_aberto`, `lacre_ja_fechado`, `json_vazio`) |
 | CT77 | RF008, RF010 | RN09 | RNF05.3 | APROVADO | Rede desligada por comando por tempo definido; fila enviada ao fim; sem ACK |
 | CT78 | RF009, RF034 | RN a definir — contrato MQTT | — | APROVADO | `desligar`, `ligar` e recusa `dispositivo_desligado`; sem medir consumo |
+| CT81 | RF006, RF009, RF032 | RN05 | — | APROVADO | Lacre como anel no GPIO27: retirar o fio gera `VIOLACAO_LACRE` e recolocar gera `LACRE_FECHADO`; debounce e recusa do comando `lacre` só em teste host (seção 3.4.4) |
 | CT83 | RF002, RF009, RF016, RF033 | RN02, RN11, RN21 | — | APROVADO | `remessa`, `nf_retorno` e `ciclo_encerrar` por comando; NF sem integração fiscal |
 | CT84 | RF009, RF016 | RN11 | — | APROVADO, com ressalva | Pelo dashboard e no ESP32 físico: abertura do ciclo, NF da remessa, recusa sem NF de retorno, NF de retorno e encerramento; a recusa e o encerramento conferidos no ensaio, sem captura própria |
 | CT85 | RF007, RF009 | RN06 | — | APROVADO | `autorizar` com `ok:true`, `janela_dias` e `valida_ate_ms`, `AUTORIZACAO_REGISTRADA` e `status` indeterminado; não cobre a abertura do lacre dentro e fora da janela (CT88) |
@@ -841,11 +842,11 @@ Os casos abaixo estão na seção 3.4.3 e usam o protótipo de 3 botões ligado 
 
 #### Protótipo físico online (CT89 a CT99)
 
-Os casos abaixo são os da seção 3.4.4 e cobrem o protótipo físico ligado ao broker e ao dashboard. Estão planejados: a tabela indica o que cada um deve verificar, sem resultado nem evidência. O CT71 e os CT86 a CT88 aparecem na tabela anterior.
+Os casos abaixo são os da seção 3.4.4 e cobrem o protótipo físico ligado ao broker e ao dashboard. Salvo indicação na coluna Situação, estão planejados: a tabela indica o que cada um deve verificar, sem resultado nem evidência. O CT71, o CT81 e os CT86 a CT88 aparecem na tabela anterior.
 
 | CT | RF relacionado | RN relacionada | RNF / alcance | Situação | Cenário previsto |
 |---|---|---|---|---|---|
-| CT89 | RF006, RF009, RF032 | RN05 | Apoio RNF02.1 | PLANEJADO | Abertura do lacre sem autorização, com ciclo ativo: LCD, buzzer e alerta no dashboard |
+| CT89 | RF006, RF009, RF032 | RN05 | Apoio RNF02.1 (sem latência medida) | APROVADO | Abertura do anel sem autorização, com ciclo ativo: LCD, buzzer, `VIOLACAO_LACRE` e alerta no dashboard (seção 3.4.4) |
 | CT91 | RF019, RF027 | RN10 | — | PLANEJADO | Bateria oscilando entre 20% e 25%: um único alerta, com rearme acima de 25% |
 | CT92 | RF005, RF009, RF015 | RN08 | RNF01.1, RNF04.2 | PLANEJADO | GNSS com fix, com o módulo ATGM336H-5N: posição e idade no `status` e no dashboard; HDOP não verificado |
 | CT93 | RF005, RF009, RF031 | RN08, RN22 | RNF04.2 | PLANEJADO | Perda do fix: `GNSS_SEM_FIX` único e última posição mostrada como antiga |
@@ -2565,7 +2566,7 @@ Os casos cobrem o acompanhamento remoto por Geraldo (P1-C2: CT70, CT74 e CT78), 
 
 #### Resultados
 
-Estado em 19/11/2026. O CT70, o CT71, o CT72, o CT73, o CT74, o CT75, o CT76, o CT77, o CT78 e o CT83 foram executados no protótipo de 3 botões contra o EMQX Cloud. O CT84 e o CT85 foram executados pelo dashboard com o ESP32 físico em 18/11/2026, e o CT85 foi repetido pelo MQTT Explorer em 19/11/2026. Os fluxos que não foram executados nesta sprint estão em "Casos planejados para a próxima sprint", no fim desta parte. A numeração pula do CT78 para o CT83: os números CT79 a CT82 foram reservados no planejamento para casos de hardware (debounce, LCD sem LED, lacre em anel e bateria real). O debounce e a sinalização sem LED estão cobertos pelas exceções do início da seção e pelo CT71; o lacre em anel e a bateria real ficam para a próxima sprint.
+Estado em 19/11/2026. O CT70, o CT71, o CT72, o CT73, o CT74, o CT75, o CT76, o CT77, o CT78 e o CT83 foram executados no protótipo de 3 botões contra o EMQX Cloud. O CT84 e o CT85 foram executados pelo dashboard com o ESP32 físico em 18/11/2026, e o CT85 foi repetido pelo MQTT Explorer em 19/11/2026. Os fluxos que não foram executados nesta sprint estão em "Casos planejados para a próxima sprint", no fim desta parte. A numeração pula do CT78 para o CT83: os números CT79 a CT82 foram reservados no planejamento para casos de hardware (debounce, LCD sem LED, lacre em anel e bateria real). O debounce e a sinalização sem LED estão cobertos pelas exceções do início da seção e pelo CT71; o lacre em anel foi executado como CT81, na seção 3.4.4, e a bateria real é verificada pelo CT90 e pelo CT91.
 
 | CT | Situação | Resultado observado | O que falta |
 |---|---|---|---|
@@ -2788,6 +2789,25 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 
 **Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct71Violacao3Botoes.mp4), com o LCD, o buzzer e o MQTT Explorer, e [evidências do CT76](#evidencias-ct74-ct78) para a recusa com `lacre_ja_aberto`.
 
+##### CT81 — Lacre como anel no GPIO27
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF006, RF009, RF032; RN05 |
+| Persona | P1 Geraldo — P1-C3 Lacre aberto |
+| Configuração do ambiente | Firmware `bancada-3botoes-anel` no protótipo de 3 botões montado em protoboard, com o anel do lacre feito por um fio entre o GPIO27 e o GND (entrada com pull-up interno: fio ligado = nível baixo = lacre fechado); dispositivo `prototipo-001-arthur` online no EMQX Cloud; ciclo 8 ativo; anel fechado; sem autorização de retirada vigente; cliente MQTT inscrito nos tópicos do dispositivo |
+| Ação do usuário | Retirar o fio do anel e, alguns segundos depois, recolocá-lo |
+| Resposta esperada | Ao retirar o fio, o GPIO27 vai a nível alto e, depois de 60 ms estáveis, o LCD mostra "VIOLACAO registrada", o buzzer toca, `VIOLACAO_LACRE` chega em `evento` com `critico:true` e o `status` retido passa a `lacre: violado`. Ao recolocar o fio, o buzzer para, chega `LACRE_FECHADO` e o `status` volta a `integro` |
+| Situação | Aprovado em 03/12/2026. O descarte de pulsos menores que 60 ms e a recusa do comando `lacre` com `lacre_fisico` (com o anel ligado, o estado do lacre vem do pino) são verificados no teste host `tests/firmware_seal_ring_tests.cpp`, e não neste ensaio |
+
+![Diagrama de sequência do CT81: retirar o fio do anel leva o GPIO27 a nível alto e gera a violação no LCD, no buzzer e no broker; recolocar o fio gera o fechamento do lacre](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct81LacreAnel.svg)
+
+*Figura 3.4.4-2 — Diagrama de sequência do CT81. O caminho de falha mostra o que reprovaria o caso: retirar o fio sem que o estado do lacre mude. Fonte: elaboração do grupo, com base no firmware e no ensaio de 03/12/2026.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct81LacreAnel.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct81LacreAnel.mmd).
+
+**Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct81LacreAnel.mp4), sem áudio, com o fio do anel saindo e voltando na protoboard e o LCD acendendo; e [log do broker](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct81LacreAnel.mqtt.txt), com `VIOLACAO_LACRE` (`critico:true`, ciclo 8 ativo) e o `status` com `lacre: violado` às 19:24:44, e `LACRE_FECHADO` com o `status` de volta a `integro` às 19:24:47 (horário de Brasília). No vídeo o texto do LCD não é legível; a mensagem "VIOLACAO registrada" e o buzzer foram conferidos por quem executou o ensaio.
+
 ##### CT86 — JSON inválido em `cmd`
 
 | Campo | Descrição |
@@ -2801,7 +2821,7 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 
 ![Diagrama de sequência do CT86: o JSON incompleto e o JSON com a chave acao repetida são recusados com json_invalido, sem alterar o ciclo nem a autorização](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86JsonInvalido.svg)
 
-*Figura 3.4.4-2 — Diagrama de sequência do CT86. Quando o ESP32 não consegue ler o pedido, a resposta sai com `id` e `acao` vazios; o dashboard liga essa resposta ao JSON livre que está aguardando. Fonte: elaboração do grupo, com base no firmware e no ensaio de 30/11/2026.*
+*Figura 3.4.4-3 — Diagrama de sequência do CT86. Quando o ESP32 não consegue ler o pedido, a resposta sai com `id` e `acao` vazios; o dashboard liga essa resposta ao JSON livre que está aguardando. Fonte: elaboração do grupo, com base no firmware e no ensaio de 30/11/2026.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86JsonInvalido.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86JsonInvalido.mmd).
 
@@ -2809,7 +2829,7 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 
 ![Captura do dashboard no CT86: dois pedidos de JSON livre recusados pelo ESP32 com json_invalido](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct86Dashboard.png)
 
-*Figura 3.4.4-3 — Dashboard em modo MQTT durante o CT86, com o ESP32 físico. Fonte: elaboração do grupo.*
+*Figura 3.4.4-4 — Dashboard em modo MQTT durante o CT86, com o ESP32 físico. Fonte: elaboração do grupo.*
 
 ##### CT87 — Encerramento com o lacre aberto
 
@@ -2824,7 +2844,7 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 
 ![Diagrama de sequência do CT87: com o anel do lacre aberto, o encerramento é recusado com lacre_aberto; com o anel de volta, o encerramento gera CICLO_ENCERRADO](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87EncerramentoLacre.svg)
 
-*Figura 3.4.4-4 — Diagrama de sequência do CT87. Abrir o anel sem autorização vigente também gera a violação do lacre, que não é o objeto deste caso. Fonte: elaboração do grupo, com base no firmware e no ensaio de 30/11/2026.*
+*Figura 3.4.4-5 — Diagrama de sequência do CT87. Abrir o anel sem autorização vigente também gera a violação do lacre, que não é o objeto deste caso. Fonte: elaboração do grupo, com base no firmware e no ensaio de 30/11/2026.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87EncerramentoLacre.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87EncerramentoLacre.mmd).
 
@@ -2832,12 +2852,54 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 
 ![Captura do dashboard no CT87: encerramento recusado com lacre_aberto e, depois, executado pelo ESP32](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87Dashboard.png)
 
-*Figura 3.4.4-5 — Dashboard em modo MQTT durante o CT87, com o ESP32 físico. Fonte: elaboração do grupo.*
+*Figura 3.4.4-6 — Dashboard em modo MQTT durante o CT87, com o ESP32 físico. Fonte: elaboração do grupo.*
 
 **Observações do ensaio:**
 
 - Na primeira abertura do anel (16:14:18), a violação ligou o buzzer e o ESP32 reiniciou por queda de tensão (`Brownout detector was triggered` no log). O contexto do ciclo voltou da NVS e o ensaio foi repetido. O buzzer está ligado direto ao GPIO13 desde que o resistor de 100 Ω foi retirado (seção 3.4.3); a queda precisa ser tratada na alimentação ou no buzzer antes da próxima entrega.
 - A autorização de retirada registrada às 16:14:54 para evitar o buzzer já tinha vencido quando o anel foi aberto às 16:15:26: no firmware de demonstração um dia dura cerca de 1 s, e a janela é de 3 dias. Por isso a segunda abertura também saiu como `VIOLACAO_LACRE`, o que não altera o resultado do encerramento.
+
+##### CT88 — Retirada autorizada dentro da janela e violação depois do vencimento
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF006, RF007, RF032; RN05, RN06 |
+| Persona | P1 Geraldo — P1-C3 Lacre aberto |
+| Configuração do ambiente | Firmware `bancada-3botoes-anel` na placa do grupo, com o anel do lacre no conector J7 (GPIO27 e GND); dispositivo `prototipo-001-luiz` online no broker; dashboard em modo MQTT com o ESP32 físico; ciclo ativo; anel fechado; sem autorização vigente. No ambiente de demonstração, 1 dia do ciclo dura 1 s, então a janela de 3 dias dura 3 s; uma pessoa fica no dashboard e outra com a mão no anel |
+| Ação do usuário | A. No dashboard, pedir "Autorizar retirada" e, assim que o LCD mostrar "Autorizacao ok", retirar o anel; depois, recolocá-lo. B. Pedir "Autorizar retirada" de novo, esperar 10 s e retirar o anel; depois, recolocá-lo |
+| Resposta esperada | A. O `autorizar` volta com `ok:true`, `janela_dias:3` e `valida_ate_ms`, e chega `AUTORIZACAO_REGISTRADA`. Dentro da janela, a abertura gera `RETIRADA_AUTORIZADA` com `critico:false`, o LCD mostra "Retirada autorizada", o buzzer não toca e o dashboard registra o evento "Retirada autorizada realizada", sem alerta; ao recolocar o anel, chega `LACRE_REAPLICADO`. B. Com a autorização vencida, a abertura gera `VIOLACAO_LACRE` com `critico:true`, o LCD mostra "VIOLACAO registrada", o buzzer toca e o dashboard mostra o lacre "Violado" e o alerta de lacre; ao recolocar o anel, chega `LACRE_FECHADO` e o buzzer para |
+| Situação | Planejado; não executado na Sprint 4 e previsto para a Sprint 5. O CT85 (seção 3.4.3) já verificou o registro da autorização; este caso verifica a abertura do lacre dentro e fora da janela |
+
+![Diagrama de sequência do CT88: a autorização pelo dashboard permite retirar o anel sem alarme dentro da janela; depois do vencimento, a abertura vira violação](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct88AutorizacaoAnel.svg)
+
+*Figura 3.4.4-7 — Diagrama de sequência do CT88. O bloco `alt` separa a abertura dentro da janela, que é retirada autorizada (RN06), da abertura depois do vencimento, que é violação (RN05). A autorização é consumida na primeira abertura. Fonte: elaboração do grupo, com base no firmware.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct88AutorizacaoAnel.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct88AutorizacaoAnel.mmd).
+
+**Evidência:** a registrar na execução: vídeo com o LCD, o buzzer e o anel nas partes A e B, captura do dashboard com o evento da retirada autorizada e o alerta da violação, e log da Serial ou do broker com `AUTORIZACAO_REGISTRADA`, `RETIRADA_AUTORIZADA`, `LACRE_REAPLICADO`, a segunda `AUTORIZACAO_REGISTRADA`, `VIOLACAO_LACRE` e `LACRE_FECHADO`.
+
+##### CT89 — Violação do anel do lacre com ciclo ativo
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF006, RF009, RF032; RN05 |
+| Persona | P1 Geraldo — P1-C3 Lacre aberto |
+| Configuração do ambiente | Firmware `bancada-3botoes-anel` no protótipo de 3 botões montado em protoboard, com o anel do lacre feito por um fio entre o GPIO27 e o GND; dispositivo `prototipo-001-arthur` online no broker; dashboard em modo MQTT com o ESP32 físico, aberto em Alertas; ciclo 8 ativo; anel fechado; sem autorização vigente |
+| Ação do usuário | Retirar o anel com o ciclo ativo e, depois de conferir o alerta no dashboard, recolocá-lo |
+| Resposta esperada | Na abertura, o LCD mostra "VIOLACAO registrada" e o buzzer toca de forma intermitente; `VIOLACAO_LACRE` chega em `evento` com `critico:true` e `ciclo_ativo:true`; o `status` retido passa a `lacre: violado`; e o dashboard mostra o lacre "Violado" e o alerta de lacre em Alertas. Ao recolocar o anel, o buzzer para, o LCD mostra "Lacre fechado apos violacao", chega `LACRE_FECHADO`, o `status` volta a `integro` e o alerta continua em Alertas até ser tratado |
+| Situação | Aprovado em 03/12/2026. Difere do CT71 porque a abertura vem do anel físico, e não do comando `lacre`, e porque confere o alerta no dashboard. Diferente do CT87, a violação não reiniciou o ESP32: o `uptime_ms` dos eventos seguiu crescendo |
+
+![Diagrama de sequência do CT89: a retirada do anel sem autorização gera a violação no LCD, no buzzer, no broker e no dashboard; recolocar o anel para o buzzer e devolve o lacre a íntegro](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89ViolacaoAnel.svg)
+
+*Figura 3.4.4-8 — Diagrama de sequência do CT89. O caminho de falha mostra o que reprovaria o caso: a abertura sem `VIOLACAO_LACRE` e o dashboard com o lacre íntegro. Fonte: elaboração do grupo, com base no firmware.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89ViolacaoAnel.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89ViolacaoAnel.mmd).
+
+**Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89ViolacaoAnel.mp4), sem áudio, com o anel aberto por cerca de 20 s e o LCD; [captura do dashboard](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89Dashboard.jpg), com o alerta "Violação de lacre" das 19:35:39 em Alertas, ainda aberto depois de o anel voltar; e [log do broker](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89ViolacaoAnel.mqtt.txt), com `VIOLACAO_LACRE` (`critico:true`, `ciclo_ativo:true`) e o `status` com `lacre: violado` às 19:35:39, e `LACRE_FECHADO` com o `status` de volta a `integro` às 19:36:01 (horário de Brasília). No vídeo o texto do LCD não é legível; a mensagem "VIOLACAO registrada" e o buzzer foram conferidos por quem executou o ensaio.
+
+![Captura do dashboard no CT89: alerta de violação de lacre aberto em Alertas](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89Dashboard.jpg)
+
+*Figura 3.4.4-9 — Dashboard em modo MQTT durante o CT89, com o ESP32 físico, depois de o anel voltar: o alerta continua aberto até ser tratado. Fonte: elaboração do grupo.*
 
 ##### CT90 — Bateria baixa de ponta a ponta
 
@@ -2878,7 +2940,7 @@ sequenceDiagram
     end
 ```
 
-*Figura 3.4.4-6 — Diagrama de sequência do CT90. A coluna de sinalização local conserva o nome do molde UML do projeto; neste caso, somente o LCD participa. Fonte: elaboração do grupo, com base no firmware e no contrato MQTT.*
+*Figura 3.4.4-10 — Diagrama de sequência do CT90. A coluna de sinalização local conserva o nome do molde UML do projeto; neste caso, somente o LCD participa. Fonte: elaboração do grupo, com base no firmware e no contrato MQTT.*
 
 [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct90BateriaPontaAPonta.mmd) · [Registro da execução](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct90Resultado.md).
 
@@ -2915,7 +2977,7 @@ sequenceDiagram
     Broker->>Dash: Segundo alerta após o rearme
 ```
 
-*Figura 3.4.4-7 — Diagrama de sequência do CT91. Fonte: elaboração do grupo com base na RN10 e no contrato implementado.*
+*Figura 3.4.4-11 — Diagrama de sequência do CT91. Fonte: elaboração do grupo com base na RN10 e no contrato implementado.*
 
 [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct91HistereseBateriaReal.mmd) · [Registro da preparação e do resultado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct91Resultado.md).
 
@@ -2962,7 +3024,7 @@ sequenceDiagram
     end
 ```
 
-*Figura 3.4.4-8 — Diagrama de sequência do CT92. Fonte: elaboração do grupo, com base no firmware.*
+*Figura 3.4.4-12 — Diagrama de sequência do CT92. Fonte: elaboração do grupo, com base no firmware.*
 
 ##### CT93 — Perda do fix: a última posição continua datada
 
@@ -3006,7 +3068,7 @@ sequenceDiagram
     end
 ```
 
-*Figura 3.4.4-9 — Diagrama de sequência do CT93. Fonte: elaboração do grupo, com base no firmware.*
+*Figura 3.4.4-13 — Diagrama de sequência do CT93. Fonte: elaboração do grupo, com base no firmware.*
 
 ##### CT96 — LCD e buzzer acompanham o estado do dashboard
 
@@ -3021,7 +3083,7 @@ sequenceDiagram
 
 ![Diagrama de sequência do CT96: conexão ao broker, perda e retorno da conexão e, depois da reconexão, violação do lacre, com o LCD, o buzzer e o dashboard mostrando o mesmo estado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.svg)
 
-*Figura 3.4.4-10 — Diagrama de sequência do CT96. Os LEDs externos foram dispensados, por isso a sinalização local é feita pelo LCD e pelo buzzer. O MQTT Explorer aparece separado do dashboard: ele envia os comandos e recebe `cmd/resposta`, e o dashboard só mostra o estado recebido pelo broker. O contato físico do lacre não participa: a abertura é simulada pelo comando `lacre`. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
+*Figura 3.4.4-14 — Diagrama de sequência do CT96. Os LEDs externos foram dispensados, por isso a sinalização local é feita pelo LCD e pelo buzzer. O MQTT Explorer aparece separado do dashboard: ele envia os comandos e recebe `cmd/resposta`, e o dashboard só mostra o estado recebido pelo broker. O contato físico do lacre não participa: a abertura é simulada pelo comando `lacre`. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.mmd).
 
@@ -3036,8 +3098,11 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT | Situação | Resultado observado | O que falta |
 |---|---|---|---|
 | CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
+| CT81 | Aprovado | Retirar o fio do anel gerou `VIOLACAO_LACRE` crítico e o `status` violado; recolocar gerou `LACRE_FECHADO` e o `status` íntegro; LCD e buzzer conferidos no ensaio | Texto do LCD legível no vídeo |
 | CT86 | Aprovado | O JSON incompleto e o JSON com a chave `acao` repetida foram recusados com `ok:false` e `json_invalido`; o ciclo 4 seguiu ativo, o lacre íntegro e nenhuma autorização foi registrada; conferido no dashboard e na Serial | — |
 | CT87 | Aprovado, com adaptação | Com o anel do lacre aberto, o encerramento pelo dashboard foi recusado com `lacre_aberto`; com o anel de volta, `LACRE_FECHADO` e `CICLO_ENCERRADO` com `ok:true`; conferido no LCD, no dashboard e na Serial | Botão CICLO não existe nos protótipos; queda de tensão ao tocar o buzzer |
+| CT88 | Planejado | — | Executar na Sprint 5, com a abertura dentro e fora da janela de autorização |
+| CT89 | Aprovado | Com o ciclo 8 ativo, abrir o anel gerou `VIOLACAO_LACRE` crítico, o `status` violado e o alerta "Violação de lacre" em Alertas; ao recolocar, `LACRE_FECHADO` e o `status` íntegro, com o alerta mantido; LCD e buzzer conferidos no ensaio | Texto do LCD legível no vídeo |
 | CT90 | **Reprovado (ponta a ponta)** | Contratos automatizados do firmware e do dashboard cobrem os valores e a indisponibilidade; a foto anterior mostra 32% nas duas interfaces | Repetir com `BATTERY_INPUT_ENABLED=1`, potenciômetro em J5 e captura conjunta de LCD, broker, evento e alerta no dashboard |
 | CT91 | **Não executado no protótipo físico** | Teste host cobre divisor, escala provisória e sequência 26→19→20→25→19→26→19; simulador cobre broker–dashboard | Montar e medir o divisor, calibrar a porcentagem e anexar vídeo/log com pack real, LCD, broker e dashboard |
 | CT96 | Planejado | — | Executar na placa do grupo, registrar separadamente o tempo até o `offline` no tópico `online` e até a mudança do dashboard e gravar o LCD, o buzzer, o dashboard e o MQTT Explorer no mesmo vídeo |
