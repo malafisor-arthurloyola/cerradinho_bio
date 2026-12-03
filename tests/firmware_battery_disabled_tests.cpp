@@ -44,6 +44,8 @@ int main() {
   assert(contains(baseRecord("TESTE").c_str(), "\"battery_sim_pct\":null"));
   publishMqttStatus();
   assert(!mqtt.published.empty() && contains(mqtt.published.back(), "\"bateria_pct\":null"));
+  assert(contains(mqtt.published.back(), "\"bateria_sensor_ok\":null"));
+  assert(contains(mqtt.published.back(), "\"bateria_origem\":null"));
   assert(contains(Serial.output, "[bateria] entrada desabilitada"));
   return 0;
 }

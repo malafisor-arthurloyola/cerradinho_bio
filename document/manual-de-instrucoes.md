@@ -263,6 +263,56 @@ Sinalização da violação do lacre pelo LCD e pelo buzzer e o que fazer quando
 
 Consulta do estado do dispositivo e envio de comandos pelo painel GuaráTracking.
 
+### 5.4. Acompanhamento pelo painel
+
+Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo de manutenção: abrir o ciclo, registrar as NFs, autorizar a retirada e encerrar o ciclo. Antes de começar, instale o painel e conecte-o à ESP32 conforme a seção 3.2. A ESP32 precisa estar ligada e com a área **Comunicação** indicando "Conectado ao broker".
+
+**Consultar o estado do dispositivo**
+
+1. No menu lateral, no grupo **TAG E DISPOSITIVOS**, abra **Dispositivos**. Em telas estreitas, o menu abre pelo botão ☰ no canto superior esquerdo.
+2. Em **Selecionar equipamento / TAG**, confira se aparece o identificador configurado na ESP32.
+3. Leia os cartões de estado:
+   - **Lacre:** "Íntegro", "Retirada autorizada" ou "Violado".
+   - **Bateria:** percentual informado pelo dispositivo e o aviso "Bateria baixa" abaixo de 20%.
+   - **Comunicação:** "Conectado ao broker" quando a ESP32 está online. "Conexão perdida (LWT)" indica que a ESP32 caiu sem se despedir do broker. O **Último contato** mostra quando chegou a última mensagem.
+   - **Fila local:** quantos eventos aguardam envio na memória da ESP32, de um máximo de 8.
+   - **Última posição válida:** a última coordenada recebida e a idade dela. Ela não representa a localização em tempo real.
+4. Para ver as ocorrências, abra **Alertas** no mesmo grupo do menu. A violação do lacre aparece primeiro. Também aparece uma faixa de alerta em **Visão da TAG** enquanto houver lacre violado.
+
+**Enviar um comando**
+
+1. Em **Dispositivos**, vá até **Central de comandos**. O mesmo formulário aparece no detalhe do equipamento e em **Ciclos e retornos**, pelo botão **Operar ciclo**.
+2. Em **Ação**, escolha o comando.
+3. Para **Registrar NF de remessa**, preencha **Número anonimizado da NF** com até 15 caracteres, usando letras, dígitos, `-`, `.` ou `/`. O painel converte as letras para maiúsculas.
+4. Para **Autorizar retirada** e **Encerrar ciclo**, marque a caixa "Confirmo …" depois de conferir o identificador do dispositivo.
+5. Clique em **Enviar comando ao ESP32**. Enquanto o dispositivo não responde, o botão mostra "Aguardando resposta…" e não aceita outro comando.
+6. Acompanhe o registro que aparece abaixo do formulário. A sequência normal é "Criado", "Publicado no broker" e "Executado pelo ESP32". O LCD da placa também mostra uma mensagem curta, como "Ciclo iniciado" ou "Autorizacao ok".
+
+**Ordem dos comandos em um ciclo**
+
+1. **Abrir ciclo** quando o equipamento sair para a manutenção. O dispositivo aceita um ciclo aberto por vez.
+2. **Registrar NF de remessa** com o número da nota de saída. A NF aparece no painel com o próximo envio de estado da ESP32, em até 1 min.
+3. **Autorizar retirada** antes de abrir o lacre de forma planejada, como na entrega ou no retorno do equipamento. A autorização vale por 3 dias; abrir o lacre sem ela registra violação.
+4. **Registrar NF de retorno** quando a nota de retorno for emitida. Ela só pode ser registrada uma vez por ciclo.
+5. **Encerrar ciclo** com o lacre fechado e a NF de retorno registrada. O histórico do ciclo é mantido.
+
+**Quando o comando não é executado**
+
+Se o registro mostrar "Recusado pelo ESP32", leia o motivo exibido e corrija a situação antes de repetir:
+
+- `ciclo_ativo`: já existe um ciclo aberto. Encerre-o antes de abrir outro.
+- `sem_ciclo_ativo`: não há ciclo aberto. Use **Abrir ciclo** primeiro.
+- `nf_invalida`: a NF está vazia, passa de 15 caracteres ou tem símbolos não aceitos. Corrija o número e envie de novo.
+- `nf_ja_lancada`: a NF de retorno deste ciclo já foi registrada. Não é preciso repetir.
+- `encerramento_recusado`: falta uma condição para encerrar. O LCD mostra o motivo: com "lacre aberto", feche o lacre; com "falta NF retorno", registre a NF de retorno.
+- `dispositivo_desligado`: o dispositivo foi desligado pelo botão ON/OFF. Ligue-o segurando o botão por 3 s.
+
+Se o registro mostrar "Sem resposta", nenhuma resposta chegou em 10 s. Não repita o comando de imediato: confira **Comunicação** e **Último contato** e veja se o estado ou os eventos já mostram a mudança, pois a ESP32 pode ter executado o comando sem que a resposta chegasse ao painel. Se a ESP32 estiver desconectada, aguarde a reconexão antes de enviar de novo.
+
+**O que fica salvo**
+
+O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com justificativa) e o histórico de comandos ficam apenas nesta aba do navegador e se perdem ao recarregar a página ou ao clicar em **Limpar sessão local**, na página **Alertas**. O estado do ciclo, as NFs e a autorização ficam salvos na memória da ESP32. A [seção 3.3.6](documentacao.md#336-arquitetura-do-protótipo-sprint-4) descreve as mensagens trocadas em cada comando.
+
 ---
 
 ## 6. Como Descartar Este Dispositivo

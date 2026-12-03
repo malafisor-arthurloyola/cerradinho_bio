@@ -1,0 +1,41 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CT87 — encerramento com o lacre aberto
+    accDescr: Com o ciclo 4 ativo e a NF de retorno lançada, o operador tira o fio do anel do lacre no GPIO27 e pede o encerramento pelo dashboard. O ESP32 recusa com encerramento_recusado e motivo lacre_aberto, publica ENCERRAMENTO_RECUSADO e o LCD mostra Nao encerrado, lacre aberto. Com o fio de volta, o ESP32 publica LACRE_FECHADO; o novo pedido de encerramento gera CICLO_ENCERRADO e o LCD mostra Ciclo encerrado.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor
+    participant ESP as ESP32
+    participant Local as LCD, LEDs e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard ou MQTT Explorer
+
+    Note over Operador,Dash: Configuração: firmware bancada-3botoes-anel (MR !116), dispositivo online no broker, ciclo 4 ativo, NF de retorno lançada, anel do lacre ligado ao GND
+    Operador->>Sensor: Tira o fio do anel (GPIO27)
+    Sensor->>ESP: Nível alto estável por 60 ms: lacre aberto
+    ESP->>Broker: evento VIOLACAO_LACRE e status com o lacre violado
+    ESP->>Local: LCD com a violação e buzzer
+    Operador->>Dash: Encerrar ciclo
+    Dash->>Broker: cmd {"acao":"ciclo_encerrar"}
+    Broker->>ESP: cmd
+    alt Sucesso: o encerramento depende do lacre fechado
+        ESP->>Broker: evento ENCERRAMENTO_RECUSADO, motivo lacre_aberto
+        ESP->>Local: LCD "Nao encerrado" e "lacre aberto"
+        ESP->>Broker: cmd/resposta ok:false, erro encerramento_recusado, motivo lacre_aberto
+        Broker->>Dash: evento e cmd/resposta
+        Dash-->>Operador: Recusado pelo ESP32: encerramento_recusado
+        Operador->>Sensor: Recoloca o fio no GND
+        Sensor->>ESP: Nível baixo estável: lacre fechado
+        ESP->>Broker: evento LACRE_FECHADO e status com o lacre íntegro
+        Operador->>Dash: Encerrar ciclo
+        Dash->>Broker: cmd {"acao":"ciclo_encerrar"}
+        Broker->>ESP: cmd
+        ESP->>Broker: evento CICLO_ENCERRADO
+        ESP->>Local: LCD "Ciclo encerrado"
+        ESP->>Broker: cmd/resposta ok:true
+        Broker->>Dash: evento e cmd/resposta
+        Dash-->>Operador: Executado pelo ESP32
+    else Falha: o ciclo é encerrado com o lacre aberto
+        ESP->>Broker: evento CICLO_ENCERRADO com o lacre violado
+        Broker->>Dash: evento e cmd/resposta ok:true
+        Dash-->>Operador: Ciclo encerrado sem o lacre fechado
+    end

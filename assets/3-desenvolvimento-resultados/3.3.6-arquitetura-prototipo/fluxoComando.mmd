@@ -1,0 +1,29 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: Fluxo de um comando do painel até o ESP32
+    accDescr: O operador escolhe a ação no painel, que publica um JSON com id e acao no tópico cmd. O broker entrega o comando ao ESP32, que valida o JSON, a ação e o estado do ciclo. Se aceita, o ESP32 aplica a regra, salva o contexto na NVS, mostra a mensagem no LCD e publica o evento, a resposta com ok true e um novo status retido. Se recusa, publica apenas a resposta com ok false e o erro. Se nenhuma resposta chega em 10 segundos, o painel marca o comando como sem resposta.
+    actor Operador as Operador
+    participant Painel as Painel web
+    participant Broker as Broker EMQX Cloud
+    participant ESP as ESP32
+    participant Local as NVS e LCD
+
+    Operador->>Painel: Escolhe a ação e envia
+    Painel->>Broker: cmd com id e acao
+    Note over Painel: Registro "Publicado no broker" e prazo de 10 s para a resposta
+    Broker->>ESP: cmd
+    ESP->>ESP: Valida o JSON, a ação e o estado do ciclo
+    alt Aceito: ação conhecida e permitida no estado atual
+        ESP->>Local: Aplica a regra, salva o contexto e mostra a mensagem
+        ESP->>Broker: evento, como CICLO_INICIADO
+        ESP->>Broker: cmd/resposta com o mesmo id e ok:true
+        ESP->>Broker: status retido com o novo estado, no mínimo 1 s após o anterior
+        Broker->>Painel: evento, cmd/resposta e status
+        Painel-->>Operador: "Executado pelo ESP32" e telemetria atualizada
+    else Recusado: JSON inválido ou ação não permitida
+        ESP->>Broker: cmd/resposta com o mesmo id, ok:false e o erro
+        Broker->>Painel: cmd/resposta
+        Painel-->>Operador: "Recusado pelo ESP32" com o motivo
+    else Sem resposta em 10 s
+        Painel-->>Operador: "Sem resposta": conferir status e eventos antes de repetir
+    end
