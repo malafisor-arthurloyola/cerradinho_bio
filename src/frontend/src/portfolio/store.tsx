@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useS
 import { createPortfolio, PLANT } from './seed';
 import { cfopFor, supplierOf } from './logic';
 import type { HistoryEntry, Invoice, Notice, Persona, PortfolioAsset, PortfolioState, Supplier } from './types';
-import { applyPosition } from './geoAutomation';
+import { applyPosition, checkDeadlines } from './geoAutomation';
+import { isScenarioAsset, SCENARIO } from './scenario';
 import { sendAlarm } from './alarm';
 import { useDevicePosition } from './devicePosition';
 import { useFences } from './fenceStore';
@@ -24,6 +25,9 @@ type Action =
   | { type: 'reset' }
   | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source?: 'simulador' | 'dispositivo' } // leitura de posição: roda as cercas
   | { type: 'alarms_done'; ids: string[] }
+  | { type: 'scenario_add'; supplier: Supplier; assets: PortfolioAsset[] }
+  | { type: 'scenario_clear' }
+  | { type: 'simulate_repair'; id: string; step: 'iniciar' | 'andamento' | 'concluir' | 'dias'; days?: number }
   | { type: 'remote_load'; assets: PortfolioAsset[]; notices: Notice[]; suppliers?: Supplier[] }
   | { type: 'remote_suppliers'; suppliers: Supplier[] }
   | { type: 'remote_supplier'; supplier: Supplier }
@@ -46,6 +50,10 @@ function notice(state: PortfolioState, to: Persona, a: PortfolioAsset, text: str
 
 function reducer(state: PortfolioState, action: Action): PortfolioState {
   if (action.type === 'reset') return createPortfolio();
+  if (action.type === 'scenario_add')
+    return { ...state, suppliers: state.suppliers.some(x => x.id === action.supplier.id) ? state.suppliers.map(x => (x.id === action.supplier.id ? action.supplier : x)) : [...state.suppliers, action.supplier], assets: [...action.assets, ...state.assets.filter(a => !action.assets.some(n => n.id === a.id))], notices: state.notices.filter(n => !isScenarioAsset(n.assetId)) };
+  if (action.type === 'scenario_clear')
+    return { ...state, assets: state.assets.filter(a => !isScenarioAsset(a.id)), suppliers: state.suppliers.filter(x => x.id !== SCENARIO.supplierId), notices: state.notices.filter(n => !isScenarioAsset(n.assetId)), alarms: (state.alarms ?? []).filter(x => !isScenarioAsset(x.assetId)) };
   if (action.type === 'alarms_done') return { ...state, alarms: (state.alarms ?? []).filter(x => !action.ids.includes(x.id)) };
   if (action.type === 'remote_load') return { ...state, assets: action.assets, notices: action.notices, ...(action.suppliers ? { suppliers: action.suppliers } : {}) };
   if (action.type === 'remote_suppliers') return { ...state, suppliers: action.suppliers };
@@ -111,6 +119,22 @@ function reducer(state: PortfolioState, action: Action): PortfolioState {
       if (r.alarms.length) {
         const reqs = r.alarms.map((reason, i) => ({ id: `AL-${Date.now().toString(36)}${i}`, assetId: a.id, reason, seconds: 10, at: now }));
         next = { ...next, alarms: [...(next.alarms ?? []), ...reqs] };
+      }
+      break;
+    }
+    case 'simulate_repair': {
+      if (!isScenarioAsset(a.id) || a.stage !== 'oficina') break; // só nos ativos de teste, e na oficina
+      const label = { iniciar: 'Reparo iniciado (simulado).', andamento: 'Reparo em andamento (simulado).', concluir: 'Reparo concluído (simulado). Pronto para ser retirado da oficina.' };
+      if (action.step === 'dias') {
+        const shift = (v: string | null) => (v ? new Date(Date.parse(v) - (action.days ?? 1) * 86400000).toISOString() : v);
+        a = { ...a, nfRequestedAt: shift(a.nfRequestedAt), pickupRequestedAt: shift(a.pickupRequestedAt), departedAt: shift(a.departedAt), arrivedSupplierAt: shift(a.arrivedSupplierAt), dueAt: shift(a.dueAt), remittance: a.remittance ? { ...a.remittance, issuedAt: shift(a.remittance.issuedAt) as string } : null };
+        a = log(a, 'Simulação', `Tempo avançado em ${action.days ?? 1} dia(s) (simulado): os prazos passam a contar com esse tempo.`, 'info');
+        const d = checkDeadlines(a, state.suppliers, now);
+        a = d.asset;
+        for (const n of d.notices) next = notice(next, n.to, a, n.text);
+      } else {
+        a = log({ ...a, repairSim: action.step === 'iniciar' ? 'iniciado' : action.step === 'andamento' ? 'andamento' : 'concluido' }, 'Simulação', label[action.step], action.step === 'concluir' ? 'success' : 'info');
+        if (action.step === 'concluir') next = notice(next, 'logistica', a, `${a.name} (${a.id}): reparo concluído (simulado). Pode retirar na oficina.`);
       }
       break;
     }

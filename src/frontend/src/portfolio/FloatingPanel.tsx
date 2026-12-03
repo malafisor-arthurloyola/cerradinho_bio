@@ -4,12 +4,12 @@ import { ChevronDown, ChevronUp, X } from 'lucide-react';
 
 type Mode = 'open' | 'min' | 'closed';
 const key = (id: string) => `guaratracking.painel.${id}`;
-const read = (id: string): Mode => {
+const read = (id: string, fallback: Mode): Mode => {
   try {
     const v = localStorage.getItem(key(id));
-    return v === 'min' || v === 'closed' ? v : 'open';
+    return v === 'min' || v === 'closed' || v === 'open' ? v : fallback;
   } catch {
-    return 'open';
+    return fallback;
   }
 };
 
@@ -18,11 +18,11 @@ const read = (id: string): Mode => {
  * e lembra o estado no navegador. Esc fecha quando o foco está dentro do painel e `escCloses` permite.
  * Os filhos ficam montados ao minimizar, então uma simulação em andamento continua.
  */
-export function FloatingPanel({ id, title, icon, className, corner, children, onClose, escCloses = true, reopenLabel }: {
-  id: string; title: string; icon: ReactNode; className: string; corner: 'tl' | 'br'; children: ReactNode;
+export function FloatingPanel({ id, title, icon, className, corner, defaultMode = 'open', children, onClose, escCloses = true, reopenLabel }: {
+  id: string; title: string; icon: ReactNode; className: string; corner: 'tl' | 'br' | 'bl'; defaultMode?: Mode; children: ReactNode;
   onClose?: () => void; escCloses?: boolean; reopenLabel: string;
 }) {
-  const [mode, setMode] = useState<Mode>(() => read(id));
+  const [mode, setMode] = useState<Mode>(() => read(id, defaultMode));
   useEffect(() => {
     try {
       localStorage.setItem(key(id), mode);

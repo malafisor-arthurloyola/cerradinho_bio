@@ -75,6 +75,7 @@ export type PortfolioAsset = {
   watchers?: string[]; // pessoas da empresa que acompanham o ativo
   fenceState?: Trackers; // confirmação dentro/fora de cada cerca (motor geofence.ts)
   geoAlerts?: string[]; // alertas de cerca já emitidos, para não repetir a cada leitura
+  repairSim?: 'iniciado' | 'andamento' | 'concluido'; // reparo simulado nos ativos de teste
   history: HistoryEntry[];
 };
 

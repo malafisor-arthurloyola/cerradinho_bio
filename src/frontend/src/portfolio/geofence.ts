@@ -10,7 +10,13 @@ export type FenceKind = 'usina' | 'oficina' | 'autorizada';
 export type Fence = { id: string; name: string; kind: FenceKind; shape: FenceShape; supplierId?: string }; // supplierId: oficina a que a cerca pertence
 
 export const FENCE_MARGIN_M = 20; // folga do GNSS: só vale dentro/fora além desta distância da borda
-export const FENCE_CONFIRMATIONS = 3; // leituras seguidas iguais para confirmar a mudança
+export const FENCE_CONFIRMATIONS = 3; // leituras seguidas iguais para confirmar a mudança (padrão)
+let confirmations = FENCE_CONFIRMATIONS;
+/** Ajuste para teste de campo (2 ou 3 leituras); o padrão do produto continua 3. */
+export function setFenceConfirmations(n: number) {
+  confirmations = Math.min(3, Math.max(2, Math.round(n) || FENCE_CONFIRMATIONS));
+}
+export const getFenceConfirmations = () => confirmations;
 
 const EARTH_RADIUS_M = 6371008.8;
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -79,7 +85,7 @@ export type Change = 'entrou' | 'saiu';
  * Uma leitura nova. Leitura na borda zera a contagem. A mudança só sai após `needed` leituras seguidas
  * do lado oposto. A primeira confirmação (confirmed nulo) só fixa o lado inicial, sem gerar mudança.
  */
-export function confirmStep(state: Confirm, zone: Zone, needed = FENCE_CONFIRMATIONS): { state: Confirm; change: Change | null } {
+export function confirmStep(state: Confirm, zone: Zone, needed = confirmations): { state: Confirm; change: Change | null } {
   if (zone === 'borda') return { state: { ...state, candidate: null, count: 0 }, change: null };
   if (zone === state.confirmed) return { state: { ...state, candidate: null, count: 0 }, change: null };
   const count = state.candidate === zone ? state.count + 1 : 1;

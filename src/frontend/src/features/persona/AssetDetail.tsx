@@ -9,6 +9,7 @@ import {
 import { NfForm } from './NfForm';
 import { MiniMap } from '@/portfolio/MiniMap';
 import { ExpectationNote } from '@/portfolio/ExpectationNote';
+import { RepairSimulator } from '@/portfolio/RepairSimulator';
 import { whereIs } from '@/portfolio/whereIs';
 import { ShareDialog } from '@/portfolio/ShareDialog';
 import type { PortfolioAsset } from '@/portfolio/types';
@@ -104,6 +105,8 @@ export function AssetDetail() {
             </div>
           )}
         </section>
+
+        <RepairSimulator asset={a} />
 
         <section className="pp-section" aria-labelledby="onde-agora">
           <h2 id="onde-agora"><MapPin size={18} /> Onde está agora</h2>

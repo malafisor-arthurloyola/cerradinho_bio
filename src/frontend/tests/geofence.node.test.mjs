@@ -114,3 +114,17 @@ test('circleRing, simplifyPath e validShape', async () => {
   assert.ok(validShape(square) && !validShape({ type: 'polygon', points: [C, at(1, 1)] }));
   assert.ok(validShape({ type: 'circle', center: C, radiusM: 10 }) && !validShape({ type: 'circle', center: C, radiusM: 5 }));
 });
+
+test('confirmação configurável: 2 leituras no teste de campo, 3 por padrão', async () => {
+  const { setFenceConfirmations, getFenceConfirmations, confirmStep, newConfirm } = await import('../src/portfolio/geofence.ts');
+  assert.equal(getFenceConfirmations(), 3);
+  setFenceConfirmations(2);
+  try {
+    let st = confirmStep(newConfirm(), 'dentro').state; st = confirmStep(st, 'dentro').state; // fixa o lado
+    assert.equal(st.confirmed, 'dentro');
+    const a = confirmStep(st, 'fora'); const b = confirmStep(a.state, 'fora');
+    assert.deepEqual([a.change, b.change], [null, 'saiu']);
+    setFenceConfirmations(9); // fora da faixa: vale no máximo 3
+    assert.equal(getFenceConfirmations(), 3);
+  } finally { setFenceConfirmations(3); }
+});

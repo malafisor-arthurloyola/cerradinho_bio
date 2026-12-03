@@ -12,6 +12,7 @@ import type { PortfolioAsset } from './types';
 import { FenceTools } from './FenceTools';
 import { MapControls } from './MapControls';
 import { FenceSimulator } from './FenceSimulator';
+import { ScenarioPanel } from './ScenarioPanel';
 
 /**
  * Mapa real (OpenStreetMap) da região da usina em Goiás e das oficinas.
@@ -159,6 +160,7 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       <MapControls map={mapObj} assets={assets} />
       <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} assetsIn={assetsIn} onOpenAsset={id => navRef.current(`/ativos/${id}`)} />
       <FenceSimulator map={mapObj} />
+      <ScenarioPanel />
       {fenceError && <p className="map-error">{fenceError}</p>}
     </div>
     <WhereList assets={assets} map={mapObj} />

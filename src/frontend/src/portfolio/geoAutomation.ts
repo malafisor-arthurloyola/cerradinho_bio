@@ -140,3 +140,22 @@ export function applyPosition(asset: PortfolioAsset, pos: LatLng, drawn: Fence[]
   a = { ...a, geoAlerts: [...flags] };
   return { asset: a, notices, alarms };
 }
+
+/** Confere só os prazos (legal em 30 e 15 dias, e o combinado com a oficina), sem posição. Usado ao avançar o tempo da simulação. */
+export function checkDeadlines(asset: PortfolioAsset, suppliers: Supplier[], now: string): { asset: PortfolioAsset; notices: GeoNotice[] } {
+  const flags = new Set(asset.geoAlerts ?? []);
+  const notices: GeoNotice[] = [];
+  let a = asset;
+  const raise = (flag: string, to: Persona[], text: string, high = false) => {
+    if (flags.has(flag)) return;
+    flags.add(flag);
+    a = { ...a, history: [{ at: now, who: 'Sistema (prazo)', text, tone: 'warning' as const }, ...a.history] };
+    to.forEach(p => notices.push({ to: p, text: `${high ? 'ALTA PRIORIDADE: ' : ''}${a.name} (${a.id}) ${text}` }));
+  };
+  const legal = legalRemaining(a, now, suppliers);
+  if (legal !== null && legal <= 15) raise('prazo_legal_15', ['pcm', 'fiscal'], `tem ${Math.max(legal, 0)} dia(s) para o prazo legal da suspensão do ICMS.`, true);
+  else if (legal !== null && legal <= 30) raise('prazo_legal_30', ['pcm', 'fiscal'], `tem ${legal} dias para o prazo legal da suspensão do ICMS.`);
+  const due = dueRemaining(a, now);
+  if ((a.stage === 'ida' || a.stage === 'oficina') && due !== null && due < 0) raise('prazo_oficina', ['pcm', 'logistica'], `passou do prazo combinado com a oficina (${Math.abs(due)} dia(s) de atraso).`);
+  return { asset: { ...a, geoAlerts: [...flags] }, notices };
+}
