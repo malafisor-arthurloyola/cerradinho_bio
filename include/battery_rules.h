@@ -6,6 +6,7 @@
 // de recoverPct; leitura zero do ADC e falha do sensor, nao bateria vazia.
 
 enum {
+  BATTERY_ADC_MAX = 4095,
   BATTERY_EVENT_LOW = 1u << 0,           // BATERIA_BAIXA
   BATTERY_EVENT_SENSOR_FAILURE = 1u << 1 // SENSOR_BATERIA_FALHA
 };
@@ -23,6 +24,14 @@ static inline void batteryInit(BatteryState *battery, uint8_t lowPct, uint8_t re
   battery->recoverPct = recoverPct;
   battery->lowSent = false;
   battery->failureSent = false;
+}
+
+// Converte uma leitura nao nula do ADC1 de 12 bits para 0..100%. Zero indica
+// entrada em GND/desconectada no contrato atual e e tratado como falha pela RN10.
+static inline bool batteryPercentFromAdc(int rawAdc, int *pct) {
+  if (!pct || rawAdc <= 0 || rawAdc > BATTERY_ADC_MAX) return false;
+  *pct = (int)(((int64_t)rawAdc * 100 + BATTERY_ADC_MAX / 2) / BATTERY_ADC_MAX);
+  return true;
 }
 
 // Devolve o evento da leitura: falha com ADC zero, ou alerta uma vez ate rearmar.

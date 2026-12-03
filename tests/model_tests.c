@@ -192,7 +192,14 @@ int main(void) {
   assert(queue.overflowCount == 1 && queue.overflowFirstMs == 20 * DAY_MS + 8 &&
          queue.overflowLastMs == 20 * DAY_MS + 8);
 
-  // Bateria (CT12-CT13): alerta uma vez abaixo de 20%, rearma acima de 25%; ADC 0 e falha.
+  // Bateria (CT12-CT13): conversao nos limites e alerta uma vez ate rearmar acima de 25%.
+  int batteryPct = -1;
+  assert(!batteryPercentFromAdc(0, &batteryPct));
+  assert(batteryPercentFromAdc(1, &batteryPct) && batteryPct == 0);
+  assert(batteryPercentFromAdc(819, &batteryPct) && batteryPct == 20);
+  assert(batteryPercentFromAdc(4095, &batteryPct) && batteryPct == 100);
+  assert(!batteryPercentFromAdc(-1, &batteryPct));
+  assert(!batteryPercentFromAdc(4096, &batteryPct));
   BatteryState battery;
   batteryInit(&battery, 20, 25);
   assert(batteryUpdate(&battery, 3000, 73) == 0);
@@ -203,7 +210,7 @@ int main(void) {
   assert(batteryUpdate(&battery, 1100, 27) == 0);  // rearmou
   assert(batteryUpdate(&battery, 700, 17) == BATTERY_EVENT_LOW);
   assert(batteryUpdate(&battery, 0, 0) == BATTERY_EVENT_SENSOR_FAILURE);
-  assert(batteryUpdate(&battery, 0, 0) == 0);
+  assert(batteryUpdate(&battery, 0, 0) == 0);  // falha emitida uma unica vez
   assert(gnssClassify(false, true, 6, 3) == GNSS_REASON_NO_DATA);
   assert(gnssClassify(true, true, 2, 3) == GNSS_REASON_WEAK_SIGNAL);
   assert(gnssClassify(true, true, 0, 3) == GNSS_REASON_NO_FIX);
