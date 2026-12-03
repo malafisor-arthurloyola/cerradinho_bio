@@ -39,6 +39,10 @@ export function linkedAssetId(assets: PortfolioAsset[], deviceTag: string | unde
   return (deviceTag && assets.find(a => a.tag === deviceTag)?.id) || null;
 }
 
+// Instante (ms) da leitura de posição mais recente aplicada ao ativo, vinda do status ou da resposta ao comando `posicao`.
+let lastReadingAt = 0;
+export const getLastReadingAt = () => lastReadingAt;
+
 const SEAL: Partial<Record<Asset['seal'], SealState>> = { intact: 'integro', violated: 'violado' };
 
 /**
@@ -97,6 +101,7 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
           const lng = typeof m.longitude === 'number' ? m.longitude : null;
           const idade = typeof m.idade_s === 'number' ? m.idade_s : null;
           if (r.deviceId !== dev.tag || m.posicao !== 'atual' || lat === null || lng === null || idade === null || idade > 45) continue;
+          lastReadingAt = Math.max(lastReadingAt, Date.parse(r.at) - idade * 1000);
           dispatch({ type: 'position', id, lat, lng, fences: latest.current.fences, source: 'dispositivo', at: new Date(Date.parse(r.at) - idade * 1000).toISOString() });
         }
         const pos = dev.position;
@@ -104,6 +109,7 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
           const stamp = `${id}|${pos.lat},${pos.lng},${pos.at ?? ''}`;
           if (stamp !== s.pos) {
             s.pos = stamp;
+            if (pos.at) lastReadingAt = Math.max(lastReadingAt, Date.parse(pos.at));
             dispatch({ type: 'position', id, lat: pos.lat, lng: pos.lng, fences: latest.current.fences, source: 'dispositivo', at: pos.at });
           }
         }
