@@ -3001,7 +3001,17 @@ A Figura 3.4.4-11 mostra a placa do grupo (versão 17, descrita na seção 3.3.6
 
 #### Conclusões preliminares
 
-As conclusões serão registradas depois da execução de todos os casos desta seção.
+Os casos executados até aqui mostram que o protótipo físico conectado ao broker cumpre o caminho principal do GuaráTracking: o ESP32 aplica as regras do lacre e do ciclo, publica o resultado nos tópicos MQTT e o operador acompanha o mesmo estado no LCD e no dashboard.
+
+**Lacre.** A violação gera `VIOLACAO_LACRE`, atualiza o `status` retido e aciona o LCD e o buzzer; o fechamento gera `LACRE_FECHADO` e devolve o lacre a íntegro (CT71). Com o lacre físico ligado ao GPIO27, o encerramento do ciclo é recusado enquanto o lacre está aberto e aceito depois que ele é fechado (CT87), o que confirma que a regra de encerramento depende do estado real do lacre, e não apenas do comando recebido.
+
+**Comandos.** O ESP32 valida o pedido inteiro antes de executá-lo: JSON incompleto ou com chave repetida é recusado com `json_invalido`, sem alterar o ciclo, o lacre ou a autorização (CT86). Todo comando recebe uma resposta em `cmd/resposta`, e o dashboard liga essa resposta ao pedido que a originou, de modo que o operador sabe se a ação foi executada ou recusada e por quê.
+
+**Posição.** Com o módulo ATGM336H-5N, o dispositivo obtém o fix poucos segundos depois de ligado e publica a última posição com a idade (CT92). Quando o sinal se perde, o LCD mantém a última posição e mostra a idade crescendo, em vez de apagar a coordenada (CT93); o evento, o `status` e o dashboard durante a perda ainda precisam ser registrados. Isso atende à necessidade de saber onde o equipamento foi visto pela última vez e há quanto tempo.
+
+**Bateria.** A regra de alerta abaixo de 20% e o rearme somente acima de 25% estão implementados no firmware e no dashboard e cobertos por testes automatizados, mas ainda não foram confirmados com a leitura física da bateria (CT90 e CT91).
+
+**Pontos de atenção.** O buzzer ligado diretamente ao GPIO13 provocou uma queda de tensão que reiniciou o ESP32 durante a violação no CT87; o contexto do ciclo foi restaurado da memória não volátil, mas a alimentação do buzzer precisa ser revista. A precisão da posição (HDOP) ainda não foi verificada, e a exibição da violação no dashboard e o comportamento do LCD e do buzzer durante a perda e a volta da conexão com o broker (CT96) ainda dependem de execução na placa do grupo.
 
 
 ### 3.4.5. Protótipo Final do Projeto (sprint 5)	
