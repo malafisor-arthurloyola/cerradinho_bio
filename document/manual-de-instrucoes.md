@@ -28,6 +28,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 26/11/2026 | 2.0 | Grupo G01 | Início da versão 2: lista de componentes da seção 1.1 refeita a partir do projeto da placa do grupo v17, com a situação de teste de cada item e a montagem de bancada validada identificada à parte. Inclusão do filtro do lacre, da alimentação por duas células 18650, da proteção, do regulador de 5 V, do carregador e da chave liga/desliga; suporte das células com acesso ao ponto médio. Retirada desses itens da tabela de previstos, inclusão do GNSS ATGM336H-5N e do módulo 4G opcional como alternativas, conferência da seção 1.2 com o firmware e o painel e delimitação das orientações de descarte da bancada e da placa v17. |
 | 30/11/2026 | 2.1 | Grupo G01 | Abertura das seções 2 a 5, com a estrutura das subseções de montagem, instalação, configuração e operação. |
 | 03/12/2026 | 2.2 | Grupo G01 | Seção 1.1: condições de teste do módulo de proteção, do regulador e do carregador. Seção 5: remoção da subseção 5.4 repetida e correção da referência à seção 3.3. |
+| 03/12/2026 | 2.3 | Grupo G01 | Seção 2: guia de montagem na placa v17, com ferramentas, solda, ligação dos módulos, alimentação e conferência, esquemático e figuras. Seção 1.1: referência de medidas da R13-507 e do IP2326 e comprimento do cabo USB. Renumeração da figura da seção 3.1. |
 
 ---
 
@@ -63,7 +64,7 @@ A Figura 1 é uma referência da montagem anterior, de bancada: mostra as ligaç
 | **2** | ESP32 DevKitC V4 (38 pinos) | 1 unidade | 48 × 28 × 13 mm. Encaixado com o conector USB voltado para a borda de cima da placa. |
 | **3** | Barra de pinos fêmea de 19 vias, passo de 2,54 mm | 2 unidades | J1 e J2. Recebem o ESP32, que pode ser retirado sem dessoldar. 25,40 mm entre as duas barras. |
 | **4** | Botão tátil (ON/OFF) | 1 unidade | SW1. 6 × 6 mm, 4 terminais. |
-| **5** | Chave botão push button R13-507, vermelha (AVANÇAR e VOLTAR) | 2 unidades | SW2 e SW3. 2 terminais. Já soldadas na placa. |
+| **5** | Chave botão push button R13-507, vermelha (AVANÇAR e VOLTAR) | 2 unidades | SW2 e SW3. 2 terminais. Já soldadas na placa. Referência comercial: botão de 13 mm de diâmetro, borda de 19 mm, corpo rosqueado de 15,65 mm e altura de 19,6 mm, sem os terminais (cerca de 25 mm com eles). Distância de 8,5 mm entre os terminais. |
 | **6** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Ligado ao J3 por quatro fios: GND, VCC, SDA e SCL. Endereço I2C: 0x27. |
 | **7** | Módulo GNSS, modelo pendente | 1 unidade | Liga ao J4 por três fios: VCC (3,3 V), TX e GND; o pino RX do módulo fica sem ligação. O GY-GPS6MV2 (NEO-6M) da montagem de bancada não enviou dados nos testes mais recentes, e o ATGM336H-5N (Tabela 3, item 13) é a opção sugerida. Ligação ainda não testada na placa. Medidas do NEO-6M: placa de 35,7 × 26,53 ± 0,05 mm; altura de 3,6 ± 0,05 mm sem pinos e 11,2 mm com pinos. |
 | **8** | Antena GNSS cerâmica com conector u.FL, provisória | 1 unidade | Comprimento e largura: 25 ± 0,25 × 25 ± 0,25 mm. Altura: 8 mm. |
@@ -77,11 +78,11 @@ A Figura 1 é uma referência da montagem anterior, de bancada: mostra as ligaç
 | **16** | Módulo de proteção BMS 2S de 20 A | 1 unidade | Já comprado, mas ainda precisa ser identificado e testado **antes de alimentar a placa pelo J8**. Deve monitorar cada célula e ter proteção documentada contra sobretensão, subtensão, sobrecorrente e curto-circuito; a marcação "20 A" sozinha não comprova essas funções. Confirme também se ele faz o balanceamento das células. Ligado ao suporte por B+, BM e B−; a saída P+ e P− vai ao J8. Referência comercial: 45 × 15 × 3,4 mm na versão padrão e 48 × 20 × 3,4 mm na versão com balanceamento. |
 | **17** | Chave liga/desliga de balancim KCD11-101 | 1 unidade | SW4. Interrompe a alimentação da bateria entre J8 e J9. Dois terminais a 5,6 mm. Referência comercial: frente de 15 × 10 mm, altura de 18 mm com os terminais e recorte de 13,5 × 8,5 mm para encaixe em painel. |
 | **18** | Módulo regulador LM2596 (HW-411) | 1 unidade | Reduz a tensão das células para 5,0 V. Entrada pelo J9 e saída pelo J10. **Ajuste a saída para 5,0 V com multímetro antes de ligar ao J10.** A tensão com as células foi medida no laboratório, mas o uso depende do ensaio de carga e temperatura. Referência comercial: cerca de 43,6 × 21 × 14 mm; anúncios do HW-411 indicam até 45 × 23 × 14 mm. |
-| **19** | Módulo carregador IP2326 (2S/3S, com elevador de tensão), configurado para 2S | 1 unidade | Ainda não testado. Antes de usar, confirme no módulo a seleção de 2S, a tensão final, a corrente de carga, o NTC e o circuito de balanceamento. Sem ele, retire as células do protótipo e use somente um carregador externo documentado para duas células em série. Carrega as duas células por USB-C. Ligado no mesmo ponto da saída da proteção (P+ e P−). Não substitui o módulo de proteção. Não há medida padrão: os módulos com esse circuito variam de 31 × 18 mm a 50 × 30 mm. Confira o módulo recebido. |
+| **19** | Módulo carregador IP2326 (2S/3S, com elevador de tensão), configurado para 2S | 1 unidade | Ainda não testado. Antes de usar, confirme no módulo a seleção de 2S, a tensão final, a corrente de carga, o NTC e o circuito de balanceamento. Sem ele, retire as células do protótipo e use somente um carregador externo documentado para duas células em série. Carrega as duas células por USB-C. Ligado no mesmo ponto da saída da proteção (P+ e P−). Não substitui o módulo de proteção. Referência comercial: cerca de 30 × 20 × 6 mm nos módulos 2S/3S com USB-C e elevador de tensão. Não há medida padrão, e outros modelos com esse circuito chegam a 50 × 30 mm. Confira o módulo recebido. |
 | **20** | Parafuso M3 com espaçador de nylon | 4 conjuntos | Fixam a placa pelos furos de 3,2 mm dos cantos e afastam as soldas da superfície. Rosca M3 (3 mm de diâmetro); a altura do espaçador é escolhida na montagem. |
-| **21** | Cabo USB com conector micro-USB | 1 unidade | Na montagem de bancada, alimenta o protótipo e grava o firmware. Na placa v17, é usado para gravar o firmware e consultar o monitor serial; enquanto estiver conectado, é a única fonte do ESP32, com a SW4 desligada e o J10 desconectado. No uso normal, sem o cabo, a alimentação vem das células. Use um cabo que também transmita dados. |
+| **21** | Cabo USB com conector micro-USB | 1 unidade | Na montagem de bancada, alimenta o protótipo e grava o firmware. Na placa v17, é usado para gravar o firmware e consultar o monitor serial; enquanto estiver conectado, é a única fonte do ESP32, com a SW4 desligada e o J10 desconectado. No uso normal, sem o cabo, a alimentação vem das células. Use um cabo que também transmita dados. Comprimento livre. |
 
-*Fonte: [projeto da placa no KiCad](../src/firmware/placa_do_grupo/README.md) e [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md); medidas do ESP32, dos botões táteis, do LCD, do GNSS, da antena, do buzzer e do suporte das células informadas pelo grupo; medidas do resistor, do capacitor e dos conectores conforme o padrão das peças usadas no projeto da placa. As medidas indicadas como referência comercial vêm de fabricantes e lojas, consultados em 29/11/2026, e não foram conferidas na bancada: [LM2596](https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/), [BMS 2S de 20 A](https://www.newegg.com/p/2S7-090G-01D93), [KCD11](https://envistiamall.com/products/mini-rocker-switch-2-pin-on-off-spst-125vac-6a-250vac-3a-black-117s) e [IP2326](https://laskakit.cz/en/la123029).*
+*Fonte: [projeto da placa no KiCad](../src/firmware/placa_do_grupo/README.md) e [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md); medidas do ESP32, dos botões táteis, do LCD, do GNSS, da antena, do buzzer e do suporte das células informadas pelo grupo; medidas do resistor, do capacitor e dos conectores conforme o padrão das peças usadas no projeto da placa. As medidas indicadas como referência comercial vêm de fabricantes e lojas, consultados em 29/11/2026, e não foram conferidas na bancada: [LM2596](https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/), [BMS 2S de 20 A](https://www.newegg.com/p/2S7-090G-01D93), [KCD11](https://envistiamall.com/products/mini-rocker-switch-2-pin-on-off-spst-125vac-6a-250vac-3a-black-117s) e [IP2326 de 50 × 30 mm](https://laskakit.cz/en/la123029). Em 03/12/2026, foram consultados o [desenho com as cotas da R13-507](https://kunkune.co.uk/shop/kunkune-accessories/reset-switch-16mm-momentary-push-button-r13-507/), a [altura total da R13-507](https://sharvielectronics.com/product/r13-507-16mm-2-pin-momentary-round-push-button-red) e o [IP2326 de 30 × 20 × 6 mm](https://www.circuitpointbd.com/product/IP2326%20Type-C%202S-3S%20Lithium%20Battery%20Fast%20Charging%20Module).*
 
 Os 17 jumpers correspondem às ligações feitas fora da placa, uma por pino usado dos conectores J3, J4 e J6 a J10; o pino 2 do J4 fica sem ligação. As ligações entre o suporte das células, a proteção e o carregador são feitas diretamente nos módulos, incluindo o fio do ponto médio (BM), e dependem dos terminais de cada um; confira-as no manual do módulo recebido. Confira a pinagem e a polaridade com o multímetro antes de ligar o J8. Não ligue as células diretamente à placa, não una P+ e P− para testar e não ligue USB ou fonte de bancada diretamente às células. As condições completas estão na [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md), na [avaliação da proteção da bateria](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-protecao-bateria.md) e na [avaliação do carregador e do regulador](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-carregador-regulador.md).
 
@@ -156,19 +157,78 @@ O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [
 > * **Entrega Oficial e Consolidada:** Sprint 4 — O protótipo físico estará montado e integrado.
 > * **Refinamento Final:** Sprint 5.
 
-Esta seção descreve a montagem do protótipo na placa do grupo, com os componentes da Tabela 1 da seção 1.1. Cada etapa terá os passos numerados e as figuras correspondentes, com base no esquemático da placa.
+Esta seção descreve a montagem do protótipo na placa do grupo v17, com os componentes da Tabela 1 da seção 1.1. A Figura 2 mostra o esquemático da placa, que serve de referência para todas as ligações. Pinos com o mesmo nome de rede estão ligados entre si, e o X marca pino sem ligação.
+
+> ⚠️ **Não alimente a placa pelo J8 antes de identificar e testar o módulo de proteção (BMS).** Até lá, faça os testes somente com o cabo USB, com a chave SW4 desligada e o J10 desconectado, como descrito na seção 2.6.
+
+![Esquemático da placa do grupo v17, com o ESP32, os conectores dos módulos, os botões e a cadeia de alimentação](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/esquematicoPlacaV17.svg)
+
+*Figura 2 — Esquemático da placa do grupo v17. Fonte: elaboração do grupo a partir do projeto da placa no KiCad.*
 
 ### 2.1. Preparação e ferramentas
 
-Ferramentas necessárias e preparo das peças antes da solda.
+Separe os componentes da Tabela 1 e as ferramentas:
+
+- ferro de solda e estanho para eletrônica;
+- alicate de corte, para separar as barras de pinos e aparar os terminais;
+- multímetro com teste de continuidade e medição de tensão contínua;
+- chave adequada aos parafusos M3 dos cantos e chave pequena para o ajuste do regulador;
+- óculos de proteção e local ventilado para a solda.
+
+Antes de soldar:
+
+1. Corte duas barras fêmea de 19 pinos, para J1 e J2.
+2. Corte a barra macho em dois trechos de 4 pinos (J3 e J4) e cinco trechos de 2 pinos (J6 a J10).
+3. Compare a placa com a Figura 3 e localize cada conector. O pino 1 é o marcado com um quadrado.
+
+![Placa v17 com os conectores J1 a J10, os três botões e a chave SW4 identificados](../assets/manual-de-instrucoes/montagem-placa-v17/passo-01-conheca-a-placa.png)
+
+*Figura 3 — Posição dos conectores, dos botões e da chave SW4 na placa. O desenho dos botões é simplificado. Fonte: modelo 3D da placa do grupo G01.*
 
 ### 2.2. Solda das peças na placa
 
-Ordem de solda dos componentes e dos conectores na placa. O ON/OFF (SW1) usa o botão tátil de 6 × 6 mm, e AVANÇAR (SW2) e VOLTAR (SW3) usam chaves push button R13-507 vermelhas, de 2 terminais. O conector do potenciômetro (J5) fica vazio e sem solda, reservado para testes, se necessário.
+As peças ficam do lado sem cobre e são soldadas pelo lado do cobre. Se a placa já estiver soldada, vá direto à conferência no fim desta seção. Solde das peças mais baixas para as mais altas:
+
+1. Resistor R1 (1 kΩ) e capacitor C1 (100 nF), do filtro do lacre. Nenhum dos dois tem polaridade.
+2. Botão tátil de 6 × 6 mm no SW1 (ON/OFF).
+3. Barras de pinos macho nos conectores J3, J4 e J6 a J10.
+4. Barras fêmea J1 e J2. Encaixe o ESP32 nelas para manter o alinhamento, solde os pinos das pontas, retire o ESP32 e solde os demais.
+5. Chaves push button R13-507 vermelhas no SW2 (AVANÇAR) e no SW3 (VOLTAR). Em cada uma, um terminal vai ao pino 1 e o outro ao pino 2 (GND). Cada pino tem dois furos ligados entre si, e qualquer um dos dois serve.
+6. Chave de balancim KCD11-101 no SW4.
+
+Deixe vazios e sem solda o J5, do potenciômetro, reservado para testes, e o J11 e o C2, reservados ao módulo 4G opcional. A Figura 4 mostra esses espaços.
+
+![Posição dos espaços J5, J11 e C2, que ficam vazios na placa](../assets/manual-de-instrucoes/montagem-placa-v17/passo-10-espacos-vazios.png)
+
+*Figura 4 — Espaços que ficam vazios na montagem: J5, J11 e C2. Fonte: modelo 3D da placa do grupo G01.*
+
+Com o ESP32 fora da placa e nenhum módulo ou fonte ligado, confira com o multímetro em continuidade:
+
+1. Não há ligação entre pinos vizinhos de J1 e de J2. A folga é de cerca de 0,5 mm e facilita pontes de solda.
+2. Não há curto entre o 5 V e o GND (pinos 1 e 2 do J10) nem entre o 3,3 V e o GND (pinos 1 e 4 do J4).
+3. Com a SW4 desligada, não há ligação entre o pino 1 do J8 e o pino 1 do J9. Com a SW4 ligada, há. Ao terminar, deixe a SW4 desligada.
+
+Depois, prenda a placa pelos quatro furos dos cantos, com os parafusos M3 e os espaçadores de nylon.
 
 ### 2.3. Ligação dos módulos
 
-Ligação do ESP32, do LCD, do módulo GNSS e do buzzer aos conectores da placa. O modelo do módulo GNSS ainda está pendente.
+Faça estas ligações com a SW4 desligada, o cabo USB desconectado e o ESP32 fora da placa. Ele só é encaixado na seção 2.6. Em cada módulo, siga os nomes impressos na peça, porque a ordem dos pinos pode mudar de um fabricante para outro.
+
+**LCD no J3.** Ligue os quatro fios do módulo I2C, como na Figura 5: pino 1 no GND, pino 2 no VCC (5 V), pino 3 no SDA e pino 4 no SCL.
+
+![Display LCD ligado ao conector J3 por quatro fios](../assets/manual-de-instrucoes/montagem-placa-v17/passo-06-j3-lcd.png)
+
+*Figura 5 — LCD ligado ao conector J3. Fonte: modelo 3D da placa do grupo G01.*
+
+**Buzzer no J6.** Ligue o terminal positivo, de perna longa, ao pino 1 e o outro terminal ao pino 2 (GND), como na Figura 6.
+
+![Buzzer ligado ao conector J6](../assets/manual-de-instrucoes/montagem-placa-v17/passo-07-j6-buzzer.png)
+
+*Figura 6 — Buzzer ligado ao conector J6. Fonte: modelo 3D da placa do grupo G01.*
+
+**Módulo GNSS no J4.** O modelo ainda está pendente, e a ligação ainda não foi testada na placa. Antes de ligar, confirme que o módulo aceita 3,3 V. Ligue o pino 1 ao VCC, o pino 3 ao TX do módulo e o pino 4 ao GND. O pino 2 fica sem ligação, e os pinos RX e PPS do módulo ficam soltos. A Figura 13, na seção 3.1, mostra essa ligação e o encaixe da antena.
+
+O anel do lacre, no J7, é tratado na seção 2.4, e a alimentação, na seção 2.5.
 
 ### 2.4. Montagem do anel do lacre
 
@@ -176,11 +236,70 @@ Montagem do anel do lacre e sua ligação à placa.
 
 ### 2.5. Alimentação e recarga
 
-Ligação das células, da proteção, da chave liga/desliga, do regulador de 5 V e do carregador.
+As células alimentam a placa nesta ordem: suporte das células, BMS, J8, chave SW4, J9, regulador LM2596 e J10. Com as duas células em série, a tensão vai de 6,0 a 8,4 V, e o regulador a reduz para 5,0 V.
+
+> ⚠️ **Só siga os passos desta seção depois de identificar o BMS, conferir os pinos B+, BM, B−, P+ e P− na documentação dele e testar os cortes de proteção.** O BMS é obrigatório: não una P+ e P− nem ligue as células diretamente à placa. As condições estão na [avaliação da proteção da bateria](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-protecao-bateria.md).
+
+Comece com a SW4 desligada, o cabo USB desconectado, o ESP32 fora da placa e as células fora do suporte:
+
+1. Ligue o pino 1 do J9 ao IN+ do regulador e o pino 2 ao IN−, como na Figura 7. Não ligue nada à saída do regulador.
+2. Ligue o suporte ao BMS pelos terminais B−, BM (ponto entre as duas células) e B+, na ordem indicada pela documentação do módulo. Se o suporte tiver só dois fios de saída, acrescente um fio no contato entre as células.
+3. Coloque as duas células, conferindo a polaridade. Elas devem ter o mesmo estado de conservação e de carga.
+4. Meça a tensão entre P+ e P− do BMS. Ela deve estar entre 6,0 e 8,4 V. Só então ligue P+ ao pino 1 do J8 e P− ao pino 2, como na Figura 8.
+5. Confira que o J10 está vazio e ligue a SW4. Meça a saída do regulador, entre OUT+ e OUT−, e gire o parafuso de ajuste até marcar 5,0 V. Desligue a SW4. A Figura 9 mostra esse ajuste.
+6. Com a SW4 desligada, ligue OUT+ ao pino 1 do J10 e OUT− ao pino 2, como na Figura 10.
+
+![Entrada do regulador LM2596 ligada ao conector J9](../assets/manual-de-instrucoes/montagem-placa-v17/passo-02-j9-entrada-do-regulador.png)
+
+*Figura 7 — Entrada do regulador ligada ao J9. Fonte: modelo 3D da placa do grupo G01.*
+
+![Células ligadas ao BMS e saída do BMS ligada ao conector J8](../assets/manual-de-instrucoes/montagem-placa-v17/passo-03-j8-bateria-pela-protecao.png)
+
+*Figura 8 — Saída do BMS ligada ao J8. O desenho dos módulos é simplificado; siga os nomes impressos nas peças. Fonte: modelo 3D da placa do grupo G01.*
+
+![Chave SW4 e ajuste da saída do regulador em 5,0 V](../assets/manual-de-instrucoes/montagem-placa-v17/passo-04-chave-sw4-e-ajuste-5v.png)
+
+*Figura 9 — Ajuste da saída do regulador em 5,0 V, com o J10 vazio. Fonte: modelo 3D da placa do grupo G01.*
+
+![Saída do regulador ligada ao conector J10](../assets/manual-de-instrucoes/montagem-placa-v17/passo-05-j10-saida-5v.png)
+
+*Figura 10 — Saída de 5,0 V do regulador ligada ao J10. Fonte: modelo 3D da placa do grupo G01.*
+
+O regulador foi medido somente sem carga. O uso com a placa ligada ainda depende do ensaio de carga e temperatura, e perto de 6,0 V ele pode não manter os 5,0 V.
+
+**Recarga.** O carregador IP2326 fica fora da placa e ainda não foi testado. Antes de ligá-lo à saída do BMS, confirme a seleção de duas células (2S), a tensão final, a corrente de carga, o NTC, o balanceamento e se o BMS usa a mesma porta para carga e descarga. Sem ele, retire as células do protótipo e use somente um carregador externo próprio para duas células em série. Não ligue USB ou fonte de bancada diretamente às células. Os critérios estão na [avaliação do carregador e do regulador](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-carregador-regulador.md).
 
 ### 2.6. Conferência antes de ligar
 
-Verificações com multímetro antes de alimentar a placa pela primeira vez.
+Com a SW4 desligada e o cabo USB desconectado:
+
+1. Confira cada fio, do pino do conector até o pino do módulo, pela seção 2.3 e pelo esquemático da Figura 2.
+2. Confira se não há fios soltos nem metal encostando nas soldas.
+3. Encaixe o ESP32 em J1 e J2, com o conector USB virado para a borda de cima, como na Figura 11. Pressione por igual, sem entortar os pinos.
+
+![ESP32 encaixado nos soquetes J1 e J2, com o conector USB virado para a borda de cima](../assets/manual-de-instrucoes/montagem-placa-v17/passo-11-j1-j2-esp32.png)
+
+*Figura 11 — Encaixe do ESP32 em J1 e J2. Fonte: modelo 3D da placa do grupo G01.*
+
+**Primeiro teste, pelo cabo USB.** Use este teste enquanto o BMS não estiver aprovado. O firmware precisa estar gravado no ESP32.
+
+1. Mantenha a SW4 desligada e desconecte os fios do J10.
+2. Conecte o cabo USB, que passa a ser a única fonte do ESP32. O LCD deve acender.
+3. Use AVANÇAR e VOLTAR para trocar as telas do LCD.
+4. Retire o cabo USB ao terminar.
+
+**Teste pelas células, somente depois de aprovar o BMS e concluir a seção 2.5.**
+
+1. Confira que o cabo USB está desconectado e que a saída do regulador, ajustada em 5,0 V, está ligada ao J10 com a polaridade certa.
+2. Ligue a SW4. O dispositivo inicia ligado e o LCD acende. Não segure o botão ON/OFF: segurá-lo por 3 segundos desliga o dispositivo, e segurar de novo o religa.
+3. Meça a tensão entre os pinos 1 e 2 do J10. Ela deve ficar entre 4,75 e 5,25 V.
+4. Desligue a SW4 imediatamente se algo aquecer, cheirar a queimado ou se a tensão sair dessa faixa.
+
+A Figura 12 mostra o conjunto completo, com a alimentação pelas células.
+
+![Conjunto montado com ESP32, LCD, buzzer, GNSS, regulador, BMS, células e fio do lacre](../assets/manual-de-instrucoes/montagem-placa-v17/passo-12-conferencia-final.png)
+
+*Figura 12 — Conjunto completo. O desenho dos módulos e dos botões é simplificado. Fonte: modelo 3D da placa do grupo G01.*
 
 ---
 
@@ -195,13 +314,13 @@ Esta instalação vale apenas para o protótipo em bancada ou em teste acompanha
 1. Desligue a chave SW4.
 2. Apoie a placa sobre uma superfície seca, firme e que não conduza eletricidade.
 3. Prenda a placa pelos quatro furos de 3,2 mm dos cantos, com parafusos M3 e espaçadores de nylon, para que as soldas não encostem na superfície.
-4. Encaixe o cabo da antena no conector u.FL do módulo GNSS, sem torcer nem puxar o fio. A Figura 2 mostra a ligação do módulo ao conector J4.
+4. Encaixe o cabo da antena no conector u.FL do módulo GNSS, sem torcer nem puxar o fio. A Figura 13 mostra a ligação do módulo ao conector J4.
 5. Posicione a antena na horizontal, com a face cerâmica voltada para o céu e sem metal por cima. Em local coberto, o sinal pode não ser recebido.
 6. Ligue a chave SW4. O dispositivo inicia ligado. Acompanhe o LCD e use o botão AVANÇAR até chegar à tela de última posição.
 
 ![Ligação do módulo GNSS ao conector J4 da placa do grupo](../assets/manual-de-instrucoes/montagem-placa-v17/passo-08-j4-gnss-e-antena.png)
 
-*Figura 2 — Módulo GNSS ligado ao conector J4: VCC, TX e GND. O desenho do módulo é genérico; siga os nomes impressos no módulo usado. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 13 — Módulo GNSS ligado ao conector J4: VCC, TX e GND. O desenho do módulo é genérico; siga os nomes impressos no módulo usado. Fonte: modelo 3D da placa do grupo G01.*
 
 ### 3.2. Instalar e abrir o dashboard
 
