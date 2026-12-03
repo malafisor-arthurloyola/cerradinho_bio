@@ -77,3 +77,40 @@ test('lacre violado fora de área autorizada gera alta prioridade; dentro da usi
   assert.ok(out.notices.some(n => n.text.startsWith('ALTA PRIORIDADE') && n.text.includes('lacre violado')));
   assert.equal(out.alarms.length, 1);
 });
+
+test('ativo em oficina sem cerca de oficina: sair do raio do fornecedor vira retorno', async () => {
+  const { expectation } = await import('../src/portfolio/geoAutomation.ts');
+  const onlyUsina = [fences[0]];
+  const sup = s.suppliers.find(x => x.id === base('oficina').supplierId);
+  const a0 = { ...base('oficina'), fenceState: undefined, geoAlerts: [], position: null };
+  const ex = expectation(a0, onlyUsina, s.suppliers);
+  assert.equal(ex.to, 'retorno');
+  assert.deepEqual([ex.missing.kind, ex.missing.supplierId], ['oficina', sup.id]);
+  assert.ok(ex.text.includes('As cercas atuais são só de usina'));
+  // leituras longe do fornecedor (2 km): a primeira já parte do lado "dentro" presumido pela etapa
+  const far = { lat: sup.lat + 0.02, lng: sup.lng };
+  let a = a0;
+  for (let i = 0; i < 3; i++) a = applyPosition(a, far, onlyUsina, s.suppliers, NOW).asset;
+  assert.equal(a.stage, 'retorno');
+  assert.ok(a.history[0].text.includes('Saiu da oficina'));
+});
+
+test('cruzar uma cerca sem mudança de etapa registra o motivo no histórico', () => {
+  const sup = s.suppliers.find(x => x.id === base('oficina').supplierId);
+  let a = { ...base('oficina'), fenceState: undefined, geoAlerts: [], position: null };
+  const inUsina = at(0), outUsina = at(1000);
+  const farSup = { lat: sup.lat, lng: sup.lng }; // dentro do raio do fornecedor: continua em oficina
+  // leva o ativo para a usina (3 leituras) e depois para fora dela, ainda "em oficina" pela etapa
+  for (let i = 0; i < 3; i++) a = applyPosition(a, inUsina, [fences[0]], s.suppliers, NOW).asset;
+  for (let i = 0; i < 3; i++) a = applyPosition(a, outUsina, [fences[0]], s.suppliers, NOW).asset;
+  const noted = a.history.find(h => h.text.includes('sem mudança de etapa'));
+  assert.ok(noted, 'registra "sem mudança de etapa"');
+  assert.ok(noted.text.includes('Para mudar para'));
+  void farSup;
+});
+
+test('rótulo da posição diz a origem (simulador ou dispositivo)', () => {
+  const a = { ...base('ida'), fenceState: undefined, geoAlerts: [] };
+  assert.equal(applyPosition(a, at(0), fences, s.suppliers, NOW, 'Posição simulada').asset.position.label, 'Posição simulada');
+  assert.equal(applyPosition(a, at(0), fences, s.suppliers, NOW).asset.position.label, 'Posição do dispositivo');
+});

@@ -835,3 +835,26 @@ span.thumb.thumb-empty svg { display: block; }
 .fp-reopen:hover { background: var(--gt-polpa); }
 .fp-tl { top: 12px; left: 12px; }
 .fp-br { right: 12px; bottom: 28px; }
+
+.expect-note { display: flex; flex-direction: column; gap: 8px; background: #eef3fa; color: #234c76; border-radius: 8px; padding: 10px 12px; font-size: 16px; }
+.expect-note p { display: flex; gap: 8px; align-items: flex-start; }
+.expect-note p svg { flex: none; margin-top: 3px; }
+
+/* Localização da oficina */
+.loc-picker { display: flex; flex-direction: column; gap: 8px; }
+.loc-search { display: flex; align-items: center; gap: 8px; border: 1px solid var(--gt-border); border-radius: 10px; padding: 0 6px 0 10px; background: white; }
+.loc-search input { flex: 1; min-width: 0; border: 0; outline: 0; min-height: 44px; font-size: 16px; background: transparent; }
+.loc-results { list-style: none; margin: 0; padding: 4px; border: 1px solid var(--gt-border); border-radius: 10px; background: white; max-height: 220px; overflow: auto; }
+.loc-results button { display: flex; gap: 8px; align-items: flex-start; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 8px; padding: 10px; font-size: 16px; min-height: 44px; }
+.loc-results button:hover { background: var(--gt-polpa); }
+.loc-results svg { flex: none; margin-top: 3px; color: var(--gt-primary); }
+.loc-msg { padding: 10px; font-size: 16px; color: var(--gt-text-muted); }
+.loc-map { width: 100%; border-radius: 10px; border: 1px solid var(--gt-border); overflow: hidden; }
+.loc-pin { width: 22px; height: 22px; border-radius: 50%; background: var(--gt-primary); border: 3px solid white; box-shadow: 0 0 0 5px rgb(200 35 44 / 25%); cursor: grab; }
+.loc-hint { font-size: 16px; }
+
+.sp-fence { display: inline-flex; align-items: center; gap: 4px; font-size: 16px; color: var(--gt-text-muted); white-space: nowrap; }
+.sp-fence.ok { color: var(--gt-folha); font-weight: 700; }
+.sup-fence-box { display: flex; flex-direction: column; gap: 8px; background: var(--gt-polpa); border-radius: 10px; padding: 12px; font-size: 16px; }
+.sup-fence-box p { display: flex; gap: 8px; align-items: flex-start; }
+.sup-fence-box p svg { flex: none; margin-top: 3px; }

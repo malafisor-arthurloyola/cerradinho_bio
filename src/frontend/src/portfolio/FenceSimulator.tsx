@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import { Navigation, Pause, Play, Square } from 'lucide-react';
 import { FloatingPanel } from './FloatingPanel';
+import { ExpectationNote } from './ExpectationNote';
 import { centerOf } from './geofence';
 import type { Fence, LatLng } from './geofence';
 import { isOpen, stageLabel } from './logic';
@@ -33,6 +34,7 @@ export function FenceSimulator({ map }: { map: maplibregl.Map | null }) {
   const [run, setRun] = useState<{ leg: Leg; route: Route; paused: boolean; pct: number } | null>(null);
   const [msg, setMsg] = useState('');
   const raf = useRef(0);
+  const cleanup = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const marker = useRef<maplibregl.Marker | null>(null);
   const live = useRef({ fences, speed, id, dispatch });
   live.current = { fences, speed, id, dispatch };
@@ -45,9 +47,11 @@ export function FenceSimulator({ map }: { map: maplibregl.Map | null }) {
   const spots = useMemo(() => {
     const usina = fences.find(f => f.kind === 'usina');
     const oficinas = fences.filter(f => f.kind === 'oficina');
-    const mine = asset ? oficinas.find(f => f.supplierId === asset.supplierId) ?? oficinas.find(f => !f.supplierId) : undefined;
-    const other = asset ? oficinas.find(f => f.supplierId && f.supplierId !== asset.supplierId) : undefined;
     const sup = asset ? state.suppliers.find(s => s.id === asset.supplierId) : undefined;
+    // Sem cerca de oficina desenhada vale o círculo de 300 m em torno do fornecedor (o mesmo da automação).
+    const virtual: Fence | undefined = sup ? { id: `forn-${sup.id}`, name: `Oficina ${sup.name}`, kind: 'oficina', supplierId: sup.id, shape: { type: 'circle', center: { lat: sup.lat, lng: sup.lng }, radiusM: 300 } } : undefined;
+    const mine = asset ? oficinas.find(f => f.supplierId === asset.supplierId) ?? oficinas.find(f => !f.supplierId) ?? virtual : undefined;
+    const other = asset ? oficinas.find(f => f.supplierId && f.supplierId !== asset.supplierId) : undefined;
     return { usina, mine, other, sup };
   }, [fences, asset, state.suppliers]);
 
@@ -55,7 +59,7 @@ export function FenceSimulator({ map }: { map: maplibregl.Map | null }) {
   const blocked = (leg: Leg): string | null => {
     if (!asset) return 'Escolha um ativo primeiro.';
     if (leg === 'sair_usina' || leg === 'voltar_usina') return spots.usina ? null : 'Falta desenhar a cerca da usina.';
-    if (leg === 'chegar_oficina' || leg === 'sair_oficina') return spots.mine ? null : 'Falta uma cerca de oficina ligada ao fornecedor deste ativo (edite a cerca e escolha a oficina do cadastro).';
+    if (leg === 'chegar_oficina' || leg === 'sair_oficina') return spots.mine ? null : 'Este ativo não tem fornecedor definido.';
     return spots.other ? null : 'Falta uma segunda cerca de oficina, de outro fornecedor.';
   };
 
@@ -69,12 +73,13 @@ export function FenceSimulator({ map }: { map: maplibregl.Map | null }) {
   useEffect(() => () => { ctl.current.stop = true; clearVisual(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const send = (p: LatLng) => {
-    if (live.current.id) live.current.dispatch({ type: 'position', id: live.current.id, lat: p.lat, lng: p.lng, fences: live.current.fences });
+    if (live.current.id) live.current.dispatch({ type: 'position', id: live.current.id, lat: p.lat, lng: p.lng, fences: live.current.fences, source: 'simulador' });
   };
 
   const start = async (leg: Leg) => {
     if (!asset || !map || blocked(leg)) return;
     ctl.current = { elapsed: 0, last: 0, sent: 0, paused: false, stop: false };
+    clearTimeout(cleanup.current);
     clearVisual();
     setMsg('Buscando a rota pelas ruas…');
     const usinaC = spots.usina ? centerOf(spots.usina.shape) : { lat: PLANT.lat, lng: PLANT.lng };
@@ -131,6 +136,8 @@ export function FenceSimulator({ map }: { map: maplibregl.Map | null }) {
         for (let i = 0; i < 3; i++) send(route.points[route.points.length - 1]); // 3 leituras seguidas no destino
         setRun(null);
         setMsg('Trecho concluído.');
+        clearTimeout(cleanup.current);
+        cleanup.current = setTimeout(clearVisual, 2500); // some o caminhão e a rota do simulador; o mapa já mostra o ativo
         return;
       }
       raf.current = requestAnimationFrame(tick);
@@ -166,6 +173,7 @@ export function FenceSimulator({ map }: { map: maplibregl.Map | null }) {
       {asset && (
         <>
           <p className="fence-hint">Etapa: <b>{stageLabel(asset.stage)}</b>{asset.seal === 'violado' ? ' · lacre violado' : ''}</p>
+          <ExpectationNote asset={asset} onMap />
           <div className="fence-row">
             {LEGS.map(l => {
               const why = blocked(l.id);

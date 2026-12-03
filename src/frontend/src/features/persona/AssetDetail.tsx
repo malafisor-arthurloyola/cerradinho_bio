@@ -8,6 +8,7 @@ import {
 } from '@/portfolio/logic';
 import { NfForm } from './NfForm';
 import { MiniMap } from '@/portfolio/MiniMap';
+import { ExpectationNote } from '@/portfolio/ExpectationNote';
 import { whereIs } from '@/portfolio/whereIs';
 import { ShareDialog } from '@/portfolio/ShareDialog';
 import type { PortfolioAsset } from '@/portfolio/types';
@@ -116,6 +117,7 @@ export function AssetDetail() {
                   <div><dt>Último sinal</dt><dd>{ago(a.lastSignalAt, state.now)}</dd></div>
                   <div><dt>Coordenadas</dt><dd className="mono">{a.position ? `${a.position.lat.toFixed(5)}, ${a.position.lng.toFixed(5)}` : '—'}</dd></div>
                 </dl>
+                {a.stage !== 'encerrado' && <ExpectationNote asset={a} />}
                 {a.position ? <MiniMap lat={a.position.lat} lng={a.position.lng} fences={fences} /> : <p className="muted">Ainda sem posição válida: o mapa aparece na primeira leitura do GNSS.</p>}
               </>
             );

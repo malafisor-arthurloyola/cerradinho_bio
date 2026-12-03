@@ -23,7 +23,7 @@ export function linkedAssetId(assets: PortfolioAsset[], deviceTag: string | unde
  * Com o dashboard no modo MQTT, lê a posição que o ESP32 publica no status (latitude e longitude) e
  * alimenta a mesma ação `position` da simulação, para a cerca mudar a etapa com a posição real.
  */
-export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dispatch: (a: { type: 'position'; id: string; lat: number; lng: number; fences: Fence[] }) => void) {
+export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dispatch: (a: { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source: 'dispositivo' }) => void) {
   const latest = useRef({ assets, fences });
   latest.current = { assets, fences };
   const seen = useRef('');
@@ -42,7 +42,7 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
         const id = linkedAssetId(latest.current.assets, dev.tag);
         if (!id) return;
         seen.current = stamp;
-        dispatch({ type: 'position', id, lat: pos.lat, lng: pos.lng, fences: latest.current.fences });
+        dispatch({ type: 'position', id, lat: pos.lat, lng: pos.lng, fences: latest.current.fences, source: 'dispositivo' });
       } catch {
         /* sem broker: tenta de novo no próximo ciclo */
       }

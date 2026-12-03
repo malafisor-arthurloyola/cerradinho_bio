@@ -1,11 +1,65 @@
 // Automação por cerca virtual: dada uma posição nova de um ativo, decide a etapa, os alertas e os
 // pedidos de alarme. Sem React nem rede, para testar e reaproveitar no store.
-import { applyEvents, evaluateFences } from './geofence.ts';
-import type { Fence, FenceKind, LatLng } from './geofence.ts';
-import { dueRemaining, legalRemaining } from './logic.ts';
+import { applyEvents, evaluateFences, newConfirm, zoneOf } from './geofence.ts';
+import type { Confirm, Fence, FenceKind, LatLng, Trackers } from './geofence.ts';
+import { dueRemaining, legalRemaining, stageLabel } from './logic.ts';
 import type { HistoryEntry, Persona, PortfolioAsset, Stage, Supplier } from './types.ts';
 
 export type GeoNotice = { to: Persona; text: string };
+/** Raio da cerca "virtual" em volta da oficina do cadastro, usada quando não há cerca de oficina desenhada. */
+export const SUPPLIER_RADIUS_M = 300;
+const PRE_PLANT: Stage[] = ['planejamento', 'aguardando_nf', 'aguardando_coleta', 'na_usina'];
+
+const hasWorkshopFence = (a: PortfolioAsset, fences: Fence[]) => fences.some(f => f.kind === 'oficina' && (f.supplierId === a.supplierId || !f.supplierId));
+
+/** Cercas efetivas do ativo: as desenhadas mais, se faltar a da oficina, um círculo de 300 m em torno do fornecedor. */
+export function effectiveFences(a: PortfolioAsset, fences: Fence[], suppliers: Supplier[]): Fence[] {
+  const sup = suppliers.find(s => s.id === a.supplierId);
+  if (!sup || (a.stage !== 'ida' && a.stage !== 'oficina') || hasWorkshopFence(a, fences)) return fences;
+  return [...fences, { id: `forn-${sup.id}`, name: `Oficina ${sup.name} (raio de ${SUPPLIER_RADIUS_M} m)`, kind: 'oficina', supplierId: sup.id, shape: { type: 'circle', center: { lat: sup.lat, lng: sup.lng }, radiusM: SUPPLIER_RADIUS_M } }];
+}
+
+/** Lado inicial presumido de cada cerca, pela etapa do ativo, enquanto o motor ainda não leu nenhuma posição. */
+export function seedTrackers(a: PortfolioAsset, fences: Fence[]): Trackers {
+  const out: Trackers = { ...(a.fenceState ?? {}) };
+  const put = (id: string, side: Confirm['confirmed']) => {
+    if (!out[id]) out[id] = { ...newConfirm(), confirmed: side };
+  };
+  for (const f of fences) {
+    if (f.kind === 'usina') put(f.id, PRE_PLANT.includes(a.stage) ? 'dentro' : 'fora');
+    else if (f.kind === 'oficina' && (f.supplierId === a.supplierId || (!f.supplierId && f.id.startsWith('forn-')))) {
+      if (a.stage === 'oficina') put(f.id, 'dentro');
+      else if (a.stage === 'ida') put(f.id, 'fora');
+    }
+  }
+  return out;
+}
+
+export type Expectation = { to: Stage | null; text: string; missing: { kind: 'usina' | 'oficina'; supplierId?: string; supplierName?: string } | null };
+
+/** O que precisa acontecer para a etapa mudar sozinha, e o que falta (cerca) para isso. */
+export function expectation(a: PortfolioAsset, fences: Fence[], suppliers: Supplier[]): Expectation {
+  const sup = suppliers.find(s => s.id === a.supplierId);
+  const hasUsina = fences.some(f => f.kind === 'usina');
+  const real = hasWorkshopFence(a, fences);
+  const kinds = [...new Set(fences.map(f => f.kind === 'usina' ? 'usina' : f.kind === 'oficina' ? 'oficina' : 'área autorizada'))];
+  const have = kinds.length ? `As cercas atuais são só de ${kinds.join(' e ')}.` : 'Ainda não há cercas desenhadas.';
+  const to = (t: Stage) => `Para mudar para "${stageLabel(t)}": `;
+  if (a.stage === 'aguardando_coleta') return { to: 'ida', text: `${to('ida')}o ativo precisa sair de uma cerca de usina.${hasUsina ? '' : ' ' + have}`, missing: hasUsina ? null : { kind: 'usina' } };
+  if (a.stage === 'ida') {
+    const need = real ? `o ativo precisa entrar na cerca da oficina${sup ? ` ${sup.name}` : ''}.` : `entre numa cerca de oficina ligada a ${sup?.name ?? 'o fornecedor'}. Sem ela vale o raio de ${SUPPLIER_RADIUS_M} m em torno da oficina. ${have}`;
+    return { to: 'oficina', text: `${to('oficina')}${need}`, missing: real ? null : { kind: 'oficina', supplierId: sup?.id, supplierName: sup?.name } };
+  }
+  if (a.stage === 'oficina') {
+    const need = real ? `o ativo precisa sair da cerca da oficina${sup ? ` ${sup.name}` : ''}.` : `é preciso sair de uma cerca de oficina ligada a ${sup?.name ?? 'o fornecedor'}. Sem ela vale sair do raio de ${SUPPLIER_RADIUS_M} m em torno da oficina. ${have}`;
+    return { to: 'retorno', text: `${to('retorno')}${need}`, missing: real ? null : { kind: 'oficina', supplierId: sup?.id, supplierName: sup?.name } };
+  }
+  if (a.stage === 'retorno') return { to: 'na_usina', text: `${to('na_usina')}o ativo precisa entrar numa cerca de usina.${hasUsina ? '' : ' ' + have}`, missing: hasUsina ? null : { kind: 'usina' } };
+  if (a.stage === 'planejamento' || a.stage === 'aguardando_nf') return { to: null, text: 'A etapa só passa a mudar sozinha depois da NF de remessa e do pedido de coleta.', missing: null };
+  if (a.stage === 'na_usina') return { to: null, text: 'Na usina: falta a NF de retorno (Fiscal) para encerrar.', missing: null };
+  return { to: null, text: 'Ciclo encerrado.', missing: null };
+}
+
 export type GeoResult = { asset: PortfolioAsset; notices: GeoNotice[]; alarms: string[] };
 
 const PRE_SHIPMENT: Stage[] = ['planejamento', 'aguardando_nf', 'aguardando_coleta'];
@@ -15,9 +69,10 @@ const ALARM_FENCES: FenceKind[] = ['usina', 'autorizada'];
 const authorized = (a: PortfolioAsset, fences: Fence[]) =>
   fences.filter(f => ALARM_FENCES.includes(f.kind) || (f.kind === 'oficina' && (!f.supplierId || f.supplierId === a.supplierId)));
 
-export function applyPosition(asset: PortfolioAsset, pos: LatLng, fences: Fence[], suppliers: Supplier[], now: string): GeoResult {
-  const r = evaluateFences(asset.fenceState ?? {}, pos, fences);
-  let a: PortfolioAsset = { ...asset, position: { lat: pos.lat, lng: pos.lng, label: 'Posição do dispositivo', at: now }, lastSignalAt: now, fenceState: r.trackers };
+export function applyPosition(asset: PortfolioAsset, pos: LatLng, drawn: Fence[], suppliers: Supplier[], now: string, label = 'Posição do dispositivo'): GeoResult {
+  const fences = effectiveFences(asset, drawn, suppliers);
+  const r = evaluateFences(seedTrackers(asset, fences), pos, fences);
+  let a: PortfolioAsset = { ...asset, position: { lat: pos.lat, lng: pos.lng, label, at: now }, lastSignalAt: now, fenceState: r.trackers };
   const flags = new Set(a.geoAlerts ?? []);
   const notices: GeoNotice[] = [];
   const alarms: string[] = [];
@@ -45,7 +100,12 @@ export function applyPosition(asset: PortfolioAsset, pos: LatLng, fences: Fence[
     if (wrongWorkshop && e.change === 'saiu') flags.delete(`desvio:${e.fenceId}`);
     if (wrongWorkshop) continue; // oficina errada não muda a etapa
     const to = applyEvents(a.stage, [e]).stage;
-    if (to === a.stage) continue;
+    if (to === a.stage) {
+      // Cruzou a cerca, mas a etapa não muda: registra e explica o motivo uma vez.
+      const why = expectation(a, drawn, suppliers).text;
+      log(`${e.change === 'saiu' ? 'Saiu da' : 'Entrou na'} cerca ${fence?.name ?? e.fenceId} (sem mudança de etapa). ${why}`, 'info');
+      continue;
+    }
     a = { ...a, stage: to };
     if (to === 'ida') {
       a = { ...a, departedAt: now, pickupRequestedAt: a.pickupRequestedAt ?? now };
@@ -65,7 +125,8 @@ export function applyPosition(asset: PortfolioAsset, pos: LatLng, fences: Fence[
 
   // Lacre violado fora de qualquer área autorizada.
   const auth = authorized(a, fences);
-  const outside = auth.length > 0 && auth.every(f => r.trackers[f.id]?.confirmed === 'fora');
+  // Fora só vale com o lado confirmado e a leitura atual também fora (o estado presumido não basta).
+  const outside = auth.length > 0 && auth.every(f => r.trackers[f.id]?.confirmed === 'fora' && zoneOf(pos, f.shape) === 'fora');
   if (a.seal === 'violado' && outside) raise('lacre_fora', ['pcm', 'logistica', 'fiscal'], 'está com o lacre violado fora de área autorizada.', { alarm: true, high: true });
   else if (flags.has('lacre_fora') && (a.seal !== 'violado' || !outside)) flags.delete('lacre_fora');
 

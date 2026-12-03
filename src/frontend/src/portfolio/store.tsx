@@ -7,7 +7,7 @@ import { sendAlarm } from './alarm';
 import { useDevicePosition } from './devicePosition';
 import { useFences } from './fenceStore';
 import type { Fence } from './geofence';
-import { deleteAssets, deleteNotices, fetchPortfolio, remoteEnabled, subscribePortfolio, upsertAssets, upsertNotices } from './remote';
+import { deleteAssets, deleteNotices, deleteSuppliers, fetchPortfolio, remoteEnabled, subscribePortfolio, upsertAssets, upsertNotices, upsertSuppliers } from './remote';
 
 type Action =
   | { type: 'create'; asset: PortfolioAsset; requestNf: boolean }
@@ -22,9 +22,12 @@ type Action =
   | { type: 'add_supplier'; supplier: Supplier }
   | { type: 'read_notices'; to: Persona }
   | { type: 'reset' }
-  | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[] } // leitura de posição: roda as cercas
+  | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source?: 'simulador' | 'dispositivo' } // leitura de posição: roda as cercas
   | { type: 'alarms_done'; ids: string[] }
-  | { type: 'remote_load'; assets: PortfolioAsset[]; notices: Notice[] } // carga inicial do banco compartilhado
+  | { type: 'remote_load'; assets: PortfolioAsset[]; notices: Notice[]; suppliers?: Supplier[] }
+  | { type: 'remote_suppliers'; suppliers: Supplier[] }
+  | { type: 'remote_supplier'; supplier: Supplier }
+  | { type: 'remote_supplier_delete'; id: string } // carga inicial do banco compartilhado
   | { type: 'remote_asset'; asset: PortfolioAsset } // mudança vinda de outro computador
   | { type: 'remote_asset_delete'; id: string }
   | { type: 'remote_notice'; notice: Notice }
@@ -44,7 +47,11 @@ function notice(state: PortfolioState, to: Persona, a: PortfolioAsset, text: str
 function reducer(state: PortfolioState, action: Action): PortfolioState {
   if (action.type === 'reset') return createPortfolio();
   if (action.type === 'alarms_done') return { ...state, alarms: (state.alarms ?? []).filter(x => !action.ids.includes(x.id)) };
-  if (action.type === 'remote_load') return { ...state, assets: action.assets, notices: action.notices };
+  if (action.type === 'remote_load') return { ...state, assets: action.assets, notices: action.notices, ...(action.suppliers ? { suppliers: action.suppliers } : {}) };
+  if (action.type === 'remote_suppliers') return { ...state, suppliers: action.suppliers };
+  if (action.type === 'remote_supplier')
+    return { ...state, suppliers: state.suppliers.some(x => x.id === action.supplier.id) ? state.suppliers.map(x => (x.id === action.supplier.id ? action.supplier : x)) : [...state.suppliers, action.supplier] };
+  if (action.type === 'remote_supplier_delete') return { ...state, suppliers: state.suppliers.filter(x => x.id !== action.id) };
   if (action.type === 'remote_asset')
     return { ...state, assets: state.assets.some(a => a.id === action.asset.id) ? state.assets.map(a => (a.id === action.asset.id ? action.asset : a)) : [action.asset, ...state.assets] };
   if (action.type === 'remote_asset_delete') return { ...state, assets: state.assets.filter(a => a.id !== action.id) };
@@ -98,7 +105,7 @@ function reducer(state: PortfolioState, action: Action): PortfolioState {
       break;
     }
     case 'position': {
-      const r = applyPosition(a, { lat: action.lat, lng: action.lng }, action.fences, state.suppliers, now);
+      const r = applyPosition(a, { lat: action.lat, lng: action.lng }, action.fences, state.suppliers, now, action.source === 'simulador' ? 'Posição simulada' : 'Posição do dispositivo');
       a = r.asset;
       for (const n of r.notices) next = notice(next, n.to, a, n.text);
       if (r.alarms.length) {
@@ -161,8 +168,8 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   const { fences, setFences, error: fenceError } = useFences();
   const [sync, setSync] = useState<Ctx['sync']>(remoteEnabled ? 'conectando' : 'local');
   // O que o banco já conhece: id -> objeto. Só o que mudou de referência é gravado.
-  const known = useRef<{ assets: Map<string, PortfolioAsset>; notices: Map<string, Notice>; ready: boolean; wrote: Map<string, number> }>({
-    assets: new Map(), notices: new Map(), ready: false, wrote: new Map(),
+  const known = useRef<{ assets: Map<string, PortfolioAsset>; notices: Map<string, Notice>; suppliers: Map<string, Supplier>; ready: boolean; wrote: Map<string, number> }>({
+    assets: new Map(), notices: new Map(), suppliers: new Map(), ready: false, wrote: new Map(),
   });
   const latest = useRef(state);
   latest.current = state;
@@ -190,12 +197,30 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
           remote.notices.forEach(n => k.notices.set(n.id, n));
           dispatch({ type: 'remote_load', assets: remote.assets, notices: remote.notices });
         }
+        // Oficinas: o banco manda, e as que só existem aqui (cadastradas offline ou do seed) sobem.
+        if (remote.suppliers) {
+          const cur = latest.current.suppliers;
+          const merged = [...remote.suppliers, ...cur.filter(c => !remote.suppliers!.some(r => r.id === c.id))];
+          merged.forEach(x => k.suppliers.set(x.id, x));
+          await upsertSuppliers(merged.filter(x => !remote.suppliers!.some(r => r.id === x.id)));
+          if (merged.length !== cur.length || remote.suppliers.length) dispatch({ type: 'remote_suppliers', suppliers: merged });
+        }
         k.ready = true;
         setSync('online');
       })
       .catch(fail);
     const stop = subscribePortfolio(e => {
       const recent = (id: string) => Date.now() - (k.wrote.get(id) ?? 0) < 1500; // eco da nossa própria gravação
+      if (e.table === 'oficinas') {
+        if (e.type === 'delete') {
+          k.suppliers.delete(e.id);
+          dispatch({ type: 'remote_supplier_delete', id: e.id });
+        } else if (!recent(e.supplier.id)) {
+          k.suppliers.set(e.supplier.id, e.supplier);
+          dispatch({ type: 'remote_supplier', supplier: e.supplier });
+        }
+        return;
+      }
       if (e.table === 'ativos') {
         if (e.type === 'delete') {
           k.assets.delete(e.id);
@@ -228,20 +253,25 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     const nIds = new Set(state.notices.map(n => n.id));
     const goneA = [...k.assets.keys()].filter(id => !ids.has(id));
     const goneN = [...k.notices.keys()].filter(id => !nIds.has(id));
-    if (!changedA.length && !changedN.length && !goneA.length && !goneN.length) return;
+    const changedS = state.suppliers.filter(x => k.suppliers.get(x.id) !== x);
+    const sIds = new Set(state.suppliers.map(x => x.id));
+    const goneS = [...k.suppliers.keys()].filter(id => !sIds.has(id));
+    if (!changedA.length && !changedN.length && !goneA.length && !goneN.length && !changedS.length && !goneS.length) return;
     const stamp = Date.now();
     changedA.forEach(a => { k.assets.set(a.id, a); k.wrote.set(a.id, stamp); });
     changedN.forEach(n => { k.notices.set(n.id, n); k.wrote.set(n.id, stamp); });
     goneA.forEach(id => k.assets.delete(id));
     goneN.forEach(id => k.notices.delete(id));
-    Promise.all([upsertAssets(changedA), upsertNotices(changedN), deleteAssets(goneA), deleteNotices(goneN)]).then(
+    changedS.forEach(x => { k.suppliers.set(x.id, x); k.wrote.set(x.id, stamp); });
+    goneS.forEach(id => k.suppliers.delete(id));
+    Promise.all([upsertAssets(changedA), upsertNotices(changedN), deleteAssets(goneA), deleteNotices(goneN), upsertSuppliers(changedS), deleteSuppliers(goneS)]).then(
       () => setSync('online'),
       e => {
         console.warn('[carteira] não gravou no banco', e);
         setSync('offline');
       },
     );
-  }, [state.assets, state.notices]);
+  }, [state.assets, state.notices, state.suppliers]);
 
   useDevicePosition(state.assets, fences, dispatch);
 
