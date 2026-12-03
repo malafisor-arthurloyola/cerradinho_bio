@@ -2990,7 +2990,7 @@ sequenceDiagram
     end
 ```
 
-**Evidência:** [vídeo do reteste](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99RetesteDesconexao.mp4) e [captura durante a interrupção](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99UltimoEstadoDashboard.png). No vídeo, o painel preserva o lacre e a leitura de bateria, passa a mostrar o selo **Último estado da placa** e volta a exibir a conexão normal após a retomada das atualizações. O banner do topo ficou fora do enquadramento. O [teste automatizado no navegador](../src/frontend/e2e/mqtt-desconexao.spec.ts), com broker simulado, verificou o banner, a indicação de dados desatualizados e sua remoção após um `status` novo.
+**Evidência:** [vídeo do reteste](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99RetesteDesconexao.mp4) e [captura durante a interrupção](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99UltimoEstadoDashboard.png). Na gravação de tela com o ESP32 real, o painel preserva o lacre e a leitura de bateria. Em `00:36`, o cartão **Comunicação** mostra **Último estado da placa: conectado ao broker**. Após a retomada das atualizações, o cartão volta a exibir a conexão normal. O banner geral de desconexão não aparece no trecho registrado. O [teste automatizado no navegador](../src/frontend/e2e/mqtt-desconexao.spec.ts), com broker simulado, verificou o banner, a indicação de dados desatualizados e sua remoção após um `status` novo.
 
 #### Fotos do protótipo e do dashboard
 
@@ -3017,7 +3017,7 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT87 | Aprovado, com adaptação | Com o anel do lacre aberto, o encerramento pelo dashboard foi recusado com `lacre_aberto`; com o anel de volta, `LACRE_FECHADO` e `CICLO_ENCERRADO` com `ok:true`; conferido no LCD, no dashboard e na Serial | Botão CICLO não existe nos protótipos; queda de tensão ao tocar o buzzer |
 | CT96 | Planejado | — | Executar na placa do grupo, registrar separadamente o tempo até o `offline` no tópico `online` e até a mudança do dashboard e gravar o LCD, o buzzer, o dashboard e o MQTT Explorer no mesmo vídeo |
 | CT98 | Aprovado em 03/12/2026 | Uma nova assinatura recebeu `lacre=violado` com `RETAIN=1`. O dashboard exibiu **Violado** na primeira atualização da nova sessão, após a abertura simulada com ESP32 real. | — |
-| CT99 | Aprovado no reteste de 25/11/2026 — evidência física parcial | O dashboard preservou a última telemetria e identificou o estado da placa como o último conhecido. A atualização voltou após a reconexão. O aviso de desconexão e de dados desatualizados foi confirmado no teste automatizado com broker simulado. | Capturar o banner do topo durante o ensaio com a placa real. |
+| CT99 | Aprovado no reteste de 25/11/2026 — evidência física parcial | A gravação com ESP32 real mostra a última telemetria preservada, o selo **Último estado da placa** e a retomada das atualizações. O banner geral e a indicação de desatualização foram verificados no teste automatizado com broker simulado. | O banner geral tem evidência automatizada. |
 
 #### Conclusões preliminares
 
