@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isMqttMode } from '@/services/runtime';
 import { getHybridDevice, useHybrid } from './hybrid';
 import { getFenceConfirmations, setFenceConfirmations } from './geofence';
+import { shouldAskPosition } from './positionPolicy';
 import type { Fence } from './geofence';
 import { isObserver } from './observer';
 import type { PortfolioAsset, SealState } from './types';
@@ -93,7 +94,7 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
         const s = seen.current;
         // Leitura rápida: o firmware só manda a posição no status (a cada 60 s); o comando `posicao` a devolve na hora.
         // Cada resposta com posição atual conta como uma leitura (mesmo sem a lat/lng mudar).
-        if (!isObserver && fastPositionOn() && dev.connection === 'connected' && Date.now() - lastAsk > POSITION_EVERY_MS) {
+        if (shouldAskPosition({ observer: isObserver, fastOn: fastPositionOn(), connection: dev.connection, gnss: dev.gnss, now: Date.now(), lastAsk, everyMs: POSITION_EVERY_MS })) {
           lastAsk = Date.now();
           void mqttApi.requestPosition(dev.tag);
         }
