@@ -232,8 +232,17 @@ function commandStep(command: CommandRecord, status: CommandStatus, at: string) 
   command.status = status;
 }
 
+// Respostas do comando `posicao` que o dashboard pede sozinho para ter uma leitura nova; não entram no histórico de comandos.
+type PositionReply = { deviceId: string; at: string; id: string; message: Json };
+const positionReplies: PositionReply[] = [];
+
 function receiveResponse(message: Json, receivedAt: string) {
   const id = asText(message.id) || asText(message.command_id) || '';
+  if (id.startsWith('pos-')) {
+    positionReplies.push({ deviceId: activeDevice, at: receivedAt, id, message });
+    if (positionReplies.length > 20) positionReplies.shift();
+    return;
+  }
   const command = findCommand(snapshot.commands ?? [], id);
   if (!command) return;
   command.responseText = JSON.stringify(message);
@@ -259,6 +268,13 @@ class MqttGateway {
   private connecting: Promise<void> | null = null;
   private subscribed = false;
   private timeoutHandles = new Map<string, ReturnType<typeof setTimeout>>();
+
+  /** Pede a posição ao dispositivo na hora (comando `posicao`): a resposta chega em cmd/resposta. */
+  async requestPosition(deviceId?: string) {
+    await this.connect();
+    if (!this.client?.connected) return;
+    this.client.publish(`guaratracking/${deviceId || mqttRuntime.deviceId}/cmd`, JSON.stringify({ id: `pos-${Date.now().toString(36)}`, acao: 'posicao' }), { qos: 0, retain: false });
+  }
 
   isConnected() {
     return !!this.client?.connected && this.subscribed;
@@ -400,6 +416,8 @@ const gateway = new MqttGateway();
 export const mqttApi = {
   snapshot: () => gateway.getSnapshot(),
   isConnected: () => gateway.isConnected(),
+  requestPosition: (deviceId?: string) => gateway.requestPosition(deviceId),
+  takePositionReplies: () => positionReplies.splice(0),
   updateAlert: async (id: string, status: AlertStatus, reason: string) => gateway.updateAlert(id, status, reason),
   registerAsset: async (_input: Record<string, string>) => { throw new Error('Cadastro de ativos depende do backend e não é enviado ao ESP32.'); },
   command: (input: CommandInput) => gateway.command(input),

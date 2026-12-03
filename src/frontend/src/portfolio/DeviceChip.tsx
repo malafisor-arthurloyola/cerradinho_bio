@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Radio } from 'lucide-react';
-import { useDeviceSignal } from './devicePosition';
+import { fastPositionOn, useDeviceSignal } from './devicePosition';
 import { useHybrid } from './hybrid';
 import { isMqttMode } from '@/services/runtime';
+import { getFenceConfirmations } from './geofence';
 
-/** "Dispositivo: conectado, último sinal há X s", no topo da tela, só quando o MQTT está em uso (modo MQTT ou híbrido). */
+const human = (s: number) => (s < 90 ? `${s} s` : `${Math.round(s / 60)} min`);
+
+/**
+ * "Dispositivo: conectado, último sinal há X s", e a posição: "há X s · próxima leitura em ~Y s", para quem observa entender a
+ * espera. Só aparece com o MQTT em uso (modo MQTT ou híbrido).
+ */
 export function DeviceChip() {
   const sig = useDeviceSignal();
   const hybrid = useHybrid();
@@ -13,9 +19,17 @@ export function DeviceChip() {
   if (!isMqttMode && !hybrid) return null;
   const age = sig.lastContact ? Math.max(0, Math.round((now - Date.parse(sig.lastContact)) / 1000)) : null;
   const fresh = sig.broker && age !== null && age < 90;
-  const text = !sig.broker ? 'Dispositivo: sem conexão com o broker' : age === null ? 'Dispositivo: aguardando o primeiro sinal' : `Dispositivo: ${fresh ? 'conectado' : 'sem sinal'}, último sinal há ${age < 90 ? `${age} s` : `${Math.round(age / 60)} min`}`;
+  const posAge = sig.position?.at ? Math.max(0, Math.round((now - Date.parse(sig.position.at)) / 1000)) : null;
+  const every = fastPositionOn() ? 15 : 60; // intervalo entre leituras de posição
+  const next = posAge === null ? null : Math.max(1, every - (posAge % every));
+  const pos = !sig.position ? 'sem posição' : posAge === null || posAge > 120 ? 'posição antiga (sem fix atual)' : `posição há ${human(posAge)}`;
+  const text = !sig.broker
+    ? 'Dispositivo: sem conexão com o broker'
+    : age === null
+      ? 'Dispositivo: aguardando o primeiro sinal'
+      : `Dispositivo: ${fresh ? 'conectado' : 'sem sinal'}, último sinal há ${human(age)} · ${pos}${next !== null && posAge !== null && posAge <= 120 ? ` · próxima leitura em ~${next} s` : ''}`;
   return (
-    <span className={`device-chip ${fresh ? 'ok' : 'off'}`} role="status" title={sig.tag ? `Dispositivo ${sig.tag}` : undefined}>
+    <span className={`device-chip ${fresh ? 'ok' : 'off'}`} role="status" title={`${sig.tag ? `Dispositivo ${sig.tag}. ` : ''}${getFenceConfirmations()} leituras seguidas fora ou dentro da cerca confirmam a mudança.`}>
       <Radio size={16} aria-hidden /> {text}
     </span>
   );

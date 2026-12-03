@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { isMqttMode } from '@/services/runtime';
 import { getHybridDevice, useHybrid } from './hybrid';
+import { getFenceConfirmations, setFenceConfirmations } from './geofence';
 import type { Fence } from './geofence';
 import type { PortfolioAsset, SealState } from './types';
 import type { Asset } from '@/services/types';
@@ -66,7 +67,15 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
   const seen = useRef({ pos: '', seal: '', battery: '', contact: '' });
   useEffect(() => {
     if (!isMqttMode && !hybrid) return;
+    // Dados reais do dispositivo: a posição chega a cada ~15 s (comando `posicao`) ou 60 s (status), então por padrão 2 leituras
+    // seguidas confirmam a cerca, a menos que a pessoa tenha escolhido outra coisa no painel.
+    try {
+      if (localStorage.getItem('guaratracking.leituras-cerca') === null && getFenceConfirmations() > 2) setFenceConfirmations(2);
+    } catch {
+      /* sem armazenamento */
+    }
     let alive = true;
+    let lastAsk = 0;
     const tick = async () => {
       try {
         const { mqttApi } = await import('@/services/mqtt');
@@ -76,6 +85,20 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
         const id = linkedAssetId(latest.current.assets, dev.tag);
         if (!id) return;
         const s = seen.current;
+        // Leitura rápida: o firmware só manda a posição no status (a cada 60 s); o comando `posicao` a devolve na hora.
+        // Cada resposta com posição atual conta como uma leitura (mesmo sem a lat/lng mudar).
+        if (fastPositionOn() && dev.connection === 'connected' && Date.now() - lastAsk > 15000) {
+          lastAsk = Date.now();
+          void mqttApi.requestPosition(dev.tag);
+        }
+        for (const r of mqttApi.takePositionReplies()) {
+          const m = r.message as Record<string, unknown>;
+          const lat = typeof m.latitude === 'number' ? m.latitude : null;
+          const lng = typeof m.longitude === 'number' ? m.longitude : null;
+          const idade = typeof m.idade_s === 'number' ? m.idade_s : null;
+          if (r.deviceId !== dev.tag || m.posicao !== 'atual' || lat === null || lng === null || idade === null || idade > 45) continue;
+          dispatch({ type: 'position', id, lat, lng, fences: latest.current.fences, source: 'dispositivo', at: new Date(Date.parse(r.at) - idade * 1000).toISOString() });
+        }
         const pos = dev.position;
         if (pos && typeof pos.lat === 'number' && typeof pos.lng === 'number') {
           const stamp = `${id}|${pos.lat},${pos.lng},${pos.at ?? ''}`;
@@ -103,6 +126,15 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
       clearInterval(t);
     };
   }, [dispatch, hybrid]);
+}
+
+/** Pedir a posição ao dispositivo a cada 15 s. Desligar: localStorage guaratracking.posicao-rapida = 0. */
+export function fastPositionOn(): boolean {
+  try {
+    return localStorage.getItem('guaratracking.posicao-rapida') !== '0';
+  } catch {
+    return true;
+  }
 }
 
 export type DeviceSignal = {
