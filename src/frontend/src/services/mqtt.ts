@@ -110,8 +110,8 @@ function updateCommonState(message: Json, receivedAt: string) {
   if (seal === 'integro' || seal === 'intact') current.seal = 'intact';
   if (seal === 'autorizado' || seal === 'authorized') current.seal = 'authorized';
 
-  const batteryChanged = applyBatteryTelemetry(current, message);
-  if (batteryChanged && current.battery !== null && current.battery < 20) {
+  const batteryTelemetry = applyBatteryTelemetry(current, message);
+  if (batteryTelemetry.lowTransition) {
     addAlert('battery', receivedAt);
   }
 
@@ -202,8 +202,11 @@ function receiveEvent(message: Json, receivedAt: string) {
     addAlert('seal', occurredAt);
   }
   if (type === 'BATERIA_BAIXA') {
+    const wasLatched = asset().batteryLatched === true;
     asset().batteryLatched = true;
-    addAlert('battery', occurredAt);
+    // O evento e o status podem chegar em qualquer ordem. So a transicao apos
+    // um rearme abre ocorrencia; resolver no painel nao rearma o dispositivo.
+    if (!wasLatched) addAlert('battery', occurredAt);
   }
   if (type === 'SENSOR_BATERIA_FALHA') {
     asset().battery = null;

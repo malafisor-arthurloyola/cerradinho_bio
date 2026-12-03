@@ -916,13 +916,19 @@ void readBattery(uint32_t now) {
   int raw = -1;
   int percent = -1;
   const bool valid = readBatteryInput(raw, percent);
-  // Histerese de 1 ponto so no visor: a regra usa a media, para o alerta nao atrasar (RN10).
+  // Filtra oscilacao de 1 ponto no visor, mas nunca esconde a entrada ou a saida da
+  // histerese: LCD, status MQTT e batteryUpdate precisam cruzar 20/25% juntos.
 #if MQTT_ENABLED
   const int previousBatteryPct = batteryPct;
   const bool previousReadingValid = batteryReadingValid;
 #endif
   batteryReadingValid = valid;
-  if (valid && (abs(percent - batteryPct) >= 2 || percent == 0 || percent == 100)) {
+  const bool crossedLowBoundary = valid && batteryPct >= Config::BatteryLowPct &&
+                                  percent < Config::BatteryLowPct;
+  const bool crossedRecoverBoundary = valid && batteryPct <= Config::BatteryRecoverPct &&
+                                      percent > Config::BatteryRecoverPct;
+  if (valid && (abs(percent - batteryPct) >= 2 || percent == 0 || percent == 100 ||
+                crossedLowBoundary || crossedRecoverBoundary)) {
     batteryPct = percent;
   }
 #if MQTT_ENABLED

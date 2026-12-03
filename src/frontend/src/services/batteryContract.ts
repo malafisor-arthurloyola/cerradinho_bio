@@ -6,6 +6,12 @@ type BatteryTarget = {
 
 type BatteryMessage = Record<string, unknown>;
 
+export type BatteryTelemetryResult = {
+  applied: boolean;
+  lowTransition: boolean;
+  recovered: boolean;
+};
+
 const batteryKeys = ['bateria_pct', 'battery_pct', 'battery_sim_pct'] as const;
 const owns = (message: BatteryMessage, key: string) =>
   Object.prototype.hasOwnProperty.call(message, key);
@@ -15,7 +21,9 @@ const owns = (message: BatteryMessage, key: string) =>
 export function applyBatteryTelemetry(target: BatteryTarget, message: BatteryMessage) {
   const batteryKey = batteryKeys.find(key => owns(message, key));
   const hasSensorState = owns(message, 'bateria_sensor_ok');
-  if (!batteryKey && !hasSensorState) return false;
+  if (!batteryKey && !hasSensorState) {
+    return {applied: false, lowTransition: false, recovered: false};
+  }
 
   const raw = batteryKey ? message[batteryKey] : null;
   const sensorOk = hasSensorState ? message.bateria_sensor_ok : null;
@@ -24,15 +32,21 @@ export function applyBatteryTelemetry(target: BatteryTarget, message: BatteryMes
                 sensorOk !== false;
 
   if (valid) {
+    const wasLatched = target.batteryLatched === true;
     target.battery = raw;
     target.batteryFault = false;
     if (raw < 20) target.batteryLatched = true;
     if (raw > 25) target.batteryLatched = false;
-    return true;
+    const isLatched = target.batteryLatched === true;
+    return {
+      applied: true,
+      lowTransition: !wasLatched && isLatched,
+      recovered: wasLatched && !isLatched,
+    };
   }
 
   target.battery = null;
   target.batteryFault = (sensorOk === false && !sourceDisabled) ||
                         (raw !== null && raw !== undefined);
-  return true;
+  return {applied: true, lowTransition: false, recovered: false};
 }
