@@ -43,11 +43,17 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 - <b>.gitlab</b>: template dos cards do Kanban (`issue_templates/card-kanban.md`).
 
+- <b>.kiro</b> e <b>.vscode</b>: configurações do ambiente de desenvolvimento, incluindo tarefas e extensões do VS Code.
+
 - <b>assets</b>: imagens e arquivos de apoio da documentação, com uma pasta por seção da `documentacao.md` (`1-introducao`, `2-metodologia`, `3-desenvolvimento-resultados`, `4-conclusoes-recomendacoes`, `5-referencias`). Dentro da seção, cada subseção tem a sua pasta (ex.: `3-desenvolvimento-resultados/3.1.2-swot/`). Itens comuns, como o logo do Inteli, ficam na raiz de `assets`.
 
 - <b>chips</b>: chip GPS/GNSS customizado do Wokwi (`gps.chip.c`, `gps.chip.json`) e o gerador de sentenças NMEA (`nmea.h`).
 
+- <b>docker/emqx</b>: [broker MQTT local](docker/emqx/README.md), com o arquivo Compose e as instruções de conexão do ESP32 e do dashboard.
+
 - <b>document</b>: documentação do projeto (`documentacao.md`) e manual de instruções (`manual-de-instrucoes.md`). Em `outros/` ficam os documentos complementares, organizados pelas mesmas pastas de seção usadas em `assets`, e as orientações da disciplina (`orientacoes/`).
+
+- <b>framekit</b>: arquivo do FrameKit com os requisitos do projeto.
 
 - <b>include</b>: cabeçalhos do firmware com a configuração e as regras portáveis (ciclo, lacre, fila de eventos, bateria, relógio e indicadores).
 
@@ -55,23 +61,37 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 - <b>skills</b>: instruções para agentes de IA usadas pelo grupo.
 
-- <b>src</b>: código-fonte. `firmware/` contém o firmware do ESP32 (`main.cpp`) e `firmware/prototipo_wokwi/` contém o circuito do Wokwi (`diagram.json`, `wokwi.toml`) e um sketch de teste de ligações (`sketch.ino`). `frontend/` contém o painel web em React, Vite e TypeScript, com dados simulados.
+- <b>src</b>: código-fonte do [firmware do ESP32](src/firmware/README.md), incluindo os circuitos do Wokwi e a [placa do grupo](src/firmware/placa_do_grupo/README.md), e do [dashboard web](src/frontend/README.md), com modos de demonstração e MQTT.
 
 - <b>tests</b>: testes das regras e dos indicadores executados em computador, dublês das bibliotecas do Arduino e cenários do Wokwi.
+
+- <b>video</b>: fontes e materiais do vídeo de arquitetura da Sprint 3.
 
 - <b>README.md</b>: guia e visão geral do projeto (este arquivo).
 
 - <b>AGENT.md</b>: convenções do repositório para pessoas e agentes de IA.
 
-- <b>platformio.ini</b>: ambientes de compilação `demo` e `weekly` para o simulador e `bancada` para o ESP32 físico.
+- <b>platformio.ini</b>: ambientes de compilação para os circuitos simulados e as montagens físicas. O [guia do firmware](src/firmware/README.md) indica qual perfil corresponde à montagem.
 
 ## 🔧 Execução dos projetos
+
+- [Firmware do ESP32](src/firmware/README.md) — escolha da pinagem de bancada, configuração de Wi-Fi e MQTT, compilação e gravação.
+- [Dashboard web](src/frontend/README.md) — instalação a partir do clone, demonstração e conexão com a placa real.
+- [Broker EMQX local](docker/emqx/README.md) — ambiente Docker para testes de desenvolvimento.
+
+Escolha o modo conforme o que deseja verificar:
+
+| Modo | Onde começar |
+| --- | --- |
+| Dashboard em Demonstração | [Execute o frontend](src/frontend/README.md#executar). O painel usa dados fictícios e funciona sem broker e sem ESP32. |
+| Integração MQTT local | [Suba o EMQX com Docker](docker/emqx/README.md#como-subir) e siga o [roteiro com simulador MQTT](src/frontend/README.md#desenvolvimento-com-o-emqx-local). O simulador usa MQTT TCP na porta `1883` e o dashboard usa WebSocket na `8083`. |
+| ESP32 e dashboard no EMQX Cloud | [Configure e grave o firmware](src/firmware/README.md) e siga o [roteiro do dashboard com a placa real](src/frontend/README.md#placa-real-no-emqx-cloud). O ESP32 usa MQTT sobre TLS e o navegador usa o endpoint WSS do mesmo broker. |
 
 ### Ambiente
 
 - Placa `esp32dev`, framework Arduino, Espressif32 `6.12.0`, TinyGPSPlus `1.0.3` e LiquidCrystal_I2C `1.1.4` (LCD do protótipo V2).
-- VS Code com as extensões PlatformIO e Wokwi; Python 3.10+ e Node 22+ para os scripts.
-- Senhas de Wi-Fi ficam fora do controle de versão, em `include/config.local.h` (modelo em `include/config.local.example.h`).
+- VS Code com as extensões PlatformIO e Wokwi, Python 3.10+ para os scripts e uma [versão do Node.js compatível com o frontend](src/frontend/README.md#executar) para rodar o painel.
+- Configure Wi-Fi e MQTT para o ESP32 em `include/secrets.h`, usando `include/secrets.example.h` como modelo. `include/config.local.h` é opcional para ajustar a rede da simulação. Ambos os arquivos de configuração pessoal são ignorados pelo Git.
 
 ### Compilação e verificação
 
@@ -85,7 +105,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -Environ
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify.ps1
 ```
 
-Com o PlatformIO instalado globalmente, as compilações equivalem a `pio run -e demo`, `pio run -e weekly` e `pio run -e bancada`. Na placa física com botões, usar `bancada` (pinagem padrão: montagem alternada, a mesma do Wokwi; só o `bancada-antiga` segue nos pinos antigos, usados nos CT46 a CT69); montagem e gravação estão na [seção 3.4.2](document/documentacao.md#prototipo-fisico-offline). As ferramentas locais são instaladas em `.tools/`. Em Linux/macOS, com `g++` e Python, `bash scripts/verify-host.sh` executa os testes das regras e da classe `ScreenController` (telas do LCD), e `bash scripts/check-firmware-syntax.sh` compila o `main.cpp` com dublês do Arduino. São testes em computador e não substituem a compilação para ESP32 nem a simulação no Wokwi.
+Com o PlatformIO instalado globalmente, as compilações equivalem a `pio run -e demo`, `pio run -e weekly` e `pio run -e bancada`. Escolha o ambiente físico de acordo com a pinagem descrita no [guia do firmware](src/firmware/README.md). As ferramentas locais são instaladas em `.tools/`. Em Linux/macOS, com `g++` e Python, `bash scripts/verify-host.sh` executa os testes das regras e da classe `ScreenController` (telas do LCD), e `bash scripts/check-firmware-syntax.sh` compila o `main.cpp` com dublês do Arduino. São testes em computador e não substituem a compilação para ESP32 nem a simulação no Wokwi.
 
 ### Simulação no Wokwi
 
@@ -98,16 +118,7 @@ No ambiente `demo`, a localização é coletada a cada 30 segundos e 1 s simula 
 
 ### Execução no ESP32 físico
 
-Siga a pinagem do [guia de montagem](document/outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md) e conecte o ESP32 por USB. No terminal do PlatformIO, na raiz do projeto, execute:
-
-```powershell
-pio run -e bancada -t upload
-pio device monitor -b 115200
-```
-
-No ambiente de bancada, 1 segundo representa 1 dia do ciclo. Os botões LACRE e REDE alternam o estado a cada toque. Para ligar ou desligar o protótipo, mantenha ON/OFF pressionado por 3 segundos.
-
-Para gravar com MQTT (EMQX Cloud ou o broker local em `docker/emqx`), siga a [orientação do grupo](document/outros/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/orientacao-grupo-mqtt.md): o que instalar, como preencher o `include/secrets.h` e como ver as mensagens no MQTT Explorer.
+Siga o [guia do firmware](src/firmware/README.md) para escolher a montagem, configurar o broker, gravar a placa via USB e conferir a publicação de telemetria no monitor serial.
 
 ### Verificações locais
 

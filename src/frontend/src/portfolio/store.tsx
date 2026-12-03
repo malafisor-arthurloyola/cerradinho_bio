@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
 import { createPortfolio, PLANT } from './seed';
 import { cfopFor, supplierOf } from './logic';
+import { isMqttMode } from '@/services/runtime';
+import { useSnapshot } from '@/services/useSnapshot';
+import { portfolioFromSnapshot } from './mqttPortfolio';
 import type { HistoryEntry, Invoice, Persona, PortfolioAsset, PortfolioState, Supplier } from './types';
 
 type Action =
@@ -18,6 +21,7 @@ type Action =
   | { type: 'reset' };
 
 const KEY = 'guaratracking.portfolio.v1';
+const noop = () => {};
 const nowIso = () => new Date().toISOString();
 
 function log(a: PortfolioAsset, who: string, text: string, tone?: HistoryEntry['tone']): PortfolioAsset {
@@ -114,7 +118,11 @@ type Ctx = {
 const PortfolioContext = createContext<Ctx | null>(null);
 
 export function PortfolioProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, load);
+  const [localState, localDispatch] = useReducer(reducer, undefined, load);
+  // No modo MQTT a carteira é o status do dispositivo; a base fictícia fica só no modo demonstração.
+  const snapshot = useSnapshot();
+  const state = useMemo(() => (isMqttMode ? portfolioFromSnapshot(snapshot.data) : localState), [snapshot.data, localState]);
+  const dispatch = isMqttMode ? noop : localDispatch;
   const [persona, setPersonaState] = useState<Persona>(() => {
     try {
       const p = localStorage.getItem(`${KEY}.persona`);
@@ -124,6 +132,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     }
   });
   useEffect(() => {
+    if (isMqttMode) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch {
@@ -144,7 +153,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [state, persona],
+    [state, dispatch, persona],
   );
   return <PortfolioContext.Provider value={value}>{children}</PortfolioContext.Provider>;
 }

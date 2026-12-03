@@ -17,8 +17,8 @@ test('CT99 mantém a telemetria desatualizada até receber um status novo', asyn
       if (packet.cmd === 'subscribe') {
         sessions++;
         const topics = packet.subscriptions.map(item => item.topic);
-        const statusTopic = topics.find(topic => topic.endsWith('/status'))!;
-        const onlineTopic = topics.find(topic => topic.endsWith('/online'))!;
+        const statusTopic = topics.find(topic => topic.endsWith('/status'))!.replace('/+/', '/prototipo-ct99/');
+        const onlineTopic = topics.find(topic => topic.endsWith('/online'))!.replace('/+/', '/prototipo-ct99/');
         broker = {socket, statusTopic};
         send({cmd: 'suback', messageId: packet.messageId, granted: topics.map(() => 0)});
         send({cmd: 'publish', topic: onlineTopic, payload: 'online', qos: 0, retain: true});

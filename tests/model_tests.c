@@ -192,7 +192,14 @@ int main(void) {
   assert(queue.overflowCount == 1 && queue.overflowFirstMs == 20 * DAY_MS + 8 &&
          queue.overflowLastMs == 20 * DAY_MS + 8);
 
-  // Bateria (CT12-CT13): alerta uma vez abaixo de 20%, rearma acima de 25%; ADC 0 e falha.
+  // Bateria (CT12-CT13): conversao nos limites e alerta uma vez ate rearmar acima de 25%.
+  int batteryPct = -1;
+  assert(!batteryPercentFromAdc(0, &batteryPct));
+  assert(batteryPercentFromAdc(1, &batteryPct) && batteryPct == 0);
+  assert(batteryPercentFromAdc(819, &batteryPct) && batteryPct == 20);
+  assert(batteryPercentFromAdc(4095, &batteryPct) && batteryPct == 100);
+  assert(!batteryPercentFromAdc(-1, &batteryPct));
+  assert(!batteryPercentFromAdc(4096, &batteryPct));
   BatteryState battery;
   batteryInit(&battery, 20, 25);
   assert(batteryUpdate(&battery, 3000, 73) == 0);
@@ -203,12 +210,32 @@ int main(void) {
   assert(batteryUpdate(&battery, 1100, 27) == 0);  // rearmou
   assert(batteryUpdate(&battery, 700, 17) == BATTERY_EVENT_LOW);
   assert(batteryUpdate(&battery, 0, 0) == BATTERY_EVENT_SENSOR_FAILURE);
-  assert(batteryUpdate(&battery, 0, 0) == 0);
+  assert(batteryUpdate(&battery, 0, 0) == 0);  // falha emitida uma unica vez
   assert(gnssClassify(false, true, 6, 3) == GNSS_REASON_NO_DATA);
   assert(gnssClassify(true, true, 2, 3) == GNSS_REASON_WEAK_SIGNAL);
   assert(gnssClassify(true, true, 0, 3) == GNSS_REASON_NO_FIX);
   assert(gnssClassify(true, false, 0, 3) == GNSS_REASON_NO_FIX);
   assert(gnssClassify(true, true, 8, 3) == GNSS_REASON_NO_FIX);
+
+  // Posicao no status (#149): com posicao, latitude/longitude/idade em segundos; sem, tudo null.
+  {
+    char buf[96];
+    assert(gnssPositionFields(buf, sizeof buf, true, true, -16.6869, -49.2648, 184999) > 0);
+    assert(strcmp(buf, ",\"latitude\":-16.686900,\"longitude\":-49.264800,\"gnss_idade_s\":184") == 0);
+    assert(gnssPositionFields(buf, sizeof buf, true, true, 1.5, 2.5, 0) > 0);
+    assert(strcmp(buf, ",\"latitude\":1.500000,\"longitude\":2.500000,\"gnss_idade_s\":0") == 0);
+    assert(gnssPositionFields(buf, sizeof buf, false, false, 0, 0, 0) > 0);
+    assert(strcmp(buf, ",\"latitude\":null,\"longitude\":null,\"gnss_idade_s\":null") == 0);
+    // Ponto da NVS sem fix nesta execucao: coordenadas com idade null (referencia historica).
+    assert(gnssPositionFields(buf, sizeof buf, true, false, -16.6869, -49.2648, 5000) > 0);
+    assert(strcmp(buf, ",\"latitude\":-16.686900,\"longitude\":-49.264800,\"gnss_idade_s\":null") == 0);
+    // Pior caso cabe no buffer de 80 bytes usado pelo publishMqttStatus.
+    assert(gnssPositionFields(buf, 80, true, true, -90.0, -180.0, UINT32_MAX) > 0);
+    {
+      volatile size_t tiny = 10;
+      assert(gnssPositionFields(buf, tiny, true, true, -16.6869, -49.2648, 1000) == 0);  // nao coube
+    }
+  }
   GnssState gnss;
   gnssInit(&gnss);
   assert(gnssSample(&gnss, true, GNSS_REASON_NO_FIX, 1000) == GNSS_EVENT_NONE);
