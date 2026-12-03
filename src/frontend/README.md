@@ -107,12 +107,14 @@ src/
     domain.ts              # regras de cálculo, filtragem e datas
     simulator.ts           # transições puras (dados sintéticos)
     api.ts                 # cliente HTTP substituível
+    mqtt.ts                # conexão ao broker, telemetria e comandos MQTT
     useSnapshot.ts         # TanStack Query e polling de respostas pendentes
   mocks/                   # fixtures e handlers MSW
   styles/                  # tokens e CSS do guia
 public/                    # recorte da assinatura oficial, worker gerado
- tests/ e e2e/             # testes de domínio e navegador
- docs/                     # especificações, cobertura e integração
+tests/ e e2e/              # testes de domínio e navegador
+docs/                      # especificações, cobertura e integração
+scripts/                   # simulador MQTT para o broker local
 ```
 
 Stack efetivamente usada: React, Vite, TypeScript, Tailwind, React Router, TanStack Query e Table, Lucide, CVA/clsx/tailwind-merge, MSW, React Hook Form, Zod, MapLibre e Recharts. Não foi adicionado Zustand: estado global remoto simulado fica em TanStack Query e estado visual em React/URL. Os primitives foram mantidos em código local compatível com tokens shadcn; não foram gerados pela CLI. As fontes vêm de Google Fonts com fallback de sistema. O logo é o SVG da assinatura principal (10b), extraído do guia sem o fundo. Grafismos Pataxó não foram incluídos. O mapa não infere rotas; uso público do servidor de tiles exige revisão das condições do provedor.

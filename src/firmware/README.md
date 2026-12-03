@@ -4,6 +4,12 @@ O firmware Arduino roda no ESP32 Dev Module (`esp32dev`). A partir de um clone d
 
 Para gravar e monitorar a placa, use um cabo USB de dados e confirme que o sistema reconhece a porta serial. Para a integração MQTT, use uma rede Wi-Fi de 2,4 GHz acessível ao ESP32, sem login por navegador. O EMQX Cloud também requer acesso à internet pela porta TCP `8883`.
 
+## Estrutura do firmware
+
+- [`main.cpp`](main.cpp) reúne a inicialização e a lógica executada no ESP32. Os cabeçalhos em [`include/`](../../include/) incluem a pinagem, a configuração e as regras usadas pelo firmware.
+- [`prototipo_wokwi/`](prototipo_wokwi/README.md) reúne os circuitos principais do Wokwi. [`prototipo_bancada/`](prototipo_bancada/) reproduz no Wokwi a pinagem alternada da bancada com botões.
+- [`prototipo_3botoes/`](prototipo_3botoes/README.md) descreve a montagem de três botões e sua simulação. [`placa_do_grupo/`](placa_do_grupo/README.md) reúne as versões da placa, a pinagem e a lista de materiais.
+
 ## Escolha o ambiente de compilação
 
 | Ambiente | Quando usar |

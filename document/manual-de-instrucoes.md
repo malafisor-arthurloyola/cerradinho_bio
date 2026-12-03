@@ -26,6 +26,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 30/11/2026 | 0.9 | Grupo G01 | Retirada do potenciômetro da montagem: remoção do item da Tabela 1, renumeração dos itens, nova contagem de 26 jumpers e ajuste das orientações de descarte. |
 | 30/11/2026 | 1.0 | Grupo G01 | Troca dos botões AVANÇAR e VOLTAR por chaves push button R13-507 vermelhas, de 2 terminais, já soldadas; o ON/OFF segue com o botão tátil 6 × 6 mm. |
 | 01/12/2026 | 2.0 | Grupo G01 | Início da versão 2: lista de componentes da seção 1.1 refeita a partir do projeto da placa do grupo v17, com a situação de teste de cada item e a montagem de bancada validada identificada à parte. Inclusão do filtro do lacre, da alimentação por duas células 18650, da proteção, do regulador de 5 V, do carregador e da chave liga/desliga; suporte das células com acesso ao ponto médio. Retirada desses itens da tabela de previstos, inclusão do GNSS ATGM336H-5N e do módulo 4G opcional como alternativas, conferência da seção 1.2 com o firmware e o painel e delimitação das orientações de descarte da bancada e da placa v17. |
+| 30/11/2026 | 2.1 | Grupo G01 | Abertura das seções 2 a 5, com a estrutura das subseções de montagem, instalação, configuração e operação. |
 
 ---
 
@@ -100,7 +101,7 @@ Os comandos MQTT simulam a abertura e o fechamento do lacre. O conector J7 e o f
 | **7** | Git | 1 instalação por computador de preparação | Obtém os arquivos do projeto. Opcional ao receber um pacote completo dos arquivos. |
 | **8** | MQTT Explorer | 1 instalação por computador de diagnóstico, opcional | Consulta mensagens no broker e envia comandos de teste ao dispositivo. |
 | **9** | Wokwi | 1 ambiente de simulação, opcional | Permite inspecionar e simular o circuito. A simulação local inclui o GNSS customizado. |
-| **10** | Node.js e npm | 1 instalação por computador que executa o painel | Prepara e executa o painel web. Consulte as versões compatíveis na [seção 3.1](#31-instalar-e-abrir-o-dashboard). |
+| **10** | Node.js e npm | 1 instalação por computador que executa o painel | Prepara e executa o painel web. Consulte as versões compatíveis na [seção 3.2](#32-instalar-e-abrir-o-dashboard). |
 | **11** | Painel web GuaráTracking | 1 instância | Oferece modo de demonstração e modo MQTT para trocar mensagens e comandos com o protótipo. A posição GNSS ainda não é enviada pelo firmware ao painel. |
 
 *Fonte: [configuração de compilação do firmware](../platformio.ini), [guia de comunicação MQTT](outros/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/orientacao-grupo-mqtt.md), [broker local](../docker/emqx/README.md) e [guia do painel de demonstração](../src/frontend/README.md).*
@@ -154,14 +155,43 @@ O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [
 > * **Entrega Oficial e Consolidada:** Sprint 4 — O protótipo físico estará montado e integrado.
 > * **Refinamento Final:** Sprint 5.
 
-**Prevista para a Sprint 4.** A versão inicial não inclui um guia reproduzível passo a passo, pois a versão de campo (bateria, lacre definitivo, gabinete e alimentação) ainda não foi validada. A seção 1.1 identifica a montagem de bancada validada e os componentes do projeto da placa v17, que ainda não foi ensaiada com o protótipo completo. Não use exemplos de fixação, ferramentas ou ligação elétrica de outros projetos para montar o GuaráTracking.
+Esta seção descreve a montagem do protótipo na placa do grupo, com os componentes da Tabela 1 da seção 1.1. Cada etapa terá os passos numerados e as figuras correspondentes, com base no esquemático da placa.
 
+### 2.1. Preparação e ferramentas
+
+Ferramentas necessárias e preparo das peças antes da solda.
+
+### 2.2. Solda das peças na placa
+
+Ordem de solda dos componentes e dos conectores na placa. O ON/OFF (SW1) usa o botão tátil de 6 × 6 mm, e AVANÇAR (SW2) e VOLTAR (SW3) usam chaves push button R13-507 vermelhas, de 2 terminais. O conector do potenciômetro (J5) fica vazio e sem solda, reservado para testes, se necessário.
+
+### 2.3. Ligação dos módulos
+
+Ligação do ESP32, do LCD, do módulo GNSS e do buzzer aos conectores da placa. O modelo do módulo GNSS ainda está pendente.
+
+### 2.4. Montagem do anel do lacre
+
+Montagem do anel do lacre e sua ligação à placa.
+
+### 2.5. Alimentação e recarga
+
+Ligação das células, da proteção, da chave liga/desliga, do regulador de 5 V e do carregador.
+
+### 2.6. Conferência antes de ligar
+
+Verificações com multímetro antes de alimentar a placa pela primeira vez.
 
 ---
 
 ## 3. Guia de Instalação
 
-### 3.1 Instalar e abrir o dashboard
+Esta seção descreve a instalação do dispositivo e do painel web. Os limites da instalação estão na seção 3.4.
+
+### 3.1. Instalação do dispositivo e da antena
+
+Posicionamento do dispositivo e da antena GNSS para a recepção do sinal.
+
+### 3.2. Instalar e abrir o dashboard
 
 Tenha uma cópia dos arquivos do projeto e o npm instalado. Use Node.js 22.22.2 ou posterior da série 22, ou Node.js 24.15.0 ou posterior da série 24, para atender às versões exigidas pelas dependências do painel.
 
@@ -175,7 +205,7 @@ npm run dev
 
 Mantenha o terminal aberto e acesse `http://localhost:5173` ou o endereço informado pelo Vite. Para conferir se o painel abriu, selecione **Demonstração**. Esse modo usa dados fictícios e funciona com a ESP32 desligada.
 
-### 3.2 Conectar o dashboard à ESP32 em bancada
+### 3.3. Conectar o dashboard à ESP32 em bancada
 
 Para usar o modo **Dispositivo real**, a ESP32 deve estar ligada e publicando no EMQX Cloud. Em `src/frontend`, copie o arquivo `.env.mqtt.example` para `.env.local` se este ainda não existir. No PowerShell, use `Copy-Item .env.mqtt.example .env.local`. Abra o `.env.local` e ajuste as variáveis conforme o exemplo:
 
@@ -192,7 +222,7 @@ Substitua a URL fictícia pelo endpoint **WebSocket seguro (WSS)** informado pel
 
 Se o Vite estiver rodando, pare-o com `Ctrl+C` e execute `npm run dev` novamente. No painel, selecione **Dispositivo real** e abra **Dispositivos**. Confira se aparece o identificador configurado e se a área **Comunicação** indica conexão com o broker. Aguarde uma nova mensagem `status` da placa e confira se o horário de **Último contato** é atualizado. Se não houver atualização, confira o modo selecionado, o endereço WSS, o identificador e se a ESP32 está online.
 
-### 3.3 Limites da instalação física
+### 3.4. Limites da instalação física
 
 O procedimento acima instala o painel para uso em bancada. O protótipo ainda não tem alimentação por bateria validada, gabinete homologado, grau de proteção, fixação definitiva ou comunicação de campo validados. Use a montagem apenas em bancada.
 
@@ -204,7 +234,27 @@ O procedimento acima instala o painel para uso em bancada. O protótipo ainda n�
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-**Prevista para a Sprint 4.** Na bancada, a configuração é feita por pessoa técnica antes da gravação do firmware, por meio de parâmetros privados que não podem aparecer neste manual. O ESP32 não cria um ponto de acesso nem possui tela de configuração. A versão para usuário final deverá definir um fluxo seguro de credenciais, permissões e recuperação de falhas antes de ser documentada.
+Esta seção descreve como preparar o protótipo para se conectar à rede e ao broker. A configuração é feita por pessoa técnica antes da gravação do firmware, por meio de parâmetros privados que não podem aparecer neste manual. O ESP32 não cria um ponto de acesso nem possui tela de configuração.
+
+### 4.1. Preparação do computador de gravação
+
+Instalação das ferramentas da Tabela 2 usadas na gravação e conexão do ESP32 pelo cabo USB.
+
+### 4.2. Parâmetros de rede e do broker
+
+Preenchimento dos parâmetros privados do firmware: rede Wi-Fi de 2,4 GHz, endereço e credenciais do broker e identificador do dispositivo.
+
+### 4.3. Gravação do firmware
+
+Compilação e gravação do firmware no ESP32 e conferência da conexão pelo monitor serial.
+
+### 4.4. Identificador do dispositivo no painel
+
+Configuração do painel com o mesmo identificador do dispositivo usado no firmware.
+
+### 4.5. Recarga da bateria
+
+Como recarregar as células pelo carregador e quando fazer a recarga.
 
 ---
 
@@ -214,7 +264,73 @@ O procedimento acima instala o painel para uso em bancada. O protótipo ainda n�
 > * **Entrega Oficial e Consolidada:** Sprint 4.
 > * **Refinamento Final:** Sprint 5.
 
-**Prevista para a Sprint 4.** Os fluxos do dashboard e os comandos MQTT existentes são roteiros de demonstração e teste, não instruções de operação em campo. Eles usam lacre e bateria simulados e não validam autorização de usuário, precisão de localização, histórico persistente ou alertas de produção. Os cenários reproduzíveis e seus limites estão registrados na [seção 3.4.3](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3).
+Esta seção descreve o uso do protótipo pelo LCD, pelos botões e pelo painel. Os fluxos do painel e os comandos MQTT existentes são roteiros de demonstração e teste, não instruções de operação em campo. Eles usam lacre e bateria simulados e não validam autorização de usuário, precisão de localização, histórico persistente ou alertas de produção. Os cenários reproduzíveis e seus limites estão registrados na [seção 3.4.3](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3).
+
+### 5.1. Ligar e desligar
+
+Uso da chave SW4, que liga e corta a alimentação, e do botão ON/OFF, que liga e desliga o funcionamento lógico ao ser mantido pressionado por 3 segundos.
+
+### 5.2. Telas do LCD
+
+Navegação pelas seis telas com AVANÇAR e VOLTAR e o significado de cada uma: NF da remessa, prazo, última posição, bateria, lacre e conexão.
+
+### 5.3. Alertas
+
+Sinalização da violação do lacre pelo LCD e pelo buzzer e o que fazer quando ela ocorrer.
+
+### 5.4. Acompanhamento pelo painel
+
+Consulta do estado do dispositivo e envio de comandos pelo painel GuaráTracking.
+
+### 5.4. Acompanhamento pelo painel
+
+Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo de manutenção: abrir o ciclo, registrar as NFs, autorizar a retirada e encerrar o ciclo. Antes de começar, instale o painel e conecte-o à ESP32 conforme a seção 3.2. A ESP32 precisa estar ligada e com a área **Comunicação** indicando "Conectado ao broker".
+
+**Consultar o estado do dispositivo**
+
+1. No menu lateral, no grupo **TAG E DISPOSITIVOS**, abra **Dispositivos**. Em telas estreitas, o menu abre pelo botão ☰ no canto superior esquerdo.
+2. Em **Selecionar equipamento / TAG**, confira se aparece o identificador configurado na ESP32.
+3. Leia os cartões de estado:
+   - **Lacre:** "Íntegro", "Retirada autorizada" ou "Violado".
+   - **Bateria:** percentual informado pelo dispositivo e o aviso "Bateria baixa" abaixo de 20%.
+   - **Comunicação:** "Conectado ao broker" quando a ESP32 está online. "Conexão perdida (LWT)" indica que a ESP32 caiu sem se despedir do broker. O **Último contato** mostra quando chegou a última mensagem.
+   - **Fila local:** quantos eventos aguardam envio na memória da ESP32, de um máximo de 8.
+   - **Última posição válida:** a última coordenada recebida e a idade dela. Ela não representa a localização em tempo real.
+4. Para ver as ocorrências, abra **Alertas** no mesmo grupo do menu. A violação do lacre aparece primeiro. Também aparece uma faixa de alerta em **Visão da TAG** enquanto houver lacre violado.
+
+**Enviar um comando**
+
+1. Em **Dispositivos**, vá até **Central de comandos**. O mesmo formulário aparece no detalhe do equipamento e em **Ciclos e retornos**, pelo botão **Operar ciclo**.
+2. Em **Ação**, escolha o comando.
+3. Para **Registrar NF de remessa**, preencha **Número anonimizado da NF** com até 15 caracteres, usando letras, dígitos, `-`, `.` ou `/`. O painel converte as letras para maiúsculas.
+4. Para **Autorizar retirada** e **Encerrar ciclo**, marque a caixa "Confirmo …" depois de conferir o identificador do dispositivo.
+5. Clique em **Enviar comando ao ESP32**. Enquanto o dispositivo não responde, o botão mostra "Aguardando resposta…" e não aceita outro comando.
+6. Acompanhe o registro que aparece abaixo do formulário. A sequência normal é "Criado", "Publicado no broker" e "Executado pelo ESP32". O LCD da placa também mostra uma mensagem curta, como "Ciclo iniciado" ou "Autorizacao ok".
+
+**Ordem dos comandos em um ciclo**
+
+1. **Abrir ciclo** quando o equipamento sair para a manutenção. O dispositivo aceita um ciclo aberto por vez.
+2. **Registrar NF de remessa** com o número da nota de saída. A NF aparece no painel com o próximo envio de estado da ESP32, em até 1 min.
+3. **Autorizar retirada** antes de abrir o lacre de forma planejada, como na entrega ou no retorno do equipamento. A autorização vale por 3 dias; abrir o lacre sem ela registra violação.
+4. **Registrar NF de retorno** quando a nota de retorno for emitida. Ela só pode ser registrada uma vez por ciclo.
+5. **Encerrar ciclo** com o lacre fechado e a NF de retorno registrada. O histórico do ciclo é mantido.
+
+**Quando o comando não é executado**
+
+Se o registro mostrar "Recusado pelo ESP32", leia o motivo exibido e corrija a situação antes de repetir:
+
+- `ciclo_ativo`: já existe um ciclo aberto. Encerre-o antes de abrir outro.
+- `sem_ciclo_ativo`: não há ciclo aberto. Use **Abrir ciclo** primeiro.
+- `nf_invalida`: a NF está vazia, passa de 15 caracteres ou tem símbolos não aceitos. Corrija o número e envie de novo.
+- `nf_ja_lancada`: a NF de retorno deste ciclo já foi registrada. Não é preciso repetir.
+- `encerramento_recusado`: falta uma condição para encerrar. O LCD mostra o motivo: com "lacre aberto", feche o lacre; com "falta NF retorno", registre a NF de retorno.
+- `dispositivo_desligado`: o dispositivo foi desligado pelo botão ON/OFF. Ligue-o segurando o botão por 3 s.
+
+Se o registro mostrar "Sem resposta", nenhuma resposta chegou em 10 s. Não repita o comando de imediato: confira **Comunicação** e **Último contato** e veja se o estado ou os eventos já mostram a mudança, pois a ESP32 pode ter executado o comando sem que a resposta chegasse ao painel. Se a ESP32 estiver desconectada, aguarde a reconexão antes de enviar de novo.
+
+**O que fica salvo**
+
+O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com justificativa) e o histórico de comandos ficam apenas nesta aba do navegador e se perdem ao recarregar a página ou ao clicar em **Limpar sessão local**, na página **Alertas**. O estado do ciclo, as NFs e a autorização ficam salvos na memória da ESP32. A [seção 3.3.6](documentacao.md#336-arquitetura-do-protótipo-sprint-4) descreve as mensagens trocadas em cada comando.
 
 ---
 

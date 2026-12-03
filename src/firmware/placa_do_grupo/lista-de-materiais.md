@@ -24,12 +24,21 @@ A placa v17 já foi usinada, soldada e conferida pino a pino com multímetro.
 | 1 | Módulo GNSS, **modelo pendente** (ver abaixo) |
 | 1 | Antena GNSS cerâmica com conector u.FL |
 | 1 | Buzzer |
-| 1 | Regulador LM2596 (HW-411), ajustado em 5,0 V |
-| 1 | [Carregador IP2326, versão 2S, USB-C](https://www.mercadolivre.com.br/modulo-carga-bateria-de-litio-ip2326-2s-3s-com-boost-tipo-c/up/MLBU4192937589?pdp_filters=item_id%3AMLB4841165009) |
+| 1 | Regulador LM2596 (HW-411), ajustado em 5,0 V — uso condicionado ao ensaio de carga e temperatura |
+| 1 | [Carregador IP2326, versão 2S](https://www.mercadolivre.com.br/modulo-carga-bateria-de-litio-ip2326-2s-3s-com-boost-tipo-c/up/MLBU4192937589?pdp_filters=item_id%3AMLB4841165009) — dispensável no dispositivo somente com recarga externa 2S apropriada |
 | 1 | [Proteção BMS 2S 20 A](https://www.mercadolivre.com.br/placa-de-protecao-bms-2s-20a-carregador-de-bateria-de-litio/p/MLB2054303108), já comprada e ainda não testada |
-| 2 | Bateria 18650 Samsung 22P, em série (2S): 7,4 V nominais, 7,8 V medidos |
+| 2 | Bateria 18650 Samsung 22P, em série (2S): 7,4 V nominais, 7,8 V medidos sem carga |
 | 1 | Suporte para 2 baterias em série |
 | alguns | Jumpers fêmea-fêmea |
+
+## Condições para carregador e regulador
+
+- Confirmar no módulo IP2326 a seleção de 2S, a tensão final, a corrente de carga, o NTC e se o circuito de balanceamento está montado.
+- Sem o IP2326, retirar o pack do protótipo e usar somente carregador externo documentado para duas células em série. Não ligar USB ou fonte de bancada diretamente às células.
+- Ajustar o HW-411 em 5,0 V antes de conectar J10 e testar a regulação com entrada de 8,4 V, 7,4 V, 6,5 V e 6,0 V.
+- Medir corrente, queda de tensão e temperatura no boot e nas transmissões. O módulo 4G não deve compartilhar o HW-411 até que o pico da placa A7670SA seja identificado e aprovado no ensaio.
+
+Procedimento, cálculos e critérios: [avaliação do carregador e do regulador](../../../document/outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-carregador-regulador.md).
 
 ## Módulo GNSS (pendente)
 
@@ -49,3 +58,13 @@ O J5 está vazio e sem solda. Ele só será usado em testes, se necessário (pot
 | 1 | Chip nano-SIM com plano de dados | no módulo |
 
 J11 e C2 são reservados ao módulo 4G A7670SA. Sem o módulo, eles ficam vazios e a placa funciona pelo Wi-Fi (hotspot).
+
+## Condições para adquirir e montar o conjunto 2S
+
+- As duas células Samsung 22P devem ter o mesmo estado de conservação e estado de carga inicial; o pack apresentou 7,8 V sem carga no primeiro ensaio.
+- O BMS precisa monitorar cada célula e documentar proteção contra sobretensão, subtensão, sobrecorrente e curto-circuito. A marcação comercial “20 A” sozinha não comprova essas funções.
+- Confirmar no datasheet se o BMS possui balanceamento. Proteção e balanceamento são funções distintas; se não houver balanceamento, definir um carregador ou procedimento que trate o desbalanceamento do pack.
+- Conferir o pinout e a polaridade com o multímetro antes de ligar J8. Não testar o sistema ponteando `P+` e `P−` nem ligando as células diretamente à placa.
+- O BMS 2S 20 A já foi comprado, mas ainda precisa ser identificado e testado antes de alimentar a placa por J8.
+
+Detalhes e justificativa: [avaliação da proteção da bateria](../../../document/outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-protecao-bateria.md).

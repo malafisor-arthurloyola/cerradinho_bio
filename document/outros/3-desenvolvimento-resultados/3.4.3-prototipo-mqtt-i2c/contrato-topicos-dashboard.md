@@ -89,6 +89,8 @@ Na biblioteca atual, as publicações normais do ESP32 usam QoS 0. O Last Will d
   "clock": "ntp",
   "lacre": "violado",
   "bateria_pct": 68,
+  "bateria_sensor_ok": true,
+  "bateria_origem": "potenciometro_gpio34",
   "ciclo_ativo": true,
   "ciclo_id": 12,
   "nf": "NF-000123",
@@ -117,6 +119,8 @@ Na biblioteca atual, as publicações normais do ESP32 usam QoS 0. O Last Will d
 | `clock` | string | Origem do relógio, por exemplo `ntp`, `gnss` ou `uptime_only` |
 | `lacre` | string | `integro`, `violado` ou `indeterminado` |
 | `bateria_pct` | inteiro ou `null` | Percentual de 0 a 100; `null` quando a leitura falhar ou quando a entrada de bateria estiver desabilitada (`BATTERY_INPUT_ENABLED=0`, GPIO34 sem potenciômetro) |
+| `bateria_sensor_ok` | booleano ou `null` | `true` quando a leitura ADC usada no status é válida; `false` quando o sensor habilitado falha; `null` quando a entrada está desabilitada |
+| `bateria_origem` | string ou `null` | `potenciometro_gpio34` somente quando a entrada está habilitada; `null` quando não há sensor configurado |
 | `ciclo_ativo` | booleano | Indica se o dispositivo está vinculado a um ciclo ativo |
 | `ciclo_id` | inteiro ou `null` | Identificador do ciclo local |
 | `nf` | string ou `null` | Referência anonimizada da NF de remessa |
