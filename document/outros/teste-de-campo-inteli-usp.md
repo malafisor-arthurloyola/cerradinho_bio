@@ -96,3 +96,11 @@ O botão **Limpar cenário** remove tudo abaixo e não toca nos dados reais:
 - avisos desses ativos.
 
 Se você apertar **Preparar** no dashboard real, essas linhas vão para as tabelas `ativos`, `oficinas` e `cercas` do Supabase. Aperte **Limpar** depois do teste.
+
+## 8. Modo híbrido para a gravação do vídeo (Supabase e placa ao mesmo tempo)
+
+1. Firmware a gravar, **a partir da branch `feat/223-comando-alarme`** (onde está o comando `alarme`): `bancada-3botoes-anel`. O lacre é o anel de fio entre o GPIO27 e o GND (anel inteiro = fechado; romper = violação, e o buzzer do GPIO13 apita sozinho), com o GNSS no pino de RX já usado. O `bancada-3botoes` simples não tem entrada de lacre.
+2. No `src/frontend/.env.local` (só neste computador): `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`, `VITE_MQTT_URL`, `VITE_MQTT_USERNAME` e `VITE_MQTT_PASSWORD`. Não colocar `VITE_DATA_SOURCE=mqtt`: o modo deve ser a carteira.
+3. Dashboard: cadastrar o ativo, emitir a NF e liberar para a entrega. Em `/onde-estao` → painel "Teste de campo" → escolher o ativo em "Ativo ligado ao dispositivo" → marcar "Conectar dispositivo (MQTT)". O topo passa a mostrar o estado do dispositivo.
+4. Com a placa ligada ao Wi-Fi, o ativo aparece no mapa com a posição real. Romper o anel do lacre marca o ativo como violado, com aviso de alta prioridade. Sair da cerca do Inteli com um ativo sem NF dispara o alarme, e o buzzer da placa toca por 10 s.
+5. Plano B se o GNSS não fixar: o teste de trajeto envia posições simuladas (rótulo "Posição simulada") ao mesmo ativo, enquanto o lacre e o buzzer continuam reais.
