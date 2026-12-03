@@ -3,8 +3,7 @@
 #include <stdint.h>
 
 // Bateria: RF019, RF027; RN10; CT12-CT13. Alerta abaixo de lowPct, rearma acima
-// de recoverPct. Na bancada, 0 e uma leitura valida (0%); valores fora da faixa
-// de 12 bits representam falha do contrato com o sensor.
+// de recoverPct; leitura zero do ADC e falha do sensor, nao bateria vazia.
 
 enum {
   BATTERY_ADC_MAX = 4095,
@@ -27,19 +26,21 @@ static inline void batteryInit(BatteryState *battery, uint8_t lowPct, uint8_t re
   battery->failureSent = false;
 }
 
-// Converte a entrada ADC1 de 12 bits para 0..100%, com arredondamento ao inteiro mais proximo.
+// Converte uma leitura nao nula do ADC1 de 12 bits para 0..100%. Zero indica
+// entrada em GND/desconectada no contrato atual e e tratado como falha pela RN10.
 static inline bool batteryPercentFromAdc(int rawAdc, int *pct) {
-  if (!pct || rawAdc < 0 || rawAdc > BATTERY_ADC_MAX) return false;
+  if (!pct || rawAdc <= 0 || rawAdc > BATTERY_ADC_MAX) return false;
   *pct = (int)(((int64_t)rawAdc * 100 + BATTERY_ADC_MAX / 2) / BATTERY_ADC_MAX);
   return true;
 }
 
 // Desfaz o divisor resistivo. As entradas e a saida usam milivolts para manter a
-// regra independente da API Arduino e permitir testes no computador.
+// regra independente da API Arduino e permitir testes no computador. Zero mV
+// representa ausencia do pack/sinal e deve ser tratado como falha, nao como 0%.
 static inline bool batteryPackMilliVoltsFromDivider(int gpioMilliVolts, int resistorTopOhms,
                                                      int resistorBottomOhms,
                                                      int *packMilliVolts) {
-  if (!packMilliVolts || gpioMilliVolts < 0 || resistorTopOhms <= 0 ||
+  if (!packMilliVolts || gpioMilliVolts <= 0 || resistorTopOhms <= 0 ||
       resistorBottomOhms <= 0) return false;
   const int64_t numerator = (int64_t)gpioMilliVolts *
                             (resistorTopOhms + resistorBottomOhms);
@@ -67,9 +68,9 @@ static inline bool batteryPercentFromPackMilliVolts(int packMilliVolts, int empt
   return true;
 }
 
-// Devolve o evento da leitura: falha fora da faixa, ou alerta uma vez ate rearmar.
+// Devolve o evento da leitura: falha com ADC zero, ou alerta uma vez ate rearmar.
 static inline unsigned batteryUpdate(BatteryState *battery, int rawAdc, int pct) {
-  if (rawAdc < 0 || rawAdc > BATTERY_ADC_MAX || pct < 0 || pct > 100) {
+  if (rawAdc == 0) {
     if (battery->failureSent) return 0;
     battery->failureSent = true;
     return BATTERY_EVENT_SENSOR_FAILURE;

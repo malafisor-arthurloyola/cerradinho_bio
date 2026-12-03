@@ -129,11 +129,12 @@ def check_ct11(lines, events):
 def check_battery(lines, events):
     flow = [e['type'] for e in of(events, 'BATERIA_BAIXA', 'SENSOR_BATERIA_FALHA')]
     levels = [int(v) for v in re.findall(r'bateria_sim=(\d+)%', '\n'.join(lines))]
+    low = [event for event in flow if event == 'BATERIA_BAIXA']
+    failures = [event for event in flow if event == 'SENSOR_BATERIA_FALHA']
     return {
-        'CT12': (flow == ['BATERIA_BAIXA', 'BATERIA_BAIXA'], f'alertas e falhas: {flow}'),
-        'CT13': ('SENSOR_BATERIA_FALHA' not in flow and all(v in levels for v in (0, 20, 100)),
-                 f'ADC zero valido; falhas={flow.count("SENSOR_BATERIA_FALHA")} niveis={levels}'),
-        'CT23': (min(levels) == 0 and max(levels) == 100 and any(45 <= v <= 55 for v in levels),
+        'CT12': (low == ['BATERIA_BAIXA', 'BATERIA_BAIXA'], f'alertas: {low}'),
+        'CT13': (failures == ['SENSOR_BATERIA_FALHA'], f'apos ADC zero: {failures}'),
+        'CT23': (max(levels) == 100 and any(45 <= v <= 55 for v in levels),
                  f'faixa observada {min(levels)}..{max(levels)}%'),
     }
 

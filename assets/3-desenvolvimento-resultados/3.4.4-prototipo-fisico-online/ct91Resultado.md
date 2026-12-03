@@ -24,7 +24,7 @@ broker–dashboard com `MQTT_BATTERY_CT91=1`. Esses testes não substituem a exe
    tensão do GPIO34, porcentagem no LCD e `status.bateria_pct`.
 4. Executar toda a sequência do CT91 e contar os eventos `BATERIA_BAIXA` no broker/dashboard.
 5. Gravar um vídeo contínuo e anexar o log MQTT/Serial. Substituir os pontos provisórios de
-   6,0 V e 8,4 V pelos valores de calibração medidos, se necessário.
+   7,0 V e 8,4 V pelos valores de calibração medidos, se necessário.
 
 ## Critério de aprovação
 

@@ -35,7 +35,7 @@
 #define BATTERY_DIVIDER_BOTTOM_OHMS 33000
 #endif
 #ifndef BATTERY_EMPTY_MV
-#define BATTERY_EMPTY_MV 6000
+#define BATTERY_EMPTY_MV 7000
 #endif
 #ifndef BATTERY_FULL_MV
 #define BATTERY_FULL_MV 8400
@@ -70,7 +70,9 @@
 // Modo de energia (card #153). Use os ambientes do PlatformIO para que modo, escala do ciclo e
 // pinagem mudem juntos: `economia-3botoes` ou `economia-3botoes-diario`.
 // 0 = normal/bancada: tudo sempre ligado, como antes (padrao, usado em testes e na demonstracao).
-// 1 = economia: deep sleep entre janelas; GNSS e Wi-Fi/MQTT so ligam dentro da janela.
+// 1 = economia: deep sleep entre janelas; Wi-Fi/MQTT so ligam dentro da janela. O GNSS so
+// acompanha esse ciclo quando GNSS_POWER_PIN controla uma chave externa; com -1 ele continua
+// alimentado durante o sono, mesmo que o ESP32 esteja em deep sleep.
 // Nao definir isoladamente em secrets.h: um ambiente DEMO_MODE=1 usaria a escala errada do ciclo.
 #ifndef POWER_MODE_ECONOMY
 #define POWER_MODE_ECONOMY 0
@@ -225,6 +227,8 @@ constexpr uint8_t EconomyMqttAttempts = 3;
 constexpr uint32_t EconomyCommandListenMs = 2500;  // escuta do cmd retido depois de conectar
 constexpr uint32_t EconomyToleranceMs = 2000;      // despertar um pouco antes do prazo ainda o cumpre
 constexpr int GnssPowerPin = GNSS_POWER_PIN;
+constexpr bool GnssPowerControlAvailable = GnssPowerPin >= 0;
+constexpr bool SealWakeEnabled = EconomyMode && SealInputEnabled;
 // Ciclo de manutencao (CT02-CT04). No demo, 1 s real = 1 dia; valores de teste.
 constexpr uint32_t DayMs = DEMO_MODE ? 1000UL : 24UL * 60UL * 60UL * 1000UL;
 constexpr uint32_t StatusIntervalDays = 7;

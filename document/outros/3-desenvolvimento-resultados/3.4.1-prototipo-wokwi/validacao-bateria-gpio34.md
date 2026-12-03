@@ -18,11 +18,11 @@ percentual = arredondar(adc_médio × 100 / 4095)
 
 | Entrada ADC consolidada | Percentual esperado | LCD | `status.bateria_pct` |
 |---:|---:|---|---:|
-| 0 | 0% | `Bateria: 0%` | 0 |
+| 0 | inválido | `sensor com falha` | `null` |
 | 819 | 20% | `Bateria: 20%` | 20 |
 | 4095 | 100% | `Bateria: 100%` | 100 |
 
-Zero é uma leitura válida no potenciômetro e representa 0%. Uma leitura fora de `0..4095` é inválida: o LCD informa `sensor com falha`, `bateria_pct` passa a `null` e `bateria_sensor_ok` passa a `false`. Assim, o último percentual válido não é reapresentado como se fosse uma medição atual.
+Pela RN10 vigente, ADC zero representa falha do sensor, não bateria vazia: o LCD informa `sensor com falha`, `bateria_pct` passa a `null` e `bateria_sensor_ok` passa a `false`. Leituras fora de `0..4095`, usadas apenas em testes defensivos porque o `analogRead` de 12 bits não as produz, recebem o mesmo tratamento. Assim, o último percentual válido não é reapresentado como se fosse uma medição atual.
 
 O status também publica `bateria_origem: "potenciometro_gpio34"`. Esse campo impede que a simulação de bancada seja confundida com a futura leitura da bateria física.
 
@@ -31,7 +31,7 @@ O status também publica `bateria_origem: "potenciometro_gpio34"`. Esse campo im
 O teste `tests/firmware_battery_contract_tests.cpp` inclui o firmware real com periféricos substituídos por simuladores de host. Ele verifica:
 
 - exatamente 16 leituras por atualização, sem nova amostragem ao montar LCD ou MQTT;
-- igualdade em 0%, 20% e 100% entre o valor calculado, o LCD e o status MQTT;
+- igualdade em 0% arredondado a partir de ADC bruto maior que zero, 20% e 100% entre o valor calculado, o LCD e o status MQTT;
 - sinalização de origem e validade no status;
 - falha defensiva como `null`, sem reutilizar a porcentagem anterior.
 
@@ -45,4 +45,4 @@ O cenário Wokwi `tests/wokwi-ci/ct12-13-23-bateria.yaml` também percorre os li
 
 ## Limites da evidência
 
-O ADC sozinho não distingue um potenciômetro intencionalmente em 0 V de determinados defeitos elétricos que também resultem em 0 V. A validação da bateria real deve definir o divisor, a faixa útil, tolerâncias, diagnóstico de circuito aberto e a relação entre tensão e estado de carga antes de substituir a origem simulada.
+O contrato atual reserva 0 V ao diagnóstico de falha, coerente com o pack 2S, que não deve produzir essa tensão durante a faixa útil. A validação da bateria real ainda deve definir o divisor, a faixa útil, tolerâncias, diagnóstico de circuito aberto e a relação entre tensão e estado de carga antes de substituir a origem simulada.
