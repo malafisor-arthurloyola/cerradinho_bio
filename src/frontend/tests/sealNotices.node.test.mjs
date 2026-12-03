@@ -22,3 +22,15 @@ test('não repete o aviso que ainda não foi lido', () => {
   assert.equal(again.notices.length, 3);
 });
 test('lacre íntegro não avisa', () => assert.equal(sealNotices(st('integro'), st('integro')).notices.length, 0));
+
+test('lacre fechado de novo registra no histórico e avisa que voltou ao normal', () => {
+  const out = sealNotices(st('violado'), st('integro'));
+  assert.equal(out.notices.length, 3);
+  assert.ok(out.notices.every(n => n.text.includes('lacre íntegro de novo') && !n.text.startsWith('ALTA PRIORIDADE')));
+  assert.equal(out.assets[0].history[0].tone, 'success');
+});
+test('segunda violação depois de fechar cria um aviso novo mesmo com o anterior não lido', () => {
+  const first = sealNotices(st('integro'), st('violado'));
+  const again = sealNotices(st('integro', first.notices), st('violado', first.notices));
+  assert.equal(again.notices.length, 6);
+});

@@ -103,13 +103,21 @@ export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState)
 export function sealNotices(before: PortfolioState, after: PortfolioState): PortfolioState {
   const at = new Date().toISOString();
   let notices = after.notices;
+  const personas = ['pcm', 'logistica', 'fiscal'] as const;
   const assets = after.assets.map(a => {
     const was = before.assets.find(x => x.id === a.id);
+    // Lacre fechado de novo depois de violado: registra no histórico e avisa que voltou ao normal.
+    if (was?.seal === 'violado' && a.seal !== 'violado') {
+      const text = `${a.name} (${a.id}): lacre íntegro de novo.`;
+      notices = [...personas.map(to => ({ id: `NT-lacre-ok-${a.id}-${to}-${Date.parse(at)}`, to, at, assetId: a.id, text, read: false })), ...notices];
+      return { ...a, history: [{ at, who: 'Dispositivo', text: 'Lacre íntegro de novo (sinal do dispositivo).', tone: 'success' as const }, ...a.history] };
+    }
     if (was?.seal === 'violado' || a.seal !== 'violado') return a;
     const text = `ALTA PRIORIDADE: ${a.name} (${a.id}) está com o lacre violado.`;
     const when = was ? at : (a.lastSignalAt ?? at);
-    const fresh = (['pcm', 'logistica', 'fiscal'] as const)
-      .filter(to => !notices.some(n => n.assetId === a.id && n.to === to && n.text === text && !n.read))
+    // Painel aberto com o lacre já violado: um aviso por persona, sem repetir o que ainda não foi lido.
+    const fresh = personas
+      .filter(to => was || !notices.some(n => n.assetId === a.id && n.to === to && n.text === text && !n.read))
       .map(to => ({ id: `NT-lacre-${a.id}-${to}-${Date.parse(when) || Date.now()}`, to, at: when, assetId: a.id, text, read: false }));
     notices = [...fresh, ...notices];
     return { ...a, history: [{ at: when, who: 'Dispositivo', text: 'Lacre violado (sinal do dispositivo).', tone: 'critical' as const }, ...a.history] };
