@@ -128,3 +128,45 @@ export function applyEvents(stage: Stage, events: Pick<GeofenceEvent, 'kind' | '
   }
   return { stage: cur, moves };
 }
+
+/** Anel de `n` pontos que aproxima um círculo, para desenhar a cerca no mapa. */
+export function circleRing(center: LatLng, radiusM: number, n = 64): LatLng[] {
+  const dLat = (radiusM / EARTH_RADIUS_M) * (180 / Math.PI);
+  const dLng = dLat / Math.cos(rad(center.lat));
+  return Array.from({ length: n }, (_, i) => {
+    const a = (2 * Math.PI * i) / n;
+    return { lat: center.lat + dLat * Math.sin(a), lng: center.lng + dLng * Math.cos(a) };
+  });
+}
+
+/** Simplifica um traço a mão livre (Douglas-Peucker): remove pontos a menos de `toleranceM` da reta. */
+export function simplifyPath(points: LatLng[], toleranceM: number): LatLng[] {
+  if (points.length < 3) return points.slice();
+  const o = points[0];
+  const xy = points.map(p => toXY(p, o));
+  const keep = new Array(points.length).fill(false);
+  keep[0] = keep[points.length - 1] = true;
+  const walk = (a: number, b: number) => {
+    let far = -1;
+    let max = toleranceM;
+    for (let i = a + 1; i < b; i++) {
+      const d = segmentDistance(xy[i], xy[a], xy[b]);
+      if (d > max) {
+        max = d;
+        far = i;
+      }
+    }
+    if (far >= 0) {
+      keep[far] = true;
+      walk(a, far);
+      walk(far, b);
+    }
+  };
+  walk(0, points.length - 1);
+  return points.filter((_, i) => keep[i]);
+}
+
+/** Forma válida: polígono com 3 pontos ou mais, ou círculo com raio de pelo menos 10 m. */
+export function validShape(s: FenceShape): boolean {
+  return s.type === 'circle' ? s.radiusM >= 10 : s.points.length >= 3;
+}

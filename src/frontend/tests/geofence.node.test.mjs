@@ -101,3 +101,16 @@ test('viagem completa pelo evaluateFences', () => {
   }
   assert.deepEqual(seen, ['ida', 'oficina', 'retorno', 'na_usina']);
 });
+
+test('circleRing, simplifyPath e validShape', async () => {
+  const { circleRing, simplifyPath, validShape } = await import('../src/portfolio/geofence.ts');
+  const ring = circleRing(C, 100);
+  assert.equal(ring.length, 64);
+  for (const p of ring) assert.ok(Math.abs(distanceM(C, p) - 100) < 0.5);
+  const line = Array.from({ length: 50 }, (_, i) => at(i * 4, i % 2 ? 1 : 0)); // ruído de 1 m
+  assert.equal(simplifyPath(line, 5).length, 2);
+  const corner = [at(0, 0), at(100, 0), at(200, 0), at(200, 100), at(200, 200)];
+  assert.equal(simplifyPath(corner, 5).length, 3);
+  assert.ok(validShape(square) && !validShape({ type: 'polygon', points: [C, at(1, 1)] }));
+  assert.ok(validShape({ type: 'circle', center: C, radiusM: 10 }) && !validShape({ type: 'circle', center: C, radiusM: 5 }));
+});

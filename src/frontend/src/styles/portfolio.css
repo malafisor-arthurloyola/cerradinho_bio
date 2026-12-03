@@ -750,3 +750,14 @@ span.thumb.thumb-empty svg { display: block; }
   .sidebar-persona .desk-count { margin-left: auto; }
 }
 @media (max-width: 760px) { .sidebar-persona .persona-tab .avatar-p { display: inline-grid !important; place-items: center; } }
+
+/* Cercas virtuais: painel de desenho sobre o mapa */
+.fence-panel { position: absolute; top: 12px; left: 12px; z-index: 5; width: min(340px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; background: white; border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 2px 10px rgb(0 0 0 / 18%); font-size: 16px; }
+.fence-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.fence-row .btn.on { border-color: var(--gt-primary); box-shadow: 0 0 0 1px var(--gt-primary); }
+.fence-hint { font-size: 16px; color: var(--gt-text-muted); }
+.fence-form { display: flex; flex-direction: column; gap: 10px; }
+.fence-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 16px; }
+.fence-form input { min-height: 44px; border: 1px solid var(--gt-border); border-radius: 8px; padding: 8px 12px; font-size: 16px; }
+.fence-handle { width: 18px; height: 18px; border-radius: 50%; background: white; border: 3px solid var(--gt-primary); box-shadow: 0 1px 4px rgb(0 0 0 / 35%); cursor: grab; }
+.lg-fence { border-radius: 3px !important; border: 2px dashed var(--gt-semente); }

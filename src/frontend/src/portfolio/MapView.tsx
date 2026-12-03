@@ -7,6 +7,8 @@ import { statusOf } from './ui';
 import { usePortfolio } from './store';
 import { supplierOf } from './logic';
 import type { PortfolioAsset } from './types';
+import { FenceTools } from './FenceTools';
+import { useFences } from './fenceStore';
 
 /**
  * Mapa real (OpenStreetMap) da região da usina em Goiás e das oficinas.
@@ -19,6 +21,8 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
   const map = useRef<maplibregl.Map | null>(null);
   const markers = useRef<maplibregl.Marker[]>([]);
   const [error, setError] = useState('');
+  const [mapObj, setMapObj] = useState<maplibregl.Map | null>(null);
+  const { fences, setFences, error: fenceError } = useFences();
   const nav = useNavigate();
   const navRef = useRef(nav);
   const fitted = useRef(false);
@@ -31,6 +35,7 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
         container: el.current,
         style: {
           version: 8,
+          glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf', // nomes das cercas
           sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, attribution: '© OpenStreetMap' } },
           layers: [{ id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-saturation': -0.85, 'raster-contrast': -0.05 } }],
         },
@@ -42,10 +47,12 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       m.on('error', () => setError('Não foi possível carregar o mapa base. Confira a conexão com a internet.'));
       map.current = m;
+      setMapObj(m);
       return () => {
         markers.current.forEach(x => x.remove());
         m.remove();
         map.current = null;
+        setMapObj(null);
       };
     } catch {
       setError('Este navegador não abriu o mapa (WebGL indisponível).');
@@ -102,6 +109,8 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
     <div className="map-wrap" style={{ height }}>
       <div ref={el} className="map-el" role="region" aria-label="Mapa da usina, das oficinas e dos ativos em trânsito" />
       {error && <p className="map-error">{error}</p>}
+      <FenceTools map={mapObj} fences={fences} onChange={setFences} />
+      {fenceError && <p className="map-error">{fenceError}</p>}
     </div>
   );
 }
