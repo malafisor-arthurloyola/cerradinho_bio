@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { PLANT } from './seed';
 import { statusOf } from './ui';
 import { usePortfolio } from './store';
-import { supplierOf } from './logic';
+import { stageLabel, supplierOf } from './logic';
+import { ago, assetsInFence } from './whereIs';
+import { WhereList } from './WhereList';
 import type { PortfolioAsset } from './types';
 import { FenceTools } from './FenceTools';
 import { MapControls } from './MapControls';
@@ -27,6 +29,15 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
   const navRef = useRef(nav);
   const fitted = useRef(false);
   navRef.current = nav;
+  // Quem está dentro de cada cerca, pela posição atual de cada ativo.
+  const inFence = useMemo(() => {
+    const out = new Map<string, { id: string; name: string; stageLabel: string; since: string }[]>();
+    for (const f of fences) {
+      out.set(f.id, assetsInFence(f, state.assets, fences, state.suppliers, state.now).map(x => ({ id: x.asset.id, name: x.asset.name, stageLabel: stageLabel(x.asset.stage), since: ago(x.where.since, state.now) })));
+    }
+    return out;
+  }, [fences, state.assets, state.suppliers, state.now]);
+  const assetsIn = useMemo(() => (id: string) => inFence.get(id) ?? [], [inFence]);
 
   useEffect(() => {
     if (!el.current) return;
@@ -86,8 +97,36 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       const node = document.createElement('div');
       node.className = `mk-supplier ${alerts ? 'has-alert' : ''}`;
       node.style.setProperty('--s', `${28 + Math.sqrt(list.length) * 7}px`);
-      node.innerHTML = `<b>${list.length}</b>${alerts ? `<i>${alerts}</i>` : ''}`;
-      add(node, s.lng, s.lat, `<strong>${s.name}</strong><br>${s.city}/${s.uf}<br>${list.length} em reparo${alerts ? ` · <span class="t-alert">${alerts} com alerta</span>` : ''}`);
+      node.innerHTML = `<b>${list.length}</b>${alerts ? `<i>${alerts}</i>` : ''}${list.length ? `<span class="mk-label">${list.length} ativo${list.length === 1 ? '' : 's'}</span>` : ''}`;
+      // Popup com a lista dos ativos que estão nesta oficina; clicar abre o ativo.
+      const box = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = s.name;
+      const sub = document.createElement('div');
+      sub.textContent = `${s.city}/${s.uf} · ${list.length} em reparo${alerts ? ` · ${alerts} com alerta` : ''}`;
+      box.append(title, sub);
+      if (list.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'map-pop-list';
+        for (const a of list.slice(0, 12)) {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = `${a.id} · ${a.name}`;
+          b.onclick = () => navRef.current(`/ativos/${a.id}`);
+          li.append(b);
+          ul.append(li);
+        }
+        if (list.length > 12) {
+          const more = document.createElement('li');
+          more.textContent = `e mais ${list.length - 12}…`;
+          ul.append(more);
+        }
+        box.append(ul);
+      }
+      const mk = new maplibregl.Marker({ element: node }).setLngLat([s.lng, s.lat]).setPopup(new maplibregl.Popup({ offset: 14, closeButton: false, maxWidth: '320px' }).setDOMContent(box));
+      mk.addTo(m);
+      markers.current.push(mk);
     }
     // Ativos na estrada: caminhão; vermelho se houver alerta.
     for (const a of assets.filter(x => (x.stage === 'ida' || x.stage === 'retorno') && x.position)) {
@@ -113,13 +152,16 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
   }, [assets, state.suppliers, state.now]);
 
   return (
+    <>
     <div className="map-wrap" style={{ height }}>
       <div ref={el} className="map-el" role="region" aria-label="Mapa da usina, das oficinas e dos ativos em trânsito" />
       {error && <p className="map-error">{error}</p>}
-      <MapControls map={mapObj} />
-      <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} />
+      <MapControls map={mapObj} assets={assets} />
+      <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} assetsIn={assetsIn} onOpenAsset={id => navRef.current(`/ativos/${id}`)} />
       <FenceSimulator />
       {fenceError && <p className="map-error">{fenceError}</p>}
     </div>
+    <WhereList assets={assets} map={mapObj} />
+    </>
   );
 }

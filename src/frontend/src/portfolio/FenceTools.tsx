@@ -26,7 +26,9 @@ const polyFeature = (s: FenceShape, props: Record<string, unknown>) => {
 const empty = { type: 'FeatureCollection' as const, features: [] as unknown[] };
 
 /** Desenho, edição e exibição das cercas virtuais sobre um mapa MapLibre. */
-export function FenceTools({ map, fences, onChange, suppliers = [], canEdit = true }: { map: maplibregl.Map | null; fences: Fence[]; onChange: (f: Fence[]) => void; suppliers?: { id: string; name: string }[]; canEdit?: boolean }) {
+export type FenceAsset = { id: string; name: string; stageLabel: string; since: string };
+
+export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, onOpenAsset, canEdit = true }: { map: maplibregl.Map | null; fences: Fence[]; onChange: (f: Fence[]) => void; suppliers?: { id: string; name: string }[]; assetsIn?: (fenceId: string) => FenceAsset[]; onOpenAsset?: (id: string) => void; canEdit?: boolean }) {
   const [tool, setTool] = useState<Tool | null>(null);
   const [edit, setEdit] = useState<Edit | null>(null);
   const [pts, setPts] = useState<LatLng[]>([]); // desenho em andamento (polígono ou mão livre)
@@ -34,8 +36,8 @@ export function FenceTools({ map, fences, onChange, suppliers = [], canEdit = tr
   const [circle, setCircle] = useState<{ center: LatLng; radiusM: number } | null>(null);
   const [ready, setReady] = useState(false);
   const handles = useRef<maplibregl.Marker[]>([]);
-  const live = useRef({ tool, pts, edit, fences });
-  live.current = { tool, pts, edit, fences };
+  const live = useRef({ tool, pts, edit, fences, assetsIn, onOpenAsset });
+  live.current = { tool, pts, edit, fences, assetsIn, onOpenAsset };
 
   // Camadas: cercas salvas e rascunho.
   useEffect(() => {
@@ -62,9 +64,9 @@ export function FenceTools({ map, fences, onChange, suppliers = [], canEdit = tr
     if (!ready || !src) return;
     src.setData({
       type: 'FeatureCollection',
-      features: fences.filter(f => f.id !== edit?.id).filter(f => validShape(f.shape)).map(f => polyFeature(f.shape, { id: f.id, name: f.name, color: COLOR[f.kind] })),
+      features: fences.filter(f => f.id !== edit?.id).filter(f => validShape(f.shape)).map(f => polyFeature(f.shape, { id: f.id, name: assetsIn ? `${f.name} · ${assetsIn(f.id).length} ativo(s)` : f.name, color: COLOR[f.kind] })),
     } as never);
-  }, [map, ready, fences, edit?.id]);
+  }, [map, ready, fences, edit?.id, assetsIn]);
 
   useEffect(() => {
     const src = map?.getSource('fence-draft') as maplibregl.GeoJSONSource | undefined;
@@ -224,7 +226,43 @@ export function FenceTools({ map, fences, onChange, suppliers = [], canEdit = tr
     const onClick = (e: maplibregl.MapMouseEvent) => {
       const hit = map.queryRenderedFeatures(e.point, { layers: ['fences-fill'] })[0];
       const f = hit && live.current.fences.find(x => x.id === hit.properties?.id);
-      if (f && !live.current.edit) setEdit({ id: f.id, name: f.name, kind: f.kind, shape: f.shape, supplierId: f.supplierId });
+      if (!f || live.current.edit) return;
+      // Popup: quem está dentro da cerca agora; "Editar" abre o formulário.
+      const box = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = f.name;
+      const kind = document.createElement('div');
+      kind.textContent = KIND_LABEL[f.kind];
+      box.append(title, kind);
+      const list = live.current.assetsIn?.(f.id) ?? [];
+      const head = document.createElement('div');
+      head.className = 'map-pop-head';
+      head.textContent = list.length ? `${list.length} ativo(s) aqui agora` : 'Nenhum ativo aqui agora';
+      box.append(head);
+      if (list.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'map-pop-list';
+        for (const x of list.slice(0, 12)) {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = `${x.id} · ${x.name} (${x.stageLabel}, ${x.since})`;
+          b.onclick = () => live.current.onOpenAsset?.(x.id);
+          li.append(b);
+          ul.append(li);
+        }
+        box.append(ul);
+      }
+      const ed = document.createElement('button');
+      ed.type = 'button';
+      ed.className = 'btn btn-secondary';
+      ed.textContent = 'Editar cerca';
+      const popup = new maplibregl.Popup({ closeButton: true, maxWidth: '340px' }).setLngLat(e.lngLat).setDOMContent(box).addTo(map);
+      ed.onclick = () => {
+        popup.remove();
+        setEdit({ id: f.id, name: f.name, kind: f.kind, shape: f.shape, supplierId: f.supplierId });
+      };
+      box.append(ed);
     };
     map.on('click', onClick);
     return () => void map.off('click', onClick);
@@ -300,7 +338,7 @@ export function FenceTools({ map, fences, onChange, suppliers = [], canEdit = tr
           </div>
         </form>
       )}
-      {!tool && !edit && fences.length > 0 && <p className="fence-hint">Clique numa cerca no mapa para editar ou remover.</p>}
+      {!tool && !edit && fences.length > 0 && <p className="fence-hint">Clique numa cerca para ver os ativos que estão nela e editar.</p>}
     </div>
   );
 }

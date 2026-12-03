@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import type maplibregl from 'maplibre-gl';
-import { Layers, Loader2, MapPin, Search, X } from 'lucide-react';
+import maplibregl from 'maplibre-gl';
+import { Crosshair, Layers, Loader2, MapPin, Search, X } from 'lucide-react';
+import { usePortfolio } from './store';
+import { stageLabel } from './logic';
+import { PLANT } from './seed';
+import type { PortfolioAsset } from './types';
 
 type Place = { id: number; name: string; box?: [number, number, number, number]; lat: number; lng: number };
 type Base = 'mapa' | 'satelite';
 const MIN_GAP_MS = 1100; // Nominatim: no máximo 1 consulta por segundo
 
 /** Busca de lugar (Nominatim/OSM, sem chave) e alternador Mapa/Satélite (Esri World Imagery). */
-export function MapControls({ map }: { map: maplibregl.Map | null }) {
+export function MapControls({ map, assets = [] }: { map: maplibregl.Map | null; assets?: PortfolioAsset[] }) {
+  const { state: pf } = usePortfolio();
   const [q, setQ] = useState('');
   const [places, setPlaces] = useState<Place[]>([]);
   const [state, setState] = useState<'idle' | 'loading' | 'none' | 'error'>('idle');
@@ -75,6 +80,23 @@ export function MapControls({ map }: { map: maplibregl.Map | null }) {
     map.setLayoutProperty('sat', 'visibility', b === 'satelite' ? 'visible' : 'none');
   };
 
+  // Localizar ativo: voa até onde ele está (posição do dispositivo, oficina ou usina) e diz a etapa.
+  const locate = (id: string) => {
+    const a = assets.find(x => x.id === id);
+    if (!a || !map) return;
+    const sup = pf.suppliers.find(x => x.id === a.supplierId);
+    const where = a.position ?? (a.stage === 'oficina' && sup ? { lat: sup.lat, lng: sup.lng, label: `${sup.name}, ${sup.city}/${sup.uf}` } : a.stage === 'na_usina' || a.stage === 'aguardando_coleta' ? { lat: PLANT.lat, lng: PLANT.lng, label: PLANT.label } : null);
+    if (!where) return;
+    map.flyTo({ center: [where.lng, where.lat], zoom: Math.max(map.getZoom(), 11), duration: 900 });
+    const box = document.createElement('div');
+    const t = document.createElement('strong');
+    t.textContent = `${a.id} · ${a.name}`;
+    const d = document.createElement('div');
+    d.textContent = `${stageLabel(a.stage)} · ${where.label}`;
+    box.append(t, d);
+    new maplibregl.Popup({ closeButton: true, offset: 10 }).setLngLat([where.lng, where.lat]).setDOMContent(box).addTo(map);
+  };
+
   return (
     <div className="map-top">
       <div className="map-search" role="search">
@@ -102,6 +124,13 @@ export function MapControls({ map }: { map: maplibregl.Map | null }) {
           </ul>
         )}
       </div>
+      <label className="map-locate">
+        <Crosshair size={18} aria-hidden />
+        <select aria-label="Localizar ativo no mapa" value="" onChange={e => locate(e.target.value)}>
+          <option value="">Onde está o ativo…</option>
+          {assets.filter(a => a.tag).slice(0, 120).map(a => <option key={a.id} value={a.id}>{a.id} · {a.name} ({stageLabel(a.stage)})</option>)}
+        </select>
+      </label>
       <div className="map-layers" role="group" aria-label="Camada do mapa">
         <Layers size={18} aria-hidden />
         {(['mapa', 'satelite'] as Base[]).map(b => (
