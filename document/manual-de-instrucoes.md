@@ -28,6 +28,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 26/11/2026 | 2.0 | Grupo G01 | Início da versão 2: lista de componentes da seção 1.1 refeita a partir do projeto da placa do grupo v17, com a situação de teste de cada item e a montagem de bancada validada identificada à parte. Inclusão do filtro do lacre, da alimentação por duas células 18650, da proteção, do regulador de 5 V, do carregador e da chave liga/desliga; suporte das células com acesso ao ponto médio. Retirada desses itens da tabela de previstos, inclusão do GNSS ATGM336H-5N e do módulo 4G opcional como alternativas, conferência da seção 1.2 com o firmware e o painel e delimitação das orientações de descarte da bancada e da placa v17. |
 | 30/11/2026 | 2.1 | Grupo G01 | Abertura das seções 2 a 5, com a estrutura das subseções de montagem, instalação, configuração e operação. |
 | 03/12/2026 | 2.2 | Grupo G01 | Seção 1.1: condições de teste do módulo de proteção, do regulador e do carregador. Seção 5: remoção da subseção 5.4 repetida e correção da referência à seção 3.3. |
+| 03/12/2026 | 2.3 | Grupo G01 | Seção 4.3: perfil experimental da bateria real, diagnóstico de 0 mV e roteiro pendente do CT91. |
 
 ---
 
@@ -260,6 +261,25 @@ Preenchimento dos parâmetros privados do firmware: rede Wi-Fi de 2,4 GHz, ender
 ### 4.3. Gravação do firmware
 
 Compilação e gravação do firmware no ESP32 e conferência da conexão pelo monitor serial.
+
+#### Perfil experimental da bateria real
+
+O ambiente `bancada-3botoes-bateria-real` é exclusivo do ensaio acompanhado da issue #135. Ele lê o divisor de 100 kΩ / 33 kΩ no GPIO34, com 12 bits, atenuação de 11 dB e média de 16 amostras. O topo do divisor deve ficar depois da SW4 e antes do LM2596, para não drenar o pack nem manter tensão no GPIO34 com o equipamento desligado. Antes de gravar, confira com multímetro que o GPIO34 permanece abaixo de 3,3 V em toda a faixa.
+
+```text
+pio run -e bancada-3botoes-bateria-real -t upload
+```
+
+A escala de 7,0 V a 8,4 V é provisória e serve apenas ao ensaio dos limiares; não representa a curva real de carga das células. Uma leitura de **0 mV** significa pack ausente, divisor interrompido ou sinal preso ao GND. Nesse caso, o firmware emite uma única vez `SENSOR_BATERIA_FALHA`, publica `bateria_pct: null`, `bateria_sensor_ok: false` e `bateria_origem: divisor_gpio34`; ela nunca aparece como 0% saudável.
+
+| Ponto | Pack no multímetro | GPIO34 no multímetro | Leitura do firmware | LCD / `status` | Situação |
+|---|---:|---:|---:|---|---|
+| 7,0 V provisórios | não medido | não medido | não medido | não executado | Pendente |
+| 7,4 V nominais | não medido | não medido | não medido | não executado | Pendente |
+| 8,4 V máximos | não medido | não medido | não medido | não executado | Pendente |
+| Pack/divisor ausente | 0 V ou circuito aberto | 0 mV esperado no cenário controlado | `null` | falha do sensor | Pendente |
+
+O CT91 deve partir de 26%, descer a 19%, passar por 20% e 25%, voltar a 19%, subir a 26% e cair novamente a 19%. O primeiro 19% gera um alerta; a faixa de 20% a 25% e a queda seguinte não repetem o alerta; somente 26% rearma a regra e permite o segundo alerta. A aprovação continua pendente até existir gravação contínua com multímetro, LCD, broker e dashboard.
 
 ### 4.4. Identificador do dispositivo no painel
 
