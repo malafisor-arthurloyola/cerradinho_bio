@@ -8,6 +8,7 @@ import { usePortfolio } from './store';
 import { supplierOf } from './logic';
 import type { PortfolioAsset } from './types';
 import { FenceTools } from './FenceTools';
+import { MapControls } from './MapControls';
 import { useFences } from './fenceStore';
 
 /**
@@ -36,8 +37,15 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
         style: {
           version: 8,
           glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf', // nomes das cercas
-          sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, attribution: '© OpenStreetMap' } },
-          layers: [{ id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-saturation': -0.85, 'raster-contrast': -0.05 } }],
+          sources: {
+            osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, attribution: '© OpenStreetMap' },
+            // Imagem de satélite para desenhar o perímetro da cerca sobre o terreno real.
+            sat: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19, attribution: 'Imagens © Esri, Maxar, Earthstar Geographics' },
+          },
+          layers: [
+            { id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-saturation': -0.85, 'raster-contrast': -0.05 } },
+            { id: 'sat', type: 'raster', source: 'sat', layout: { visibility: 'none' } },
+          ],
         },
         center: [PLANT.lng + 2.5, PLANT.lat - 1],
         zoom: 5.6,
@@ -109,6 +117,7 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
     <div className="map-wrap" style={{ height }}>
       <div ref={el} className="map-el" role="region" aria-label="Mapa da usina, das oficinas e dos ativos em trânsito" />
       {error && <p className="map-error">{error}</p>}
+      <MapControls map={mapObj} />
       <FenceTools map={mapObj} fences={fences} onChange={setFences} />
       {fenceError && <p className="map-error">{fenceError}</p>}
     </div>
