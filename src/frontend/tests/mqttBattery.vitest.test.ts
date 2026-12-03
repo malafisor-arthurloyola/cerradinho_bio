@@ -55,4 +55,15 @@ describe('Alertas de bateria recebidos pelo MQTT', () => {
     expect(state().assets[0].batteryLatched).toBe(false);
     expect(batteryAlerts()).toHaveLength(0);
   });
+
+  it('ignora falha de sensor atrasada quando já existe leitura válida mais nova', () => {
+    mqtt.receiveStatus(status(60), '2026-12-02T12:05:00.000Z');
+    mqtt.receiveEvent({
+      type: 'SENSOR_BATERIA_FALHA',
+      occurred_at: '2026-12-02T12:00:00.000Z',
+    }, '2026-12-02T12:06:00.000Z');
+
+    expect(state().assets[0].battery).toBe(60);
+    expect(state().assets[0].batteryFault).toBe(false);
+  });
 });

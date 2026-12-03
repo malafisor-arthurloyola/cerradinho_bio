@@ -66,6 +66,18 @@ npm run simulate:mqtt
 
 Essa reprodução valida broker e dashboard, mas não substitui o ensaio do GPIO34 e do LCD no ESP32 físico.
 
+Para reproduzir a sequência de histerese do CT91, use `MQTT_BATTERY_CT91=1`. O simulador publica
+26% → 19% → 20% → 25% → 19% → 26% → 19%. O evento `BATERIA_BAIXA` sai somente na primeira
+queda e depois da recuperação acima de 25%:
+
+```powershell
+$env:MQTT_BATTERY_CT91="1"
+npm run simulate:mqtt
+```
+
+Esse modo exercita broker e dashboard. A aprovação do CT91 ainda exige o pack real, o divisor
+conferido com multímetro, o ESP32 e o LCD no mesmo ensaio gravado.
+
 ## Verificações locais
 
 ```bash
