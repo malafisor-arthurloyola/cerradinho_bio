@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import maplibregl from 'maplibre-gl';
-import { Check, Circle, Hexagon, Pencil, Trash2, Undo2, X } from 'lucide-react';
+import { Check, Circle, Hexagon, PenTool, Pencil, Trash2, Undo2, X } from 'lucide-react';
+import { FloatingPanel } from './FloatingPanel';
 import { circleRing, distanceM, simplifyPath, validShape } from './geofence';
 import type { Fence, FenceKind, FenceShape, LatLng } from './geofence';
 
@@ -286,8 +287,7 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
     { id: 'circle', label: 'Círculo', icon: <Circle size={18} aria-hidden /> },
   ];
   return (
-    <div className="fence-panel" role="group" aria-label="Cercas virtuais">
-      <strong>Cercas virtuais ({fences.length})</strong>
+    <FloatingPanel id="cercas" title={`Cercas virtuais (${fences.length})`} icon={<PenTool size={18} aria-hidden />} className="fence-panel" corner="tl" reopenLabel="Abrir painel de cercas virtuais" escCloses={!tool && !edit} onClose={cancel}>
       {!edit && (
         <div className="fence-row">
           {tools.map(t => (
@@ -339,6 +339,6 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
         </form>
       )}
       {!tool && !edit && fences.length > 0 && <p className="fence-hint">Clique numa cerca para ver os ativos que estão nela e editar.</p>}
-    </div>
+    </FloatingPanel>
   );
 }

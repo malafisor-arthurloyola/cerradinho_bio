@@ -158,7 +158,7 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       {error && <p className="map-error">{error}</p>}
       <MapControls map={mapObj} assets={assets} />
       <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} assetsIn={assetsIn} onOpenAsset={id => navRef.current(`/ativos/${id}`)} />
-      <FenceSimulator />
+      <FenceSimulator map={mapObj} />
       {fenceError && <p className="map-error">{fenceError}</p>}
     </div>
     <WhereList assets={assets} map={mapObj} />
