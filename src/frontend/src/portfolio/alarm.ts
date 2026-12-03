@@ -17,6 +17,7 @@ const sent = new Set<string>();
  */
 export async function sendAlarm(req: AlarmRequest): Promise<'enviado' | 'registrado'> {
   if (isObserver || !mqttActive()) return 'registrado'; // o observador nunca publica no cmd
+  if ((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_ALARME_AUTOMATICO === '0') return 'registrado'; // só para gravação, não commitar
   if (sent.has(req.id)) return 'enviado';
   sent.add(req.id);
   if (!pastStartupGrace(Date.now(), startedAt)) return 'registrado'; // painel recém-aberto: só fica no histórico
