@@ -33,7 +33,8 @@ function blankAsset(now: string): Omit<PortfolioAsset, 'id' | 'name' | 'om' | 's
 }
 
 /** Monta o cenário: oficina "USP (teste)", cercas (reaproveita a do Inteli se já existir) e dois ativos, com e sem NF. */
-export function buildScenario(now: string, fences: Fence[]): ScenarioPlan {
+/** `supplierId` troca a oficina de destino dos ativos de teste (por padrão, a "USP (teste)"). */
+export function buildScenario(now: string, fences: Fence[], supplierId: string = SCENARIO.supplierId): ScenarioPlan {
   const supplier: Supplier = {
     id: SCENARIO.supplierId, name: 'USP (teste)', city: 'São Paulo', uf: 'SP', contact: 'Teste de campo', email: 'teste@example.com', phone: '(11) 0000-0000',
     lat: USP.lat, lng: USP.lng,
@@ -52,5 +53,5 @@ export function buildScenario(now: string, fences: Fence[]): ScenarioPlan {
     ...blankAsset(now), id: SCENARIO.noNfId, name: 'Ativo de teste (sem NF)', om: 'OM-TESTE-2', stage: 'aguardando_nf', tag: 'GT-TESTE2', remittance: null,
     history: note('Cenário de teste criado: sem NF de remessa, para testar o alarme de saída sem NF.'),
   };
-  return { supplier, assets: [withNf, noNf], fences: plan, reusedInteli };
+  return { supplier, assets: [withNf, noNf].map(a => ({ ...a, supplierId })), fences: plan, reusedInteli };
 }

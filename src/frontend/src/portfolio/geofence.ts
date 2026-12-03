@@ -70,9 +70,17 @@ export function signedDistanceM(p: LatLng, shape: FenceShape): number {
 
 export type Zone = 'dentro' | 'fora' | 'borda';
 
+/** Raio aproximado da maior circunferência que cabe na cerca (distância do centro à borda). */
+export function inradiusM(shape: FenceShape): number {
+  return shape.type === 'circle' ? shape.radiusM : signedDistanceM(centerOf(shape), shape);
+}
+/** A margem de 20 m encolhe em cerca pequena (no máximo metade do raio útil); senão "dentro" nunca ocorreria. */
+export const effectiveMargin = (shape: FenceShape, margin = FENCE_MARGIN_M) => Math.min(margin, Math.max(1, inradiusM(shape) / 2));
+
 /** Dentro só a mais de `margin` m da borda, fora só a mais de `margin` m; no meio é borda (indefinido). */
 export function zoneOf(p: LatLng, shape: FenceShape, margin = FENCE_MARGIN_M): Zone {
   const d = signedDistanceM(p, shape);
+  margin = effectiveMargin(shape, margin);
   return d >= margin ? 'dentro' : d <= -margin ? 'fora' : 'borda';
 }
 

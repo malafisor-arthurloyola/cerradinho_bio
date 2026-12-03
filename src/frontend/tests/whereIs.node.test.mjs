@@ -47,3 +47,14 @@ test('lista por cerca e por fornecedor', () => {
   const sup = s.assets.find(x => x.stage === 'oficina').supplierId;
   assert.ok(assetsAtSupplier(sup, s.assets).every(x => x.stage === 'oficina' && x.supplierId === sup));
 });
+
+test('dentro da cerca de outra oficina aparece como "(outra oficina)"', () => {
+  const sups = s.suppliers;
+  const other = { id: 'ox', name: 'Perímetro Poli', kind: 'oficina', supplierId: sups[3].id, shape: sq(5000, 150) };
+  const a = asset({ position: pos(at(5000)), supplierId: sups[1].id });
+  const w = whereIs(a, [other], sups, NOW);
+  assert.equal(w.text, 'Na cerca Perímetro Poli (outra oficina)');
+  assert.equal(w.kind, 'cerca');
+  const mine = whereIs({ ...a, supplierId: sups[3].id }, [other], sups, NOW);
+  assert.equal(mine.text, 'Dentro da cerca Perímetro Poli');
+});

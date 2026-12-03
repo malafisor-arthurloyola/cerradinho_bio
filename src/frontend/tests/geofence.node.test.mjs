@@ -128,3 +128,13 @@ test('confirmação configurável: 2 leituras no teste de campo, 3 por padrão',
     assert.equal(getFenceConfirmations(), 3);
   } finally { setFenceConfirmations(3); }
 });
+
+test('cerca pequena: a margem de 20 m encolhe para ainda existir "dentro"', async () => {
+  const { effectiveMargin, inradiusM } = await import('../src/portfolio/geofence.ts');
+  const tiny = { type: 'circle', center: C, radiusM: 14 };
+  assert.equal(inradiusM(tiny), 14);
+  assert.equal(effectiveMargin(tiny), 7);
+  assert.equal(zoneOf(C, tiny), 'dentro'); // antes: o centro ficava a 14 m < 20 m e nunca era "dentro"
+  assert.equal(zoneOf(at(100, 0), tiny), 'fora');
+  assert.equal(effectiveMargin(square), 20); // cerca normal mantém os 20 m
+});

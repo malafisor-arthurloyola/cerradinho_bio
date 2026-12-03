@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import maplibregl from 'maplibre-gl';
 import { usePortfolio } from './store';
 import { buildScenario, isScenarioAsset, SCENARIO, scenarioFence } from './scenario';
+import { centerOf, signedDistanceM, zoneOf } from './geofence';
+import type { Fence } from './geofence';
 import { buildRoute, pointAt } from './simRoute';
 import type { Route } from './simRoute';
 import type { LatLng } from './geofence';
@@ -12,7 +14,7 @@ import type { HistoryEntry } from './types';
 export type Trajeto = { id: string; name: string; waypoints: LatLng[]; snap: boolean; path: LatLng[] };
 export type TimelineItem = { key: string; assetId: string; label: string; text: string; tone: HistoryEntry['tone']; alarm: boolean; pct: number; point: LatLng; time: string };
 export type Mode = 'com' | 'sem' | 'ambos';
-export type RunState = { running: boolean; paused: boolean; pct: number; trajetoName: string; mode: Mode };
+export type RunState = { running: boolean; paused: boolean; pct: number; trajetoName: string; mode: Mode; destino: { fence: string; supplier: string } | null };
 
 const KEY = 'guaratracking.trajetos.v1';
 const STEP_M = 25; // uma leitura a cada 25 m, para dar 3 leituras seguidas mesmo numa cerca pequena
@@ -21,6 +23,13 @@ export const WITH = SCENARIO.withNfId;
 export const WITHOUT = SCENARIO.noNfId;
 export const LABEL: Record<string, string> = { [WITH]: 'Com NF', [WITHOUT]: 'Sem NF' };
 const TRUCK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>';
+/** Cerca de oficina (ligada a uma oficina) em que o trajeto termina, se houver. */
+export function destinationOf(path: LatLng[], fences: Fence[]): Fence | null {
+  const end = path[path.length - 1];
+  return end ? fences.find(f => f.kind === 'oficina' && f.supplierId && zoneOf(end, f.shape) !== 'fora') ?? null : null;
+}
+/** Cerca muito pequena (menos de 10 m do centro à borda): o GNSS não tem precisão para confirmar a entrada. */
+export const fenceTooSmall = (f: Fence) => signedDistanceM(centerOf(f.shape), f.shape) < 10;
 export const ll = (p: LatLng): [number, number] => [p.lng, p.lat];
 const load = (): Trajeto[] => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const persist = (l: Trajeto[]) => { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch { /* sem armazenamento */ } };
@@ -58,7 +67,7 @@ export function TrajetoProvider({ children }: { children: ReactNode }) {
   const [list, setList] = useState<Trajeto[]>(load);
   const [selId, setSelId] = useState<string>(() => load()[0]?.id ?? '');
   const [speed, setSpeedState] = useState(2);
-  const [run, setRun] = useState<RunState>({ running: false, paused: false, pct: 0, trajetoName: '', mode: 'ambos' });
+  const [run, setRun] = useState<RunState>({ running: false, paused: false, pct: 0, trajetoName: '', mode: 'ambos', destino: null });
   const [timeline, setTimeline] = useState<TimelineItem[]>([]);
   const [alarmUntil, setAlarmUntil] = useState(0);
 
@@ -99,8 +108,8 @@ export function TrajetoProvider({ children }: { children: ReactNode }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const send = (id: string, p: LatLng) => live.current.dispatch({ type: 'position', id, lat: p.lat, lng: p.lng, fences: live.current.fences, source: 'simulador' });
-  const resetScenario = () => {
-    const plan = buildScenario(new Date().toISOString(), live.current.fences);
+  const resetScenario = (supplierId?: string) => {
+    const plan = buildScenario(new Date().toISOString(), live.current.fences, supplierId);
     live.current.dispatch({ type: 'scenario_add', supplier: plan.supplier, assets: plan.assets });
     live.current.setFences([...live.current.fences.filter(f => !scenarioFence(f.id)), ...plan.fences]);
   };
@@ -136,9 +145,17 @@ export function TrajetoProvider({ children }: { children: ReactNode }) {
     const ids = mode === 'com' ? [WITH] : mode === 'sem' ? [WITHOUT] : [WITH, WITHOUT];
     setTimeline([]);
     setAlarmUntil(0);
-    resetScenario(); // começa sempre do estado inicial dos ativos de teste
+    // Destino: a cerca de oficina em que o trajeto termina. Os ativos de teste passam a ter essa oficina como fornecedor,
+    // para entrar nela mudar a etapa (uma oficina de outro fornecedor seria desvio de rota, sem mudar a etapa).
+    const destFence = destinationOf(tr.path, live.current.fences);
+    resetScenario(destFence?.supplierId); // começa sempre do estado inicial dos ativos de teste
     setLinkedAsset(WITH);
-    const route = buildRoute(tr.path, tr.snap ? 'ruas' : 'reta');
+    // Para a entrada contar, o ponto final precisa ficar a mais de 20 m da borda (zona "dentro"); senão o trajeto
+    // segue até o centro da cerca de destino.
+    let pathPts = tr.path;
+    const last = pathPts[pathPts.length - 1];
+    if (destFence && zoneOf(last, destFence.shape) !== 'dentro') pathPts = [...pathPts, centerOf(destFence.shape)];
+    const route = buildRoute(pathPts, tr.snap ? 'ruas' : 'reta');
     eng.current = { elapsed: 0, last: 0, sent: 0, paused: false, stop: false, pct: 0, d: 0, ids, route };
     seen.current = new Map(ids.map(id => [id, 1])); // cada ativo de teste nasce com 1 linha de histórico
     const map = mapRef.current;
@@ -150,7 +167,7 @@ export function TrajetoProvider({ children }: { children: ReactNode }) {
     placeTrucks();
     // leituras de partida (3) para cada ativo: fixam o lado inicial
     window.setTimeout(() => ids.forEach(id => { for (let i = 0; i < 3; i++) send(id, route.points[0]); }), 50);
-    setRun({ running: true, paused: false, pct: 0, trajetoName: tr.name, mode });
+    setRun({ running: true, paused: false, pct: 0, trajetoName: tr.name, mode, destino: destFence ? { fence: destFence.name, supplier: destFence.supplierId! } : null });
     raf.current = requestAnimationFrame(tick);
   };
   const pause = () => {
@@ -168,7 +185,7 @@ export function TrajetoProvider({ children }: { children: ReactNode }) {
   };
   const restart = () => {
     stop();
-    setRun({ running: false, paused: false, pct: 0, trajetoName: '', mode: 'ambos' });
+    setRun({ running: false, paused: false, pct: 0, trajetoName: '', mode: 'ambos', destino: null });
     setTimeline([]);
     setAlarmUntil(0);
     resetScenario();

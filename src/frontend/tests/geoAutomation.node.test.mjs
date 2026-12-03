@@ -114,3 +114,15 @@ test('rótulo da posição diz a origem (simulador ou dispositivo)', () => {
   assert.equal(applyPosition(a, at(0), fences, s.suppliers, NOW, 'Posição simulada').asset.position.label, 'Posição simulada');
   assert.equal(applyPosition(a, at(0), fences, s.suppliers, NOW).asset.position.label, 'Posição do dispositivo');
 });
+
+test('entrar em cerca de outra oficina fora de ida/retorno registra o motivo e não muda a etapa', () => {
+  // ativo ainda em planejamento (a etapa não muda ao sair da usina) entrando na cerca de oficina de outro fornecedor
+  const sup1b = s.suppliers[2];
+  const other = { id: 'o3', name: 'Outra oficina', kind: 'oficina', supplierId: sup1b.id, shape: sq(8000, 150) };
+  let a = { ...base('planejamento'), supplierId: sup1.id, fenceState: undefined, geoAlerts: [] };
+  const all = [...fences, other];
+  for (let i = 0; i < 3; i++) a = applyPosition(a, at(0), all, s.suppliers, NOW).asset;
+  for (let i = 0; i < 6; i++) a = applyPosition(a, at(8000), all, s.suppliers, NOW).asset;
+  assert.ok(a.history.some(h => h.text.includes('é de outra oficina') && h.text.includes('Sem mudança de etapa')));
+  assert.ok(!['oficina'].includes(a.stage));
+});

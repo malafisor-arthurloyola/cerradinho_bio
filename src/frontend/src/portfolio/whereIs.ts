@@ -44,8 +44,9 @@ export function whereIs(a: PortfolioAsset, fences: Fence[], suppliers: Supplier[
   if (a.position) {
     const inside = fences.find(f => zoneOf(a.position!, f.shape) === 'dentro');
     if (inside) {
-      const kind = inside.kind === 'oficina' ? 'oficina' : inside.kind === 'usina' ? 'usina' : 'cerca';
-      return { kind, text: `Dentro da cerca ${inside.name}`, fenceId: inside.id, supplierId: inside.supplierId, since: sinceOf(a) };
+      const other = inside.kind === 'oficina' && !!inside.supplierId && !!a.supplierId && inside.supplierId !== a.supplierId;
+      const kind = other ? 'cerca' : inside.kind === 'oficina' ? 'oficina' : inside.kind === 'usina' ? 'usina' : 'cerca';
+      return { kind, text: other ? `Na cerca ${inside.name} (outra oficina)` : `Dentro da cerca ${inside.name}`, fenceId: inside.id, supplierId: inside.supplierId, since: sinceOf(a) };
     }
     // Sem cerca por perto: a etapa diz onde ele está; só ida e retorno contam como estrada.
     if (a.stage === 'oficina' && sup) return { kind: 'oficina', text: `Na oficina ${sup.name}`, supplierId: sup.id, since: sinceOf(a) };

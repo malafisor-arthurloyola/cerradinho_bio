@@ -1,6 +1,6 @@
 // Automação por cerca virtual: dada uma posição nova de um ativo, decide a etapa, os alertas e os
 // pedidos de alarme. Sem React nem rede, para testar e reaproveitar no store.
-import { applyEvents, evaluateFences, newConfirm, zoneOf } from './geofence.ts';
+import { applyEvents, centerOf, distanceM, evaluateFences, newConfirm, zoneOf } from './geofence.ts';
 import type { Confirm, Fence, FenceKind, LatLng, Trackers } from './geofence.ts';
 import { dueRemaining, legalRemaining, stageLabel } from './logic.ts';
 import type { HistoryEntry, Persona, PortfolioAsset, Stage, Supplier } from './types.ts';
@@ -20,13 +20,16 @@ export function effectiveFences(a: PortfolioAsset, fences: Fence[], suppliers: S
 }
 
 /** Lado inicial presumido de cada cerca, pela etapa do ativo, enquanto o motor ainda não leu nenhuma posição. */
-export function seedTrackers(a: PortfolioAsset, fences: Fence[]): Trackers {
+export function seedTrackers(a: PortfolioAsset, fences: Fence[], pos?: LatLng): Trackers {
   const out: Trackers = { ...(a.fenceState ?? {}) };
   const put = (id: string, side: Confirm['confirmed']) => {
     if (!out[id]) out[id] = { ...newConfirm(), confirmed: side };
   };
+  // Só a usina mais próxima da posição é presumida como "origem"; as demais usinas começam do lado de fora.
+  const usinas = fences.filter(f => f.kind === 'usina');
+  const nearest = pos && usinas.length ? usinas.reduce((best, f) => (distanceM(pos, centerOf(f.shape)) < distanceM(pos, centerOf(best.shape)) ? f : best), usinas[0]) : null;
   for (const f of fences) {
-    if (f.kind === 'usina') put(f.id, PRE_PLANT.includes(a.stage) ? 'dentro' : 'fora');
+    if (f.kind === 'usina') put(f.id, PRE_PLANT.includes(a.stage) && (!nearest || f.id === nearest.id) ? 'dentro' : 'fora');
     else if (f.kind === 'oficina' && (f.supplierId === a.supplierId || (!f.supplierId && f.id.startsWith('forn-')))) {
       if (a.stage === 'oficina') put(f.id, 'dentro');
       else if (a.stage === 'ida') put(f.id, 'fora');
@@ -71,7 +74,7 @@ const authorized = (a: PortfolioAsset, fences: Fence[]) =>
 
 export function applyPosition(asset: PortfolioAsset, pos: LatLng, drawn: Fence[], suppliers: Supplier[], now: string, label = 'Posição do dispositivo'): GeoResult {
   const fences = effectiveFences(asset, drawn, suppliers);
-  const r = evaluateFences(seedTrackers(asset, fences), pos, fences);
+  const r = evaluateFences(seedTrackers(asset, fences, pos), pos, fences);
   let a: PortfolioAsset = { ...asset, position: { lat: pos.lat, lng: pos.lng, label, at: now }, lastSignalAt: now, fenceState: r.trackers };
   const flags = new Set(a.geoAlerts ?? []);
   const notices: GeoNotice[] = [];
@@ -98,6 +101,10 @@ export function applyPosition(asset: PortfolioAsset, pos: LatLng, drawn: Fence[]
       raise(`desvio:${e.fenceId}`, ['pcm', 'logistica'], `entrou em ${fence!.name}, que não é a oficina do envio (desvio de rota).`, { alarm: true });
     }
     if (wrongWorkshop && e.change === 'saiu') flags.delete(`desvio:${e.fenceId}`);
+    if (wrongWorkshop && e.change === 'entrou' && a.stage !== 'ida' && a.stage !== 'retorno') {
+      const mine = suppliers.find(s => s.id === a.supplierId)?.name ?? 'outra';
+      log(`Entrou na cerca ${fence!.name}, que é de outra oficina (a deste ativo é ${mine}). Sem mudança de etapa.`, 'info');
+    }
     if (wrongWorkshop) continue; // oficina errada não muda a etapa
     const to = applyEvents(a.stage, [e]).stage;
     if (to === a.stage) {

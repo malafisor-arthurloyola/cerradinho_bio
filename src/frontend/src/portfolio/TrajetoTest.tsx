@@ -5,7 +5,7 @@ import { Bell, Check, ExternalLink, Pause, Play, RotateCcw, Route as RouteIcon, 
 import { FloatingPanel } from './FloatingPanel';
 import { buildRoute, fetchRoute, straightLine } from './simRoute';
 import type { LatLng } from './geofence';
-import { LABEL, ll, useTrajeto, WITH, WITHOUT } from './TrajetoRun';
+import { destinationOf, fenceTooSmall, LABEL, ll, useTrajeto, WITH, WITHOUT } from './TrajetoRun';
 import type { Mode, Trajeto } from './TrajetoRun';
 import { usePortfolio } from './store';
 
@@ -38,7 +38,7 @@ function ensureLine(map: maplibregl.Map, id: string, color: string, dashed = fal
  */
 export function TrajetoPanel({ map }: { map: maplibregl.Map | null }) {
   const t = useTrajeto();
-  const { state } = usePortfolio();
+  const { state, fences } = usePortfolio();
   const [draw, setDraw] = useState<{ pts: LatLng[]; snap: boolean } | null>(null);
   const [mode, setMode] = useState<Mode>('ambos');
   const [busy, setBusy] = useState('');
@@ -124,6 +124,7 @@ export function TrajetoPanel({ map }: { map: maplibregl.Map | null }) {
 
   const stageOf = (id: string) => state.assets.find(a => a.id === id)?.stage ?? '—';
   const names: Record<string, string> = { aguardando_nf: 'Aguardando NF', aguardando_coleta: 'Aguardando coleta', ida: 'Indo para a oficina', oficina: 'Em reparo', retorno: 'Voltando', na_usina: 'Na usina sem baixa' };
+  const preDest = sel ? destinationOf(sel.path, fences) : null; // oficina em que o trajeto escolhido termina
   const shown = run.running ? run.mode : mode;
   const ids = shown === 'ambos' ? [WITH, WITHOUT] : shown === 'com' ? [WITH] : [WITHOUT];
   const alarming = Date.now() < t.alarmUntil;
@@ -162,6 +163,9 @@ export function TrajetoPanel({ map }: { map: maplibregl.Map | null }) {
           <div className="fence-row" role="group" aria-label="Velocidade">
             {[1, 2, 4, 8].map(s => <button key={s} type="button" aria-pressed={t.speed === s} className={`btn btn-secondary ${t.speed === s ? 'on' : ''}`} onClick={() => t.setSpeed(s)}>{s}x</button>)}
           </div>
+ {!run.running && sel && (preDest
+            ? <p className="fence-hint">Destino: <b>{preDest.name}</b>. Os ativos de teste passam a usar essa oficina como fornecedor.{fenceTooSmall(preDest) ? ' Atenção: a cerca é muito pequena (menos de 20 m de raio) e a entrada pode não ser detectada.' : ''}</p>
+            : <p className="fence-warn" role="status">O trajeto termina fora de qualquer cerca de oficina ligada a uma oficina. Os ativos usam a "USP (teste)": termine dentro de uma cerca de oficina para ver "Em reparo".</p>)}
           {!run.running ? (
             <button type="button" className="btn btn-primary btn-big" disabled={!sel} onClick={() => sel && t.play(sel, mode)}><Play size={22} aria-hidden /> Iniciar trajeto</button>
           ) : (
@@ -171,6 +175,9 @@ export function TrajetoPanel({ map }: { map: maplibregl.Map | null }) {
             </div>
           )}
           {run.running && <progress max={100} value={run.pct} aria-label="Progresso do trajeto" />}
+          {run.running && (run.destino
+            ? <p className="fence-hint">Destino: <b>{run.destino.fence}</b>. Os ativos de teste usam essa oficina como fornecedor.</p>
+            : <p className="fence-warn" role="status">O fim do trajeto não está dentro de nenhuma cerca de oficina ligada a uma oficina: os ativos usam a "USP (teste)". Termine o trajeto dentro de uma cerca de oficina para ver "Em reparo".</p>)}
           {run.running && run.paused && <p className="fence-warn" role="status">Pausado em {run.pct}%. Abra a ficha de um ativo para conferir; ao voltar, clique em Continuar e ele segue deste ponto.</p>}
           <div className="traj-stages" aria-live="polite">
             {ids.map(id => (
