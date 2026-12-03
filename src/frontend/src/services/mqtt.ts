@@ -13,6 +13,7 @@ import type {
 import {mqttRuntime} from './runtime';
 import {expectedResponseId, findCommand, MAX_PAYLOAD_BYTES, payloadBytes} from './cmdContract';
 import {reportedPosition} from './domain';
+import {applyBatteryTelemetry} from './batteryContract';
 
 type Json = Record<string, unknown>;
 
@@ -122,10 +123,9 @@ function updateCommonState(message: Json, receivedAt: string) {
   if (seal === 'integro' || seal === 'intact') current.seal = 'intact';
   if (seal === 'autorizado' || seal === 'authorized') current.seal = 'authorized';
 
-  const battery = asNumber(message.bateria_pct) ?? asNumber(message.battery_pct) ?? asNumber(message.battery_sim_pct);
-  if (battery !== null) {
-    current.battery = Math.max(0, Math.min(100, battery));
-    current.batteryFault = false;
+  const batteryTelemetry = applyBatteryTelemetry(current, message);
+  if (batteryTelemetry.lowTransition) {
+    addAlert('battery', receivedAt);
   }
 
   const cycleActive = asBoolean(message.ciclo_ativo);
@@ -214,7 +214,13 @@ function receiveEvent(message: Json, receivedAt: string) {
     asset().seal = 'violated';
     addAlert('seal', occurredAt);
   }
-  if (type === 'BATERIA_BAIXA') addAlert('battery', occurredAt);
+  if (type === 'BATERIA_BAIXA') {
+    const wasLatched = asset().batteryLatched === true;
+    asset().batteryLatched = true;
+    // O evento e o status podem chegar em qualquer ordem. So a transicao apos
+    // um rearme abre ocorrencia; resolver no painel nao rearma o dispositivo.
+    if (!wasLatched) addAlert('battery', occurredAt);
+  }
   if (type === 'SENSOR_BATERIA_FALHA') {
     asset().battery = null;
     asset().batteryFault = true;
@@ -254,6 +260,10 @@ class MqttGateway {
   private connecting: Promise<void> | null = null;
   private subscribed = false;
   private timeoutHandles = new Map<string, ReturnType<typeof setTimeout>>();
+
+  isConnected() {
+    return !!this.client?.connected && this.subscribed;
+  }
 
   connect() {
     if (this.client?.connected && this.subscribed) return Promise.resolve();
@@ -344,7 +354,7 @@ class MqttGateway {
     if (input.type === 'remittance') payload.valor = input.payload.nf;
     record.sentText = raw ? rawText : JSON.stringify(payload);
     if (raw) record.responseId = expectedResponseId(rawText);
-    const topic = `guaratracking/${mqttRuntime.deviceId}/cmd`;
+    const topic = `guaratracking/${input.deviceId || mqttRuntime.deviceId}/cmd`; // o dispositivo vinculado, quando informado
     try {
       await new Promise<void>((resolve, reject) => this.client!.publish(topic, record.sentText!, {qos: 0, retain: false}, error => error ? reject(error) : resolve()));
     } catch (error) {
@@ -390,6 +400,7 @@ const gateway = new MqttGateway();
 
 export const mqttApi = {
   snapshot: () => gateway.getSnapshot(),
+  isConnected: () => gateway.isConnected(),
   updateAlert: async (id: string, status: AlertStatus, reason: string) => gateway.updateAlert(id, status, reason),
   registerAsset: async (_input: Record<string, string>) => { throw new Error('Cadastro de ativos depende do backend e não é enviado ao ESP32.'); },
   command: (input: CommandInput) => gateway.command(input),

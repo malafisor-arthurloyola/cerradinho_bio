@@ -126,6 +126,9 @@ char shipmentInvoice[Config::InvoiceMaxLength + 1] = "";  // NF da remessa (coma
 bool alarmActive = false;   // buzzer da violacao, limitado a BuzzerAlarmMs
 uint32_t alarmStartedAt = 0;
 bool buzzerOn = false;
+bool manualAlarmActive = false;  // comando `alarme` do dashboard: bipe por tempo limitado
+uint32_t manualAlarmStartedAt = 0;
+uint32_t manualAlarmDurationMs = 0;
 GnssState gnssHealth;
 uint32_t lastGpsCharsAt = 0;  // ultimo byte NMEA recebido, para separar sem dados de sem fix
 
@@ -205,6 +208,38 @@ bool readSimulatedBattery(int &rawAdc, int &percent) {
   }
   rawAdc = static_cast<int>((sum + 8) / 16);
   return batteryPercentFromAdc(rawAdc, &percent);
+}
+
+#if BATTERY_SOURCE_REAL_DIVIDER
+// Le a tensao calibrada pelo core Arduino, desfaz o divisor e aplica os pontos
+// provisorios de 0/100%. A conferencia eletrica com multimetro continua obrigatoria.
+bool readRealBattery(int &gpioMilliVolts, int &percent) {
+  int64_t sum = 0;
+  for (int i = 0; i < 16; ++i) {
+    const int sample = analogReadMilliVolts(Config::BatteryPin);
+    if (sample < 0 || sample > Config::BatteryGpioMaxMilliVolts) {
+      gpioMilliVolts = sample;
+      return false;
+    }
+    sum += sample;
+  }
+  gpioMilliVolts = static_cast<int>((sum + 8) / 16);
+  if (gpioMilliVolts <= 0) return false;
+  int packMilliVolts = -1;
+  return batteryPackMilliVoltsFromDivider(gpioMilliVolts, Config::BatteryDividerTopOhms,
+                                           Config::BatteryDividerBottomOhms,
+                                           &packMilliVolts) &&
+         batteryPercentFromPackMilliVolts(packMilliVolts, Config::BatteryEmptyMilliVolts,
+                                           Config::BatteryFullMilliVolts, &percent);
+}
+#endif
+
+bool readBatteryInput(int &rawOrMilliVolts, int &percent) {
+#if BATTERY_SOURCE_REAL_DIVIDER
+  return readRealBattery(rawOrMilliVolts, percent);
+#else
+  return readSimulatedBattery(rawOrMilliVolts, percent);
+#endif
 }
 
 // Registro de diagnostico na NVS (q0..q15); cheio, preserva os antigos e so imprime o novo.
@@ -883,14 +918,20 @@ void readBattery(uint32_t now) {
   lastBatteryCheck = now;
   int raw = -1;
   int percent = -1;
-  const bool valid = readSimulatedBattery(raw, percent);
-  // Histerese de 1 ponto so no visor: a regra usa a media, para o alerta nao atrasar (RN10).
+  const bool valid = readBatteryInput(raw, percent);
+  // Filtra oscilacao de 1 ponto no visor, mas nunca esconde a entrada ou a saida da
+  // histerese: LCD, status MQTT e batteryUpdate precisam cruzar 20/25% juntos.
 #if MQTT_ENABLED
   const int previousBatteryPct = batteryPct;
   const bool previousReadingValid = batteryReadingValid;
 #endif
   batteryReadingValid = valid;
-  if (valid && (abs(percent - batteryPct) >= 2 || percent == 0 || percent == 100)) {
+  const bool crossedLowBoundary = valid && batteryPct >= Config::BatteryLowPct &&
+                                  percent < Config::BatteryLowPct;
+  const bool crossedRecoverBoundary = valid && batteryPct <= Config::BatteryRecoverPct &&
+                                      percent > Config::BatteryRecoverPct;
+  if (valid && (abs(percent - batteryPct) >= 2 || percent == 0 || percent == 100 ||
+                crossedLowBoundary || crossedRecoverBoundary)) {
     batteryPct = percent;
   }
 #if MQTT_ENABLED
@@ -907,7 +948,7 @@ void readBattery(uint32_t now) {
     wakeReferencePct = batteryPct;
   }
   // batteryUpdate preserva a RN10 historica: zero e falha. Leituras artificiais fora
-  // do ADC tambem sao normalizadas para zero antes da regra.
+  // da faixa, inclusive 0 mV no divisor real, sao normalizadas para zero.
   const unsigned events = batteryUpdate(&battery, valid ? raw : 0, valid ? percent : -1);
   if (events & BATTERY_EVENT_SENSOR_FAILURE) publishEvent("SENSOR_BATERIA_FALHA");
   if (events & BATTERY_EVENT_LOW) publishEvent("BATERIA_BAIXA");
@@ -1054,8 +1095,10 @@ void updateBuzzer(uint32_t now) {
   if (alarmActive && (!seal.violated || now - alarmStartedAt >= Config::BuzzerAlarmMs)) {
     alarmActive = false;
   }
-  const bool on = poweredOn && alarmActive &&
-                  ((now - alarmStartedAt) / Config::BuzzerBeepMs) % 2 == 0;
+  if (manualAlarmActive && now - manualAlarmStartedAt >= manualAlarmDurationMs) manualAlarmActive = false;
+  const bool sealBeep = alarmActive && ((now - alarmStartedAt) / Config::BuzzerBeepMs) % 2 == 0;
+  const bool manualBeep = manualAlarmActive && ((now - manualAlarmStartedAt) / Config::BuzzerBeepMs) % 2 == 0;
+  const bool on = poweredOn && (sealBeep || manualBeep);
   if (on == buzzerOn) return;
   buzzerOn = on;
   ledcWrite(Config::BuzzerChannel, on ? 128 : 0);  // 50% de 8 bits: onda quadrada
@@ -1155,6 +1198,7 @@ void publishCmdResponse(const char *id, const char *action, bool ok, const char 
                         const char *extra);
 
 constexpr long NetworkOffMaxSeconds = 3600;
+constexpr long ManualAlarmMaxSeconds = 30;  // comando `alarme`: 1 a 30 s, nunca apita para sempre
 
 // Posicao para a resposta do comando `posicao`: atual (fix desta execucao), historica (referencia
 // da NVS, idade desconhecida) ou ausente. Sem fix nunca vira coordenada zero (RN08, RN-TEC02).
@@ -1202,7 +1246,7 @@ String positionExtra() {
   const auto is = [&](const char *name) { return std::strcmp(action, name) == 0; };
   const bool known = is("avancar") || is("voltar") || is("ligar") || is("desligar") || is("autorizar") ||
                      is("ciclo_iniciar") || is("vincular") || is("ciclo_encerrar") || is("lacre") || is("rede") ||
-                     is("remessa") || is("nf_retorno") || is("posicao");
+                     is("remessa") || is("nf_retorno") || is("posicao") || is("alarme");
   if (!known) return fail("acao_desconhecida");
   if (!poweredOn && !is("ligar")) return fail("dispositivo_desligado");
 
@@ -1263,6 +1307,16 @@ String positionExtra() {
     // "Pedir posicao na hora": responde com a melhor posicao que o dispositivo tem agora. No modo
     // economia o comando e retido no cmd e a resposta sai na proxima janela, logo depois da coleta.
     responseExtra = positionExtra();
+  } else if (is("alarme")) {
+    long seconds = 0;
+    if (!DashboardCmd::intValue(payload, length, "segundos", 1, ManualAlarmMaxSeconds, &seconds)) {
+      return fail("segundos_invalido");
+    }
+    manualAlarmActive = true;
+    manualAlarmStartedAt = now;
+    manualAlarmDurationMs = static_cast<uint32_t>(seconds) * 1000UL;
+    responseExtra = ",\"segundos\":";
+    responseExtra += seconds;
   } else if (is("rede")) {
     if (!Config::SwitchButtons) return fail("somente_modo_botoes");
     if (std::strcmp(value, "ligada") == 0) {
@@ -1449,14 +1503,21 @@ void publishMqttStatus() {
   json += "\",\"lacre\":\"";
   json += sealStatus;
   json += "\",\"bateria_pct\":";
-  const bool batteryAvailable = Config::BatteryInputEnabled && batteryReadingValid && !battery.failureSent;
+  const bool batteryAvailable = Config::BatteryInputEnabled && batteryReadingValid &&
+                                !battery.failureSent;
   if (batteryAvailable) json += batteryPct;
   else json += "null";
   json += ",\"bateria_sensor_ok\":";
   if (!Config::BatteryInputEnabled) json += "null";
   else json += batteryAvailable ? "true" : "false";
   json += ",\"bateria_origem\":";
-  json += Config::BatteryInputEnabled ? "\"potenciometro_gpio34\"" : "null";
+  if (Config::BatteryInputEnabled) {
+    json += "\"";
+    json += Config::BatterySource;
+    json += "\"";
+  } else {
+    json += "null";
+  }
   json += ",\"ciclo_ativo\":";
   json += cycleActive ? "true" : "false";
   json += ",\"nf\":\"";
@@ -1740,6 +1801,9 @@ void setup() {
   if (Config::BatteryInputEnabled) {
     pinMode(Config::BatteryPin, INPUT);
     analogReadResolution(12);
+#if BATTERY_SOURCE_REAL_DIVIDER
+    analogSetPinAttenuation(Config::BatteryPin, ADC_11db);
+#endif
   } else {
     Serial.println("[bateria] entrada desabilitada: GPIO34 sem sensor");
   }
@@ -1767,11 +1831,12 @@ void setup() {
   gnssInit(&gnssHealth);
   restorePending();
   batteryInit(&battery, Config::BatteryLowPct, Config::BatteryRecoverPct);
-  int initialBatteryRaw = -1;
-  int initialBatteryPct = -1;
-  batteryReadingValid = Config::BatteryInputEnabled &&
-                        readSimulatedBattery(initialBatteryRaw, initialBatteryPct);
-  if (batteryReadingValid) batteryPct = initialBatteryPct;
+  if (Config::BatteryInputEnabled) {
+    int initialBatteryRaw = -1;
+    int initialBatteryPct = -1;
+    batteryReadingValid = readBatteryInput(initialBatteryRaw, initialBatteryPct);
+    if (batteryReadingValid) batteryPct = initialBatteryPct;
+  }
   networkWasAvailable = networkOnline();  // com MQTT, falso ate o broker conectar
   poweredOn = powerSwitchOn();
   StoredContext context{};

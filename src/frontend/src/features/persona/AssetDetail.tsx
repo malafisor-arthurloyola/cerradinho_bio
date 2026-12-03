@@ -7,6 +7,10 @@ import {
   ago, criticalityLabel, dateBr, daysSinceNf, dueRemaining, icmsAtRisk, legalLimitDays, legalRemaining, money, nextAction, personaLabel, personaName, supplierOf,
 } from '@/portfolio/logic';
 import { NfForm } from './NfForm';
+import { MiniMap } from '@/portfolio/MiniMap';
+import { ExpectationNote } from '@/portfolio/ExpectationNote';
+import { RepairSimulator } from '@/portfolio/RepairSimulator';
+import { whereIs } from '@/portfolio/whereIs';
 import { ShareDialog } from '@/portfolio/ShareDialog';
 import type { PortfolioAsset } from '@/portfolio/types';
 
@@ -14,7 +18,7 @@ const sealText = { integro: 'Íntegro', violado: 'Violado', autorizado: 'Aberto 
 
 export function AssetDetail() {
   const { id } = useParams();
-  const { state } = usePortfolio();
+  const { state, fences } = usePortfolio();
   const [sharing, setSharing] = useState(false);
   const a = state.assets.find(x => x.id === id);
   if (!a) return (
@@ -100,6 +104,27 @@ export function AssetDetail() {
               <span className="legal-bar"><span style={{ width: `${Math.min(100, (since / legalLimitDays(s)) * 100)}%` }} className={legal <= 30 ? 'late' : legal <= 90 ? 'soon' : ''} /></span>
             </div>
           )}
+        </section>
+
+        <RepairSimulator asset={a} />
+
+        <section className="pp-section" aria-labelledby="onde-agora">
+          <h2 id="onde-agora"><MapPin size={18} /> Onde está agora</h2>
+          {(() => {
+            const w = whereIs(a, fences, state.suppliers, state.now);
+            return (
+              <>
+                <p className="where-now"><strong>{w.text}</strong></p>
+                <dl className="facts">
+                  <div><dt>Última leitura</dt><dd>{a.position ? dateBr(a.position.at) : a.lastSignalAt ? dateBr(a.lastSignalAt) : '—'}</dd></div>
+                  <div><dt>Último sinal</dt><dd>{ago(a.lastSignalAt, state.now)}</dd></div>
+                  <div><dt>Coordenadas</dt><dd className="mono">{a.position ? `${a.position.lat.toFixed(5)}, ${a.position.lng.toFixed(5)}` : '—'}</dd></div>
+                </dl>
+                {a.stage !== 'encerrado' && <ExpectationNote asset={a} />}
+                {a.position ? <MiniMap lat={a.position.lat} lng={a.position.lng} fences={fences} /> : <p className="muted">Ainda sem posição válida: o mapa aparece na primeira leitura do GNSS.</p>}
+              </>
+            );
+          })()}
         </section>
 
         <section className="pp-section">
