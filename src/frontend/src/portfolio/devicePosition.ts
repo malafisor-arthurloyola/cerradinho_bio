@@ -40,10 +40,14 @@ export function linkedAssetId(assets: PortfolioAsset[], deviceTag: string | unde
 
 const SEAL: Partial<Record<Asset['seal'], SealState>> = { intact: 'integro', violated: 'violado' };
 
-/** Dispositivo que o painel acompanha: o escolhido, ou o que falou por último (ignora o espaço reservado sem sinal). */
+/**
+ * Dispositivo que o painel acompanha: o escolhido no painel, depois o do `VITE_MQTT_DEVICE_ID` do .env.local e, por último,
+ * o que falou por último (ignora o espaço reservado sem sinal). Com vários dispositivos no mesmo broker, o do .env.local
+ * não é trocado por outro que ligue depois.
+ */
 export function pickDevice(assets: Asset[]): Asset | null {
   const real = assets.filter(a => a.lastContact);
-  const wanted = getHybridDevice();
+  const wanted = getHybridDevice() || (import.meta.env.VITE_MQTT_DEVICE_ID as string | undefined);
   return (wanted && real.find(a => a.tag === wanted)) || real.sort((a, b) => Date.parse(b.lastContact!) - Date.parse(a.lastContact!))[0] || null;
 }
 
