@@ -29,7 +29,7 @@ test('CT99 aplica o status retido e mantém o aviso até receber um status novo'
         send({cmd: 'publish', topic: statusTopic, payload: JSON.stringify({
           bateria_pct: firstSession ? 68 : 65,
           lacre: firstSession ? 'integro' : 'violado',
-        }), qos: 0, retain: !firstSession});
+        }), qos: 0, retain: true});
       }
       if (packet.cmd === 'pingreq') send({cmd: 'pingresp'});
     });
@@ -44,6 +44,7 @@ test('CT99 aplica o status retido e mantém o aviso até receber um status novo'
   await expect(battery.getByText('68%', {exact: true})).toBeVisible();
   await expect(seal.getByText('Íntegro', {exact: true})).toBeVisible();
   await expect(page.getByText('Conectado ao broker', {exact: true})).toBeVisible();
+  await expect(updatedAt).not.toContainText('Não informado');
   const lastUpdate = await updatedAt.innerText();
 
   broker!.socket.close({code: 1011, reason: 'Interrupção do WebSocket'});

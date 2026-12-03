@@ -330,10 +330,11 @@ class MqttGateway {
       if (!message) return;
       if (suffix === 'status') {
         receiveStatus(message, packet, receivedAt);
-        // O retido repõe o estado conhecido. Só um status novo confirma a retomada.
-        if (packet.cmd === 'publish' && !packet.retain) {
-          this.lastUpdateAt = receivedAt;
-          this.awaitingFreshStatus = false;
+        // Em uma sessão nova, o retido é a primeira atualização visível do painel.
+        // Após uma queda, só um status novo confirma a retomada.
+        if (packet.cmd === 'publish') {
+          if (!packet.retain) this.awaitingFreshStatus = false;
+          if (!this.awaitingFreshStatus) this.lastUpdateAt = receivedAt;
         }
       }
       if (suffix === 'evento') {
