@@ -71,7 +71,7 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
   const seen = useRef({ pos: '', seal: '', battery: '', contact: '' });
   useEffect(() => {
     if (!isMqttMode && !hybrid) return;
-    // Dados reais do dispositivo: a posição chega a cada ~15 s (comando `posicao`) ou 60 s (status), então por padrão 2 leituras
+    // Dados reais do dispositivo: a posição chega a cada ~10 s (comando `posicao`) ou 60 s (status), então por padrão 2 leituras
     // seguidas confirmam a cerca, a menos que a pessoa tenha escolhido outra coisa no painel.
     try {
       if (localStorage.getItem('guaratracking.leituras-cerca') === null && getFenceConfirmations() > 2) setFenceConfirmations(2);
@@ -91,7 +91,7 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
         const s = seen.current;
         // Leitura rápida: o firmware só manda a posição no status (a cada 60 s); o comando `posicao` a devolve na hora.
         // Cada resposta com posição atual conta como uma leitura (mesmo sem a lat/lng mudar).
-        if (fastPositionOn() && dev.connection === 'connected' && Date.now() - lastAsk > 15000) {
+        if (fastPositionOn() && dev.connection === 'connected' && Date.now() - lastAsk > POSITION_EVERY_MS) {
           lastAsk = Date.now();
           void mqttApi.requestPosition(dev.tag);
         }
@@ -134,7 +134,8 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
   }, [dispatch, hybrid]);
 }
 
-/** Pedir a posição ao dispositivo a cada 15 s. Desligar: localStorage guaratracking.posicao-rapida = 0. */
+export const POSITION_EVERY_MS = 10000; // intervalo entre pedidos de posição ao dispositivo
+/** Pedir a posição ao dispositivo a cada 10 s. Desligar: localStorage guaratracking.posicao-rapida = 0. */
 export function fastPositionOn(): boolean {
   try {
     return localStorage.getItem('guaratracking.posicao-rapida') !== '0';

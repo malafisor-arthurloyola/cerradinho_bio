@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Radio } from 'lucide-react';
-import { fastPositionOn, getLastReadingAt, useDeviceSignal } from './devicePosition';
+import { fastPositionOn, getLastReadingAt, POSITION_EVERY_MS, useDeviceSignal } from './devicePosition';
 import { useHybrid } from './hybrid';
 import { isMqttMode } from '@/services/runtime';
 import { getFenceConfirmations } from './geofence';
@@ -22,7 +22,7 @@ export function DeviceChip() {
   // A leitura mais recente conta, venha do status ou da resposta ao pedido de posição.
   const posAt = Math.max(sig.position?.at ? Date.parse(sig.position.at) : 0, getLastReadingAt());
   const posAge = posAt > 0 ? Math.max(0, Math.round((now - posAt) / 1000)) : null;
-  const every = fastPositionOn() ? 15 : 60; // intervalo entre leituras de posição
+  const every = fastPositionOn() ? POSITION_EVERY_MS / 1000 : 60; // intervalo entre leituras de posição
   const next = posAge === null ? null : Math.max(1, every - (posAge % every));
   const pos = !sig.position && posAt === 0 ? 'sem posição' : posAge === null || posAge > 120 ? 'posição antiga (sem fix atual)' : `posição há ${human(posAge)}`;
   const text = !sig.broker

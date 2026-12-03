@@ -126,3 +126,16 @@ test('entrar em cerca de outra oficina fora de ida/retorno registra o motivo e n
   assert.ok(a.history.some(h => h.text.includes('é de outra oficina') && h.text.includes('Sem mudança de etapa')));
   assert.ok(!['oficina'].includes(a.stage));
 });
+
+test('o alerta de saída sem NF é rearmado quando o ativo volta para dentro da usina', () => {
+  const noNf = { ...base('aguardando_nf'), remittance: null, supplierId: sup1.id, fenceState: undefined, geoAlerts: [] };
+  let a = feed(noNf, at(0)).asset;
+  const first = feed(a, at(1000)); // sai: alarme
+  assert.equal(first.alarms.length, 1);
+  const again = feed(first.asset, at(1200)); // continua fora: nada novo
+  assert.equal(again.alarms.length, 0);
+  const home = feed(again.asset, at(0)); // volta para dentro da usina: rearma
+  assert.ok(!(home.asset.geoAlerts ?? []).includes('sem_nf'));
+  const second = feed(home.asset, at(1000)); // sai de novo: novo alarme
+  assert.equal(second.alarms.length, 1);
+});
