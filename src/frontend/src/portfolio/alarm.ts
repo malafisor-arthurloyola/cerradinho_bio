@@ -2,6 +2,9 @@ import { mqttActive } from './hybrid';
 import { getHybridDevice } from './hybrid';
 import type { AlarmRequest } from './types';
 import { isObserver } from './observer';
+import { canSendAlarm } from './alarmGap';
+
+let lastSentAt = 0;
 
 // Pedidos já publicados neste navegador: o mesmo pedido nunca sai duas vezes.
 const sent = new Set<string>();
@@ -15,6 +18,8 @@ export async function sendAlarm(req: AlarmRequest): Promise<'enviado' | 'registr
   if (isObserver || !mqttActive()) return 'registrado'; // o observador nunca publica no cmd
   if (sent.has(req.id)) return 'enviado';
   sent.add(req.id);
+  if (!canSendAlarm(Date.now(), lastSentAt)) return 'registrado'; // alarme recente: só fica no histórico
+  lastSentAt = Date.now();
   try {
     const { mqttApi } = await import('@/services/mqtt');
     const { pickDevice } = await import('./devicePosition');
