@@ -3,6 +3,7 @@ import { isMqttMode } from '@/services/runtime';
 import { getHybridDevice, useHybrid } from './hybrid';
 import { getFenceConfirmations, setFenceConfirmations } from './geofence';
 import type { Fence } from './geofence';
+import { isObserver } from './observer';
 import type { PortfolioAsset, SealState } from './types';
 import type { Asset } from '@/services/types';
 
@@ -58,6 +59,7 @@ export function pickDevice(assets: Asset[]): Asset | null {
 
 export type DeviceAction =
   | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source: 'dispositivo'; at?: string | null }
+  | { type: 'observe_position'; id: string; lat: number; lng: number; at?: string | null }
   | { type: 'device_update'; id: string; seal?: SealState; battery?: number | null; lastSignalAt?: string | null };
 
 /**
@@ -91,7 +93,7 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
         const s = seen.current;
         // Leitura rápida: o firmware só manda a posição no status (a cada 60 s); o comando `posicao` a devolve na hora.
         // Cada resposta com posição atual conta como uma leitura (mesmo sem a lat/lng mudar).
-        if (fastPositionOn() && dev.connection === 'connected' && Date.now() - lastAsk > 15000) {
+        if (!isObserver && fastPositionOn() && dev.connection === 'connected' && Date.now() - lastAsk > 15000) {
           lastAsk = Date.now();
           void mqttApi.requestPosition(dev.tag);
         }
@@ -102,7 +104,9 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
           const idade = typeof m.idade_s === 'number' ? m.idade_s : null;
           if (r.deviceId !== dev.tag || m.posicao !== 'atual' || lat === null || lng === null || idade === null || idade > 45) continue;
           lastReadingAt = Math.max(lastReadingAt, Date.parse(r.at) - idade * 1000);
-          dispatch({ type: 'position', id, lat, lng, fences: latest.current.fences, source: 'dispositivo', at: new Date(Date.parse(r.at) - idade * 1000).toISOString() });
+          const at = new Date(Date.parse(r.at) - idade * 1000).toISOString();
+          // O observador vê as respostas aos pedidos do painel motor, mas só move o ponto (sem cercas).
+          dispatch(isObserver ? { type: 'observe_position', id, lat, lng, at } : { type: 'position', id, lat, lng, fences: latest.current.fences, source: 'dispositivo', at });
         }
         const pos = dev.position;
         if (pos && typeof pos.lat === 'number' && typeof pos.lng === 'number') {
@@ -110,7 +114,7 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
           if (stamp !== s.pos) {
             s.pos = stamp;
             if (pos.at) lastReadingAt = Math.max(lastReadingAt, Date.parse(pos.at));
-            dispatch({ type: 'position', id, lat: pos.lat, lng: pos.lng, fences: latest.current.fences, source: 'dispositivo', at: pos.at });
+            dispatch(isObserver ? { type: 'observe_position', id, lat: pos.lat, lng: pos.lng, at: pos.at } : { type: 'position', id, lat: pos.lat, lng: pos.lng, fences: latest.current.fences, source: 'dispositivo', at: pos.at });
           }
         }
         // Lacre, bateria e último contato: só se mudaram desde a última leitura aplicada a este ativo.

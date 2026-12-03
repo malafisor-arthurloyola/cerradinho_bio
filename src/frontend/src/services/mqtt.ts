@@ -14,6 +14,7 @@ import {mqttRuntime} from './runtime';
 import {expectedResponseId, findCommand, MAX_PAYLOAD_BYTES, payloadBytes} from './cmdContract';
 import {reportedPosition} from './domain';
 import {applyBatteryTelemetry} from './batteryContract';
+import { isObserver } from '@/portfolio/observer';
 
 type Json = Record<string, unknown>;
 
@@ -277,6 +278,7 @@ class MqttGateway {
 
   /** Pede a posição ao dispositivo na hora (comando `posicao`): a resposta chega em cmd/resposta. */
   async requestPosition(deviceId?: string) {
+    if (isObserver) return; // modo observador: só escuta, nunca pede a posição
     await this.connect();
     if (!this.client?.connected) return;
     this.client.publish(`guaratracking/${deviceId || mqttRuntime.deviceId}/cmd`, JSON.stringify({ id: `pos-${Date.now().toString(36)}`, acao: 'posicao' }), { qos: 0, retain: false });

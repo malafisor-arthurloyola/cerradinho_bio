@@ -1,6 +1,10 @@
 import { mqttActive } from './hybrid';
 import { getHybridDevice } from './hybrid';
 import type { AlarmRequest } from './types';
+import { isObserver } from './observer';
+
+// Pedidos já publicados neste navegador: o mesmo pedido nunca sai duas vezes.
+const sent = new Set<string>();
 
 /**
  * Envia o comando `alarme` ao dispositivo (buzzer por alguns segundos) em `guaratracking/<device_id>/cmd`, com o
@@ -8,7 +12,9 @@ import type { AlarmRequest } from './types';
  * no híbrido e com o broker conectado; fora disso o pedido fica registrado no histórico do ativo.
  */
 export async function sendAlarm(req: AlarmRequest): Promise<'enviado' | 'registrado'> {
-  if (!mqttActive()) return 'registrado';
+  if (isObserver || !mqttActive()) return 'registrado'; // o observador nunca publica no cmd
+  if (sent.has(req.id)) return 'enviado';
+  sent.add(req.id);
   try {
     const { mqttApi } = await import('@/services/mqtt');
     const { pickDevice } = await import('./devicePosition');
