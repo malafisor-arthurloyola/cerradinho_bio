@@ -71,10 +71,19 @@ int main() {
 
   screens.next();
   expect(screens, view, 0, "Bateria: 80%", "normal");
+  view.batteryPct = 0; view.batteryLow = true;
+  expect(screens, view, 0, "Bateria: 0%", "BAIXA");
+  view.batteryPct = 20; view.batteryLow = false;
+  expect(screens, view, 0, "Bateria: 20%", "normal");
+  view.batteryPct = 100;
+  expect(screens, view, 0, "Bateria: 100%", "normal");
   view.batteryPct = 15; view.batteryLow = true;
   expect(screens, view, 0, "Bateria: 15%", "BAIXA");
   view.batterySensorFailed = true;
   expect(screens, view, 0, "Bateria", "sensor com falha");
+  view.batterySensorFailed = false; view.batteryLow = false; view.batteryPct = -1;
+  expect(screens, view, 0, "Bateria", "sem sensor");  // BATTERY_INPUT_ENABLED=0
+  view.batteryPct = 80;
 
   screens.next();
   expect(screens, view, 0, "Lacre INTEGRO", "fechado");

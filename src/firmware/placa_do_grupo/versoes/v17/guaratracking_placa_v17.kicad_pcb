@@ -142,6 +142,9 @@
 				)
 			)
 		)
+		(path "/84246d1b-f54c-580f-a26a-dfa856d941bc")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -405,6 +408,9 @@
 				)
 			)
 		)
+		(path "/c9848b3e-4ef8-5957-be65-cad2e74c0d4e")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -738,6 +744,9 @@
 				)
 			)
 		)
+		(path "/ffbc774f-6bd5-5a16-b22c-be9722e596d3")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1014,6 +1023,9 @@
 				)
 			)
 		)
+		(path "/29089519-8549-5c6d-a672-dc2957602d4f")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1197,6 +1209,9 @@
 				)
 			)
 		)
+		(path "/34b81fd3-b8ec-5bd6-b6ba-7b8957d7609f")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -1291,6 +1306,9 @@
 				)
 			)
 		)
+		(path "/5e5d04e7-4f8d-5b13-97ee-587d991bde02")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1550,6 +1568,9 @@
 				)
 			)
 		)
+		(path "/39637d4f-6c7e-5b66-bf20-f8cbcd79403e")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -1594,7 +1615,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint ""
+	(footprint "C2_Eletrolitico_placa"
 		(layer "F.Cu")
 		(uuid "7ac5c29f-a12f-451a-a099-44da95033616")
 		(at 57.5 65.599999)
@@ -1642,6 +1663,9 @@
 				)
 			)
 		)
+		(path "/57e5a63c-1268-57de-835b-4436a48eedb6")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(duplicate_pad_numbers_are_jumpers no)
 		(pad "1" thru_hole roundrect
 			(at 0 0)
@@ -1729,6 +1753,9 @@
 				)
 			)
 		)
+		(path "/2a3aff63-1ee0-5aea-99c4-9532ea1681d7")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -1837,6 +1864,9 @@
 				)
 			)
 		)
+		(path "/85033757-8da5-56d3-a6de-088732dbd85a")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2054,6 +2084,9 @@
 				)
 			)
 		)
+		(path "/27e73093-66a3-577b-80f2-1255b6179958")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2401,6 +2434,9 @@
 				)
 			)
 		)
+		(path "/2bf4a95d-faa6-5454-857c-16bac27e81a4")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2568,7 +2604,7 @@
 			)
 		)
 	)
-	(footprint ""
+	(footprint "J11_Modulo4G_1x07"
 		(layer "F.Cu")
 		(uuid "9bc85f75-3563-4c1b-99cb-47c9e10084b7")
 		(at 18.9 68.4)
@@ -2616,6 +2652,9 @@
 				)
 			)
 		)
+		(path "/870f803a-36fe-5e8f-a894-0833eaadbba6")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(duplicate_pad_numbers_are_jumpers no)
 		(pad "1" thru_hole roundrect
 			(at 0 0)
@@ -2751,6 +2790,9 @@
 				)
 			)
 		)
+		(path "/90e64de6-46e0-5dfd-8d62-e178bbb08521")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2927,6 +2969,9 @@
 				)
 			)
 		)
+		(path "/7520555f-6517-5b94-8d71-855db8c19c8a")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3195,6 +3240,9 @@
 				)
 			)
 		)
+		(path "/510142d9-fa08-5bb5-9a8c-971726580430")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3412,6 +3460,9 @@
 				)
 			)
 		)
+		(path "/93f8e894-b83e-50a1-a9c3-ad699447295c")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3745,6 +3796,9 @@
 				)
 			)
 		)
+		(path "/1286cce2-5ac4-5872-953e-e894e7b8a6ca")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4144,6 +4198,9 @@
 				)
 			)
 		)
+		(path "/503cddba-d029-590e-b21a-bb8e776c3d2e")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4374,6 +4431,9 @@
 				)
 			)
 		)
+		(path "/648b7742-bdb8-540f-961c-d52185ee627f")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -4468,6 +4528,9 @@
 				)
 			)
 		)
+		(path "/cab2ce2b-1389-5939-a89e-d64c4dac1af1")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4871,6 +4934,9 @@
 				)
 			)
 		)
+		(path "/e9896365-bc0e-54e7-b2a5-0c2be8571be5")
+		(sheetname "/")
+		(sheetfile "guaratracking_placa_v17.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
