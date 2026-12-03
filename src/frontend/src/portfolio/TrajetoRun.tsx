@@ -5,7 +5,7 @@ import { usePortfolio } from './store';
 import { buildScenario, isScenarioAsset, SCENARIO, scenarioFence } from './scenario';
 import { centerOf, signedDistanceM, zoneOf } from './geofence';
 import type { Fence } from './geofence';
-import { buildRoute, pointAt } from './simRoute';
+import { buildRoute, pointAt, sliceTo } from './simRoute';
 import type { Route } from './simRoute';
 import type { LatLng } from './geofence';
 import { setLinkedAsset } from './devicePosition';
@@ -14,7 +14,7 @@ import type { HistoryEntry } from './types';
 export type Trajeto = { id: string; name: string; waypoints: LatLng[]; snap: boolean; path: LatLng[] };
 export type TimelineItem = { key: string; assetId: string; label: string; text: string; tone: HistoryEntry['tone']; alarm: boolean; pct: number; point: LatLng; time: string };
 export type Mode = 'com' | 'sem' | 'ambos';
-export type RunState = { running: boolean; paused: boolean; pct: number; trajetoName: string; mode: Mode; destino: { fence: string; supplier: string } | null };
+export type RunState = { running: boolean; paused: boolean; pct: number; trajetoName: string; mode: Mode; destino: { fence: string; supplier: string } | null; leg: 'ida' | 'volta' };
 
 const KEY = 'guaratracking.trajetos.v1';
 const STEP_M = 25; // uma leitura a cada 25 m, para dar 3 leituras seguidas mesmo numa cerca pequena
@@ -46,6 +46,13 @@ type Ctx = {
   timeline: TimelineItem[];
   alarmUntil: number;
   play: (t: Trajeto, mode: Mode) => void;
+  playReturn: () => void; // volta pelo mesmo caminho, sem reiniciar os ativos de teste
+  canReturn: boolean;
+  auto: boolean;
+  setAuto: (v: boolean) => void;
+  pauseS: number;
+  setPauseS: (n: number) => void;
+  returnIn: number | null; // segundos até a volta automática
   pause: () => void;
   stop: () => void;
   restart: () => void;
@@ -67,17 +74,31 @@ export function TrajetoProvider({ children }: { children: ReactNode }) {
   const [list, setList] = useState<Trajeto[]>(load);
   const [selId, setSelId] = useState<string>(() => load()[0]?.id ?? '');
   const [speed, setSpeedState] = useState(2);
-  const [run, setRun] = useState<RunState>({ running: false, paused: false, pct: 0, trajetoName: '', mode: 'ambos', destino: null });
+  const [run, setRun] = useState<RunState>({ running: false, paused: false, pct: 0, trajetoName: '', mode: 'ambos', destino: null, leg: 'ida' });
+  const [last, setLast] = useState<{ trajeto: Trajeto; mode: Mode } | null>(null);
+  const [auto, setAutoState] = useState(false);
+  const [pauseS, setPauseS] = useState(3);
+  const [returnIn, setReturnIn] = useState<number | null>(null);
+  const lastRef = useRef(last);
+  lastRef.current = last;
+  const autoRef = useRef({ auto, pauseS });
+  autoRef.current = { auto, pauseS };
+  const autoTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const returnRef = useRef<() => void>(() => undefined);
+  const setAuto = (v: boolean) => { setAutoState(v); autoRef.current.auto = v; if (!v) cancelAuto(); };
+  const cancelAuto = () => { clearInterval(autoTimer.current); autoTimer.current = undefined; setReturnIn(null); };
   const [timeline, setTimeline] = useState<TimelineItem[]>([]);
   const [alarmUntil, setAlarmUntil] = useState(0);
 
   const live = useRef({ fences, speed, setFences, dispatch });
   live.current = { fences, speed, setFences, dispatch };
-  const eng = useRef({ elapsed: 0, last: 0, sent: 0, paused: false, stop: true, pct: 0, d: 0, ids: [] as string[], route: null as Route | null });
+  const eng = useRef({ elapsed: 0, last: 0, sent: 0, paused: false, stop: true, pct: 0, d: 0, leg: 'ida' as 'ida' | 'volta', ids: [] as string[], route: null as Route | null });
   const mapRef = useRef<maplibregl.Map | null>(null);
   const trucks = useRef<Map<string, maplibregl.Marker>>(new Map());
   const raf = useRef(0);
   const seen = useRef<Map<string, number>>(new Map());
+  const assetsRef = useRef(state.assets);
+  assetsRef.current = state.assets;
 
   const addTrajeto = (t: Trajeto) => { const next = [...list, t]; setList(next); persist(next); setSelId(t.id); };
   const removeTrajeto = (id: string) => { const next = list.filter(t => t.id !== id); setList(next); persist(next); if (selId === id) setSelId(next[0]?.id ?? ''); };
@@ -133,31 +154,45 @@ export function TrajetoProvider({ children }: { children: ReactNode }) {
       c.ids.forEach(id => { for (let i = 0; i < 3; i++) send(id, e); }); // 3 leituras seguidas no destino
       c.stop = true;
       setRun(r => ({ ...r, running: false, paused: false }));
+      // Ida e volta automática: espera a pausa configurada e volta sozinho.
+      if (c.leg === 'ida' && autoRef.current.auto) {
+        let left = autoRef.current.pauseS;
+        setReturnIn(left);
+        clearInterval(autoTimer.current);
+        autoTimer.current = setInterval(() => {
+          left -= 1;
+          if (left <= 0) { cancelAuto(); returnRef.current(); } else setReturnIn(left);
+        }, 1000);
+      }
       return;
     }
     raf.current = requestAnimationFrame(tick);
   };
 
-  const play = (tr: Trajeto, mode: Mode) => {
+  const play = (tr: Trajeto, mode: Mode, volta = false) => {
     if (tr.path.length < 2) return;
     cancelAnimationFrame(raf.current);
+    cancelAuto();
     clearTrucks();
     const ids = mode === 'com' ? [WITH] : mode === 'sem' ? [WITHOUT] : [WITH, WITHOUT];
-    setTimeline([]);
-    setAlarmUntil(0);
+    if (!volta) {
+      setTimeline([]);
+      setAlarmUntil(0);
+    }
     // Destino: a cerca de oficina em que o trajeto termina. Os ativos de teste passam a ter essa oficina como fornecedor,
     // para entrar nela mudar a etapa (uma oficina de outro fornecedor seria desvio de rota, sem mudar a etapa).
     const destFence = destinationOf(tr.path, live.current.fences);
-    resetScenario(destFence?.supplierId); // começa sempre do estado inicial dos ativos de teste
+    if (!volta) resetScenario(destFence?.supplierId); // a ida começa sempre do estado inicial; a volta continua de onde os ativos estão
     setLinkedAsset(WITH);
     // Para a entrada contar, o ponto final precisa ficar a mais de 20 m da borda (zona "dentro"); senão o trajeto
     // segue até o centro da cerca de destino.
     let pathPts = tr.path;
     const last = pathPts[pathPts.length - 1];
-    if (destFence && zoneOf(last, destFence.shape) !== 'dentro') pathPts = [...pathPts, centerOf(destFence.shape)];
+    if (!volta && destFence && zoneOf(last, destFence.shape) !== 'dentro') pathPts = [...pathPts, centerOf(destFence.shape)];
     const route = buildRoute(pathPts, tr.snap ? 'ruas' : 'reta');
-    eng.current = { elapsed: 0, last: 0, sent: 0, paused: false, stop: false, pct: 0, d: 0, ids, route };
-    seen.current = new Map(ids.map(id => [id, 1])); // cada ativo de teste nasce com 1 linha de histórico
+    eng.current = { elapsed: 0, last: 0, sent: 0, paused: false, stop: false, pct: 0, d: 0, leg: volta ? 'volta' : 'ida', ids, route };
+    // cada ativo de teste nasce com 1 linha de histórico; na volta vale o que já existe
+    seen.current = new Map(ids.map(id => [id, volta ? assetsRef.current.find(a => a.id === id)?.history.length ?? 1 : 1]));
     const map = mapRef.current;
     if (map) {
       const b = new maplibregl.LngLatBounds();
@@ -167,9 +202,26 @@ export function TrajetoProvider({ children }: { children: ReactNode }) {
     placeTrucks();
     // leituras de partida (3) para cada ativo: fixam o lado inicial
     window.setTimeout(() => ids.forEach(id => { for (let i = 0; i < 3; i++) send(id, route.points[0]); }), 50);
-    setRun({ running: true, paused: false, pct: 0, trajetoName: tr.name, mode, destino: destFence ? { fence: destFence.name, supplier: destFence.supplierId! } : null });
+    setRun({ running: true, paused: false, pct: 0, trajetoName: tr.name, mode, leg: volta ? 'volta' : 'ida', destino: !volta && destFence ? { fence: destFence.name, supplier: destFence.supplierId! } : null });
+    if (!volta) setLast({ trajeto: { ...tr, path: pathPts }, mode }); // guarda o caminho real (com o trecho até o centro) para a volta
     raf.current = requestAnimationFrame(tick);
   };
+  const playReturn = () => {
+    const base = lastRef.current;
+    if (!base) return;
+    const c = eng.current;
+    let path = [...base.trajeto.path].reverse();
+    // Pausado no meio da ida: dá meia-volta no ponto onde está e volta só pelo trecho já percorrido.
+    if (!c.stop && c.paused && c.route && c.leg === 'ida') path = [...sliceTo(c.route, c.d).points].reverse();
+    if (path.length < 2) return;
+    // Reparo: quem ainda está na oficina sem reparo concluído conclui o reparo (simulado) antes de voltar.
+    for (const id of c.ids.length ? c.ids : [WITH, WITHOUT]) {
+      const a = assetsRef.current.find(x => x.id === id);
+      if (a && a.stage === 'oficina' && a.repairSim !== 'concluido') live.current.dispatch({ type: 'simulate_repair', id, step: 'concluir' });
+    }
+    play({ ...base.trajeto, name: `${base.trajeto.name} (volta)`, path, waypoints: [...base.trajeto.waypoints].reverse() }, base.mode, true);
+  };
+  returnRef.current = playReturn;
   const pause = () => {
     const c = eng.current;
     if (c.stop) return;
@@ -178,14 +230,17 @@ export function TrajetoProvider({ children }: { children: ReactNode }) {
     setRun(r => ({ ...r, paused: c.paused }));
   };
   const stop = () => {
+    cancelAuto();
     eng.current.stop = true;
     cancelAnimationFrame(raf.current);
     clearTrucks();
     setRun(r => ({ ...r, running: false, paused: false }));
   };
   const restart = () => {
+    cancelAuto();
     stop();
-    setRun({ running: false, paused: false, pct: 0, trajetoName: '', mode: 'ambos', destino: null });
+    setRun({ running: false, paused: false, pct: 0, trajetoName: '', mode: 'ambos', destino: null, leg: 'ida' });
+    setLast(null);
     setTimeline([]);
     setAlarmUntil(0);
     resetScenario();
@@ -203,7 +258,7 @@ export function TrajetoProvider({ children }: { children: ReactNode }) {
       const before = seen.current.get(id) ?? a.history.length;
       if (a.history.length > before) {
         for (const h of a.history.slice(0, a.history.length - before).reverse()) {
-          if (!isScenarioAsset(id) || (h.who !== 'Sistema (cerca)' && h.who !== 'Sistema (prazo)')) continue;
+          if (!isScenarioAsset(id) || (h.who !== 'Sistema (cerca)' && h.who !== 'Sistema (prazo)' && h.who !== 'Simulação')) continue;
           const alarm = h.tone === 'critical' && /sem NF|desvio|lacre violado/.test(h.text);
           fresh.push({ key: `${id}-${h.at}-${Math.random().toString(36).slice(2, 7)}`, assetId: id, label: LABEL[id] ?? id, text: h.text, tone: h.tone, alarm, pct: c.pct, point: pointAt(c.route, c.d), time: new Date().toLocaleTimeString('pt-BR') });
         }
@@ -215,5 +270,5 @@ export function TrajetoProvider({ children }: { children: ReactNode }) {
     if (fresh.some(f => f.alarm)) setAlarmUntil(Date.now() + 10000);
   }, [state.assets]);
 
-  return <TrajetoContext.Provider value={{ list, selId, setSelId, addTrajeto, removeTrajeto, run, speed, setSpeed, timeline, alarmUntil, play, pause, stop, restart, attachMap }}>{children}</TrajetoContext.Provider>;
+  return <TrajetoContext.Provider value={{ list, selId, setSelId, addTrajeto, removeTrajeto, run, speed, setSpeed, timeline, alarmUntil, play, playReturn, canReturn: !!last && (!run.running || run.paused), auto, setAuto, pauseS, setPauseS, returnIn, pause, stop, restart, attachMap }}>{children}</TrajetoContext.Provider>;
 }

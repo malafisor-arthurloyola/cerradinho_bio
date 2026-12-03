@@ -917,3 +917,5 @@ span.thumb.thumb-empty svg { display: block; }
 .traj-saved li { display: flex; gap: 6px; align-items: center; }
 .traj-saved li > button:first-child { flex: 1; text-align: left; min-height: 44px; border: 1px solid var(--gt-border); border-radius: 8px; background: white; padding: 0 10px; font-size: 16px; }
 .traj-saved li.on > button:first-child { border-color: var(--gt-primary); box-shadow: 0 0 0 1px var(--gt-primary); }
+
+.btn-return { background: #234c76; color: white; border-color: #234c76; }

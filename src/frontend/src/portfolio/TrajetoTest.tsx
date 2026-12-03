@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import maplibregl from 'maplibre-gl';
-import { Bell, Check, ExternalLink, Pause, Play, RotateCcw, Route as RouteIcon, Square, Trash2, Undo2 } from 'lucide-react';
+import { Bell, Check, ExternalLink, Pause, Play, RotateCcw, Route as RouteIcon, Square, Trash2, Undo2, Undo } from 'lucide-react';
 import { FloatingPanel } from './FloatingPanel';
 import { buildRoute, fetchRoute, straightLine } from './simRoute';
 import type { LatLng } from './geofence';
@@ -166,6 +166,13 @@ export function TrajetoPanel({ map }: { map: maplibregl.Map | null }) {
  {!run.running && sel && (preDest
             ? <p className="fence-hint">Destino: <b>{preDest.name}</b>. Os ativos de teste passam a usar essa oficina como fornecedor.{fenceTooSmall(preDest) ? ' Atenção: a cerca é muito pequena (menos de 20 m de raio) e a entrada pode não ser detectada.' : ''}</p>
             : <p className="fence-warn" role="status">O trajeto termina fora de qualquer cerca de oficina ligada a uma oficina. Os ativos usam a "USP (teste)": termine dentro de uma cerca de oficina para ver "Em reparo".</p>)}
+          <label className="check-field"><input type="checkbox" checked={t.auto} onChange={e => t.setAuto(e.target.checked)} /> Ida e volta automática</label>
+          {t.auto && (
+            <label>Pausa na oficina antes de voltar
+              <select value={t.pauseS} onChange={e => t.setPauseS(Number(e.target.value))}>{[3, 5, 10, 20].map(n => <option key={n} value={n}>{n} s</option>)}</select>
+            </label>
+          )}
+          {t.returnIn !== null && <p className="fence-hint" role="status">Voltando em {t.returnIn} s… <button type="button" className="btn btn-ghost" onClick={t.stop}>Cancelar</button></p>}
           {!run.running ? (
             <button type="button" className="btn btn-primary btn-big" disabled={!sel} onClick={() => sel && t.play(sel, mode)}><Play size={22} aria-hidden /> Iniciar trajeto</button>
           ) : (
@@ -174,7 +181,12 @@ export function TrajetoPanel({ map }: { map: maplibregl.Map | null }) {
               <button type="button" className="btn btn-secondary btn-big" onClick={t.stop}><Square size={20} aria-hidden /> Parar</button>
             </div>
           )}
+          {t.canReturn && (
+            <button type="button" className="btn btn-big btn-return" onClick={t.playReturn}><Undo size={22} aria-hidden /> Voltar (percorrer de volta)</button>
+          )}
+          {t.canReturn && <p className="fence-hint">A volta usa o mesmo caminho ao contrário. Se o ativo ainda estiver na oficina, o reparo é concluído (simulado) antes de voltar.</p>}
           {run.running && <progress max={100} value={run.pct} aria-label="Progresso do trajeto" />}
+          {run.running && run.leg === 'volta' && <p className="fence-hint">Voltando pelo mesmo caminho até o ponto de partida.</p>}
           {run.running && (run.destino
             ? <p className="fence-hint">Destino: <b>{run.destino.fence}</b>. Os ativos de teste usam essa oficina como fornecedor.</p>
             : <p className="fence-warn" role="status">O fim do trajeto não está dentro de nenhuma cerca de oficina ligada a uma oficina: os ativos usam a "USP (teste)". Termine o trajeto dentro de uma cerca de oficina para ver "Em reparo".</p>)}

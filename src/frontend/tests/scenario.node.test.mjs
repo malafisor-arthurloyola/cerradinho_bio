@@ -60,3 +60,26 @@ test('avançar os dias empurra as datas e dispara os alertas de prazo', () => {
   const legal2 = checkDeadlines(later(335), suppliers, NOW);
   assert.ok(legal2.notices.some(n => n.text.includes('prazo legal')));
 });
+
+test('a volta: da oficina até o Inteli muda para retorno e depois na usina, com aviso ao Fiscal', () => {
+  // ida completa
+  let a = walk(plan.assets[0], 0, 0, 3).a;
+  a = walk(a, 0, 1, 40).a;
+  assert.equal(a.stage, 'oficina');
+  // reparo simulado concluído e volta pelo mesmo caminho ao contrário
+  a = { ...a, repairSim: 'concluido' };
+  const back = walk(a, 1, 0, 40);
+  assert.equal(back.a.stage, 'na_usina');
+  const stages = back.a.history.filter(h => h.who === 'Sistema (cerca)').map(h => h.text);
+  assert.ok(stages.some(t => t.includes('Saiu da oficina')) && stages.some(t => t.includes('Chegou na usina')));
+  assert.ok(back.notices.some(n => n.to === 'fiscal' && n.text.includes('NF de retorno')));
+});
+
+test('volta do ativo sem NF: sem mudança de etapa e sem alarme repetido', () => {
+  let a = walk(plan.assets[1], 0, 0, 3).a;
+  const out = walk(a, 0, 1, 40); // ida: alarme uma vez
+  assert.equal(out.alarms.length, 1);
+  const back = walk(out.a, 1, 0, 40);
+  assert.equal(back.alarms.length, 0);
+  assert.equal(back.a.stage, 'aguardando_nf');
+});
