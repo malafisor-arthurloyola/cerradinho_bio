@@ -5,6 +5,8 @@ import { usePortfolio } from './store';
 import { buildScenario, INTELI, isScenarioAsset, scenarioFence, SCENARIO, USP } from './scenario';
 import { getFenceConfirmations, setFenceConfirmations } from './geofence';
 import { getLinkedAsset, setLinkedAsset, useDeviceSignal } from './devicePosition';
+import { getHybridDevice, setHybrid, setHybridDevice, useHybrid } from './hybrid';
+import { isMqttMode } from '@/services/runtime';
 
 const ago = (iso: string | null, nowMs: number) => {
   if (!iso) return 'nunca';
@@ -16,6 +18,7 @@ const ago = (iso: string | null, nowMs: number) => {
 export function ScenarioPanel() {
   const { state, fences, setFences, dispatch } = usePortfolio();
   const sig = useDeviceSignal();
+  const hybrid = useHybrid();
   const [linked, setLinked] = useState<string | null>(getLinkedAsset);
   const [msg, setMsg] = useState('');
   // Leituras seguidas para confirmar entrada ou saída: 3 é o padrão; 2 serve para uma caminhada curta de teste.
@@ -90,12 +93,26 @@ export function ScenarioPanel() {
           {withTag.slice(0, 120).map(a => <option key={a.id} value={a.id}>{a.id} · {a.name}</option>)}
         </select>
       </label>
+      {!isMqttMode && (
+        <label className="check-field">
+          <input type="checkbox" checked={hybrid} onChange={e => setHybrid(e.target.checked)} /> Conectar dispositivo (MQTT), mantendo a carteira no banco
+        </label>
+      )}
+      {sig.mode === 'mqtt' && sig.devices.length > 1 && (
+        <label>Dispositivo acompanhado
+          <select value={getHybridDevice() ?? ''} onChange={e => setHybridDevice(e.target.value || null)}>
+            <option value="">O que falou por último</option>
+            {sig.devices.map(d => <option key={d} value={d}>{d}</option>)}
+          </select>
+        </label>
+      )}
       {sig.mode === 'demo' ? (
-        <p className="sig-box">Modo demonstração: não há dispositivo conectado. Para receber a posição real, troque a fonte de dados para MQTT (chave no topo da tela).</p>
+        <p className="sig-box">Sem dispositivo conectado. Marque "Conectar dispositivo" para receber, do broker MQTT do .env.local, a posição, o lacre e a bateria do ESP32 ligado ao ativo escolhido acima.</p>
       ) : (
         <p className={`sig-box ${fresh ? 'ok' : 'off'}`} role="status">
           <b>Último sinal do dispositivo: {ago(sig.lastContact, tick)}</b><br />
-          {sig.connection === 'connected' ? 'Conectado ao broker' : 'Sem conexão'}
+          Broker: {sig.broker ? 'conectado' : 'sem conexão'} · Dispositivo: {sig.connection === 'connected' ? 'online' : sig.connection === 'disconnected' ? 'offline' : 'sem informação'}<br />
+          Lacre: {sig.seal === 'violated' ? 'violado' : sig.seal === 'intact' ? 'íntegro' : '—'} · Bateria: {sig.battery === null ? '—' : `${Math.round(sig.battery)}%`}
           {sig.position ? <><br />Posição: {sig.position.lat.toFixed(5)}, {sig.position.lng.toFixed(5)} ({sig.position.at ? `leitura ${ago(sig.position.at, tick)}` : 'sem idade informada'})</> : <><br />Ainda sem posição (GNSS sem fix).</>}
         </p>
       )}

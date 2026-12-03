@@ -50,7 +50,9 @@ export function whereIs(a: PortfolioAsset, fences: Fence[], suppliers: Supplier[
     }
     // Sem cerca por perto: a etapa diz onde ele está; só ida e retorno contam como estrada.
     if (a.stage === 'oficina' && sup) return { kind: 'oficina', text: `Na oficina ${sup.name}`, supplierId: sup.id, since: sinceOf(a) };
-    if (AT_PLANT.includes(a.stage)) return { kind: 'usina', text: 'Na usina', since: sinceOf(a) };
+    // Com cerca de usina desenhada, a posição conta: antes da saída, estar longe dela é "fora da usina" (não "na usina").
+    const hasUsina = fences.some(f => f.kind === 'usina');
+    if (a.stage === 'na_usina' || (AT_PLANT.includes(a.stage) && !hasUsina)) return { kind: 'usina', text: 'Na usina', since: sinceOf(a) };
     const plant = fences.find(f => f.kind === 'usina');
     const origin = plant ? centerOf(plant.shape) : PLANT_FALLBACK;
     const km = Math.round(distanceM(a.position, origin) / 1000);

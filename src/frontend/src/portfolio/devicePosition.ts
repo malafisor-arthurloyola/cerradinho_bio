@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { isMqttMode } from '@/services/runtime';
+import { getHybridDevice, useHybrid } from './hybrid';
 import type { Fence } from './geofence';
-import type { PortfolioAsset } from './types';
+import type { PortfolioAsset, SealState } from './types';
+import type { Asset } from '@/services/types';
 
 const KEY = 'guaratracking.ativo-vinculado';
 
@@ -36,30 +38,56 @@ export function linkedAssetId(assets: PortfolioAsset[], deviceTag: string | unde
   return (deviceTag && assets.find(a => a.tag === deviceTag)?.id) || null;
 }
 
+const SEAL: Partial<Record<Asset['seal'], SealState>> = { intact: 'integro', violated: 'violado' };
+
+/** Dispositivo que o painel acompanha: o escolhido, ou o que falou por último (ignora o espaço reservado sem sinal). */
+export function pickDevice(assets: Asset[]): Asset | null {
+  const real = assets.filter(a => a.lastContact);
+  const wanted = getHybridDevice();
+  return (wanted && real.find(a => a.tag === wanted)) || real.sort((a, b) => Date.parse(b.lastContact!) - Date.parse(a.lastContact!))[0] || null;
+}
+
+export type DeviceAction =
+  | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source: 'dispositivo' }
+  | { type: 'device_update'; id: string; seal?: SealState; battery?: number | null; lastSignalAt?: string | null };
+
 /**
- * Com o dashboard no modo MQTT, lê a posição que o ESP32 publica no status (latitude e longitude) e
- * alimenta a mesma ação `position` da simulação, para a cerca mudar a etapa com a posição real.
+ * Com o dashboard no modo MQTT ou no híbrido, lê o que o ESP32 publica e aplica ao ativo ligado a ele: a posição
+ * (mesma ação `position` da simulação, para a cerca mudar a etapa), o lacre (íntegro ou violado) e a bateria.
  */
-export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dispatch: (a: { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source: 'dispositivo' }) => void) {
+export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dispatch: (a: DeviceAction) => void) {
+  const hybrid = useHybrid();
   const latest = useRef({ assets, fences });
   latest.current = { assets, fences };
-  const seen = useRef('');
+  const seen = useRef({ pos: '', seal: '', battery: '', contact: '' });
   useEffect(() => {
-    if (!isMqttMode) return;
+    if (!isMqttMode && !hybrid) return;
     let alive = true;
     const tick = async () => {
       try {
         const { mqttApi } = await import('@/services/mqtt');
         const snap = await mqttApi.snapshot();
-        const dev = snap.assets[0];
-        const pos = dev?.position;
-        if (!alive || !pos || typeof pos.lat !== 'number' || typeof pos.lng !== 'number') return;
-        const stamp = `${pos.lat},${pos.lng},${pos.at ?? ''}`;
-        if (stamp === seen.current) return;
+        const dev = pickDevice(snap.assets);
+        if (!alive || !dev) return;
         const id = linkedAssetId(latest.current.assets, dev.tag);
         if (!id) return;
-        seen.current = stamp;
-        dispatch({ type: 'position', id, lat: pos.lat, lng: pos.lng, fences: latest.current.fences, source: 'dispositivo' });
+        const s = seen.current;
+        const pos = dev.position;
+        if (pos && typeof pos.lat === 'number' && typeof pos.lng === 'number') {
+          const stamp = `${id}|${pos.lat},${pos.lng},${pos.at ?? ''}`;
+          if (stamp !== s.pos) {
+            s.pos = stamp;
+            dispatch({ type: 'position', id, lat: pos.lat, lng: pos.lng, fences: latest.current.fences, source: 'dispositivo' });
+          }
+        }
+        // Lacre, bateria e último contato: só se mudaram desde a última leitura aplicada a este ativo.
+        const seal = SEAL[dev.seal];
+        const update: { seal?: SealState; battery?: number | null; lastSignalAt?: string | null } = {};
+        if (seal && `${id}|${seal}` !== s.seal) { s.seal = `${id}|${seal}`; update.seal = seal; }
+        const battery = typeof dev.battery === 'number' ? Math.round(dev.battery) : null;
+        if (battery !== null && `${id}|${battery}` !== s.battery) { s.battery = `${id}|${battery}`; update.battery = battery; }
+        if (dev.lastContact && `${id}|${dev.lastContact}` !== s.contact) { s.contact = `${id}|${dev.lastContact}`; update.lastSignalAt = dev.lastContact; }
+        if (Object.keys(update).length) dispatch({ type: 'device_update', id, ...update });
       } catch {
         /* sem broker: tenta de novo no próximo ciclo */
       }
@@ -70,25 +98,42 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
       alive = false;
       clearInterval(t);
     };
-  }, [dispatch]);
+  }, [dispatch, hybrid]);
 }
 
-export type DeviceSignal = { mode: 'demo' | 'mqtt'; connection: string; lastContact: string | null; position: { lat: number; lng: number; at: string | null; label: string } | null; tag: string | null };
+export type DeviceSignal = {
+  mode: 'demo' | 'mqtt';
+  broker: boolean; // o dashboard está conectado ao broker
+  connection: string; // o dispositivo está online no broker
+  lastContact: string | null;
+  position: { lat: number; lng: number; at: string | null; label: string } | null;
+  tag: string | null;
+  seal: Asset['seal'] | null;
+  battery: number | null;
+  devices: string[]; // dispositivos que já falaram no broker
+};
+const IDLE: DeviceSignal = { mode: 'demo', broker: false, connection: 'unknown', lastContact: null, position: null, tag: null, seal: null, battery: null, devices: [] };
 
-/** Lê, de segundo em segundo, o sinal do dispositivo no modo MQTT: conexão, último contato e última posição. */
+/** Lê, de segundo em segundo, o sinal do dispositivo (modo MQTT ou híbrido): broker, conexão, último contato, posição, lacre e bateria. */
 export function useDeviceSignal(): DeviceSignal {
-  const [sig, setSig] = useState<DeviceSignal>({ mode: isMqttMode ? 'mqtt' : 'demo', connection: 'unknown', lastContact: null, position: null, tag: null });
+  const hybrid = useHybrid();
+  const active = isMqttMode || hybrid;
+  const [sig, setSig] = useState<DeviceSignal>({ ...IDLE, mode: active ? 'mqtt' : 'demo' });
   useEffect(() => {
-    if (!isMqttMode) return;
+    if (!active) {
+      setSig(IDLE);
+      return;
+    }
     let alive = true;
     const tick = async () => {
       try {
         const { mqttApi } = await import('@/services/mqtt');
         const snap = await mqttApi.snapshot();
-        const d = snap.assets[0];
-        if (alive && d) setSig({ mode: 'mqtt', connection: d.connection, lastContact: d.lastContact, position: d.position ? { lat: d.position.lat, lng: d.position.lng, at: d.position.at, label: d.position.label } : null, tag: d.tag ?? null });
+        const d = pickDevice(snap.assets);
+        const devices = snap.assets.filter(a => a.lastContact).map(a => a.tag).filter(Boolean);
+        if (alive) setSig({ mode: 'mqtt', broker: mqttApi.isConnected(), connection: d?.connection ?? 'unknown', lastContact: d?.lastContact ?? null, position: d?.position ? { lat: d.position.lat, lng: d.position.lng, at: d.position.at, label: d.position.label } : null, tag: d?.tag ?? null, seal: d?.seal ?? null, battery: d?.battery ?? null, devices });
       } catch {
-        if (alive) setSig(x => ({ ...x, connection: 'unknown' }));
+        if (alive) setSig(x => ({ ...x, mode: 'mqtt', broker: false }));
       }
     };
     const t = setInterval(tick, 1000);
@@ -97,6 +142,6 @@ export function useDeviceSignal(): DeviceSignal {
       alive = false;
       clearInterval(t);
     };
-  }, []);
+  }, [active]);
   return sig;
 }

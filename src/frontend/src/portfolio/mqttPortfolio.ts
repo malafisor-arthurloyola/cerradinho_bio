@@ -11,11 +11,12 @@ const SEAL: Record<Asset['seal'], SealState> = {
 };
 const TONE: Record<Event['kind'], HistoryEntry['tone']> = { critical: 'critical', warning: 'warning', success: 'success', info: 'info' };
 
+// O dispositivo não sabe onde está (oficina, estrada): a etapa de partida vem da NF que ele informa e, dali em diante,
+// quem muda a etapa é a cerca. Com NF o ativo espera a coleta; sem NF, espera a NF (e sair da usina assim gera alarme).
 function stageOf(a: Asset): Stage {
   if (a.closedAt) return 'encerrado';
   if (a.returnedAt) return 'na_usina';
-  if (a.departedAt) return 'oficina';
-  return 'planejamento';
+  return a.nf ? 'aguardando_coleta' : 'aguardando_nf';
 }
 
 function toPortfolioAsset(a: Asset, events: Event[]): PortfolioAsset {
@@ -36,7 +37,7 @@ function toPortfolioAsset(a: Asset, events: Event[]): PortfolioAsset {
     problem: a.description ?? '',
     createdAt: a.monitoringStartedAt ?? a.departedAt ?? '',
     nfRequestedAt: null,
-    remittance: null,
+    remittance: a.nf ? { number: a.nf, series: '1', issuedAt: a.monitoringStartedAt ?? a.departedAt ?? '', cfop: '', value: 0 } : null,
     pickupRequestedAt: null,
     departedAt: a.departedAt || null,
     arrivedSupplierAt: null,
@@ -64,4 +65,24 @@ export function portfolioFromSnapshot(s: Snapshot | undefined): PortfolioState {
     notices: [],
     freeTags: [],
   };
+}
+
+/**
+ * Junta o estado local com o que o broker acabou de informar: os campos do dispositivo vêm do broker, e o que a
+ * automação da cerca decidiu (etapa, posição, datas, histórico e alertas) fica. Assim o modo MQTT não perde a cerca.
+ */
+export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState): PortfolioState {
+  const assets = incoming.assets.map(s => {
+    const e = state.assets.find(x => x.id === s.id);
+    if (!e) return s;
+    // Entradas do histórico que o broker não conhece: as da automação da cerca, dos prazos e do sinal do dispositivo.
+    const mine = e.history.filter(h => h.who === 'Sistema (cerca)' || h.who === 'Sistema (prazo)' || (h.who === 'Dispositivo' && h.text.includes('sinal do dispositivo')));
+    const history = [...mine, ...s.history].sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
+    // Depois que a cerca assumiu o ativo (há estado de cerca), a etapa, a posição e as datas dela valem sobre o broker.
+    const auto = e.fenceState
+      ? { stage: e.stage, position: e.position, departedAt: e.departedAt ?? s.departedAt, arrivedSupplierAt: e.arrivedSupplierAt, dueAt: e.dueAt ?? s.dueAt, returnStartedAt: e.returnStartedAt, arrivedPlantAt: e.arrivedPlantAt ?? s.arrivedPlantAt }
+      : {};
+    return { ...s, ...auto, history, fenceState: e.fenceState, geoAlerts: e.geoAlerts };
+  });
+  return { ...state, now: incoming.now, assets };
 }

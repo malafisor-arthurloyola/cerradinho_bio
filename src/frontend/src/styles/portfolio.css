@@ -919,3 +919,8 @@ span.thumb.thumb-empty svg { display: block; }
 .traj-saved li.on > button:first-child { border-color: var(--gt-primary); box-shadow: 0 0 0 1px var(--gt-primary); }
 
 .btn-return { background: #234c76; color: white; border-color: #234c76; }
+
+.device-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--gt-primary); background: white; white-space: nowrap; }
+.device-chip.ok { border-color: var(--gt-folha); color: var(--gt-folha); }
+.device-chip.off { color: var(--gt-primary); }
+@media (max-width: 760px) { .device-chip { display: none; } }

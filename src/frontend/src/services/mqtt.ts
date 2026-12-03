@@ -255,6 +255,10 @@ class MqttGateway {
   private subscribed = false;
   private timeoutHandles = new Map<string, ReturnType<typeof setTimeout>>();
 
+  isConnected() {
+    return !!this.client?.connected && this.subscribed;
+  }
+
   connect() {
     if (this.client?.connected && this.subscribed) return Promise.resolve();
     if (this.connecting) return this.connecting;
@@ -344,7 +348,7 @@ class MqttGateway {
     if (input.type === 'remittance') payload.valor = input.payload.nf;
     record.sentText = raw ? rawText : JSON.stringify(payload);
     if (raw) record.responseId = expectedResponseId(rawText);
-    const topic = `guaratracking/${mqttRuntime.deviceId}/cmd`;
+    const topic = `guaratracking/${input.deviceId || mqttRuntime.deviceId}/cmd`; // o dispositivo vinculado, quando informado
     try {
       await new Promise<void>((resolve, reject) => this.client!.publish(topic, record.sentText!, {qos: 0, retain: false}, error => error ? reject(error) : resolve()));
     } catch (error) {
@@ -390,6 +394,7 @@ const gateway = new MqttGateway();
 
 export const mqttApi = {
   snapshot: () => gateway.getSnapshot(),
+  isConnected: () => gateway.isConnected(),
   updateAlert: async (id: string, status: AlertStatus, reason: string) => gateway.updateAlert(id, status, reason),
   registerAsset: async (_input: Record<string, string>) => { throw new Error('Cadastro de ativos depende do backend e não é enviado ao ESP32.'); },
   command: (input: CommandInput) => gateway.command(input),
