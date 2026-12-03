@@ -6,14 +6,19 @@ export type AskInput = {
   gnss?: 'fix' | 'no_fix' | 'unknown'; // último estado do GNSS informado pelo status ou pelos eventos
   now: number;
   lastAsk: number;
-  everyMs: number;
+  lastFreshReplyAt?: number; // última resposta `posicao` com posição atual (idade_s <= 45)
+  fastMs: number; // intervalo com fix
+  slowMs: number; // intervalo sem fix
 };
 
 /**
- * Pede a posição só com o dispositivo online e com intervalo respeitado. Sem fix (último status com `gnss_fix:false`) não pede:
- * a resposta viria com uma posição antiga, que não conta como leitura, e só acenderia o LCD da placa. Volta a pedir quando o fix
- * volta, pelo próximo status com fix ou pelo evento GNSS_RECUPERADO (que o gateway traduz em gnss = 'fix').
+ * Pede a posição com o dispositivo online, em cadência rápida com fix e lenta (60 s) sem fix, para detectar a volta do fix sem
+ * acender o LCD da placa o tempo todo. Sem fix = último status com `gnss_fix:false`. A cadência rápida volta quando o fix volta:
+ * status com fix, evento GNSS_RECUPERADO (ambos viram gnss = 'fix' no gateway) ou resposta `posicao` com idade_s <= 45.
  */
 export function shouldAskPosition(i: AskInput): boolean {
-  return !i.observer && i.fastOn && i.connection === 'connected' && i.gnss !== 'no_fix' && i.now - i.lastAsk > i.everyMs;
+  if (i.observer || !i.fastOn || i.connection !== 'connected') return false;
+  const freshReply = i.lastFreshReplyAt !== undefined && i.now - i.lastFreshReplyAt < i.fastMs * 2;
+  const interval = i.gnss === 'no_fix' && !freshReply ? i.slowMs : i.fastMs;
+  return i.now - i.lastAsk > interval;
 }
