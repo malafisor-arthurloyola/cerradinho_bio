@@ -48,6 +48,7 @@ JSON plano, até 256 bytes, sem escapes (`\`) nos textos:
 | `nf_retorno` | | Lança a NF de retorno do ciclo ativo, uma vez por ciclo (equivale a `NF` na Serial) |
 | `lacre` | `aberto` ou `fechado` | Simula o lacre aberto ou fechado |
 | `rede` | `ligada` ou `desligada` | Liga ou desliga a rede simulada; `desligada` exige `segundos` e volta sozinha ao fim do prazo |
+| `alarme` | | Aciona o buzzer em bipes intermitentes por `segundos` (1 a 30) e para sozinho ao fim do prazo; a resposta repete `segundos`. Exemplo: `{"id":"a1","acao":"alarme","segundos":10}` |
 | `posicao` | | Responde com a posição atual, a última posição histórica ou a ausência de posição; no modo economia é lido na próxima janela |
 
 Observações:
@@ -85,7 +86,7 @@ Em caso de JSON inválido, `id` e `acao` voltam vazios quando não puderam ser l
 | `somente_modo_botoes` | `ligar`, `desligar`, `lacre` ou `rede` fora do modo com chaves |
 | `valor_invalido` | `valor` diferente dos aceitos em `lacre` ou `rede` |
 | `lacre_ja_aberto` / `lacre_ja_fechado` | O lacre já está no estado pedido |
-| `segundos_invalido` | `rede` `desligada` sem `segundos` ou fora de 1 a 3600 |
+| `segundos_invalido` | `rede` `desligada` sem `segundos` ou fora de 1 a 3600; `alarme` sem `segundos` ou fora de 1 a 30 |
 | `ciclo_ativo` | `ciclo_iniciar` com ciclo em andamento |
 | `sem_ciclo_ativo` | `ciclo_encerrar`, `remessa` ou `nf_retorno` sem ciclo ativo |
 | `nf_invalida` | `remessa` sem `valor` ou com número fora do formato |

@@ -1,11 +1,28 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Camera, Check, Tag, Search, Plus, Repeat, Package, TriangleAlert, Building2, Handshake, Send, RotateCcw, RotateCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, Check, Tag, Search, Plus, Repeat, Package, TriangleAlert, Building2, Handshake, Send, RotateCcw, RotateCw, MapPin, PenTool } from 'lucide-react';
 import { usePortfolio } from '@/portfolio/store';
 import { legalLimitDays, money, supplierStats, dateBr } from '@/portfolio/logic';
 import { AssetThumb, Avatar } from '@/portfolio/ui';
 import type { Criticality, PortfolioAsset } from '@/portfolio/types';
 import { CONTACTS } from '@/portfolio/ShareDialog';
+import { LocationPicker } from '@/portfolio/LocationPicker';
+import type { Point } from '@/portfolio/LocationPicker';
+import { PENDING_FENCE_KEY } from '@/portfolio/ExpectationNote';
+import type { FenceRequest } from '@/portfolio/ExpectationNote';
+
+const DRAFT_KEY = 'guaratracking.novo-envio.rascunho';
+/** Recupera o cadastro em andamento, guardado ao sair para desenhar a cerca da oficina no mapa. */
+function takeDraft(): { step: number; visited: number; mode: 'novo' | 'existente' | null; f: Record<string, unknown> } | null {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(DRAFT_KEY);
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
 
 /** Gira a foto 90 graus (sentido horário ou anti-horário). */
 function rotate(dataUrl: string, dir: 1 | -1): Promise<string> {
@@ -64,20 +81,34 @@ const STEPS = [
  * Termina com o pedido de NF de remessa, que passa o ativo para a mesa da Clarice (Fiscal).
  */
 export function NewAsset() {
-  const { state, dispatch } = usePortfolio();
+  const { state, dispatch, fences, setFences } = usePortfolio();
   const nav = useNavigate();
-  const [step, setStep] = useState(0);
-  const [mode, setMode] = useState<'novo' | 'existente' | null>(null);
+  const [draft] = useState(takeDraft);
+  const [step, setStep] = useState(draft?.step ?? 0);
+  const [mode, setMode] = useState<'novo' | 'existente' | null>(draft?.mode ?? null);
   const [f, setF] = useState({
     sourceId: '', name: '', code: '', om: '', area: 'Extração', problem: '', criticality: '' as Criticality | '', photo: null as string | null,
     supplierId: '', quote: '', days: '30', tag: '', seal: false,
+    ...(draft?.f ?? {}),
   });
   const [q, setQ] = useState('');
   const [notify, setNotify] = useState<string[]>([]);
   const [error, setError] = useState('');
-  const [visited, setVisited] = useState(0);
+  const [visited, setVisited] = useState(draft?.visited ?? 0);
   const [stamp, setStamp] = useState<number | null>(null);
-  const [newSup, setNewSup] = useState<null | { name: string; city: string; uf: string; contact: string; email: string; phone: string }>(null);
+  const [newSup, setNewSup] = useState<null | { name: string; city: string; uf: string; contact: string; email: string; phone: string; loc: Point | null; fence: boolean; radius: string }>(null);
+  const hasFence = (supplierId: string) => fences.some(x => x.kind === 'oficina' && x.supplierId === supplierId);
+  // Opcional: leva ao mapa para desenhar a cerca desta oficina e volta ao cadastro com o que já foi preenchido.
+  const drawFence = (sup: { id: string; name: string; lat: number; lng: number }) => {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ step, visited, mode, f }));
+      const req: FenceRequest = { kind: 'oficina', supplierId: sup.id, supplierName: sup.name, lat: sup.lat, lng: sup.lng, lockKind: true, returnTo: '/ativos/novo' };
+      sessionStorage.setItem(PENDING_FENCE_KEY, JSON.stringify(req));
+    } catch {
+      return; // sem armazenamento: não dá para voltar, então não sai da tela
+    }
+    nav('/onde-estao');
+  };
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF(x => ({ ...x, [k]: v }));
   const supplier = state.suppliers.find(s => s.id === f.supplierId) ?? null;
   const stats = useMemo(() => supplierStats(state), [state]);
@@ -244,7 +275,7 @@ export function NewAsset() {
             <div className="wz-body">
               <div className="row-between">
                 <p className="lead">Compare o histórico de cada oficina antes de escolher.</p>
-                {!newSup && <button type="button" className="btn btn-secondary" onClick={() => setNewSup({ name: '', city: '', uf: 'GO', contact: '', email: '', phone: '' })}><Plus size={16} /> Cadastrar nova oficina</button>}
+                {!newSup && <button type="button" className="btn btn-secondary" onClick={() => setNewSup({ name: '', city: '', uf: 'GO', contact: '', email: '', phone: '', loc: null, fence: false, radius: '300' })}><Plus size={16} /> Cadastrar nova oficina</button>}
               </div>
               {newSup && (
                 <form
@@ -252,9 +283,14 @@ export function NewAsset() {
                   onSubmit={e => {
                     e.preventDefault();
                     if (!newSup.name.trim() || !newSup.city.trim()) return setError('Informe pelo menos o nome e a cidade da oficina.');
-                    const [lat, lng] = UF_CENTER[newSup.uf] ?? UF_CENTER.GO;
+                    const [ufLat, ufLng] = UF_CENTER[newSup.uf] ?? UF_CENTER.GO;
+                    const lat = newSup.loc?.lat ?? ufLat;
+                    const lng = newSup.loc?.lng ?? ufLng;
                     const id = `SUP-${Date.now().toString(36)}`;
-                    dispatch({ type: 'add_supplier', supplier: { id, ...newSup, name: newSup.name.trim(), city: newSup.city.trim(), lat, lng } });
+                    const { loc, fence, radius, ...data } = newSup;
+                    dispatch({ type: 'add_supplier', supplier: { id, ...data, name: newSup.name.trim(), city: newSup.city.trim(), lat, lng } });
+                    // Cerca opcional em volta do local marcado, já ligada à oficina nova.
+                    if (fence && loc) setFences([...fences, { id: `cerca-${Date.now().toString(36)}`, name: `Oficina ${newSup.name.trim()}`, kind: 'oficina', supplierId: id, shape: { type: 'circle', center: loc, radiusM: Math.max(50, Number(radius) || 300) } }]);
                     set('supplierId', id);
                     setNewSup(null);
                     setError('');
@@ -269,7 +305,12 @@ export function NewAsset() {
                     <label>E-mail<input className="input" type="email" value={newSup.email} onChange={e => setNewSup({ ...newSup, email: e.target.value })} /></label>
                     <label>Telefone<input className="input" inputMode="tel" value={newSup.phone} onChange={e => setNewSup({ ...newSup, phone: e.target.value })} /></label>
                   </div>
-                  <p className="muted">Prazo fiscal: {newSup.uf === 'GO' ? '270 dias (dentro de GO)' : '360 dias (fora de GO)'}. No mapa, a oficina fica no centro da UF até ter o endereço.</p>
+                  <p className="muted">Prazo fiscal: {newSup.uf === 'GO' ? '270 dias (dentro de GO)' : '360 dias (fora de GO)'}.</p>
+                  <h4>Onde fica a oficina?</h4>
+                  <LocationPicker value={newSup.loc} onChange={loc => setNewSup(x => (x ? { ...x, loc } : x))} center={{ lat: (UF_CENTER[newSup.uf] ?? UF_CENTER.GO)[0], lng: (UF_CENTER[newSup.uf] ?? UF_CENTER.GO)[1] }} />
+                  {!newSup.loc && <p className="muted">Sem local marcado, a oficina fica no centro de {newSup.uf} no mapa. Dá para marcar depois.</p>}
+                  <label className="check-field"><input type="checkbox" checked={newSup.fence} disabled={!newSup.loc} onChange={e => setNewSup({ ...newSup, fence: e.target.checked })} /> Criar também a cerca virtual em volta da oficina (opcional)</label>
+                  {newSup.fence && newSup.loc && <label>Raio da cerca (metros)<input className="input" type="number" min={50} max={5000} value={newSup.radius} onChange={e => setNewSup({ ...newSup, radius: e.target.value })} /></label>}
                   <div className="row-gap">
                     <button type="submit" className="btn btn-primary">Salvar e escolher esta oficina</button>
                     <button type="button" className="btn btn-ghost" onClick={() => setNewSup(null)}>Cancelar</button>
@@ -286,11 +327,18 @@ export function NewAsset() {
                         <span className="sp-stat"><b className="mono">{st?.avgRepairDays ?? '—'}{st?.avgRepairDays ? ' d' : ''}</b><span className="muted">reparo médio</span></span>
                         <span className="sp-stat"><b className={`mono t-${st?.onTimeRate == null ? 'none' : st.onTimeRate >= 80 ? 'ok' : st.onTimeRate >= 60 ? 'warn' : 'alert'}`}>{st?.onTimeRate ?? '—'}{st?.onTimeRate != null ? '%' : ''}</b><span className="muted">no prazo</span></span>
                         <span className="sp-stat"><b className="mono">{st?.open ?? 0}</b><span className="muted">lá agora</span></span>
+                        <span className={`sp-fence ${hasFence(x.id) ? 'ok' : ''}`}><MapPin size={16} aria-hidden /> {hasFence(x.id) ? 'Cerca definida' : 'Sem cerca'}</span>
                       </button>
                     </li>
                   );
                 })}
               </ul>
+              {supplier && (
+                <div className="sup-fence-box">
+                  <p><MapPin size={18} aria-hidden /> <b>{supplier.name}</b>: {hasFence(supplier.id) ? 'cerca definida. O status do ativo muda sozinho ao entrar e sair dela.' : 'sem cerca desenhada. Vale o raio de 300 m em volta da oficina, e você pode seguir sem desenhar.'}</p>
+                  {!hasFence(supplier.id) && <button type="button" className="btn btn-secondary" onClick={() => drawFence(supplier)}><PenTool size={18} aria-hidden /> Desenhar cerca agora (opcional)</button>}
+                </div>
+              )}
             </div>
           )}
 

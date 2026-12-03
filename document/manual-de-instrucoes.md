@@ -49,7 +49,7 @@ A Tabela 1 lista os componentes do projeto da **placa do grupo v17**, uma placa 
 - **Conferido:** a placa v17 foi usinada, soldada e conferida pino a pino com multímetro; as células e a saída do regulador foram medidas no laboratório.
 - **Ainda não testado:** o protótipo completo ainda não foi ensaiado na placa; o módulo de proteção, o carregador e a ligação do módulo GNSS ainda não foram testados nela. Confira cada ligação com multímetro antes de alimentar a placa.
 
-**Montagem validada (bancada).** Os ensaios do protótipo foram feitos com o ESP32, o LCD, o módulo GNSS NEO-6M com a antena e o buzzer da Tabela 1, com três botões táteis de 6 × 6 mm, sobre duas protoboards de 830 furos, com 26 jumpers (18 macho-macho e 8 macho-fêmea) e alimentação pelo cabo USB do computador. Essa é a montagem da Figura 1 e dos ensaios da [seção 3.4.3 da documentação](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3). Os itens 1, 3, 5 e 10 a 20 da Tabela 1 pertencem somente à placa v17.
+**Montagem validada (bancada).** Os ensaios do protótipo foram feitos com o ESP32, o LCD, o módulo GNSS NEO-6M com a antena e o buzzer da Tabela 1, com três botões táteis de 6 × 6 mm, sobre duas protoboards de 830 furos, com 26 jumpers (18 macho-macho e 8 macho-fêmea) e alimentação pelo cabo USB do computador. Essa é a montagem da Figura 1 e dos ensaios da [seção 3.4.3 da documentação](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3). Os itens 1, 3, 5, 10 a 20 e 22 da Tabela 1 pertencem somente à placa v17.
 
 A Figura 1 é uma referência da montagem anterior, de bancada: mostra as ligações do circuito no simulador, que a placa v17 reproduz com as trilhas de cobre e os conectores da Tabela 1 no lugar das protoboards e dos jumpers.
 
@@ -74,14 +74,15 @@ A Figura 1 é uma referência da montagem anterior, de bancada: mostra as ligaç
 | **11** | Capacitor cerâmico de 100 nF | 1 unidade | C1. Filtro da entrada do lacre, entre o GPIO27 e o GND. Disco de 5,0 mm, terminais a 5,00 mm. |
 | **12** | Barra de pinos macho, passo de 2,54 mm | 18 pinos | J3 (4), J4 (4), J6 (2), J7 (2), J8 (2), J9 (2) e J10 (2). Pontos de ligação dos módulos e da alimentação. Cortados de uma barra de 1 × 40. O J5, do potenciômetro, fica vazio e sem solda. |
 | **13** | Jumper fêmea-fêmea | 17 unidades | LCD (4), GNSS (3), buzzer (2), lacre (2), bateria protegida ao J8 (2), J9 ao regulador (2) e regulador ao J10 (2). O comprimento depende da posição de cada módulo e não precisa de medida fixa. |
-| **14** | Célula de íon-lítio 18650 Samsung 22P | 2 unidades | Ligadas em série: 7,4 V nominais, 7,8 V medidos no laboratório, sem carga; faixa de 6,0 a 8,4 V. Use duas células com o mesmo estado de conservação e de carga inicial. Formato 18650: 18 mm de diâmetro e 65 mm de comprimento. |
+| **14** | Célula de íon-lítio 18650 Samsung 22P | 2 unidades | Ligadas em série: 7,4 V nominais, 7,8 V medidos no laboratório, sem carga; faixa de trabalho de 8,4 V até o limite inferior que o ensaio deve definir entre 6,5 V e 7,0 V. Use duas células com o mesmo estado de conservação e de carga inicial. Formato 18650: 18 mm de diâmetro e 65 mm de comprimento. |
 | **15** | Suporte para duas células 18650 em série, com acesso ao ponto médio | 1 unidade | Precisa de três pontos de ligação para o item 16: B− (negativo da primeira célula), BM (ponto entre as duas células) e B+ (positivo da segunda). O suporte medido pelo grupo, de 75,9 ± 0,25 × 40,75 ± 0,25 × 20,60 ± 0,1 mm, tem só dois fios de saída: para usá-lo, é preciso acrescentar um fio no contato entre as células; outra opção é um suporte com saída do ponto médio. **A ligação ao módulo de proteção ainda precisa ser validada.** |
 | **16** | Módulo de proteção BMS 2S de 20 A | 1 unidade | Já comprado, mas ainda precisa ser identificado e testado **antes de alimentar a placa pelo J8**. Deve monitorar cada célula e ter proteção documentada contra sobretensão, subtensão, sobrecorrente e curto-circuito; a marcação "20 A" sozinha não comprova essas funções. Confirme também se ele faz o balanceamento das células. Ligado ao suporte por B+, BM e B−; a saída P+ e P− vai ao J8. Referência comercial: 45 × 15 × 3,4 mm na versão padrão e 48 × 20 × 3,4 mm na versão com balanceamento. |
 | **17** | Chave liga/desliga de balancim KCD11-101 | 1 unidade | SW4. Interrompe a alimentação da bateria entre J8 e J9. Dois terminais a 5,6 mm. Referência comercial: frente de 15 × 10 mm, altura de 18 mm com os terminais e recorte de 13,5 × 8,5 mm para encaixe em painel. |
-| **18** | Módulo regulador LM2596 (HW-411) | 1 unidade | Reduz a tensão das células para 5,0 V. Entrada pelo J9 e saída pelo J10. **Ajuste a saída para 5,0 V com multímetro antes de ligar ao J10.** A tensão com as células foi medida no laboratório, mas o uso depende do ensaio de carga e temperatura. Referência comercial: cerca de 43,6 × 21 × 14 mm; anúncios do HW-411 indicam até 45 × 23 × 14 mm. |
+| **18** | Módulo regulador LM2596 (HW-411) | 1 unidade | Reduz a tensão das células para 5,0 V. Entrada pelo J9 e saída pelo J10. **Ajuste a saída para 5,0 V com multímetro antes de ligar ao J10.** A tensão com as células foi medida no laboratório, mas o uso depende do ensaio de carga e temperatura; o limite inferior efetivo deve ser definido entre 6,5 V e 7,0 V, pois 6,0 V não garante margem para manter 5,0 V sob carga. Referência comercial: cerca de 43,6 × 21 × 14 mm; anúncios do HW-411 indicam até 45 × 23 × 14 mm. |
 | **19** | Módulo carregador IP2326 (2S/3S, com elevador de tensão), configurado para 2S | 1 unidade | Ainda não testado. Antes de usar, confirme no módulo a seleção de 2S, a tensão final, a corrente de carga, o NTC e o circuito de balanceamento. Sem ele, retire as células do protótipo e use somente um carregador externo documentado para duas células em série. Carrega as duas células por USB-C. Ligado no mesmo ponto da saída da proteção (P+ e P−). Não substitui o módulo de proteção. Não há medida padrão: os módulos com esse circuito variam de 31 × 18 mm a 50 × 30 mm. Confira o módulo recebido. |
 | **20** | Parafuso M3 com espaçador de nylon | 4 conjuntos | Fixam a placa pelos furos de 3,2 mm dos cantos e afastam as soldas da superfície. Rosca M3 (3 mm de diâmetro); a altura do espaçador é escolhida na montagem. |
 | **21** | Cabo USB com conector micro-USB | 1 unidade | Na montagem de bancada, alimenta o protótipo e grava o firmware. Na placa v17, é usado para gravar o firmware e consultar o monitor serial; enquanto estiver conectado, é a única fonte do ESP32, com a SW4 desligada e o J10 desconectado. No uso normal, sem o cabo, a alimentação vem das células. Use um cabo que também transmita dados. |
+| **22** | Resistores de 100 kΩ e 33 kΩ, tolerância de 1%, para o divisor do GPIO34 | 1 unidade de cada | Reduzem 8,4 V a aproximadamente 2,08 V no GPIO34. O topo do divisor deve ficar depois da SW4 e antes do LM2596, ou ser comutado, para não drenar o pack nem aplicar tensão ao GPIO34 com a placa desligada. O ensaio também compara o circuito sem capacitor e com aproximadamente 100 nF entre GPIO34 e GND. |
 
 *Fonte: [projeto da placa no KiCad](../src/firmware/placa_do_grupo/README.md) e [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md); medidas do ESP32, dos botões táteis, do LCD, do GNSS, da antena, do buzzer e do suporte das células informadas pelo grupo; medidas do resistor, do capacitor e dos conectores conforme o padrão das peças usadas no projeto da placa. As medidas indicadas como referência comercial vêm de fabricantes e lojas, consultados em 29/11/2026, e não foram conferidas na bancada: [LM2596](https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/), [BMS 2S de 20 A](https://www.newegg.com/p/2S7-090G-01D93), [KCD11](https://envistiamall.com/products/mini-rocker-switch-2-pin-on-off-spst-125vac-6a-250vac-3a-black-117s) e [IP2326](https://laskakit.cz/en/la123029).*
 
@@ -178,11 +179,29 @@ Montagem do anel do lacre e sua ligação à placa.
 
 ### 2.5. Alimentação e recarga
 
-Ligação das células, da proteção, da chave liga/desliga, do regulador de 5 V e do carregador.
+O caminho de alimentação por bateria é:
+
+`duas células 18650 em série → BMS 2S → J8 → SW4 → J9 → LM2596 ajustado em 5,0 V → J10`
+
+As funções não são intercambiáveis:
+
+| Componente | Função | Situação |
+|---|---|---|
+| BMS 2S | Supervisionar cada célula e interromper sobretensão, subtensão, sobrecorrente e curto-circuito. | **Obrigatório**, mas o módulo comprado ainda precisa ter modelo, pinagem, limiares e balanceamento conferidos. |
+| Carregador IP2326 | Aplicar a recarga CC/CV de um pack 2S. | Pode ficar fora do dispositivo somente quando existir carregador externo 2S apropriado. O módulo físico ainda não foi validado. |
+| Regulador LM2596 HW-411 | Reduzir a tensão do pack para 5,0 V. | A entrada de 6,0 V não garante 5,0 V sob carga. O ensaio deve fixar o limite inferior efetivo entre 6,5 V e 7,0 V, considerando queda no BMS, corrente e temperatura. |
+| Divisor de 100 kΩ / 33 kΩ | Reduzir a tensão medida pelo GPIO34. | Deve ser ligado depois da SW4, antes do LM2596, ou receber uma chave eletrônica própria. Ligá-lo permanentemente antes da SW4 drena o pack e pode manter tensão no GPIO34 com a placa desligada. |
 
 ### 2.6. Conferência antes de ligar
 
-Verificações com multímetro antes de alimentar a placa pela primeira vez.
+Este procedimento é exclusivo de bancada e deve ser executado por pessoa técnica. Ele não autoriza montar o pack enquanto as células e o BMS não estiverem identificados.
+
+1. Mantenha as células fora do suporte ou eletricamente desconectadas enquanto confere o esquema e a pinagem do BMS. Não use a marcação genérica “2S 20 A” como substituta do datasheet.
+2. Confira polaridade, tensão individual e correspondência das duas células. Não combine células de modelo, estado de carga ou condição física diferentes.
+3. Ajuste o LM2596 para **5,0 V sem a placa conectada**, usando uma fonte com limite de corrente. Confirme a saída e a polaridade com multímetro antes de ligar J10.
+4. Conecte a placa somente pela saída protegida do BMS, passando por SW4 e pelo regulador. Ligue o topo do divisor ao nó posterior à SW4 e anterior ao LM2596; não ligue o pack diretamente ao GPIO34 nem a J10.
+
+Interrompa o uso diante de aquecimento, odor, inchaço, dano, corrosão, ruído no regulador, queda da saída de 5 V ou reinício do ESP32. A montagem com bateria permanece **não validada** até que as tensões do pack, do divisor, do regulador e do GPIO34 sejam registradas sob carga.
 
 ---
 
@@ -265,13 +284,27 @@ Compilação e gravação do firmware no ESP32 e conferência da conexão pelo m
 
 #### Perfil experimental da bateria real
 
-O ambiente `bancada-3botoes-bateria-real` é exclusivo do ensaio acompanhado da issue #135. Ele lê o divisor de 100 kΩ / 33 kΩ no GPIO34, com 12 bits, atenuação de 11 dB e média de 16 amostras. O topo do divisor deve ficar depois da SW4 e antes do LM2596, para não drenar o pack nem manter tensão no GPIO34 com o equipamento desligado. Antes de gravar, confira com multímetro que o GPIO34 permanece abaixo de 3,3 V em toda a faixa.
+O ambiente `bancada-3botoes-bateria-real` é exclusivo do ensaio CT91. Ele lê o divisor de 100 kΩ / 33 kΩ no GPIO34, com 12 bits, atenuação de 11 dB e média de 16 amostras. O topo do divisor deve ficar depois da SW4 e antes do LM2596, para não drenar o pack nem manter tensão no GPIO34 com o equipamento desligado. Para um pack de 8,4 V, a saída calculada é aproximadamente 2,08 V; mesmo considerando resistores de 1% no pior sentido, permanece em aproximadamente 2,116 V, abaixo de 3,3 V. A impedância de Thévenin vista pelo ADC é aproximadamente 24,8 kΩ. Esses valores são cálculos, não medições.
 
 ```text
 pio run -e bancada-3botoes-bateria-real -t upload
 ```
 
 A escala de 7,0 V a 8,4 V é provisória e serve apenas ao ensaio dos limiares; não representa a curva real de carga das células. Uma leitura de **0 mV** significa pack ausente, divisor interrompido ou sinal preso ao GND. Nesse caso, o firmware emite uma única vez `SENSOR_BATERIA_FALHA`, publica `bateria_pct: null`, `bateria_sensor_ok: false` e `bateria_origem: divisor_gpio34`; ela nunca aparece como 0% saudável.
+
+Antes de habilitar a entrada no firmware:
+
+1. alimente o divisor por fonte com limite de corrente, sem ligar o nó ao GPIO34;
+2. confira com multímetro a tensão de entrada, a saída do divisor e a polaridade;
+3. repita a conferência em 6,5 V, 7,0 V, 7,4 V e 8,4 V e **verifique se** 6,0 V sustenta a saída regulada de 5,0 V sob a carga prevista;
+4. conecte o GPIO34 somente depois de confirmar tensão inferior a 3,3 V em toda a faixa;
+5. registre a tensão do pack, a tensão no pino e o valor do ADC para calibrar cada ESP32;
+6. execute o CT91 primeiro sem capacitor e depois com aproximadamente 100 nF entre GPIO34 e GND; registre ruído, tempo de acomodação, erro contra o multímetro e resposta aos degraus antes de decidir pela filtragem;
+7. só então compare a mesma porcentagem no LCD, no `status` MQTT e no painel.
+
+O ADC tem 12 bits, mas a quantização de 4.096 códigos não equivale à exatidão. Com atenuação de 11 dB, a API Arduino-ESP32 documenta faixa mensurável de aproximadamente 0,15 V a 3,10 V, enquanto a documentação do ESP-IDF 4.x recomenda aproximadamente 0,15 V a 2,45 V. O pior caso calculado de 2,116 V permanece dentro das duas faixas. A calibração deve considerar a referência interna, a atenuação, a tolerância dos resistores, a impedância da fonte e o ruído. A curva de descarga das células também não é linear; portanto, não trate a faixa de tensão como porcentagem definitiva sem ensaio.
+
+Com o cabo USB ligado e a SW4 desligada, o divisor depois da SW4 lê 0 mV e o perfil de bateria real sinaliza `SENSOR_BATERIA_FALHA`. Esse é o comportamento esperado nesse perfil de ensaio; para usar somente o USB sem esse diagnóstico, grave o ambiente usual com a entrada de bateria desabilitada.
 
 | Ponto | Pack no multímetro | GPIO34 no multímetro | Leitura do firmware | LCD / `status` | Situação |
 |---|---:|---:|---:|---|---|
@@ -288,7 +321,15 @@ Configuração do painel com o mesmo identificador do dispositivo usado no firmw
 
 ### 4.5. Recarga da bateria
 
-Como recarregar as células pelo carregador e quando fazer a recarga.
+O protótipo USB não possui bateria para recarregar. A recarga abaixo é uma **condição de projeto**, não um procedimento liberado ao usuário final. Ela só poderá ser executada depois que células, BMS, portas de carga e limites de corrente estiverem identificados.
+
+**Com IP2326 embarcado:** confirme que o módulo físico está configurado para 2S, com tensão final e corrente de carga compatíveis com as células, polaridade correta, ligação à saída protegida do BMS, NTC e presença ou ausência de balanceamento. A compatibilidade do circuito integrado IP2326 com 2S não comprova a configuração da placa comercial.
+
+**Sem carregador embarcado:** retire o pack do protótipo e use somente um carregador externo documentado para duas células de íons de lítio em série, com perfil CC/CV, limite de corrente compatível e supervisão por célula. Mantenha o BMS no conjunto e use a porta de carga indicada pelo fabricante. Confira as tensões individuais antes e depois da carga.
+
+Nunca ligue 5 V USB diretamente ao pack, use carregador TP4056 de uma célula num pack 2S, trate o BMS como carregador, carregue com fonte de bancada sem controle CC/CV ou recarregue células danificadas, aquecidas, inchadas ou incompatíveis. Não mantenha o protótipo ligado nem conectado ao USB durante a recarga enquanto o caminho elétrico não estiver validado.
+
+Se não houver carregador externo 2S apropriado e o IP2326 físico não puder ser identificado e conferido, **não recarregue nem reutilize o pack**. Obtenha um carregador 2S documentado antes de prosseguir. As condições do IP2326 seguem seu [datasheet](https://datasheet.lcsc.com/datasheet/pdf/6aa3821340da5e73caf821c7fe4760e8.pdf); os limites do regulador devem ser conferidos no [datasheet do LM2596](https://www.ti.com/lit/ds/symlink/lm2596.pdf).
 
 ---
 
@@ -302,7 +343,9 @@ Esta seção descreve o uso do protótipo pelo LCD, pelos botões e pelo painel.
 
 ### 5.1. Ligar e desligar
 
-Uso da chave SW4, que liga e corta a alimentação, e do botão ON/OFF, que liga e desliga o funcionamento lógico ao ser mantido pressionado por 3 segundos.
+Na placa v17, a chave SW4 liga e corta a alimentação vinda das células. O botão ON/OFF, mantido pressionado por 3 segundos, apenas liga ou desliga o funcionamento lógico: não elimina a tensão da placa enquanto houver USB ou bateria conectada.
+
+Para desligar fisicamente, encerre o ensaio, abra a SW4, remova qualquer carregador e confirme ausência de tensão em J10 antes de tocar na montagem. Se o cabo USB estiver conectado, desconecte-o também. Para usar o USB na gravação ou no monitor serial, mantenha a SW4 desligada e o J10 desconectado, conforme a seção 1.1.
 
 ### 5.2. Telas do LCD
 

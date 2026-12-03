@@ -126,6 +126,9 @@ char shipmentInvoice[Config::InvoiceMaxLength + 1] = "";  // NF da remessa (coma
 bool alarmActive = false;   // buzzer da violacao, limitado a BuzzerAlarmMs
 uint32_t alarmStartedAt = 0;
 bool buzzerOn = false;
+bool manualAlarmActive = false;  // comando `alarme` do dashboard: bipe por tempo limitado
+uint32_t manualAlarmStartedAt = 0;
+uint32_t manualAlarmDurationMs = 0;
 GnssState gnssHealth;
 uint32_t lastGpsCharsAt = 0;  // ultimo byte NMEA recebido, para separar sem dados de sem fix
 
@@ -1092,8 +1095,10 @@ void updateBuzzer(uint32_t now) {
   if (alarmActive && (!seal.violated || now - alarmStartedAt >= Config::BuzzerAlarmMs)) {
     alarmActive = false;
   }
-  const bool on = poweredOn && alarmActive &&
-                  ((now - alarmStartedAt) / Config::BuzzerBeepMs) % 2 == 0;
+  if (manualAlarmActive && now - manualAlarmStartedAt >= manualAlarmDurationMs) manualAlarmActive = false;
+  const bool sealBeep = alarmActive && ((now - alarmStartedAt) / Config::BuzzerBeepMs) % 2 == 0;
+  const bool manualBeep = manualAlarmActive && ((now - manualAlarmStartedAt) / Config::BuzzerBeepMs) % 2 == 0;
+  const bool on = poweredOn && (sealBeep || manualBeep);
   if (on == buzzerOn) return;
   buzzerOn = on;
   ledcWrite(Config::BuzzerChannel, on ? 128 : 0);  // 50% de 8 bits: onda quadrada
@@ -1193,6 +1198,7 @@ void publishCmdResponse(const char *id, const char *action, bool ok, const char 
                         const char *extra);
 
 constexpr long NetworkOffMaxSeconds = 3600;
+constexpr long ManualAlarmMaxSeconds = 30;  // comando `alarme`: 1 a 30 s, nunca apita para sempre
 
 // Posicao para a resposta do comando `posicao`: atual (fix desta execucao), historica (referencia
 // da NVS, idade desconhecida) ou ausente. Sem fix nunca vira coordenada zero (RN08, RN-TEC02).
@@ -1240,7 +1246,7 @@ String positionExtra() {
   const auto is = [&](const char *name) { return std::strcmp(action, name) == 0; };
   const bool known = is("avancar") || is("voltar") || is("ligar") || is("desligar") || is("autorizar") ||
                      is("ciclo_iniciar") || is("vincular") || is("ciclo_encerrar") || is("lacre") || is("rede") ||
-                     is("remessa") || is("nf_retorno") || is("posicao");
+                     is("remessa") || is("nf_retorno") || is("posicao") || is("alarme");
   if (!known) return fail("acao_desconhecida");
   if (!poweredOn && !is("ligar")) return fail("dispositivo_desligado");
 
@@ -1301,6 +1307,16 @@ String positionExtra() {
     // "Pedir posicao na hora": responde com a melhor posicao que o dispositivo tem agora. No modo
     // economia o comando e retido no cmd e a resposta sai na proxima janela, logo depois da coleta.
     responseExtra = positionExtra();
+  } else if (is("alarme")) {
+    long seconds = 0;
+    if (!DashboardCmd::intValue(payload, length, "segundos", 1, ManualAlarmMaxSeconds, &seconds)) {
+      return fail("segundos_invalido");
+    }
+    manualAlarmActive = true;
+    manualAlarmStartedAt = now;
+    manualAlarmDurationMs = static_cast<uint32_t>(seconds) * 1000UL;
+    responseExtra = ",\"segundos\":";
+    responseExtra += seconds;
   } else if (is("rede")) {
     if (!Config::SwitchButtons) return fail("somente_modo_botoes");
     if (std::strcmp(value, "ligada") == 0) {
