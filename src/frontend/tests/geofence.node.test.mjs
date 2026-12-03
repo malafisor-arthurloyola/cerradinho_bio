@@ -1,0 +1,103 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  applyEvents, confirmStep, distanceM, evaluateFences, newConfirm, pointInPolygon, signedDistanceM, stageAfter, zoneOf,
+} from '../src/portfolio/geofence.ts';
+
+const C = { lat: -16.68, lng: -49.25 };
+// metros -> graus perto de C
+const mLat = m => m / 111195;
+const at = (east, north) => ({ lat: C.lat + mLat(north), lng: C.lng + mLat(east) / Math.cos((C.lat * Math.PI) / 180) });
+// quadrado de 200 m de lado centrado em C
+const square = { type: 'polygon', points: [at(-100, -100), at(100, -100), at(100, 100), at(-100, 100)] };
+// polígono em L (côncavo)
+const L = { type: 'polygon', points: [at(0, 0), at(200, 0), at(200, 100), at(100, 100), at(100, 200), at(0, 200)] };
+
+test('distância haversine: 1 grau de latitude tem cerca de 111,2 km', () => {
+  assert.ok(Math.abs(distanceM({ lat: 0, lng: 0 }, { lat: 1, lng: 0 }) - 111195) < 100);
+  assert.equal(distanceM(C, C), 0);
+});
+
+test('ponto em polígono convexo e côncavo', () => {
+  assert.ok(pointInPolygon(C, square.points));
+  assert.ok(!pointInPolygon(at(150, 0), square.points));
+  assert.ok(pointInPolygon(at(50, 150), L.points));
+  assert.ok(!pointInPolygon(at(150, 150), L.points)); // vão do L
+  assert.ok(!pointInPolygon(C, [C, at(1, 1)])); // menos de 3 pontos
+});
+
+test('distância assinada: positiva dentro, negativa fora, em metros', () => {
+  assert.ok(Math.abs(signedDistanceM(C, square) - 100) < 1);
+  assert.ok(Math.abs(signedDistanceM(at(130, 0), square) + 30) < 1);
+  const circle = { type: 'circle', center: C, radiusM: 150 };
+  assert.ok(Math.abs(signedDistanceM(at(100, 0), circle) - 50) < 1);
+  assert.ok(Math.abs(signedDistanceM(at(200, 0), circle) + 50) < 1);
+});
+
+test('margem de 20 m: perto da borda é indefinido', () => {
+  assert.equal(zoneOf(at(70, 0), square), 'dentro'); // 30 m para dentro
+  assert.equal(zoneOf(at(85, 0), square), 'borda'); // 15 m para dentro
+  assert.equal(zoneOf(at(110, 0), square), 'borda'); // 10 m para fora
+  assert.equal(zoneOf(at(130, 0), square), 'fora'); // 30 m para fora
+});
+
+test('confirmação: 3 leituras seguidas, borda zera a contagem e a primeira só fixa o lado', () => {
+  let st = newConfirm();
+  for (const z of ['dentro', 'dentro']) {
+    const r = confirmStep(st, z);
+    assert.equal(r.change, null);
+    st = r.state;
+  }
+  let r = confirmStep(st, 'dentro');
+  assert.equal(r.change, null); // fixa o lado inicial sem evento
+  st = r.state;
+  assert.equal(st.confirmed, 'dentro');
+  // 2 fora, borda, 2 fora: não confirma
+  for (const z of ['fora', 'fora', 'borda', 'fora', 'fora']) {
+    r = confirmStep(st, z);
+    assert.equal(r.change, null);
+    st = r.state;
+  }
+  // volta a dentro no meio: zera
+  st = confirmStep(st, 'dentro').state;
+  assert.equal(st.count, 0);
+  const seq = ['fora', 'fora', 'fora'].map(z => (r = confirmStep(st, z), st = r.state, r.change));
+  assert.deepEqual(seq, [null, null, 'saiu']);
+  const back = ['dentro', 'dentro', 'dentro'].map(z => (r = confirmStep(st, z), st = r.state, r.change));
+  assert.deepEqual(back, [null, null, 'entrou']);
+});
+
+test('transições de etapa: usina -> oficina -> usina', () => {
+  assert.equal(stageAfter('aguardando_coleta', { kind: 'usina', change: 'saiu' }), 'ida');
+  assert.equal(stageAfter('ida', { kind: 'oficina', change: 'entrou' }), 'oficina');
+  assert.equal(stageAfter('oficina', { kind: 'oficina', change: 'saiu' }), 'retorno');
+  assert.equal(stageAfter('retorno', { kind: 'usina', change: 'entrou' }), 'na_usina');
+  assert.equal(stageAfter('planejamento', { kind: 'usina', change: 'saiu' }), null);
+  assert.equal(stageAfter('oficina', { kind: 'usina', change: 'saiu' }), null);
+  assert.equal(stageAfter('na_usina', { kind: 'oficina', change: 'entrou' }), null);
+  const r = applyEvents('aguardando_coleta', [
+    { kind: 'usina', change: 'saiu' }, { kind: 'oficina', change: 'entrou' }, { kind: 'oficina', change: 'saiu' }, { kind: 'usina', change: 'entrou' },
+  ]);
+  assert.equal(r.stage, 'na_usina');
+  assert.equal(r.moves.length, 4);
+});
+
+test('viagem completa pelo evaluateFences', () => {
+  const fences = [
+    { id: 'u', name: 'Usina', kind: 'usina', shape: square },
+    { id: 'o', name: 'Oficina', kind: 'oficina', shape: { type: 'circle', center: at(2000, 0), radiusM: 100 } },
+  ];
+  const route = [at(0, 0), at(0, 0), at(0, 0), at(500, 0), at(500, 0), at(500, 0), at(2000, 0), at(2000, 0), at(2000, 0),
+    at(1000, 0), at(1000, 0), at(1000, 0), at(0, 0), at(0, 0), at(0, 0)];
+  let trackers = {};
+  let stage = 'aguardando_coleta';
+  const seen = [];
+  for (const pos of route) {
+    const r = evaluateFences(trackers, pos, fences);
+    trackers = r.trackers;
+    const a = applyEvents(stage, r.events);
+    stage = a.stage;
+    seen.push(...a.moves.map(m => m.to));
+  }
+  assert.deepEqual(seen, ['ida', 'oficina', 'retorno', 'na_usina']);
+});
