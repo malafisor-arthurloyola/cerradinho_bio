@@ -1149,7 +1149,11 @@ A Tabela 3.3.6-3 relaciona as ações do formulário do painel ao campo `acao` p
 
 #### Alcance da montagem
 
-As amostras periódicas com coordenadas permanecem na Serial e na NVS. O `status` publica o indicador de fix e o firmware aceita `posicao` por MQTT para responder com a posição disponível, histórica ou ausente. A visualização de coordenadas do ESP32 no painel ainda depende de integração. Nos ensaios, o nível de bateria exibido foi simulado. O lacre físico, a bateria real e o transporte para uso em campo seguem em avaliação. [Manual de componentes](manual-de-instrucoes.md#11-componentes-externos) · [Adaptador MQTT do painel](../src/frontend/src/services/mqtt.ts).
+O que já foi verificado e o que ainda está planejado aparecem separados abaixo. [Manual de componentes](manual-de-instrucoes.md#11-componentes-externos) · [Projeto da placa](../src/firmware/placa_do_grupo/README.md) · [Adaptador MQTT do painel](../src/frontend/src/services/mqtt.ts).
+
+- **Verificado.** Comandos do painel ao ESP32 físico (CT84), violação simulada por MQTT (CT71), encerramento recusado e aceito com o anel do lacre no GPIO27 (CT87), fila sem rede (CT72) e Last Will (CT73). A placa do grupo foi conferida pino a pino com multímetro.
+- **Implementado, sem ensaio físico.** O `status` publica a última posição válida com a idade, e o painel a mostra no detalhe e no mapa; o firmware também aceita `posicao` por MQTT para responder com a posição atual, histórica ou ausente. O ATGM336H-5N ainda não foi ensaiado com o firmware (CT92 e CT93 planejados). Também falta ensaiar o funcionamento completo do protótipo sobre a placa, com o GNSS no J4 e a alimentação pelas baterias.
+- **Planejado.** Leitura da bateria real por divisor de tensão, sensor de lacre definitivo, separação entre USB e baterias na placa e transporte para uso em campo.
 
 O modo de economia é uma configuração adicional do firmware. O ESP32 acorda por temporizador, abre uma janela de aquisição e rede, tenta publicar estado e eventos e volta ao deep sleep. Há um perfil de teste com intervalo de 120 s e um perfil diário. A configuração atual mantém o receptor GNSS alimentado durante o sono do ESP32. A validação física e a medição de autonomia seguem pendentes. [Configuração do modo de economia](../platformio.ini) · [Montagem de três botões](../src/firmware/prototipo_3botoes/README.md).
 
