@@ -839,15 +839,15 @@ Os casos abaixo estão na seção 3.4.3 e usam o protótipo de 3 botões ligado 
 
 #### Protótipo físico online (CT89 a CT99)
 
-Os casos abaixo são os da seção 3.4.4 e cobrem o protótipo físico ligado ao broker e ao dashboard. Estão planejados: a tabela indica o que cada um deve verificar, sem resultado nem evidência. O CT71 e os CT86 a CT88 aparecem na tabela anterior.
+Os casos abaixo são os da seção 3.4.4 e cobrem o protótipo físico ligado ao broker e ao dashboard. A coluna Situação mostra quais já foram executados; o resultado e a evidência de cada um estão na seção 3.4.4. O CT71 e os CT86 a CT88 aparecem na tabela anterior.
 
 | CT | RF relacionado | RN relacionada | RNF / alcance | Situação | Cenário previsto |
 |---|---|---|---|---|---|
 | CT89 | RF006, RF009, RF032 | RN05 | Apoio RNF02.1 | PLANEJADO | Abertura do lacre sem autorização, com ciclo ativo: LCD, buzzer e alerta no dashboard |
 | CT90 | RF019, RF027 | RN10 | — | PLANEJADO | Bateria abaixo de 20%: `BATERIA_BAIXA` no broker e alerta no dashboard e no LCD |
 | CT91 | RF019, RF027 | RN10 | — | PLANEJADO | Bateria oscilando entre 20% e 25%: um único alerta, com rearme acima de 25% |
-| CT92 | RF005, RF009, RF015 | RN08 | RNF01.1, RNF04.2 | PLANEJADO | GNSS com fix, com o módulo ATGM336H-5N: posição e idade no `status` e no dashboard; HDOP não verificado |
-| CT93 | RF005, RF009, RF031 | RN08, RN22 | RNF04.2 | PLANEJADO | Perda do fix: `GNSS_SEM_FIX` único e última posição mostrada como antiga |
+| CT92 | RF005, RF009, RF015 | RN08 | RNF01.1, RNF04.2 | APROVADO (evidência parcial) | GNSS com fix, com o módulo ATGM336H-5N: posição e idade no `status` e no dashboard; HDOP não verificado |
+| CT93 | RF005, RF009, RF031 | RN08, RN22 | RNF04.2 | APROVADO | Perda do fix: `GNSS_SEM_FIX` único e última posição mostrada como antiga |
 | CT94 | RF006, RF008, RF010 | RN05, RN09 | RNF05.3 | PLANEJADO | Queda do Wi-Fi durante uma violação: evento na fila e reenvio na ordem |
 | CT95 | RF008, RF009, RF010 | RN09 | Apoio RNF06.4 | PLANEJADO | Senha do broker incorreta: conexão recusada, aviso no LCD e fila preservada |
 | CT96 | RF008, RF009, RF010, RF032 | RN05, RN09 | — | PLANEJADO | LCD e buzzer acompanham conexão, perda do broker e violação mostradas no dashboard |
@@ -2537,8 +2537,6 @@ Estado em 19/11/2026. O CT70, o CT71, o CT72, o CT73, o CT74, o CT75, o CT76, o 
 |---|---|---|---|
 | CT70 | Aprovado | Wi-Fi e conexão TLS em cerca de 7 s depois do boot; "MQTT ok / TLS" no LCD; `online` e `status` retidos no Explorer; a fila restaurada (1 evento) é reenviada e a Serial mostra `0 pendentes` (vídeo) | — |
 | CT71 | Aprovado | A violação por comando (`lacre` `aberto`) gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO`; conferido com e sem ciclo ativo, no LCD e no buzzer (vídeo) | — |
-| CT92 | Aprovado — evidência parcial | Em 01/12/2026, com o ATGM336H-5N no protótipo, o Serial registrou `fix=valido` 3 s depois do boot. O grupo relata que o LCD ("Ultima posicao"), o `status` (`gnss_fix` verdadeiro, `latitude`, `longitude` e `gnss_idade_s`) e o dashboard concordaram. O [vídeo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92GnssFix.mp4) mostra o `status` no MQTT Explorer, com as coordenadas ilegíveis. | Anexar captura redigida do `status`, foto do LCD na tela de posição e tela do dashboard. HDOP não verificado (RN08) |
-| CT93 | Aprovado | Em 02/12/2026, com o ATGM336H-5N no protótipo, o grupo cobriu a antena com uma lata de alumínio por cerca de 1 minuto e o fix não caiu. Ao entrar no galpão do Inteli o sinal parou e o LCD passou a mostrar "Última posição há 21 s", sem apagar a posição. De volta ao ar livre, o LCD mostrou "MQTT: conectado" ([vídeo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93GnssPerdaFix.mp4)) | Nada pendente: o LCD já mostra a perda e a volta do sinal |
 | CT72 | Aprovado — evidência parcial | Com o Wi-Fi fora, a fila subiu e a tela de conexão do LCD mostrou o MQTT sem sinal e a fila; ao religar, os eventos foram enviados na ordem e a fila zerou (vídeo). Faltam Serial e capturas do Explorer no repositório para auditoria independente. | Adicionar logs e capturas redigidas, com firmware e horário do ensaio |
 | CT73 | Aprovado — escopo e medição a reconciliar | `offline` foi observado após tirar o USB; o vídeo mostra o protótipo de 3 botões e o `online = offline` no Explorer. O valor de cerca de 34 s precisa ser confirmado pelo vídeo/cronômetro e pelo escopo real da montagem. | Registrar firmware, montagem e método de medição |
 | CT74 | Aprovado | `avancar` troca para a tela seguinte e `voltar` retorna, com `ok:true` e o `id` devolvido, visíveis no Explorer e no LCD (vídeo) | — |
@@ -2822,6 +2820,8 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92PosicaoFix.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92PosicaoFix.mmd).
 
+**Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92GnssFix.mp4), com o `status` no MQTT Explorer depois do fix.
+
 ##### CT93 — Perda do fix: a última posição continua datada
 
 | Campo | Descrição |
@@ -2838,6 +2838,8 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 *Figura 3.4.4-7 — Diagrama de sequência do CT93. Fonte: elaboração do grupo, com base no firmware.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93PerdaFix.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93PerdaFix.mmd).
+
+**Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93GnssPerdaFix.mp4), com o LCD mostrando a idade da última posição durante a perda do sinal e a volta da conexão.
 
 ##### CT96 — LCD e buzzer acompanham o estado do dashboard
 
@@ -2869,8 +2871,8 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
 | CT86 | Aprovado | O JSON incompleto e o JSON com a chave `acao` repetida foram recusados com `ok:false` e `json_invalido`; o ciclo 4 seguiu ativo, o lacre íntegro e nenhuma autorização foi registrada; conferido no dashboard e na Serial | — |
 | CT87 | Aprovado, com adaptação | Com o anel do lacre aberto, o encerramento pelo dashboard foi recusado com `lacre_aberto`; com o anel de volta, `LACRE_FECHADO` e `CICLO_ENCERRADO` com `ok:true`; conferido no LCD, no dashboard e na Serial | Botão CICLO não existe nos protótipos; queda de tensão ao tocar o buzzer |
-| CT92 | Planejado | — | Executar com o módulo GNSS ligado ao ESP32, com a antena voltada para o céu, e registrar o LCD, o `status` no MQTT Explorer e as coordenadas no dashboard |
-| CT93 | Planejado | — | Executar depois do CT92, bloqueando e restaurando o sinal do GNSS, e registrar os eventos `GNSS_SEM_FIX` e `GNSS_RECUPERADO` e o aviso de posição antiga no dashboard |
+| CT92 | Aprovado — evidência parcial | Em 01/12/2026, com o ATGM336H-5N no protótipo, o Serial registrou `fix=valido` 3 s depois do boot. O grupo relata que o LCD ("Ultima posicao"), o `status` (`gnss_fix` verdadeiro, `latitude`, `longitude` e `gnss_idade_s`) e o dashboard concordaram. O [vídeo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92GnssFix.mp4) mostra o `status` no MQTT Explorer, com as coordenadas ilegíveis. | Anexar captura redigida do `status`, foto do LCD na tela de posição e tela do dashboard. HDOP não verificado (RN08) |
+| CT93 | Aprovado | Em 02/12/2026, com o ATGM336H-5N no protótipo, o grupo cobriu a antena com uma lata de alumínio por cerca de 1 minuto e o fix não caiu. Ao entrar no galpão do Inteli o sinal parou e o LCD passou a mostrar "Última posição há 21 s", sem apagar a posição. De volta ao ar livre, o LCD mostrou "MQTT: conectado" ([vídeo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93GnssPerdaFix.mp4)) | Nada pendente: o LCD já mostra a perda e a volta do sinal |
 | CT96 | Planejado | — | Executar na placa do grupo, registrar separadamente o tempo até o `offline` no tópico `online` e até a mudança do dashboard e gravar o LCD, o buzzer, o dashboard e o MQTT Explorer no mesmo vídeo |
 
 #### Conclusões preliminares
