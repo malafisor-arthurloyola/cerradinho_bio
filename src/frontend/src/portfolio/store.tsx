@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { createPortfolio, PLANT } from './seed';
 import { cfopFor, supplierOf } from './logic';
+import { isMqttMode } from '@/services/runtime';
+import { useSnapshot } from '@/services/useSnapshot';
+import { portfolioFromSnapshot } from './mqttPortfolio';
 import type { HistoryEntry, Invoice, Notice, Persona, PortfolioAsset, PortfolioState, Supplier } from './types';
 import { applyPosition, checkDeadlines } from './geoAutomation';
 import { isScenarioAsset, SCENARIO } from './scenario';
@@ -38,6 +41,7 @@ type Action =
   | { type: 'remote_notice_delete'; id: string };
 
 const KEY = 'guaratracking.portfolio.v1';
+const noop = () => {};
 const nowIso = () => new Date().toISOString();
 
 function log(a: PortfolioAsset, who: string, text: string, tone?: HistoryEntry['tone']): PortfolioAsset {
@@ -180,7 +184,11 @@ type Ctx = {
 const PortfolioContext = createContext<Ctx | null>(null);
 
 export function PortfolioProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, load);
+  const [localState, localDispatch] = useReducer(reducer, undefined, load);
+  // No modo MQTT a carteira é o status do dispositivo; a base fictícia fica só no modo demonstração.
+  const snapshot = useSnapshot();
+  const state = useMemo(() => (isMqttMode ? portfolioFromSnapshot(snapshot.data) : localState), [snapshot.data, localState]);
+  const dispatch = isMqttMode ? noop : localDispatch;
   const [persona, setPersonaState] = useState<Persona>(() => {
     try {
       const p = localStorage.getItem(`${KEY}.persona`);
@@ -190,7 +198,9 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     }
   });
   const { fences, setFences, error: fenceError } = useFences();
-  const [sync, setSync] = useState<Ctx['sync']>(remoteEnabled ? 'conectando' : 'local');
+  // No modo MQTT a carteira vem do broker: não sincroniza ativos, avisos e oficinas com o Supabase (as cercas seguem no banco).
+  const syncEnabled = remoteEnabled && !isMqttMode;
+  const [sync, setSync] = useState<Ctx['sync']>(syncEnabled ? 'conectando' : 'local');
   // O que o banco já conhece: id -> objeto. Só o que mudou de referência é gravado.
   const known = useRef<{ assets: Map<string, PortfolioAsset>; notices: Map<string, Notice>; suppliers: Map<string, Supplier>; ready: boolean; wrote: Map<string, number> }>({
     assets: new Map(), notices: new Map(), suppliers: new Map(), ready: false, wrote: new Map(),
@@ -200,7 +210,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
 
   // Carga inicial: se o banco está vazio, semeia com a carteira local; senão, o banco manda.
   useEffect(() => {
-    if (!remoteEnabled) return;
+    if (!syncEnabled) return;
     let alive = true;
     const k = known.current;
     const fail = (e: unknown) => {
@@ -270,7 +280,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   // Grava no banco só o que mudou desde a última sincronização.
   useEffect(() => {
     const k = known.current;
-    if (!remoteEnabled || !k.ready) return;
+    if (!syncEnabled || !k.ready) return;
     const changedA = state.assets.filter(a => k.assets.get(a.id) !== a);
     const changedN = state.notices.filter(n => k.notices.get(n.id) !== n);
     const ids = new Set(state.assets.map(a => a.id));
@@ -309,6 +319,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   }, [state.alarms]);
 
   useEffect(() => {
+    if (isMqttMode) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch {
@@ -333,7 +344,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [state, persona, sync, fences, fenceError, setFences],
+    [state, dispatch, persona, sync, fences, fenceError, setFences],
   );
   return <PortfolioContext.Provider value={value}>{children}</PortfolioContext.Provider>;
 }
