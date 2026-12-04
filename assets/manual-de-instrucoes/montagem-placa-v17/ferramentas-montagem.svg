@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-labelledby="t d">
+  <title id="t">Ferramentas e insumos para a montagem da placa v17</title>
+  <desc id="d">Sete itens numerados: ferro de solda com suporte, estanho para eletrônica, alicate de corte, multímetro, chave para os parafusos M3, chave de fenda pequena e óculos de proteção.</desc>
+  <style>
+    .card{fill:#ffffff;stroke:#bccbbf;stroke-width:2}
+    .num{fill:#39734d}
+    .numt{fill:#ffffff;font:bold 22px Arial,sans-serif;text-anchor:middle}
+    .lab{fill:#183d2b;font:bold 19px Arial,sans-serif;text-anchor:middle}
+    .sub{fill:#526477;font:15px Arial,sans-serif;text-anchor:middle}
+    .metal{fill:#b8c0c8;stroke:#6b7682;stroke-width:2}
+    .dark{fill:#2f3a45}
+    .line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <rect width="1200" height="720" fill="#f3f6f4"/>
+
+  <!-- 1 Ferro de solda com suporte -->
+  <g transform="translate(30,30)">
+    <rect class="card" width="270" height="320" rx="14"/>
+    <circle class="num" cx="30" cy="30" r="18"/><text class="numt" x="30" y="38">1</text>
+    <!-- base e esponja -->
+    <rect x="40" y="205" width="190" height="26" rx="6" fill="#3c4a57"/>
+    <rect x="150" y="190" width="60" height="16" rx="3" fill="#f2c94c" stroke="#c9a227" stroke-width="2"/>
+    <!-- suporte em espiral -->
+    <g class="line" stroke="#8a949e" stroke-width="4">
+      <path d="M70 205 L85 120"/>
+      <path d="M64 190 q24 -8 40 0"/><path d="M68 170 q22 -8 38 0"/><path d="M72 150 q20 -8 36 0"/><path d="M76 130 q18 -8 32 0"/>
+    </g>
+    <!-- ferro -->
+    <g transform="rotate(-32 140 120)">
+      <rect x="40" y="108" width="110" height="26" rx="12" fill="#1f5fa8"/>
+      <rect x="60" y="108" width="6" height="26" fill="#174a85"/><rect x="76" y="108" width="6" height="26" fill="#174a85"/><rect x="92" y="108" width="6" height="26" fill="#174a85"/>
+      <rect class="metal" x="150" y="113" width="70" height="16" rx="3"/>
+      <path d="M220 115 L258 121 L220 127 Z" fill="#7d868f" stroke="#5a636b" stroke-width="2"/>
+      <path class="line" d="M40 121 C 20 121, 10 140, 5 165" stroke="#2f3a45" stroke-width="5"/>
+    </g>
+    <text class="lab" x="135" y="272">Ferro de solda</text>
+    <text class="sub" x="135" y="296">com suporte e esponja</text>
+  </g>
+
+  <!-- 2 Estanho -->
+  <g transform="translate(320,30)">
+    <rect class="card" width="270" height="320" rx="14"/>
+    <circle class="num" cx="30" cy="30" r="18"/><text class="numt" x="30" y="38">2</text>
+    <ellipse cx="135" cy="200" rx="70" ry="22" fill="#4a5866"/>
+    <rect x="65" y="110" width="140" height="90" fill="#c3cad1"/>
+    <g stroke="#9aa4ae" stroke-width="2">
+      <line x1="65" y1="125" x2="205" y2="125"/><line x1="65" y1="140" x2="205" y2="140"/><line x1="65" y1="155" x2="205" y2="155"/><line x1="65" y1="170" x2="205" y2="170"/><line x1="65" y1="185" x2="205" y2="185"/>
+    </g>
+    <ellipse cx="135" cy="110" rx="70" ry="22" fill="#e04e39" stroke="#a8362a" stroke-width="2"/>
+    <ellipse cx="135" cy="110" rx="18" ry="6" fill="#7a2a20"/>
+    <path class="line" d="M205 150 C 235 150, 240 120, 228 95" stroke="#9aa4ae" stroke-width="4"/>
+    <text class="lab" x="135" y="272">Estanho</text>
+    <text class="sub" x="135" y="296">fio fino para eletrônica</text>
+  </g>
+
+  <!-- 3 Alicate de corte -->
+  <g transform="translate(610,30)">
+    <rect class="card" width="270" height="320" rx="14"/>
+    <circle class="num" cx="30" cy="30" r="18"/><text class="numt" x="30" y="38">3</text>
+    <path d="M118 140 L100 228 Q97 240 108 241 L122 241 Q130 240 130 230 L134 150 Z" fill="#d6453a"/>
+    <path d="M152 140 L170 228 Q173 240 162 241 L148 241 Q140 240 140 230 L136 150 Z" fill="#d6453a"/>
+    <path class="metal" d="M118 140 L130 82 Q135 70 140 82 L152 140 Z"/>
+    <line x1="135" y1="78" x2="135" y2="130" stroke="#6b7682" stroke-width="2"/>
+    <circle cx="135" cy="140" r="8" fill="#6b7682"/>
+    <text class="lab" x="135" y="272">Alicate de corte</text>
+    <text class="sub" x="135" y="296">pinos e terminais</text>
+  </g>
+
+  <!-- 4 Multímetro -->
+  <g transform="translate(900,30)">
+    <rect class="card" width="270" height="320" rx="14"/>
+    <circle class="num" cx="30" cy="30" r="18"/><text class="numt" x="30" y="38">4</text>
+    <rect x="70" y="55" width="110" height="180" rx="14" fill="#f2b632" stroke="#b9861a" stroke-width="2"/>
+    <rect x="84" y="70" width="82" height="38" rx="4" fill="#cfe3c8" stroke="#2f3a45" stroke-width="2"/>
+    <text x="125" y="97" font-family="Arial,sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#2f3a45">5,00</text>
+    <circle cx="125" cy="155" r="28" fill="#2f3a45"/>
+    <rect x="121" y="129" width="8" height="22" rx="3" fill="#e9edf0"/>
+    <circle cx="100" cy="213" r="7" fill="#2f3a45"/><circle cx="150" cy="213" r="7" fill="#d6453a"/>
+    <path class="line" d="M100 213 C 95 240, 200 240, 205 150" stroke="#2f3a45" stroke-width="4"/>
+    <path class="line" d="M150 213 C 150 245, 235 240, 232 120" stroke="#d6453a" stroke-width="4"/>
+    <rect x="198" y="120" width="12" height="32" rx="4" fill="#2f3a45"/><line x1="204" y1="120" x2="204" y2="100" stroke="#6b7682" stroke-width="3"/>
+    <rect x="226" y="90" width="12" height="32" rx="4" fill="#d6453a"/><line x1="232" y1="90" x2="232" y2="70" stroke="#6b7682" stroke-width="3"/>
+    <text class="lab" x="135" y="272">Multímetro</text>
+    <text class="sub" x="135" y="296">continuidade e tensão CC</text>
+  </g>
+
+  <!-- 5 Chave para M3 -->
+  <g transform="translate(175,370)">
+    <rect class="card" width="270" height="320" rx="14"/>
+    <circle class="num" cx="30" cy="30" r="18"/><text class="numt" x="30" y="38">5</text>
+    <g transform="rotate(-35 135 150)">
+      <rect x="25" y="132" width="95" height="36" rx="16" fill="#e0a526" stroke="#b0801a" stroke-width="2"/>
+      <rect x="40" y="132" width="5" height="36" fill="#b0801a"/><rect x="58" y="132" width="5" height="36" fill="#b0801a"/><rect x="76" y="132" width="5" height="36" fill="#b0801a"/>
+      <rect class="metal" x="120" y="143" width="110" height="14" rx="3"/>
+      <path d="M230 143 L248 150 L230 157 Z" fill="#7d868f"/>
+    </g>
+    <g transform="translate(210,215)"><circle r="20" fill="#e9edf0" stroke="#6b7682" stroke-width="2"/><path d="M-10 0 H10 M0 -10 V10" stroke="#2f3a45" stroke-width="4"/></g>
+    <text class="lab" x="135" y="272">Chave para M3</text>
+    <text class="sub" x="135" y="296">fixação da placa</text>
+  </g>
+
+  <!-- 6 Chave de fenda pequena -->
+  <g transform="translate(465,370)">
+    <rect class="card" width="270" height="320" rx="14"/>
+    <circle class="num" cx="30" cy="30" r="18"/><text class="numt" x="30" y="38">6</text>
+    <g transform="rotate(-35 135 150)">
+      <rect x="40" y="138" width="80" height="24" rx="10" fill="#1f5fa8"/>
+      <rect x="30" y="140" width="12" height="20" rx="4" fill="#9aa4ae"/>
+      <rect class="metal" x="120" y="145" width="115" height="10" rx="2"/>
+      <rect x="235" y="143" width="8" height="14" fill="#7d868f"/>
+    </g>
+    <g transform="translate(205,215)"><circle r="20" fill="#e9edf0" stroke="#6b7682" stroke-width="2"/><path d="M-11 0 H11" stroke="#2f3a45" stroke-width="4"/></g>
+    <text class="lab" x="135" y="272">Chave de fenda pequena</text>
+    <text class="sub" x="135" y="296">ajuste do regulador</text>
+  </g>
+
+  <!-- 7 Óculos -->
+  <g transform="translate(755,370)">
+    <rect class="card" width="270" height="320" rx="14"/>
+    <circle class="num" cx="30" cy="30" r="18"/><text class="numt" x="30" y="38">7</text>
+    <path d="M45 120 Q45 100 70 100 L200 100 Q225 100 225 120 L222 165 Q218 190 190 190 L160 190 Q145 190 140 172 L135 160 L130 172 Q125 190 110 190 L80 190 Q52 190 48 165 Z" fill="#cfe8f5" fill-opacity="0.85" stroke="#2f3a45" stroke-width="4"/>
+    <path class="line" d="M45 118 L25 130 M225 118 L245 130" stroke="#2f3a45" stroke-width="4"/>
+    <path class="line" d="M70 120 L95 150 M175 120 L200 150" stroke="#ffffff" stroke-width="5"/>
+    <text class="lab" x="135" y="272">Óculos de proteção</text>
+    <text class="sub" x="135" y="296">solda e corte de terminais</text>
+  </g>
+</svg>

@@ -21,7 +21,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 18/11/2026 | 0.4 | Grupo G01 | Confirmação da retirada do resistor do buzzer na Sprint 3 e remoção dessa pendência da lista de componentes. |
 | 19/11/2026 | 0.5 | Grupo G01 | Preenchimento inicial da seção 6 com orientações de reaproveitamento, manuseio e descarte dos componentes atuais e nota sobre a bateria prevista. |
 | 20/11/2026 | 0.6 | Grupo G01 | Revisão de entrega: substituição de exemplos genéricos do template pelos requisitos reais de conectividade e delimitação explícita das seções ainda previstas. |
-| 26/11/2026 | 0.7 | Grupo G01 | Seção 6: inclusão da Tabela 5, com vida útil estimada, método de descarte e riscos do LCD, das protoboards e dos jumpers. O protótipo não usa LEDs externos de sinalização. |
+| 26/11/2026 | 0.7 | Grupo G01 | Seção 6: inclusão da Tabela 6, com vida útil estimada, método de descarte e riscos do LCD, das protoboards e dos jumpers. O protótipo não usa LEDs externos de sinalização. |
 | 26/11/2026 | 0.8 | Grupo G01 | Inclusão do guia de instalação do dashboard e da verificação de telemetria em bancada na seção 3. |
 | 30/11/2026 | 0.9 | Grupo G01 | Retirada do potenciômetro da montagem: remoção do item da Tabela 1, renumeração dos itens, nova contagem de 26 jumpers e ajuste das orientações de descarte. |
 | 30/11/2026 | 1.0 | Grupo G01 | Troca dos botões AVANÇAR e VOLTAR por chaves push button R13-507 vermelhas, de 2 terminais, já soldadas; o ON/OFF segue com o botão tátil 6 × 6 mm. |
@@ -31,6 +31,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 03/12/2026 | 2.3 | Grupo G01 | Seção 4.3: perfil experimental da bateria real, diagnóstico de 0 mV e roteiro pendente do CT91. |
 | 03/12/2026 | 2.4 | Grupo G01 | Seção 6: inclusão da vida útil, do método de descarte e dos riscos das células 18650, do suporte, dos módulos de energia, da chave, dos conectores, dos componentes passivos, dos fixadores, da placa e da solda. |
 | 03/12/2026 | 2.5 | Grupo G01 | Seção 2: guia de montagem na placa v17, com ferramentas, solda, ligação dos módulos, alimentação e conferência, esquemático e figuras. Seção 1.1: referência de medidas da R13-507 e do IP2326 e comprimento do cabo USB. Renumeração da figura da seção 3.1. Inclusão, nas seções 2.5 e 2.6, do limite inferior do regulador e do divisor do GPIO34. |
+| 03/12/2026 | 2.6 | Grupo G01 | Seção 2: ferramentas e insumos em tabela, com figura; montagem do anel do lacre no J7; leitura da bateria na placa v17; gravação do firmware no primeiro teste; figuras sem o painel lateral do modelo 3D. Renumeração das figuras e das tabelas. |
 
 ---
 
@@ -156,10 +157,6 @@ O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [
 
 ## 2. Guia de Montagem
 
-> 📌 **Cronograma de Preenchimento:**
-> * **Entrega Oficial e Consolidada:** Sprint 4 — O protótipo físico estará montado e integrado.
-> * **Refinamento Final:** Sprint 5.
-
 Esta seção descreve a montagem do protótipo na placa do grupo v17, com os componentes da Tabela 1 da seção 1.1. A Figura 2 mostra o esquemático da placa, que serve de referência para todas as ligações. Pinos com o mesmo nome de rede estão ligados entre si, e o X marca pino sem ligação.
 
 > ⚠️ **Não alimente a placa pelo J8 antes de identificar e testar o módulo de proteção (BMS).** Até lá, faça os testes somente com o cabo USB, com a chave SW4 desligada e o J10 desconectado, como descrito na seção 2.6.
@@ -170,23 +167,33 @@ Esta seção descreve a montagem do protótipo na placa do grupo v17, com os com
 
 ### 2.1. Preparação e ferramentas
 
-Separe os componentes da Tabela 1 e as ferramentas:
+Separe os componentes da Tabela 1 e as ferramentas e os insumos da Tabela 4, que não acompanham o kit. A Figura 3 mostra esses itens. Faça a solda em local ventilado.
 
-- ferro de solda e estanho para eletrônica;
-- alicate de corte, para separar as barras de pinos e aparar os terminais;
-- multímetro com teste de continuidade e medição de tensão contínua;
-- chave adequada aos parafusos M3 dos cantos e chave pequena para o ajuste do regulador;
-- óculos de proteção e local ventilado para a solda.
+**Tabela 4 — Ferramentas e insumos para a montagem, não incluídos no kit.**
+
+| Item | Ferramenta / Insumo | Quantidade Recomendada | Aplicação no Processo de Montagem |
+| :---: | :--- | :---: | :--- |
+| **1** | Ferro de solda para eletrônica, com suporte e esponja | 1 unidade | Solda das peças e das barras de pinos na placa. |
+| **2** | Estanho para eletrônica, em fio fino | Conforme necessidade | Material das soldas. |
+| **3** | Alicate de corte | 1 unidade | Separação das barras de pinos e corte das sobras dos terminais. |
+| **4** | Multímetro com teste de continuidade e medição de tensão contínua | 1 unidade | Conferência de curtos e ligações, medição das células e ajuste do regulador em 5,0 V. |
+| **5** | Chave adequada aos parafusos M3 | 1 unidade | Fixação da placa pelos quatro furos dos cantos. |
+| **6** | Chave de fenda pequena | 1 unidade | Ajuste do parafuso do regulador LM2596. |
+| **7** | Óculos de proteção | 1 por pessoa | Proteção dos olhos durante a solda e o corte dos terminais. |
+
+![Ferramentas numeradas de 1 a 7: ferro de solda com suporte, estanho, alicate de corte, multímetro, chave para os parafusos M3, chave de fenda pequena e óculos de proteção](../assets/manual-de-instrucoes/montagem-placa-v17/ferramentas-montagem.svg)
+
+*Figura 3 — Ferramentas e insumos da Tabela 4, com a mesma numeração. Fonte: ilustração do grupo G01.*
 
 Antes de soldar:
 
 1. Corte duas barras fêmea de 19 pinos, para J1 e J2.
 2. Corte a barra macho em dois trechos de 4 pinos (J3 e J4) e cinco trechos de 2 pinos (J6 a J10).
-3. Compare a placa com a Figura 3 e localize cada conector. O pino 1 é o marcado com um quadrado.
+3. Compare a placa com a Figura 4 e localize cada conector. O pino 1 é o marcado com um quadrado.
 
 ![Placa v17 com os conectores J1 a J10, os três botões e a chave SW4 identificados](../assets/manual-de-instrucoes/montagem-placa-v17/passo-01-conheca-a-placa.png)
 
-*Figura 3 — Posição dos conectores, dos botões e da chave SW4 na placa. O desenho dos botões é simplificado. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 4 — Posição dos conectores, dos botões e da chave SW4 na placa. O desenho dos botões é simplificado. Fonte: modelo 3D da placa do grupo G01.*
 
 ### 2.2. Solda das peças na placa
 
@@ -199,11 +206,11 @@ As peças ficam do lado sem cobre e são soldadas pelo lado do cobre. Se a placa
 5. Chaves push button R13-507 vermelhas no SW2 (AVANÇAR) e no SW3 (VOLTAR). Em cada uma, um terminal vai ao pino 1 e o outro ao pino 2 (GND). Cada pino tem dois furos ligados entre si, e qualquer um dos dois serve.
 6. Chave de balancim KCD11-101 no SW4.
 
-Deixe vazios e sem solda o J5, do potenciômetro, reservado para testes, e o J11 e o C2, reservados ao módulo 4G opcional. A Figura 4 mostra esses espaços.
+Deixe vazios e sem solda o J5, do potenciômetro, reservado para testes, e o J11 e o C2, reservados ao módulo 4G opcional. A Figura 5 mostra esses espaços.
 
 ![Posição dos espaços J5, J11 e C2, que ficam vazios na placa](../assets/manual-de-instrucoes/montagem-placa-v17/passo-10-espacos-vazios.png)
 
-*Figura 4 — Espaços que ficam vazios na montagem: J5, J11 e C2. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 5 — Espaços que ficam vazios na montagem: J5, J11 e C2. Fonte: modelo 3D da placa do grupo G01.*
 
 Com o ESP32 fora da placa e nenhum módulo ou fonte ligado, confira com o multímetro em continuidade:
 
@@ -217,25 +224,37 @@ Depois, prenda a placa pelos quatro furos dos cantos, com os parafusos M3 e os e
 
 Faça estas ligações com a SW4 desligada, o cabo USB desconectado e o ESP32 fora da placa. Ele só é encaixado na seção 2.6. Em cada módulo, siga os nomes impressos na peça, porque a ordem dos pinos pode mudar de um fabricante para outro.
 
-**LCD no J3.** Ligue os quatro fios do módulo I2C, como na Figura 5: pino 1 no GND, pino 2 no VCC (5 V), pino 3 no SDA e pino 4 no SCL.
+**LCD no J3.** Ligue os quatro fios do módulo I2C, como na Figura 6: pino 1 no GND, pino 2 no VCC (5 V), pino 3 no SDA e pino 4 no SCL.
 
 ![Display LCD ligado ao conector J3 por quatro fios](../assets/manual-de-instrucoes/montagem-placa-v17/passo-06-j3-lcd.png)
 
-*Figura 5 — LCD ligado ao conector J3. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 6 — LCD ligado ao conector J3. Fonte: modelo 3D da placa do grupo G01.*
 
-**Buzzer no J6.** Ligue o terminal positivo, de perna longa, ao pino 1 e o outro terminal ao pino 2 (GND), como na Figura 6.
+**Buzzer no J6.** Ligue o terminal positivo, de perna longa, ao pino 1 e o outro terminal ao pino 2 (GND), como na Figura 7.
 
 ![Buzzer ligado ao conector J6](../assets/manual-de-instrucoes/montagem-placa-v17/passo-07-j6-buzzer.png)
 
-*Figura 6 — Buzzer ligado ao conector J6. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 7 — Buzzer ligado ao conector J6. Fonte: modelo 3D da placa do grupo G01.*
 
-**Módulo GNSS no J4.** O modelo ainda está pendente, e a ligação ainda não foi testada na placa. Antes de ligar, confirme que o módulo aceita 3,3 V. Ligue o pino 1 ao VCC, o pino 3 ao TX do módulo e o pino 4 ao GND. O pino 2 fica sem ligação, e os pinos RX e PPS do módulo ficam soltos. A Figura 13, na seção 3.1, mostra essa ligação e o encaixe da antena.
+**Módulo GNSS no J4.** O modelo ainda está pendente, e a ligação ainda não foi testada na placa. Antes de ligar, confirme que o módulo aceita 3,3 V. Ligue o pino 1 ao VCC, o pino 3 ao TX do módulo e o pino 4 ao GND. O pino 2 fica sem ligação, e os pinos RX e PPS do módulo ficam soltos. A Figura 15, na seção 3.1, mostra essa ligação e o encaixe da antena.
 
 O anel do lacre, no J7, é tratado na seção 2.4, e a alimentação, na seção 2.5.
 
 ### 2.4. Montagem do anel do lacre
 
-Montagem do anel do lacre e sua ligação à placa.
+O lacre do protótipo é um anel de fio: um laço que passa pela peça a ser lacrada e tem as duas pontas ligadas ao J7. Com o anel inteiro, o dispositivo indica lacre fechado. Se uma ponta sair do conector ou o fio for cortado, ele registra a abertura do lacre. O resistor R1 e o capacitor C1, soldados na seção 2.2, filtram o ruído do fio.
+
+Com a SW4 desligada e o cabo USB desconectado:
+
+1. Passe pela peça a ser lacrada um jumper fêmea-fêmea (item 13 da Tabela 1) com comprimento suficiente para envolvê-la.
+2. Ligue uma ponta ao pino 1 do J7 e a outra ao pino 2 (GND), como na Figura 8. O fio não tem polaridade.
+3. Para que o dispositivo leia o anel, grave o firmware no ambiente `bancada-3botoes-anel`, como no primeiro teste da seção 2.6. Nos demais ambientes, a entrada do lacre fica desativada, e o lacre é simulado por comando.
+
+![Fio do lacre formando um laço com as duas pontas ligadas ao conector J7, ao lado do resistor R1 e do capacitor C1](../assets/manual-de-instrucoes/montagem-placa-v17/passo-09-j7-lacre.png)
+
+*Figura 8 — Anel do lacre ligado ao J7: pino 1 ao GPIO27, pelo R1, e pino 2 ao GND. Fonte: modelo 3D da placa do grupo G01.*
+
+Com o dispositivo ligado e o anel fechado, a tela Lacre do LCD mostra "Lacre INTEGRO". Ao retirar uma ponta do fio sem autorização de retirada, o LCD mostra "VIOLACAO registrada" e o buzzer toca; ao recolocá-la, o buzzer para e o lacre volta a fechado. A autorização é enviada pelo painel, como descrito na seção 5.4. O sensor magnético da Tabela 3 ainda está em avaliação e não substitui o anel nesta montagem.
 
 ### 2.5. Alimentação e recarga
 
@@ -245,32 +264,32 @@ As células alimentam a placa nesta ordem: suporte das células, BMS, J8, chave 
 
 Comece com a SW4 desligada, o cabo USB desconectado, o ESP32 fora da placa e as células fora do suporte:
 
-1. Ligue o pino 1 do J9 ao IN+ do regulador e o pino 2 ao IN−, como na Figura 7. Não ligue nada à saída do regulador.
+1. Ligue o pino 1 do J9 ao IN+ do regulador e o pino 2 ao IN−, como na Figura 9. Não ligue nada à saída do regulador.
 2. Ligue o suporte ao BMS pelos terminais B−, BM (ponto entre as duas células) e B+, na ordem indicada pela documentação do módulo. Se o suporte tiver só dois fios de saída, acrescente um fio no contato entre as células.
 3. Coloque as duas células, conferindo a polaridade. Elas devem ter o mesmo estado de conservação e de carga.
-4. Meça a tensão entre P+ e P− do BMS. Ela deve estar entre 6,5 e 8,4 V. Só então ligue P+ ao pino 1 do J8 e P− ao pino 2, como na Figura 8.
-5. Confira que o J10 está vazio e ligue a SW4. Meça a saída do regulador, entre OUT+ e OUT−, e gire o parafuso de ajuste até marcar 5,0 V. Desligue a SW4. A Figura 9 mostra esse ajuste.
-6. Com a SW4 desligada, ligue OUT+ ao pino 1 do J10 e OUT− ao pino 2, como na Figura 10.
+4. Meça a tensão entre P+ e P− do BMS. Ela deve estar entre 6,5 e 8,4 V. Só então ligue P+ ao pino 1 do J8 e P− ao pino 2, como na Figura 10.
+5. Confira que o J10 está vazio e ligue a SW4. Meça a saída do regulador, entre OUT+ e OUT−, e gire o parafuso de ajuste até marcar 5,0 V. Desligue a SW4. A Figura 11 mostra esse ajuste.
+6. Com a SW4 desligada, ligue OUT+ ao pino 1 do J10 e OUT− ao pino 2, como na Figura 12.
 
 ![Entrada do regulador LM2596 ligada ao conector J9](../assets/manual-de-instrucoes/montagem-placa-v17/passo-02-j9-entrada-do-regulador.png)
 
-*Figura 7 — Entrada do regulador ligada ao J9. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 9 — Entrada do regulador ligada ao J9. Fonte: modelo 3D da placa do grupo G01.*
 
 ![Células ligadas ao BMS e saída do BMS ligada ao conector J8](../assets/manual-de-instrucoes/montagem-placa-v17/passo-03-j8-bateria-pela-protecao.png)
 
-*Figura 8 — Saída do BMS ligada ao J8. O desenho dos módulos é simplificado; siga os nomes impressos nas peças. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 10 — Saída do BMS ligada ao J8. O desenho dos módulos é simplificado; siga os nomes impressos nas peças. Fonte: modelo 3D da placa do grupo G01.*
 
 ![Chave SW4 e ajuste da saída do regulador em 5,0 V](../assets/manual-de-instrucoes/montagem-placa-v17/passo-04-chave-sw4-e-ajuste-5v.png)
 
-*Figura 9 — Ajuste da saída do regulador em 5,0 V, com o J10 vazio. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 11 — Ajuste da saída do regulador em 5,0 V, com o J10 vazio. Fonte: modelo 3D da placa do grupo G01.*
 
 ![Saída do regulador ligada ao conector J10](../assets/manual-de-instrucoes/montagem-placa-v17/passo-05-j10-saida-5v.png)
 
-*Figura 10 — Saída de 5,0 V do regulador ligada ao J10. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 12 — Saída de 5,0 V do regulador ligada ao J10. Fonte: modelo 3D da placa do grupo G01.*
 
 O regulador foi medido somente sem carga. O uso com a placa ligada ainda depende do ensaio de carga e temperatura, e abaixo de 7,0 V ele pode não manter os 5,0 V.
 
-**Divisor do GPIO34.** A leitura da bateria usa os resistores de 100 kΩ e 33 kΩ do item 22 da Tabela 1. Ligue o topo do divisor depois da SW4 e antes do regulador, ou por uma chave eletrônica própria: ligado antes da SW4, ele descarrega as células e mantém tensão no GPIO34 com a placa desligada. Não ligue as células diretamente ao GPIO34 nem ao J10. A conferência do divisor está no perfil experimental da bateria real, na seção 4.3.
+**Leitura da bateria.** A placa v17 ainda não tem lugar para o divisor de tensão do item 22 da Tabela 1, que leva a tensão das células ao GPIO34. Por isso, nesta montagem o nível da bateria não é lido, e a tela Bateria do LCD mostra "sem sensor". Não ligue as células diretamente ao GPIO34 nem ao J10. O ensaio com o divisor, feito fora desta montagem, está descrito na seção 4.3.
 
 **Recarga.** O carregador IP2326 fica fora da placa e ainda não foi testado. Antes de ligá-lo à saída do BMS, confirme a seleção de duas células (2S), a tensão final, a corrente de carga, o NTC, o balanceamento e se o BMS usa a mesma porta para carga e descarga. Sem ele, retire as células do protótipo e use somente um carregador externo próprio para duas células em série. Não ligue USB ou fonte de bancada diretamente às células. Selecione 2S no módulo antes de ligar as células e confira a polaridade de cada fio, porque esses módulos podem não ter proteção contra inversão. Os critérios estão na [avaliação do carregador e do regulador](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-carregador-regulador.md).
 
@@ -280,18 +299,24 @@ Com a SW4 desligada e o cabo USB desconectado:
 
 1. Confira cada fio, do pino do conector até o pino do módulo, pela seção 2.3 e pelo esquemático da Figura 2.
 2. Confira se não há fios soltos nem metal encostando nas soldas.
-3. Encaixe o ESP32 em J1 e J2, com o conector USB virado para a borda de cima, como na Figura 11. Pressione por igual, sem entortar os pinos.
+3. Encaixe o ESP32 em J1 e J2, com o conector USB virado para a borda de cima, como na Figura 13. Pressione por igual, sem entortar os pinos.
 
 ![ESP32 encaixado nos soquetes J1 e J2, com o conector USB virado para a borda de cima](../assets/manual-de-instrucoes/montagem-placa-v17/passo-11-j1-j2-esp32.png)
 
-*Figura 11 — Encaixe do ESP32 em J1 e J2. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 13 — Encaixe do ESP32 em J1 e J2. Fonte: modelo 3D da placa do grupo G01.*
 
-**Primeiro teste, pelo cabo USB.** Use este teste enquanto o BMS não estiver aprovado. O firmware precisa estar gravado no ESP32.
+**Primeiro teste, pelo cabo USB.** Use este teste enquanto o BMS não estiver aprovado.
 
 1. Mantenha a SW4 desligada e desconecte os fios do J10.
-2. Conecte o cabo USB, que passa a ser a única fonte do ESP32. O LCD deve acender.
-3. Use AVANÇAR e VOLTAR para trocar as telas do LCD.
-4. Retire o cabo USB ao terminar.
+2. Conecte o cabo USB ao computador. Ele passa a ser a única fonte do ESP32.
+3. Se o firmware ainda não estiver gravado, crie o arquivo `include/secrets.h` a partir do modelo `include/secrets.example.h`, preencha a rede Wi-Fi e o broker (seção 4.2) e, na pasta do projeto, grave o ambiente com o anel do lacre:
+
+   ```text
+   pio run -e bancada-3botoes-anel -t upload
+   ```
+
+4. O LCD deve acender. Use AVANÇAR e VOLTAR para trocar as telas e confira, na tela Lacre, a mensagem "Lacre INTEGRO".
+5. Retire o cabo USB ao terminar.
 
 **Teste pelas células, somente depois de aprovar o BMS e concluir a seção 2.5.**
 
@@ -300,11 +325,11 @@ Com a SW4 desligada e o cabo USB desconectado:
 3. Meça a tensão entre os pinos 1 e 2 do J10. Ela deve ficar entre 4,75 e 5,25 V.
 4. Desligue a SW4 imediatamente se algo aquecer, inchar ou cheirar a queimado, se o ESP32 reiniciar ou se a tensão sair dessa faixa.
 
-A Figura 12 mostra o conjunto completo, com a alimentação pelas células.
+A Figura 14 mostra o conjunto completo, com a alimentação pelas células.
 
 ![Conjunto montado com ESP32, LCD, buzzer, GNSS, regulador, BMS, células e fio do lacre](../assets/manual-de-instrucoes/montagem-placa-v17/passo-12-conferencia-final.png)
 
-*Figura 12 — Conjunto completo. O desenho dos módulos e dos botões é simplificado. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 14 — Conjunto completo. O desenho dos módulos e dos botões é simplificado. Fonte: modelo 3D da placa do grupo G01.*
 
 ---
 
@@ -319,13 +344,13 @@ Esta instalação vale apenas para o protótipo em bancada ou em teste acompanha
 1. Desligue a chave SW4.
 2. Apoie a placa sobre uma superfície seca, firme e que não conduza eletricidade.
 3. Prenda a placa pelos quatro furos de 3,2 mm dos cantos, com parafusos M3 e espaçadores de nylon, para que as soldas não encostem na superfície.
-4. Encaixe o cabo da antena no conector u.FL do módulo GNSS, sem torcer nem puxar o fio. A Figura 13 mostra a ligação do módulo ao conector J4.
+4. Encaixe o cabo da antena no conector u.FL do módulo GNSS, sem torcer nem puxar o fio. A Figura 15 mostra a ligação do módulo ao conector J4.
 5. Posicione a antena na horizontal, com a face cerâmica voltada para o céu e sem metal por cima. Em local coberto, o sinal pode não ser recebido.
 6. Ligue a chave SW4. O dispositivo inicia ligado. Acompanhe o LCD e use o botão AVANÇAR até chegar à tela de última posição.
 
 ![Ligação do módulo GNSS ao conector J4 da placa do grupo](../assets/manual-de-instrucoes/montagem-placa-v17/passo-08-j4-gnss-e-antena.png)
 
-*Figura 13 — Módulo GNSS ligado ao conector J4: VCC, TX e GND. O desenho do módulo é genérico; siga os nomes impressos no módulo usado. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 15 — Módulo GNSS ligado ao conector J4: VCC, TX e GND. O desenho do módulo é genérico; siga os nomes impressos no módulo usado. Fonte: modelo 3D da placa do grupo G01.*
 
 ### 3.2. Instalar e abrir o dashboard
 
@@ -517,7 +542,7 @@ O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com jus
 > * **Entrega Oficial e Consolidada:** Sprint 4 — Alinhado com os conteúdos de sustentabilidade e impacto ambiental da tecnologia (Semana 7).
 > * **Refinamento Final:** Sprint 5.
 
-Estas orientações valem para a **montagem de bancada**, alimentada por USB, e para a **placa v17**. As Tabelas 4 e 5 tratam do ESP32, do LCD, do módulo GNSS com a antena, dos botões, do buzzer, das protoboards, dos jumpers e do cabo USB descritos na seção 1.1. A Tabela 6 complementa essas orientações com os itens exclusivos da alimentação, da fixação e da montagem soldada da placa v17. A destinação deverá ser revista quando forem incorporados o lacre definitivo, o gabinete e o módulo de rede.
+Estas orientações valem para a **montagem de bancada**, alimentada por USB, e para a **placa v17**. As Tabelas 5 e 6 tratam do ESP32, do LCD, do módulo GNSS com a antena, dos botões, do buzzer, das protoboards, dos jumpers e do cabo USB descritos na seção 1.1. A Tabela 7 complementa essas orientações com os itens exclusivos da alimentação, da fixação e da montagem soldada da placa v17. A destinação deverá ser revista quando forem incorporados o lacre definitivo, o gabinete e o módulo de rede.
 
 ### Antes do descarte
 
@@ -527,9 +552,9 @@ Estas orientações valem para a **montagem de bancada**, alimentada por USB, e 
 
 ### Destino dos componentes
 
-Os itens sem condições de uso devem seguir para coleta de resíduos eletroeletrônicos, conforme a Tabela 4. Não os coloque no lixo comum nem nos coletores de plástico ou metal da coleta seletiva convencional. Antes da entrega, confirme se o ponto escolhido aceita componentes avulsos e cabos.
+Os itens sem condições de uso devem seguir para coleta de resíduos eletroeletrônicos, conforme a Tabela 5. Não os coloque no lixo comum nem nos coletores de plástico ou metal da coleta seletiva convencional. Antes da entrega, confirme se o ponto escolhido aceita componentes avulsos e cabos.
 
-**Tabela 4 — Orientações iniciais de descarte dos componentes da montagem de bancada.**
+**Tabela 5 — Orientações iniciais de descarte dos componentes da montagem de bancada.**
 
 | Grupo de Componentes | Tipo de Material | Instrução de Descarte Consciente |
 | :--- | :--- | :--- |
@@ -542,9 +567,9 @@ Os itens sem condições de uso devem seguir para coleta de resíduos eletroelet
 
 ### Visor, protoboards e jumpers
 
-A Tabela 5 indica, para o visor e os materiais de montagem, quando cada item deve ser descartado, como descartá-lo e o que pode dar errado se o descarte for feito de forma incorreta. Antes de descartar qualquer um deles, teste-o em outra montagem: um defeito de fiação ou de pino do ESP32 pode parecer defeito do componente.
+A Tabela 6 indica, para o visor e os materiais de montagem, quando cada item deve ser descartado, como descartá-lo e o que pode dar errado se o descarte for feito de forma incorreta. Antes de descartar qualquer um deles, teste-o em outra montagem: um defeito de fiação ou de pino do ESP32 pode parecer defeito do componente.
 
-**Tabela 5 — Vida útil e descarte do visor e dos materiais de montagem.**
+**Tabela 6 — Vida útil e descarte do visor e dos materiais de montagem.**
 
 | Material | Vida útil estimada (quando descartar) | Método de descarte | Risco do descarte incorreto |
 | :--- | :--- | :--- | :--- |
@@ -559,7 +584,7 @@ A Tabela 5 indica, para o visor e os materiais de montagem, quando cada item dev
 
 As células 18650, o suporte, o BMS 2S, o carregador, o regulador, a SW4, os conectores, o resistor R1, o capacitor C1, os parafusos com espaçadores e a placa soldada já fazem parte do projeto da placa v17, mas ainda não foram validados como conjunto energizado. As orientações abaixo servem para triagem e descarte e não autorizam montar, abrir ou reparar o pack.
 
-**Tabela 6 — Vida útil e descarte dos materiais da alimentação e da montagem soldada.**
+**Tabela 7 — Vida útil e descarte dos materiais da alimentação e da montagem soldada.**
 
 | Material | Vida útil estimada (quando retirar de uso) | Método de descarte | Risco do descarte incorreto |
 | :--- | :--- | :--- | :--- |
