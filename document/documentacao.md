@@ -2908,37 +2908,11 @@ Nos diagramas, setas contínuas são mensagens entre os participantes e setas tr
 | Resposta esperada | Em cada ponto, LCD e `status.bateria_pct` mostram a mesma porcentagem. Abaixo de 20%, o LCD mostra `BAIXA`, o ESP32 publica um único `BATERIA_BAIXA` e o dashboard mostra 19% e abre o alerta `Bateria baixa`. Com valor ausente, o dashboard mostra `Sem leitura`; uma falha declarada mostra `Falha de leitura`, sem reaproveitar a porcentagem anterior nem inventar 0% |
 | Situação | **Não executado no protótipo físico em 02/12/2026.** Os contratos do firmware e do dashboard possuem cobertura automatizada, mas não há medição real do pack e da saída do divisor, calibração, captura conjunta nem vídeo que comprovem a passagem por GPIO34, LCD, broker e dashboard |
 
-```mermaid
-sequenceDiagram
-    accTitle: CT90 — bateria baixa de ponta a ponta
-    accDescr: O operador acompanha o pack real e o divisor nos pontos de 26, 20 e 19 por cento. O ESP32 mostra e publica a mesma porcentagem, emite BATERIA_BAIXA abaixo de 20 por cento e o dashboard mostra a leitura e o alerta. Sem leitura válida, o status envia nulo e o dashboard mostra leitura indisponível.
-    actor Operador as Operador (PCM)
-    participant Sensor as Sensor (bateria no GPIO34)
-    participant ESP as ESP32
-    participant Local as LCD, LEDs e buzzer
-    participant Broker as Broker EMQX Cloud
-    participant Dash as Dashboard ou MQTT Explorer
-
-    Note over Operador,Dash: Pack protegido, divisor 100 kΩ / 33 kΩ medido, firmware de bateria real e dashboard no mesmo broker
-    Operador->>Sensor: Acompanhar 26%, depois 20% e 19%
-    Sensor->>ESP: Tensão reduzida no ADC1/GPIO34
-    alt Sucesso: entrada válida e abaixo de 20%
-        ESP->>Local: LCD "Bateria: 19%" e "BAIXA"
-        ESP->>Broker: status retido com bateria_pct 19
-        ESP->>Broker: evento BATERIA_BAIXA
-        Broker->>Dash: status e evento
-        Dash-->>Operador: 19% e alerta "Bateria baixa"
-    else Falha ou entrada desabilitada
-        ESP->>Local: "sensor com falha" ou "sem sensor"
-        ESP->>Broker: status com bateria_pct null
-        Broker->>Dash: status
-        Dash-->>Operador: "Falha de leitura" ou "Sem leitura", nunca 0% inventado
-    end
-```
+![Diagrama de sequência do CT90: com o pack real abaixo de 20%, o LCD mostra BAIXA, o ESP32 publica a porcentagem e um único BATERIA_BAIXA e o dashboard abre o alerta; sem leitura válida, o dashboard mostra Sem leitura ou Falha de leitura](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct90BateriaPontaAPonta.svg)
 
 *Figura 3.4.4-10 — Diagrama de sequência do CT90 com pack 2S e divisor resistivo. A coluna de sinalização local conserva o nome do molde UML do projeto; neste caso, somente o LCD participa. Fonte: elaboração do grupo, com base no firmware e no contrato MQTT.*
 
-[Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct90BateriaPontaAPonta.mmd) · [Registro da preparação](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct90Resultado.md).
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct90BateriaPontaAPonta.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct90BateriaPontaAPonta.mmd) · [Registro da preparação](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct90Resultado.md).
 
 **Evidências e limites:** o teste `src/frontend/tests/batteryContract.node.test.mjs` cobre 0%, 20%, 100%, ausência, falha, faixa inválida e histerese; `tests/firmware_battery_contract_tests.cpp` compara a mesma leitura no LCD e no MQTT, enquanto `tests/firmware_battery_real_tests.cpp` cobre a conversão do divisor e a falha por leitura nula. O simulador MQTT reproduz 26% → 20% → 19% e `BATERIA_BAIXA` quando iniciado com `MQTT_BATTERY_CT90=1`, permitindo repetir o trecho broker–dashboard. A [evidência anterior de 32% no LCD e no dashboard](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131PrototipoDashboardBateria.png) comprova uma integração anterior, mas não substitui o CT90: não mede o pack nem o divisor e não mostra o limiar de 20%, o evento ou o alerta.
 
@@ -2953,34 +2927,13 @@ sequenceDiagram
 | Resposta esperada | O primeiro 19% gera um único `BATERIA_BAIXA`. Leituras de 20% e 25% e a queda seguinte para 19% não repetem o alerta. Somente 26% rearma a regra; a nova queda para 19% gera o segundo evento. LCD, `status` e dashboard mostram a mesma porcentagem |
 | Situação | **Não executado no protótipo físico em 02/12/2026.** A regra e o roteiro broker–dashboard possuem cobertura automatizada, mas não existem medição real, captura conjunta nem vídeo para aprovar o caso |
 
-```mermaid
-sequenceDiagram
-    accTitle: CT91 — rearme da bateria real
-    accDescr: A primeira queda abaixo de 20 por cento gera um alerta. A faixa de 20 a 25 e uma nova queda não repetem o alerta. Somente acima de 25 a regra rearma.
-    actor Operador
-    participant Pack as Pack 2S e divisor
-    participant ESP as ESP32
-    participant Broker as Broker MQTT
-    participant Dash as Dashboard
-    Operador->>Pack: 26% e depois 19%
-    Pack->>ESP: Tensão no GPIO34
-    ESP->>Broker: status 19% + BATERIA_BAIXA
-    Broker->>Dash: Primeiro alerta
-    Operador->>Pack: 20%, 25% e 19%
-    ESP->>Broker: status, sem novo evento
-    Operador->>Pack: 26% e depois 19%
-    ESP->>Broker: Segundo BATERIA_BAIXA
-    Broker->>Dash: Segundo alerta após o rearme
-```
+![Diagrama de sequência do CT91: a primeira queda abaixo de 20% gera um único alerta, as leituras entre 20% e 25% não repetem o alerta e só a volta acima de 25% rearma a regra para o segundo alerta](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct91HistereseBateriaReal.svg)
 
-*Figura 3.4.4-11 — Diagrama de sequência do CT91. Fonte: elaboração do grupo com base na RN10 e no contrato implementado.*
+*Figura 3.4.4-11 — Diagrama de sequência do CT91. Como no CT90, somente o LCD participa da sinalização local. Fonte: elaboração do grupo, com base na RN10 e no firmware.*
 
-[Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct91HistereseBateriaReal.mmd) · [Registro da preparação e do resultado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct91Resultado.md).
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct91HistereseBateriaReal.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct91HistereseBateriaReal.mmd) · [Registro da preparação e do resultado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct91Resultado.md).
 
-Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_real_tests.cpp` cobrem a conversão calculada do divisor, 0 mV como falha com telemetria nula, os
-pontos provisórios de 7,0 V e 8,4 V e a sequência completa da histerese. O simulador MQTT usa
-essa sequência com `MQTT_BATTERY_CT91=1`. A aprovação ainda exige preencher as medições do
-manual e gravar a execução contínua no pack real.
+Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_real_tests.cpp` cobrem a conversão calculada do divisor, 0 mV como falha com telemetria nula, os pontos provisórios de 7,0 V e 8,4 V e a sequência completa da histerese. O simulador MQTT usa essa sequência com `MQTT_BATTERY_CT91=1`. A aprovação ainda exige preencher as medições do manual e gravar a execução contínua no pack real.
 
 ##### CT92 — Posição com fix no status e no dashboard
 
