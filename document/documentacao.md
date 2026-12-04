@@ -1022,7 +1022,7 @@ Os identificadores da Tabela 3.3.6-1 correspondem aos blocos da figura. A tabela
 | 11 | EMQX Cloud Serverless · broker MQTT | Recebe publicações e encaminha as mensagens aos clientes conforme suas assinaturas. Mantém as últimas mensagens de `status` e `online` disponíveis para novos assinantes e publica `offline` em `online` pelo Last Will em caso de perda anormal da sessão. | MQTT sobre TLS na porta 8883 para o ESP32. MQTT sobre WebSocket seguro (WSS) na porta 8084 para o navegador. |
 | 12 | Painel web GuaráTracking · interface do usuário | Aplicação React 19 em TypeScript, com Vite e MQTT.js. Assina `status`, `evento`, `online` e `cmd/resposta` para apresentar conexão, bateria, lacre, fila, eventos e a última posição válida. Lê `latitude`, `longitude` e `gnss_idade_s` do `status` e mostra a coordenada com a idade, no detalhe do equipamento e no mapa. Envia ações como abrir ciclo e registrar NF em `cmd` e mostra a confirmação ou recusa do firmware. | O navegador conecta diretamente ao broker por WSS no modo MQTT. O modo de demonstração usa dados simulados. |
 | 13 | MQTT Explorer · cliente de teste | Inspeciona mensagens MQTT e publica comandos de bancada. No CT71, envia a abertura simulada do lacre. | MQTT/TLS na porta 8883. No firmware padrão (`bancada-3botoes`), o comando `lacre` chega pelo broker, sem contato físico ligado ao ESP32. |
-| 14 | Anel de fio do lacre · entrada digital | Representa o lacre físico na bancada: um laço de fio entre o GPIO27 e o GND. Anel inteiro mantém o pino em nível baixo (lacre fechado); retirar ou romper o fio leva o pino ao nível alto (abertura). | Entrada do GPIO27 com pull-up interno, ligada pelo J7 da placa do grupo. Só é lida com o firmware `bancada-3botoes-anel`; nesse ambiente o comando MQTT `lacre` é recusado com `lacre_fisico`. Usado no CT87 (seção 3.4.4). O sensor magnético previsto para campo ainda não foi montado. |
+| 14 | Anel de fio do lacre · sensor digital | Representa o lacre físico na bancada: um laço de fio entre o GPIO27 e o GND. Anel inteiro mantém o pino em nível baixo (lacre fechado); retirar ou romper o fio leva o pino ao nível alto (abertura). O firmware filtra o sinal com debounce de 60 ms e decide entre violação e retirada autorizada (RN05 e RN06). | Entrada do GPIO27 com pull-up interno, ligada pelo J7 da placa do grupo, com R1 de 1 kΩ e C1 de 100 nF. Só é lida com o firmware `bancada-3botoes-anel`; nesse ambiente o comando MQTT `lacre` é recusado com `lacre_fisico`. Usado nos ensaios do lacre da seção 3.4.4. O sensor magnético previsto para campo ainda não foi montado. Detalhes em [Lacre e alarme](#lacre-e-alarme). |
 
 O ATGM336H-5N entrega o fluxo serial enquanto está alimentado. O módulo ainda não foi ensaiado com o firmware do grupo: os ensaios físicos anteriores (CT52 e CT66) usaram o NEO-6M, que não enviou dados na bancada da Sprint 4. Em operação normal, o ESP32 solicita a primeira amostra na inicialização e agenda a próxima 30 s após a coleta anterior na bancada, ou sete dias no ambiente `weekly`. Cada solicitação pode aguardar até 10 s por um fix com coordenadas válidas, idade de até 3 s e pelo menos um satélite informado. Se a coleta falhar, a referência anterior permanece disponível quando existe. As seis casas decimais descrevem o formato do registro. A precisão em campo ainda precisa ser medida. [Manual do ATGM336H-5N](https://atta.szlcsc.com/upload/public/pdf/source/20161226/1482720799860.pdf) · [Firmware](../src/firmware/main.cpp).
 
@@ -1156,11 +1156,38 @@ A placa de circuito, de uma face e com 96,1 × 74,1 mm, foi projetada no KiCad p
 **Bateria simulada e lacre nesta montagem.** Os conectores J5 e J7 existem na placa, mas a montagem descrita na seção 1.1 do manual não usa potenciômetro nem contato de lacre:
 
 - **Bateria.** O J5 fica vazio e sem solda. Com o GPIO34 solto, a leitura seria aleatória, por isso o firmware padrão (`bancada-3botoes`) não lê o ADC: o LCD mostra "Bateria / sem sensor", o `status` publica `bateria_pct` nulo e o painel mostra "Sem leitura". Para testar alertas de bateria, liga-se um potenciômetro ao J5 e grava-se o ambiente `bancada-3botoes-pot`, que lê o GPIO34 como bateria simulada. A tensão das células 18650 ainda não é lida: falta um divisor de tensão no GPIO34.
-- **Lacre.** No firmware padrão, o lacre é simulado pelo comando MQTT `lacre` (bloco 13). Com o ambiente `bancada-3botoes-anel`, o J7 recebe o anel de fio do bloco 14, e o ESP32 passa a ler o lacre pelo GPIO27. O resistor de 1 kΩ e o capacitor de 100 nF do J7 formam um filtro contra ruído no fio, e o firmware ainda aplica debounce de 60 ms. Nos ambientes de economia, a entrada do lacre fica desativada.
+- **Lacre.** No firmware padrão, o lacre é simulado pelo comando MQTT `lacre` (bloco 13). Com o ambiente `bancada-3botoes-anel`, o J7 recebe o anel de fio do bloco 14, e o ESP32 passa a ler o lacre pelo GPIO27. O resistor de 1 kΩ e o capacitor de 100 nF do J7 formam um filtro contra ruído no fio, e o firmware ainda aplica debounce de 60 ms. O bloco do lacre e o do buzzer estão descritos em [Lacre e alarme](#lacre-e-alarme). Nos ambientes de economia, a entrada do lacre fica desativada.
 
 ![Esquemático da placa do grupo: ESP32 DevKitC no centro, conectores do LCD, GNSS, potenciômetro, buzzer e lacre à esquerda, botões e módulo 4G opcional à direita e a cadeia de alimentação no topo](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/esquematicoPlacaV17.svg)
 
 *Figura 3.3.6-3 — Esquemático da placa do grupo, versão 17. Pinos com o mesmo nome de rede estão ligados entre si; o X marca pino sem ligação. Fonte: elaboração do grupo a partir do projeto da placa no KiCad.*
+
+#### Lacre e alarme
+
+O lacre e o buzzer formam o caminho da principal regra de negócio do protótipo. Abrir o lacre sem autorização vigente é uma violação (RN05): o ESP32 aciona o alarme no próprio equipamento e publica o evento no broker, e o dashboard abre um alerta crítico. Com a retirada autorizada pelo PCM dentro da janela, a abertura é registrada sem alarme (RN06). Os dois blocos aparecem como 07 e 14 na Figura 3.3.6-1.
+
+**Bloco do lacre (sensor digital)**
+
+| Aspecto | Especificação |
+|---|---|
+| Tecnologia | Anel de fio: um laço condutor fechado entre o GPIO27 e o GND, que representa o lacre preso ao equipamento. É a montagem de ensaio. O sensor de campo e a fixação no equipamento ainda não foram definidos nem ensaiados. |
+| Ligação | Com fio. Na placa do grupo, o anel entra pelo conector J7, com o resistor R1 de 1 kΩ em série com o GPIO27 e o capacitor C1 de 100 nF como filtro (Figura 3.3.6-3). |
+| Sinal | Entrada digital com o pull-up interno do ESP32. Anel inteiro: nível baixo, lacre fechado. Anel rompido ou retirado: nível alto, lacre aberto. Um fio partido ou um conector solto também são lidos como abertura, o que evita que a falha do próprio sensor esconda uma violação. |
+| Filtro | A borda do sinal é capturada por interrupção, e a mudança só é aceita depois de o nível ficar estável por 60 ms (debounce por firmware). |
+| Regra | Sem autorização vigente, a abertura gera `VIOLACAO_LACRE` com `critico: true` e o `status` retido passa a `lacre: violado`; ao fechar, sai `LACRE_FECHADO` e o `status` volta a `integro`. Com autorização vigente, a abertura gera `RETIRADA_AUTORIZADA`, sem alarme, e o fechamento gera `LACRE_REAPLICADO`. A autorização vale 3 dias do relógio do ciclo e é consumida na primeira abertura. No ambiente de demonstração, 1 dia dura 1 s, então a janela é de 3 s. O prazo de 3 dias segue pendente de validação com o parceiro. |
+| Comando `lacre` | Com o anel, o comando MQTT `lacre` é recusado com `lacre_fisico`, porque o estado vem só do anel. Nos demais ambientes de bancada, o lacre é simulado por esse comando, como no CT71. |
+| Ambiente | O anel é lido no ambiente `bancada-3botoes-anel`. Nos ambientes de economia, a entrada do lacre está desligada. |
+
+**Bloco do buzzer (atuador de alerta)**
+
+| Aspecto | Especificação |
+|---|---|
+| Tecnologia | Buzzer de 12 mm acionado por PWM do periférico LEDC, a 2.700 Hz, frequência de ressonância medida na bancada. |
+| Ligação | Com fio, do GPIO13 ao GND, sem resistor desde a Sprint 3. Na placa do grupo, é o conector J6. |
+| Acionamento | Só na violação: bipe intermitente de 500 ms ligado e 500 ms desligado até o lacre fechar ou até 30 s. O limite de 30 s está pendente de validação. Na retirada autorizada, o buzzer não toca. |
+| Limite observado | No CT87 (seção 3.4.4), a primeira violação acionou o detector de queda de tensão e reiniciou o ESP32; o contexto voltou da NVS. A causa, na alimentação ou na corrente do buzzer ligado direto ao GPIO, ainda precisa ser investigada. |
+
+Junto com o buzzer, o LCD mostra "VIOLACAO registrada" na violação e "Retirada autorizada" na retirada (seção [Interface local](#interface-local-lcd-e-botões)). [Regras do lacre no firmware](../include/seal_rules.h) · [Configuração do lacre e do buzzer](../include/config.h).
 
 #### Comunicação MQTT e exemplos
 
