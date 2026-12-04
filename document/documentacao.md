@@ -3102,7 +3102,7 @@ sequenceDiagram
 
 ![Diagrama de sequência do CT97: o operador percorre as seis telas do LCD com AVANÇAR e VOLTAR e compara cada uma com o campo correspondente do dashboard](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.svg)
 
-*Figura 3.4.4-11 — Diagrama de sequência do CT97. Os botões aparecem na coluna Sensor, que reúne as entradas físicas do dispositivo. O dashboard só mostra o estado recebido pelo `status`; nenhum comando é enviado durante a navegação. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
+*Figura 3.4.4-15 — Diagrama de sequência do CT97. Os botões aparecem na coluna Sensor, que reúne as entradas físicas do dispositivo. O dashboard só mostra o estado recebido pelo `status`; nenhum comando é enviado durante a navegação. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.mmd).
 
