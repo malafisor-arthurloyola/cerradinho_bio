@@ -30,6 +30,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 03/12/2026 | 2.2 | Grupo G01 | Seção 1.1: condições de teste do módulo de proteção, do regulador e do carregador. Seção 5: remoção da subseção 5.4 repetida e correção da referência à seção 3.3. |
 | 03/12/2026 | 2.3 | Grupo G01 | Seção 4.3: perfil experimental da bateria real, diagnóstico de 0 mV e roteiro pendente do CT91. |
 | 03/12/2026 | 2.4 | Grupo G01 | Seção 6: inclusão da vida útil, do método de descarte e dos riscos das células 18650, do suporte, dos módulos de energia, da chave, dos conectores, dos componentes passivos, dos fixadores, da placa e da solda. |
+| 03/12/2026 | 2.5 | Grupo G01 | Seção 4: preparação do computador de gravação, parâmetros de Wi-Fi e broker com valores fictícios, escolha do ambiente, gravação e conferência pelo monitor serial, identificador do dispositivo no painel e alinhamento da recarga à bateria da placa v17. |
 
 ---
 
@@ -272,15 +273,80 @@ Esta seção descreve como preparar o protótipo para se conectar à rede e ao b
 
 ### 4.1. Preparação do computador de gravação
 
-Instalação das ferramentas da Tabela 2 usadas na gravação e conexão do ESP32 pelo cabo USB.
+A gravação usa os itens 1, 4, 5, 6 e 7 da Tabela 2. Prepare o computador uma vez:
+
+1. Obtenha os arquivos do projeto com o Git ou por um pacote completo e abra a **pasta raiz** do projeto no VS Code. A pasta raiz é a que contém o arquivo `platformio.ini`.
+2. Instale a extensão PlatformIO IDE no VS Code e aguarde a conclusão da instalação. Na primeira compilação, o PlatformIO baixa o framework Arduino e as bibliotecas do firmware; mantenha o computador conectado à internet.
+3. Ligue o ESP32 ao computador com um cabo USB de dados. Cabos somente de carga alimentam a placa, mas não criam a porta serial.
+4. No terminal do PlatformIO, execute `pio device list` e anote a porta do ESP32 (no Windows, um nome como `COM5`). Se nenhuma porta nova aparecer, instale o driver do conversor USB da placa (item 6 da Tabela 2), troque o cabo e repita o comando.
+
+Durante a gravação, mantenha a chave SW4 desligada e use somente o USB como fonte, conforme a seção 2.6.
 
 ### 4.2. Parâmetros de rede e do broker
 
-Preenchimento dos parâmetros privados do firmware: rede Wi-Fi de 2,4 GHz, endereço e credenciais do broker e identificador do dispositivo.
+Os parâmetros de rede ficam no arquivo privado `include/secrets.h`, que não acompanha os arquivos do projeto. Se ele ainda não existir, crie-o a partir do modelo. No PowerShell, na pasta raiz:
+
+```text
+Copy-Item include/secrets.example.h include/secrets.h
+```
+
+Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o local, ativo por padrão, e o do EMQX Cloud, comentado. Para a demonstração com o painel, comente o bloco local e ative o bloco do EMQX Cloud, como no exemplo abaixo, que usa valores fictícios:
+
+```cpp
+#define TRACKER_WIFI_SSID "rede-de-teste"
+#define TRACKER_WIFI_PASSWORD "senha-da-rede"
+
+#define MQTT_TLS 1
+#define MQTT_HOST "broker.exemplo.invalid"
+#define MQTT_PORT 8883
+#define MQTT_USER "usuario-de-teste"
+#define MQTT_PASSWORD "senha-de-teste"
+#include "mqtt_ca_emqx.h"
+#define MQTT_CA_CERT MQTT_CA_EMQX
+
+#define MQTT_DEVICE_ID "prototipo-exemplo"
+#define MQTT_CLIENT_ID "guaratracking-prototipo-exemplo"
+```
+
+| Parâmetro | O que preencher |
+|---|---|
+| `TRACKER_WIFI_SSID` e `TRACKER_WIFI_PASSWORD` | Nome e senha de uma rede Wi-Fi de 2,4 GHz com internet e sem página de login no navegador. |
+| `MQTT_TLS`, `MQTT_HOST` e `MQTT_PORT` | Para o EMQX Cloud: TLS ativado, o endereço do deployment sem `mqtts://` nem caminho e a porta 8883. Para o EMQX local: TLS desativado, o IPv4 do computador do broker e a porta 1883. |
+| `MQTT_USER` e `MQTT_PASSWORD` | Usuário e senha MQTT criados no painel do deployment do EMQX Cloud. No broker local, deixe em branco. |
+| `MQTT_CA_CERT` | Certificado da autoridade que valida o EMQX Cloud. O arquivo `mqtt_ca_emqx.h` já acompanha o firmware; não use a opção `MQTT_TLS_INSECURE` fora de diagnóstico. |
+| `MQTT_DEVICE_ID` | Opcional. Nome do dispositivo nos tópicos `guaratracking/<device_id>/...`. O padrão é `prototipo-001`. O painel deve usar o mesmo valor (seção 4.4). |
+| `MQTT_CLIENT_ID` | Opcional. Nome da conexão no broker, único para cada ESP32. Dois ESP32 com o mesmo nome derrubam a conexão um do outro. O padrão é `guaratracking-prototipo-001`. |
+
+Use uma credencial MQTT de teste, restrita aos tópicos `guaratracking/`. Não coloque valores reais no arquivo de modelo, em capturas de tela ou em mensagens. Qualquer alteração no `include/secrets.h` só vale depois de uma nova gravação (seção 4.3).
 
 ### 4.3. Gravação do firmware
 
-Compilação e gravação do firmware no ESP32 e conferência da conexão pelo monitor serial.
+Escolha o ambiente de compilação de acordo com a montagem:
+
+| Ambiente | Quando usar |
+|---|---|
+| `bancada-3botoes` | Montagem padrão de três botões, na bancada ou na placa v17. O lacre é simulado por comando e a leitura da bateria fica desativada. |
+| `bancada-3botoes-anel` | Placa com o anel de fio do lacre ligado ao J7 (GPIO27). A leitura da bateria fica desativada. |
+| `bancada-3botoes-bateria-real` | Somente para o ensaio da bateria descrito abaixo. |
+
+No terminal do PlatformIO, na pasta raiz, compile, grave e abra o monitor serial. O exemplo usa o ambiente padrão:
+
+```text
+pio run -e bancada-3botoes
+pio run -e bancada-3botoes -t upload
+pio device monitor -b 115200
+```
+
+Se houver mais de uma porta serial, acrescente `--upload-port COM5` à gravação e `--port COM5` ao monitor, trocando `COM5` pela porta anotada na seção 4.1. Feche o monitor antes de gravar de novo, porque ele ocupa a porta.
+
+Depois da gravação, confira no monitor serial, nesta ordem:
+
+1. `[wifi] conectado`: o ESP32 entrou na rede.
+2. `[mqtt] conectado a ...`: o broker aceitou a conexão.
+3. `[mqtt] assinatura de cmd enviada ao broker`: o dispositivo está pronto para receber comandos do painel.
+4. `[mqtt] status publicado`: a mensagem de estado chegou ao broker. Ela se repete periodicamente.
+
+Se aparecer `[mqtt] falha na conexao`, confira host, porta, TLS, usuário e senha do broker. Se o Wi-Fi não conectar, confira o nome da rede, a senha e se a rede é de 2,4 GHz. Em ambos os casos, corrija o `include/secrets.h` e grave novamente.
 
 #### Perfil experimental da bateria real
 
@@ -317,11 +383,18 @@ O CT91 deve partir de 26%, descer a 19%, passar por 20% e 25%, voltar a 19%, sub
 
 ### 4.4. Identificador do dispositivo no painel
 
-Configuração do painel com o mesmo identificador do dispositivo usado no firmware.
+O painel encontra o dispositivo pelo identificador dos tópicos. Para que a telemetria e os comandos cheguem ao lugar certo:
+
+1. Use em `VITE_MQTT_DEVICE_ID`, no arquivo `src/frontend/.env.local` (seção 3.3), o mesmo valor de `MQTT_DEVICE_ID` do firmware. Se o firmware usa o padrão, o valor é `prototipo-001`.
+2. Use no painel o endpoint WSS do **mesmo** deployment do EMQX Cloud configurado no firmware. O endereço muda de `mqtts://...:8883` no ESP32 para `wss://...:8084/mqtt` no navegador.
+3. Reinicie o painel (`Ctrl+C` e `npm run dev`) depois de alterar o `.env.local`.
+4. No modo **Dispositivo real**, abra **Dispositivos** e confira se o identificador aparece e se o **Último contato** é atualizado a cada nova mensagem `status`.
+
+Para usar mais de um ESP32 no mesmo broker, dê a cada placa um `MQTT_DEVICE_ID` e um `MQTT_CLIENT_ID` próprios. Para conferir as mensagens fora do painel, assine `guaratracking/<device_id>/#` no MQTT Explorer; o EMQX Cloud não permite assinar `#` sozinho.
 
 ### 4.5. Recarga da bateria
 
-O protótipo USB não possui bateria para recarregar. A recarga abaixo é uma **condição de projeto**, não um procedimento liberado ao usuário final. Ela só poderá ser executada depois que células, BMS, portas de carga e limites de corrente estiverem identificados.
+A placa v17 tem o caminho de bateria com duas células 18650 em série (seção 2.5), mas o BMS e o carregador ainda não foram ensaiados. Na montagem de bancada, alimentada só pelo USB, não há bateria para recarregar. A recarga abaixo é uma **condição de projeto**, não um procedimento liberado ao usuário final. Ela só poderá ser executada depois que células, BMS, portas de carga e limites de corrente estiverem identificados.
 
 **Com IP2326 embarcado:** confirme que o módulo físico está configurado para 2S, com tensão final e corrente de carga compatíveis com as células, polaridade correta, ligação à saída protegida do BMS, NTC e presença ou ausência de balanceamento. A compatibilidade do circuito integrado IP2326 com 2S não comprova a configuração da placa comercial.
 
