@@ -36,12 +36,66 @@ test('cada ativo leva só o próprio lacre, a posição e o histórico do seu di
   assert.equal(b.position, null);
   assert.deepEqual(a.history.map(h => h.text), ['Posição válida registrada']);
   assert.deepEqual(b.history.map(h => [h.text, h.tone]), [['Violação do lacre', 'critical']]);
-  assert.equal(a.stage, 'oficina'); // já saiu (departedAt) e ainda não voltou
-  assert.equal(b.stage, 'planejamento');
+  assert.equal(a.stage, 'aguardando_nf'); // sem NF no status, espera a NF; depois quem muda a etapa é a cerca
+  assert.equal(b.stage, 'aguardando_nf');
+  assert.equal(a.remittance, null);
 });
 
 test('sem snapshot a carteira fica vazia, sem cair no seed', () => {
   const p = portfolioFromSnapshot(undefined);
   assert.equal(p.assets.length, 0);
   assert.equal(p.suppliers.length, 0);
+});
+
+test('mergeFromBroker: o que a cerca decidiu sobrevive à nova leitura do broker', async () => {
+  const { mergeFromBroker } = await import('../src/portfolio/mqttPortfolio.ts');
+  const first = portfolioFromSnapshot(snapshot);
+  // a cerca assumiu o ativo 001: etapa, posição, estado de cerca, alerta e uma linha de histórico
+  const local = { ...first, assets: first.assets.map(a => a.id === 'DEVICE-PROTOTIPO-001'
+    ? { ...a, stage: 'ida', fenceState: { u: { confirmed: 'fora', candidate: null, count: 0 } }, geoAlerts: ['sem_nf'], position: { lat: 1, lng: 2, label: 'Posição do dispositivo', at: '2026-12-03T14:00:10Z' },
+        history: [{ at: '2026-12-03T14:00:10Z', who: 'Sistema (cerca)', text: 'Saiu da usina (cerca).', tone: 'info' }, ...a.history] }
+    : a) };
+  // o broker manda um estado novo (bateria mudou, lacre do 002 voltou)
+  const next = portfolioFromSnapshot({ ...snapshot, assets: snapshot.assets.map(a => ({ ...a, battery: 55, seal: 'intact' })) });
+  const merged = mergeFromBroker(local, next);
+  const a1 = merged.assets.find(a => a.id === 'DEVICE-PROTOTIPO-001');
+  const a2 = merged.assets.find(a => a.id === 'DEVICE-PROTOTIPO-002');
+  assert.equal(a1.battery, 55); // do broker
+  assert.equal(a1.stage, 'ida'); // da cerca
+  assert.deepEqual(a1.geoAlerts, ['sem_nf']);
+  assert.equal(a1.position.label, 'Posição do dispositivo');
+  assert.ok(a1.history.some(h => h.who === 'Sistema (cerca)') && a1.history.some(h => h.who === 'Dispositivo'));
+  assert.equal(a2.seal, 'integro'); // sem estado de cerca: vale o broker
+  assert.equal(a2.stage, 'aguardando_nf');
+  // dispositivo novo aparece
+  const withNew = mergeFromBroker(local, portfolioFromSnapshot({ ...snapshot, assets: [...snapshot.assets, device('prototipo-003')] }));
+  assert.equal(withNew.assets.length, 3);
+});
+
+test('dispositivo com NF no status parte de aguardando coleta, com a NF como remessa', () => {
+  const p = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-000123', departedAt: '2026-12-01T10:00:00Z' })] });
+  assert.equal(p.assets[0].stage, 'aguardando_coleta');
+  assert.equal(p.assets[0].remittance.number, 'NF-000123');
+});
+
+test('mergeFromBroker: sem cerca de fato a etapa é a do broker; encerramento e volta à usina do broker sempre valem', async () => {
+  const { mergeFromBroker } = await import('../src/portfolio/mqttPortfolio.ts');
+  const first = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1' })] });
+  const withState = (fenceState, stage) => ({ ...first, assets: first.assets.map(a => ({ ...a, stage, fenceState, position: { lat: 1, lng: 2, label: 'Posição do dispositivo', at: '2026-12-03T14:00:10Z' } })) });
+  const closed = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1', closedAt: '2026-12-03T15:00:00Z' })] });
+  const back = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1', returnedAt: '2026-12-03T15:00:00Z' })] });
+  const same = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1' })] });
+
+  // applyPosition deixa fenceState = {} quando não há nenhuma cerca: não é "cerca de fato"
+  assert.equal(mergeFromBroker(withState({}, 'ida'), same).assets[0].stage, 'aguardando_coleta'); // vale o broker
+  assert.equal(mergeFromBroker(withState({}, 'aguardando_coleta'), closed).assets[0].stage, 'encerrado');
+  // com cerca de fato: a etapa local vale, exceto encerramento e volta à usina do broker
+  const fence = { u: { confirmed: 'fora', candidate: null, count: 0 } };
+  assert.equal(mergeFromBroker(withState(fence, 'ida'), same).assets[0].stage, 'ida');
+  assert.equal(mergeFromBroker(withState(fence, 'ida'), closed).assets[0].stage, 'encerrado');
+  assert.equal(mergeFromBroker(withState(fence, 'retorno'), back).assets[0].stage, 'na_usina');
+  // novo ciclo depois do encerrado: recomeça do broker, sem o estado de cerca antigo
+  const next = mergeFromBroker(mergeFromBroker(withState(fence, 'ida'), closed), same).assets[0];
+  assert.equal(next.stage, 'aguardando_coleta');
+  assert.equal(next.fenceState, undefined);
 });
