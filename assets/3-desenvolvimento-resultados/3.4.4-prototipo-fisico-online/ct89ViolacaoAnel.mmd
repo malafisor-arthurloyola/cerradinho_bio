@@ -1,0 +1,31 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CT89 — violação do anel do lacre sem autorização, com ciclo ativo
+    accDescr: Com o ciclo ativo, o anel do lacre fechado e sem autorização vigente, o operador retira o anel do GPIO27. O ESP32 mostra VIOLACAO registrada no LCD, toca o buzzer e publica VIOLACAO_LACRE crítico e o status com o lacre violado, e o dashboard mostra o lacre violado e o alerta. Com o anel de volta, o buzzer para, sai LACRE_FECHADO e o status volta a íntegro, mas o alerta continua até ser tratado. Na falha, a abertura não gera a violação e o dashboard continua com o lacre íntegro.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor
+    participant ESP as ESP32
+    participant Local as LCD, LEDs e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard ou MQTT Explorer
+
+    Note over Operador,Dash: Configuração: firmware bancada-3botoes-anel, dispositivo online no broker, ciclo ativo, anel do lacre fechado, sem autorização de retirada vigente
+    Operador->>Sensor: Retira o anel (GPIO27)
+    Sensor->>ESP: Nível alto estável por 60 ms: lacre aberto
+    alt Sucesso: sem autorização vigente, a abertura é violação (RN05)
+        ESP->>Local: LCD "VIOLACAO registrada" e buzzer intermitente
+        ESP->>Broker: evento VIOLACAO_LACRE com critico:true
+        ESP->>Broker: status retido com lacre: violado
+        Broker->>Dash: evento e status
+        Dash-->>Operador: Lacre "Violado" e alerta de lacre em Alertas
+        Operador->>Sensor: Recoloca o anel
+        Sensor->>ESP: Nível baixo estável: lacre fechado
+        ESP->>Local: Buzzer para e LCD "Lacre fechado apos violacao"
+        ESP->>Broker: evento LACRE_FECHADO e status com lacre: integro
+        Broker->>Dash: evento e status
+        Dash-->>Operador: Lacre "Íntegro", com o alerta mantido até ser tratado
+    else Falha: a abertura não é registrada como violação
+        ESP->>Broker: Nenhum VIOLACAO_LACRE, e o status segue com lacre: integro
+        Broker->>Dash: status
+        Dash-->>Operador: Lacre "Íntegro", sem alerta
+    end
