@@ -160,4 +160,53 @@ test('mergeFromBroker: depois do pedido de coleta, a etapa avançada no painel n
   // sem pedido de coleta nem cerca, a etapa continua sendo a do broker
   const semPedido = { ...next, assets: [{ ...next.assets[0], stage: 'ida' }] };
   assert.equal(mergeFromBroker(semPedido, next).assets[0].stage, 'aguardando_coleta');
+// ---- Envio cadastrado no painel (dados reais) ----
+import { mergeFromBroker } from '../src/portfolio/mqttPortfolio.ts';
+
+const envio = (over = {}) => ({
+  id: 'DEVICE-PROTOTIPO-001', name: 'Protótipo ESP32', om: 'OM-1', area: 'Extração', owner: 'Geraldo (PCM)', criticality: 'alta', photo: null, tag: 'prototipo-001', sealApplied: true,
+  stage: 'aguardando_nf', supplierId: 'SUP-1', quote: 1500, agreedDays: 30, problem: 'rolamento', createdAt: '2026-12-04T10:00:00Z', nfRequestedAt: '2026-12-04T10:00:00Z',
+  remittance: null, pickupRequestedAt: null, departedAt: null, arrivedSupplierAt: null, dueAt: null, returnStartedAt: null, arrivedPlantAt: null, returnInvoice: null, closedAt: null,
+  seal: 'integro', battery: 80, lastSignalAt: null, position: null, lastFollowUpAt: null,
+  history: [{ at: '2026-12-04T10:00:00Z', who: 'Geraldo (PCM)', text: 'Envio cadastrado.' }], ...over,
+});
+const merge = (dev, e) => {
+  const base = portfolioFromSnapshot({ asOf: '2026-12-04T10:01:00Z', assets: [dev], alerts: [], events: [] });
+  return mergeFromBroker({ ...base, assets: [], envios: e ? { 'DEVICE-PROTOTIPO-001': e } : {} }, base).assets[0];
+};
+
+test('placa sem ciclo ativo e sem envio não tem etapa em andamento', () => {
+  assert.equal(merge(device('prototipo-001', { cycleId: undefined }), null).stage, 'encerrado');
+});
+
+test('envio recém-criado aparece em Aguardando NF sem esperar a placa abrir o ciclo', () => {
+  const a = merge(device('prototipo-001', { cycleId: undefined }), envio());
+  assert.equal(a.stage, 'aguardando_nf');
+  assert.equal(a.supplierId, 'SUP-1');
+  assert.equal(a.quote, 1500);
+  assert.equal(a.history.some(h => h.who === 'Geraldo (PCM)'), true);
+});
+
+test('NF lançada pela Clarice avança para Aguardando coleta mesmo com a placa ainda sem a NF', () => {
+  const remittance = { number: 'NF-1', series: '1', issuedAt: '2026-12-04T10:05:00Z', cfop: '5915', value: 1500 };
+  const a = merge(device('prototipo-001', { cycleId: undefined }), envio({ stage: 'aguardando_coleta', remittance }));
+  assert.equal(a.stage, 'aguardando_coleta');
+  assert.equal(a.remittance.value, 1500); // os dados completos da NF do painel valem; o status da placa traz só o número
+});
+
+test('ciclo encerrado pela placa depois do envio devolve o ativo ao broker', () => {
+  const a = merge(device('prototipo-001', { closedAt: '2026-12-04T11:00:00Z' }), envio());
+  assert.equal(a.stage, 'encerrado');
+});
+
+test('etapas registradas no painel (coleta até chegada na usina) valem sobre o status da placa', () => {
+  const remittance = { number: 'NF-1', series: '1', issuedAt: '2026-12-04T10:05:00Z', cfop: '5915', value: 1500 };
+  for (const stage of ['ida', 'oficina', 'retorno', 'na_usina']) assert.equal(merge(device('prototipo-001'), envio({ stage, remittance })).stage, stage);
+});
+
+test('NF de retorno lançada no painel mantém o ciclo encerrado mesmo se a placa ainda não confirmou', () => {
+  const r = envio({ stage: 'encerrado', closedAt: '2026-12-04T12:00:00Z', returnInvoice: { number: 'NR-1', series: '1', issuedAt: '2026-12-04T12:00:00Z', cfop: '1916', value: 1500 } });
+  assert.equal(merge(device('prototipo-001'), r).stage, 'encerrado');
+  // um novo envio (assistente) troca o registro e o ciclo volta a valer
+  assert.equal(merge(device('prototipo-001'), envio({ createdAt: '2026-12-04T13:00:00Z' })).stage, 'aguardando_nf');
 });

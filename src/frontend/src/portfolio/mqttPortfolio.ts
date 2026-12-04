@@ -13,8 +13,12 @@ const TONE: Record<Event['kind'], HistoryEntry['tone']> = { critical: 'critical'
 
 // O dispositivo não sabe onde está (oficina, estrada): a etapa de partida vem da NF que ele informa e, dali em diante,
 // quem muda a etapa é a cerca. Com NF o ativo espera a coleta; sem NF, espera a NF (e sair da usina assim gera alarme).
+const NO_CYCLE = new Set(['Sem ciclo', 'Aguardando status']);
+const noCycle = (a: Asset) => (!a.cycleId || NO_CYCLE.has(a.cycleId)) && !a.nf;
+
 function stageOf(a: Asset): Stage {
   if (a.closedAt) return 'encerrado';
+  if (noCycle(a)) return 'encerrado'; // placa sem ciclo ativo: não há envio em andamento
   if (a.returnedAt) return 'na_usina';
   return a.nf ? 'aguardando_coleta' : 'aguardando_nf';
 }
@@ -76,8 +80,39 @@ export function portfolioFromSnapshot(s: Snapshot | undefined): PortfolioState {
  * Junta o estado local com o que o broker acabou de informar: os campos do dispositivo vêm do broker, e o que a
  * automação da cerca decidiu (etapa, posição, datas, histórico e alertas) fica. Assim o modo MQTT não perde a cerca.
  */
+const MOVING: Stage[] = ['ida', 'oficina', 'retorno', 'na_usina'];
+
+/** O envio cadastrado no painel vale enquanto o broker não informar um ciclo encerrado depois dele. */
+function envioAtivo(r: PortfolioAsset | undefined, s: PortfolioAsset): r is PortfolioAsset {
+  if (!r || r.stage === 'encerrado') return false;
+  return !(s.closedAt && Date.parse(s.closedAt) >= Date.parse(r.createdAt));
+}
+
+const uniqHistory = (list: HistoryEntry[]) => {
+  const seen = new Set<string>();
+  return list.filter(h => (seen.has(`${h.at}|${h.text}`) ? false : (seen.add(`${h.at}|${h.text}`), true))).sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
+};
+
+/** Aplica o envio do painel (oficina, valor, NF, etapa) sobre o que o dispositivo informa. A etapa muda na hora, sem esperar a placa. */
+export function withEnvio(s: PortfolioAsset, r: PortfolioAsset | undefined): PortfolioAsset {
+  // Ciclo encerrado pelo Fiscal no painel: fica encerrado até a placa confirmar ou até um novo envio (o assistente) trocar o registro.
+  if (r && r.stage === 'encerrado' && r.closedAt && s.stage !== 'encerrado')
+    return { ...s, stage: 'encerrado', closedAt: r.closedAt, returnInvoice: r.returnInvoice, history: uniqHistory([...r.history.filter(h => h.who !== 'Dispositivo'), ...s.history]) };
+  if (!envioAtivo(r, s)) return s;
+  const remittance = r.remittance ?? s.remittance;
+  const stage: Stage = MOVING.includes(r.stage) ? r.stage : remittance ? 'aguardando_coleta' : r.stage === 'planejamento' ? 'planejamento' : 'aguardando_nf';
+  const mine = r.history.filter(h => h.who !== 'Dispositivo' && h.who !== 'Sistema (cerca)' && h.who !== 'Sistema (prazo)');
+  return {
+    ...s, stage, remittance, name: r.name, om: r.om, area: r.area, owner: r.owner, criticality: r.criticality, photo: r.photo, supplierId: r.supplierId, quote: r.quote, agreedDays: r.agreedDays,
+    problem: r.problem, createdAt: r.createdAt, nfRequestedAt: r.nfRequestedAt, pickupRequestedAt: r.pickupRequestedAt ?? s.pickupRequestedAt, departedAt: r.departedAt ?? s.departedAt,
+    arrivedSupplierAt: r.arrivedSupplierAt ?? s.arrivedSupplierAt, dueAt: r.dueAt ?? s.dueAt, returnStartedAt: r.returnStartedAt ?? s.returnStartedAt, watchers: r.watchers,
+    sealApplied: true, history: uniqHistory([...mine, ...s.history]),
+  };
+}
+
 export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState): PortfolioState {
-  const assets = incoming.assets.map(s => {
+  const assets = incoming.assets.map(raw => {
+    const s = withEnvio(raw, state.envios?.[raw.id]);
     const e = state.assets.find(x => x.id === s.id);
     if (!e) return s;
     // Novo ciclo depois de um ciclo encerrado: recomeça do que o broker informa, sem o que a cerca decidiu antes.

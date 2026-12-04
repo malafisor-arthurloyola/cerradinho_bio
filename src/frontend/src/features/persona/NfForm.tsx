@@ -27,9 +27,13 @@ export function NfForm({ asset, kind, onDone }: { asset: PortfolioAsset; kind: '
     if (!Number.isFinite(v) || v <= 0) return setError('Informe o valor do bem que consta na NF.');
     if (key && !/^\d{44}$/.test(key)) return setError('A chave de acesso tem 44 dígitos.');
     if (kind === 'remessa' && !danfe) return setError('Confirme que a DANFE foi impressa para acompanhar o ativo.');
-    if (isMqttMode) { // dados reais: a NF vai para a placa (comando `remessa` ou `nf_retorno`), que a registra e responde
+    if (isMqttMode) { // dados reais: o ativo avança na hora; a placa recebe a NF (e o encerramento) em paralelo e, se responder depois, nada muda
       setError('');
-      void cmd.run(kind === 'remessa' ? 'remittance' : 'return_nf', asset, number); // a linha sai da lista sozinha quando o status da placa traz a NF
+      const invoice = makeInvoice(kind, asset, state, number, v, key ? { accessKey: key } : {});
+      dispatch(kind === 'remessa' ? { type: 'issue_nf', id: asset.id, invoice } : { type: 'return_nf', id: asset.id, invoice });
+      if (kind === 'remessa') void cmd.run('remittance', asset, number);
+      else void cmd.run('return_nf', asset, number).then(r => (r.state === 'ok' ? cmd.run('close', asset) : r));
+      onDone?.();
       return;
     }
     const invoice = makeInvoice(kind, asset, state, number, v, key ? { accessKey: key } : {});

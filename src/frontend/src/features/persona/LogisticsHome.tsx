@@ -1,3 +1,4 @@
+import { isMqttMode } from '@/services/runtime';
 import { CleanDesk } from '@/portfolio/Guara';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -194,7 +195,7 @@ export function LogisticsTransporte() {
 function LogisticsDesk() {
   const { state, dispatch } = usePortfolio();
   const mine = sortByAttention(state.assets.filter(a => ownerOf(a) === 'logistica'), state.now, state.suppliers);
-  const label = { aguardando_coleta: 'Simular coleta', ida: 'Simular chegada na oficina', retorno: 'Simular chegada na usina' } as Record<string, string>;
+  const label = (isMqttMode ? { aguardando_coleta: 'Registrar coleta', ida: 'Registrar chegada na oficina', retorno: 'Registrar chegada na usina' } : { aguardando_coleta: 'Simular coleta', ida: 'Simular chegada na oficina', retorno: 'Simular chegada na usina' }) as Record<string, string>;
   return (
     <section className="pp-section" aria-labelledby="mesa-log">
       <div className="pp-head row-between"><h2 id="mesa-log">Na sua mesa <span className="muted mono">({mine.length})</span></h2><span className="muted small">Coletas pedidas e ativos em trânsito</span></div>

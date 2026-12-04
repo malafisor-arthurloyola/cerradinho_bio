@@ -56,14 +56,27 @@ function notice(state: PortfolioState, to: Persona, a: PortfolioAsset, text: str
   return { ...state, notices: [{ id: `NT-${Date.now()}-${state.notices.length}`, to, at: nowIso(), assetId: a.id, text, read: false }, ...state.notices] };
 }
 
-function reducer(state: PortfolioState, action: Action): PortfolioState {
+function baseReducer(state: PortfolioState, action: Action): PortfolioState {
   if (action.type === 'reset') return createPortfolio();
   if (action.type === 'scenario_add')
     return { ...state, suppliers: state.suppliers.some(x => x.id === action.supplier.id) ? state.suppliers.map(x => (x.id === action.supplier.id ? action.supplier : x)) : [...state.suppliers, action.supplier], assets: [...action.assets, ...state.assets.filter(a => !action.assets.some(n => n.id === a.id))], notices: state.notices.filter(n => !isScenarioAsset(n.assetId)) };
   if (action.type === 'scenario_clear')
     return { ...state, assets: state.assets.filter(a => !isScenarioAsset(a.id)), suppliers: state.suppliers.filter(x => x.id !== SCENARIO.supplierId), notices: state.notices.filter(n => !isScenarioAsset(n.assetId)), alarms: (state.alarms ?? []).filter(x => !isScenarioAsset(x.assetId)) };
-  if (action.type === 'mqtt_sync') return sealNotices(state, mergeFromBroker(state, action.state));
+  if (action.type === 'mqtt_sync') return sealNotices(state, mergeFromBroker({ ...state, brokerAssets: action.state.assets }, action.state));
   if (action.type === 'alarms_done') return { ...state, alarms: (state.alarms ?? []).filter(x => !action.ids.includes(x.id)) };
+  if (isMqttMode && (action.type === 'remote_load' || action.type === 'remote_asset' || action.type === 'remote_asset_delete')) {
+    // Dados reais: o banco só guarda o envio de cada ativo; o resto vem do dispositivo.
+    const envios = { ...(state.envios ?? {}) };
+    if (action.type === 'remote_load') action.assets.forEach(a => { envios[a.id] = a; });
+    else if (action.type === 'remote_asset') envios[action.asset.id] = action.asset;
+    else delete envios[action.id];
+    const next: PortfolioState = {
+      ...state, envios,
+      ...(action.type === 'remote_load' ? { remoteNotices: action.notices, ...(action.suppliers ? { suppliers: action.suppliers } : {}) } : {}),
+    };
+    return next.brokerAssets ? mergeFromBroker(next, { ...next, assets: next.brokerAssets }) : next;
+  }
+  if (isMqttMode && action.type === 'remote_notice') return { ...state, remoteNotices: [action.notice, ...(state.remoteNotices ?? []).filter(n => n.id !== action.notice.id)] };
   if (action.type === 'remote_load') return { ...state, assets: action.assets, notices: action.notices, ...(action.suppliers ? { suppliers: action.suppliers } : {}) };
   if (action.type === 'remote_suppliers') return { ...state, suppliers: action.suppliers };
   if (action.type === 'remote_supplier')
@@ -78,12 +91,16 @@ function reducer(state: PortfolioState, action: Action): PortfolioState {
   if (action.type === 'add_supplier') return { ...state, suppliers: [...state.suppliers, action.supplier] };
   if (action.type === 'read_notices') return { ...state, notices: state.notices.map(n => (n.to === action.to ? { ...n, read: true } : n)) };
   if (action.type === 'create') {
+    // Dados reais: o ativo é a placa. O envio cobre o ativo que o dispositivo já informa, que mantém lacre, bateria e posição.
+    const dev = isMqttMode ? state.assets.find(a => a.id === action.asset.id) : undefined;
+    const created: PortfolioAsset = dev ? { ...action.asset, tag: dev.tag ?? action.asset.tag, seal: dev.seal, battery: dev.battery, lastSignalAt: dev.lastSignalAt, position: dev.position, history: [...action.asset.history, ...dev.history] } : action.asset;
     let next: PortfolioState = {
       ...state,
-      assets: [action.asset, ...state.assets],
-      freeTags: state.freeTags.filter(t => t !== action.asset.tag),
+      assets: [created, ...state.assets.filter(a => a.id !== created.id)],
+      freeTags: state.freeTags.filter(t => t !== created.tag),
+      ...(isMqttMode ? { envios: { ...(state.envios ?? {}), [created.id]: created } } : {}),
     };
-    if (action.requestNf) next = notice(next, 'fiscal', action.asset, `PCM pediu a NF de remessa de ${action.asset.name} (${action.asset.id}).`);
+    if (action.requestNf) next = notice(next, 'fiscal', created, `PCM pediu a NF de remessa de ${created.name} (${created.id}).`);
     return next;
   }
   const current = state.assets.find(a => a.id === action.id);
@@ -117,12 +134,12 @@ function reducer(state: PortfolioState, action: Action): PortfolioState {
     case 'advance': {
       // Simula o que a TAG e a logística informariam em campo.
       if (a.stage === 'aguardando_coleta')
-        a = log({ ...a, stage: 'ida', departedAt: now, pickupRequestedAt: a.pickupRequestedAt ?? now, position: { lat: PLANT.lat, lng: PLANT.lng, label: 'Saindo da usina', at: now }, lastSignalAt: now }, 'Logística', 'Coletado pela transportadora. Prazo correndo.');
+        a = log({ ...a, stage: 'ida', departedAt: now, pickupRequestedAt: a.pickupRequestedAt ?? now, ...(isMqttMode ? {} : { position: { lat: PLANT.lat, lng: PLANT.lng, label: 'Saindo da usina', at: now }, lastSignalAt: now }) }, 'Logística', 'Coletado pela transportadora. Prazo correndo.');
       else if (a.stage === 'ida')
-        a = log({ ...a, stage: 'oficina', arrivedSupplierAt: now, dueAt: new Date(Date.now() + (a.agreedDays ?? 30) * 86400000).toISOString(), position: supplier ? { lat: supplier.lat, lng: supplier.lng, label: `${supplier.city}/${supplier.uf}`, at: now } : a.position, lastSignalAt: now }, 'Sistema', `Chegada registrada em ${supplier?.city ?? 'oficina'}.`);
-      else if (a.stage === 'oficina') a = log({ ...a, stage: 'retorno', returnStartedAt: now, lastSignalAt: now }, 'Sistema', 'Saiu da oficina a caminho da usina.');
+        a = log({ ...a, stage: 'oficina', arrivedSupplierAt: now, dueAt: new Date(Date.now() + (a.agreedDays ?? 30) * 86400000).toISOString(), ...(isMqttMode ? {} : { position: supplier ? { lat: supplier.lat, lng: supplier.lng, label: `${supplier.city}/${supplier.uf}`, at: now } : a.position, lastSignalAt: now }) }, 'Sistema', `Chegada registrada em ${supplier?.city ?? 'oficina'}.`);
+      else if (a.stage === 'oficina') a = log({ ...a, stage: 'retorno', returnStartedAt: now, ...(isMqttMode ? {} : { lastSignalAt: now }) }, 'Sistema', 'Saiu da oficina a caminho da usina.');
       else if (a.stage === 'retorno') {
-        a = log({ ...a, stage: 'na_usina', arrivedPlantAt: now, position: { lat: PLANT.lat, lng: PLANT.lng, label: PLANT.label, at: now }, lastSignalAt: now }, 'Sistema', 'Chegou na usina. Aguardando NF de retorno.', 'warning');
+        a = log({ ...a, stage: 'na_usina', arrivedPlantAt: now, ...(isMqttMode ? {} : { position: { lat: PLANT.lat, lng: PLANT.lng, label: PLANT.label, at: now }, lastSignalAt: now }) }, 'Sistema', 'Chegou na usina. Aguardando NF de retorno.', 'warning');
         next = notice(next, 'fiscal', a, `${a.name} (${a.id}) chegou na usina sem NF de retorno.`);
       }
       break;
@@ -187,6 +204,27 @@ function reducer(state: PortfolioState, action: Action): PortfolioState {
   return { ...next, now, assets: next.assets.map(x => (x.id === a.id ? a : x)) };
 }
 
+/** Dados reais: o envio guardado acompanha o ativo, e só avisos de ativos que existem aparecem. */
+function finalizeMqtt(n: PortfolioState): PortfolioState {
+  const ids = new Set(n.assets.map(a => a.id));
+  // O encerramento feito no painel (NF de retorno) fica guardado mesmo se a placa ainda não confirmou.
+  const envios = n.envios ? Object.fromEntries(Object.entries(n.envios).map(([id, r]) => { const a = n.assets.find(x => x.id === id); return [id, a ? { ...a, closedAt: a.closedAt ?? r.closedAt, returnInvoice: a.returnInvoice ?? r.returnInvoice } : r]; })) : n.envios;
+  const pool = [...n.notices];
+  for (const rn of n.remoteNotices ?? []) if (ids.has(rn.assetId) && !pool.some(x => x.id === rn.id)) pool.push(rn);
+  const notices = ids.size ? pool.filter(x => ids.has(x.assetId)).sort((x, y) => Date.parse(y.at) - Date.parse(x.at)) : n.notices;
+  return { ...n, envios, notices };
+}
+
+/** Só o que o painel cadastra de um ativo: é isso que decide se o banco precisa de uma nova gravação no modo real. */
+function envioKey(a: PortfolioAsset) {
+  return JSON.stringify([a.stage, a.name, a.om, a.area, a.criticality, a.photo?.length ?? 0, a.supplierId, a.quote, a.agreedDays, a.problem, a.createdAt, a.nfRequestedAt, a.remittance, a.pickupRequestedAt, a.watchers, a.closedAt]);
+}
+
+function reducer(state: PortfolioState, action: Action): PortfolioState {
+  const next = baseReducer(state, action);
+  return isMqttMode ? finalizeMqtt(next) : next;
+}
+
 function load(): PortfolioState {
   try {
     const raw = localStorage.getItem(KEY);
@@ -213,7 +251,12 @@ type Ctx = {
 const PortfolioContext = createContext<Ctx | null>(null);
 
 // No modo MQTT a carteira vem do broker (só leitura para o cadastro), mas a automação da cerca e o `alarme` seguem valendo.
-const MQTT_ACTIONS = new Set<Action['type']>(['position', 'observe_position', 'device_update', 'alarms_done', 'mqtt_sync', 'read_notices']);
+const MQTT_ACTIONS = new Set<Action['type']>([
+  'position', 'observe_position', 'device_update', 'alarms_done', 'mqtt_sync', 'read_notices',
+  // O envio e a NF de remessa são feitos no painel e gravados no banco; o ciclo seguinte vem da placa e da cerca.
+  'create', 'plan', 'request_nf', 'issue_nf', 'pickup', 'advance', 'return_nf', 'follow_up', 'share', 'add_supplier',
+  'remote_load', 'remote_asset', 'remote_asset_delete', 'remote_notice', 'remote_suppliers', 'remote_supplier', 'remote_supplier_delete',
+]);
 
 export function PortfolioProvider({ children }: { children: ReactNode }) {
   const [state, localDispatch] = useReducer(reducer, undefined, () => (isMqttMode ? portfolioFromSnapshot(undefined) : load()));
@@ -237,14 +280,14 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     }
   });
   const { fences, setFences, error: fenceError } = useFences();
-  // No modo MQTT a carteira vem do broker: não sincroniza ativos, avisos e oficinas com o Supabase (as cercas seguem no banco).
-  const syncEnabled = remoteEnabled && !isMqttMode;
+  // No modo MQTT a carteira vem do broker; o banco guarda só o que o painel cadastra (envio, NF, oficinas e avisos).
+  const syncEnabled = remoteEnabled;
   // O observador lê o banco (carga inicial e Realtime), mas nunca grava: quem grava etapa, posição e avisos é o painel motor.
   const writeEnabled = syncEnabled && !isObserver;
   const [sync, setSync] = useState<Ctx['sync']>(syncEnabled ? 'conectando' : 'local');
   // O que o banco já conhece: id -> objeto. Só o que mudou de referência é gravado.
-  const known = useRef<{ assets: Map<string, PortfolioAsset>; notices: Map<string, Notice>; suppliers: Map<string, Supplier>; ready: boolean; wrote: Map<string, number> }>({
-    assets: new Map(), notices: new Map(), suppliers: new Map(), ready: false, wrote: new Map(),
+  const known = useRef<{ assets: Map<string, PortfolioAsset>; notices: Map<string, Notice>; suppliers: Map<string, Supplier>; ready: boolean; wrote: Map<string, number>; keys: Map<string, string> }>({
+    assets: new Map(), notices: new Map(), suppliers: new Map(), ready: false, wrote: new Map(), keys: new Map(),
   });
   const latest = useRef(state);
   latest.current = state;
@@ -261,6 +304,16 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     fetchPortfolio()
       .then(async remote => {
         if (!alive) return;
+        if (isMqttMode) {
+          // Dados reais: nada é semeado. O envio de cada ativo vem do banco e se junta ao que a placa informa.
+          remote.assets.forEach(a => { k.assets.set(a.id, a); k.keys.set(a.id, envioKey(a)); });
+          remote.notices.forEach(n => k.notices.set(n.id, n));
+          remote.suppliers?.forEach(x => k.suppliers.set(x.id, x));
+          dispatch({ type: 'remote_load', assets: remote.assets, notices: remote.notices, ...(remote.suppliers ? { suppliers: remote.suppliers } : {}) });
+          k.ready = true;
+          setSync('online');
+          return;
+        }
         if (isObserver) {
           remote.assets.forEach(a => k.assets.set(a.id, a));
           remote.notices.forEach(n => k.notices.set(n.id, n));
@@ -339,18 +392,19 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const k = known.current;
     if (!writeEnabled || !k.ready) return;
-    const changedA = state.assets.filter(a => k.assets.get(a.id) !== a);
+    // Dados reais: só grava o ativo que tem envio e cujo envio mudou (bateria, posição e lacre do dispositivo não vão ao banco a cada leitura).
+    const changedA = isMqttMode ? state.assets.filter(a => state.envios?.[a.id] && k.keys.get(a.id) !== envioKey(a)) : state.assets.filter(a => k.assets.get(a.id) !== a);
     const changedN = state.notices.filter(n => k.notices.get(n.id) !== n);
     const ids = new Set(state.assets.map(a => a.id));
     const nIds = new Set(state.notices.map(n => n.id));
-    const goneA = [...k.assets.keys()].filter(id => !ids.has(id));
-    const goneN = [...k.notices.keys()].filter(id => !nIds.has(id));
+    const goneA = isMqttMode ? [] : [...k.assets.keys()].filter(id => !ids.has(id));
+    const goneN = isMqttMode ? [] : [...k.notices.keys()].filter(id => !nIds.has(id));
     const changedS = state.suppliers.filter(x => k.suppliers.get(x.id) !== x);
     const sIds = new Set(state.suppliers.map(x => x.id));
-    const goneS = [...k.suppliers.keys()].filter(id => !sIds.has(id));
+    const goneS = isMqttMode ? [] : [...k.suppliers.keys()].filter(id => !sIds.has(id));
     if (!changedA.length && !changedN.length && !goneA.length && !goneN.length && !changedS.length && !goneS.length) return;
     const stamp = Date.now();
-    changedA.forEach(a => { k.assets.set(a.id, a); k.wrote.set(a.id, stamp); });
+    changedA.forEach(a => { k.assets.set(a.id, a); k.keys.set(a.id, envioKey(a)); k.wrote.set(a.id, stamp); });
     changedN.forEach(n => { k.notices.set(n.id, n); k.wrote.set(n.id, stamp); });
     goneA.forEach(id => k.assets.delete(id));
     goneN.forEach(id => k.notices.delete(id));
