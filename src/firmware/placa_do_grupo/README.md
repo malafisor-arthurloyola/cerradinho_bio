@@ -2,7 +2,7 @@
 
 Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo de 3 botões. Tem uma face de cobre e foi projetada para usinagem na prototipadora do laboratório.
 
-> **Situação:** a versão **v17** já foi usinada, soldada e conferida pino a pino com multímetro. Os botões AVANÇAR e VOLTAR são chaves push button R13-507 vermelhas, de 2 terminais, no lugar dos botões táteis 6x6 mm; o ON/OFF continua sendo o botão tátil 6x6 mm. O potenciômetro (J5) foi removido do projeto na Sprint 4, porque não tinha mais uso: a bateria será lida pelo divisor de tensão. Na v17 usinada o J5 ficou vazio e sem solda, e a variante **v17-sem-pot**, que o retira do desenho, ainda não foi usinada.
+> **Situação:** a versão **v17** já foi usinada, soldada e conferida pino a pino com multímetro. Os botões AVANÇAR e VOLTAR são chaves push button R13-507 vermelhas, de 2 terminais, no lugar dos botões táteis 6x6 mm; o ON/OFF continua sendo o botão tátil 6x6 mm. O potenciômetro (J5) foi removido do projeto na Sprint 4, porque não tinha mais uso: a bateria será medida pelo divisor de tensão, que a placa ainda não tem. Na v17 usinada o J5 ficou vazio e sem solda, e a variante **v17-sem-pot**, que o retira do desenho, ainda não foi usinada.
 
 ## O que tem nesta pasta
 
@@ -12,7 +12,7 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 | [`versoes/v17-sem-pot/`](versoes/v17-sem-pot/) | **Variante da v17 sem o potenciômetro (J5)**, para uma segunda placa. Mesmo desenho, GPIO34 sem ligação. Zip espelhado pronto para usinagem |
 | [`versoes/v15/`](versoes/v15/) | Versão anterior, sem o espaço do módulo 4G, guardada como referência |
 | [`previas/`](previas/) | Imagem do cobre de cada versão |
-| [`visualizacao-3d.html`](visualizacao-3d.html) | Modelo 3D interativo da variante v17-sem-pot (a v17 com o J5 vazio) (baixar e abrir no navegador, com internet) |
+| [`visualizacao-3d.html`](visualizacao-3d.html) | Modelo 3D interativo da variante v17-sem-pot (a v17 sem o J5) (baixar e abrir no navegador, com internet) |
 | [`lista-de-materiais.md`](lista-de-materiais.md) | Componentes para montar a placa |
 
 ## Prévia da v17 (vista do lado do cobre)
@@ -23,7 +23,13 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 
 Idêntica à v17, sem o conector J5 (potenciômetro) e sem as trilhas dele. É a versão do desenho que vale daqui em diante, e a segunda placa sai dela. Tem 96 × 74 mm (chapa de pelo menos 106 × 84 mm) e 87 furos: 83 de 1,2 mm e 4 de 3,2 mm. O DRC não aponta pad desconectado nem aviso novo em relação à v17. Os pads do SW1 (ON/OFF) passaram de 2,4 para 2,8 mm e a trilha do GPIO19 entre os pinos dele, de 0,8 para 1,2 mm, para reduzir o risco de mau contato. A comparação está em [`previas/placa-v17-vs-sem-pot.png`](previas/placa-v17-vs-sem-pot.png). O esquemático é o da v17: na variante, basta ignorar o J5.
 
-O potenciômetro foi removido na Sprint 4 porque não tinha mais uso no dispositivo, que mede a bateria pelo divisor de tensão. Os casos de teste que o usaram (CT12, CT13, CT23, CT51, CT55 e CT60) seguem válidos como registro da bancada e do simulador. O GPIO34 solto não atrapalha o firmware padrão: o ambiente `bancada-3botoes` não lê o ADC (`BATTERY_INPUT_ENABLED=0`), o LCD mostra "sem sensor" e o `status` publica `bateria_pct` nulo. Só os ambientes `bancada-3botoes-pot` (potenciômetro) e `bancada-3botoes-bateria-real` (divisor de 100 kΩ e 33 kΩ) leem o GPIO34. Na variante, o potenciômetro ou o divisor, se forem usados, ligam por fio ao furo do GPIO34 em J1 (pino 15), ao GND e ao 3,3 V.
+O potenciômetro foi removido na Sprint 4 porque não tinha mais uso no dispositivo. A bateria será medida pelo divisor de tensão, que ainda não está montado na placa: a v17 não tem lugar para ele, o ensaio CT91 o liga por fio e, por enquanto, o nível da bateria não é lido. Os casos de teste que usaram o potenciômetro (CT12, CT13, CT23, CT51, CT55 e CT60) seguem válidos como registro da bancada e do simulador.
+
+O GPIO34 solto só não atrapalha se o firmware não ler o ADC. Entre os ambientes de 3 botões, só o `bancada-3botoes-pot` e o `bancada-3botoes-bateria-real` leem o GPIO34. Os ambientes `demo`, `weekly`, `bancada`, `bancada-antiga` e `bancada-alternada` também leem, porque `BATTERY_INPUT_ENABLED` vale 1 por padrão, e o `demo` é o ambiente padrão do PlatformIO (um `pio run -t upload` sem `-e` leria um pino solto). Na v17-sem-pot, grave sempre com `-e bancada-3botoes`, que não lê o ADC: o LCD mostra "sem sensor" e o `status` publica `bateria_pct` nulo.
+
+**Se for ligar algo ao GPIO34 por fio (só em ensaio):** o furo do GPIO34 em J1 (pino 15) fica ocupado pelo soquete, então o fio é soldado na ilha, pelo lado do cobre. GND em J6 pino 2 ou J7 pino 2, e 3,3 V em J4 pino 1.
+- **Potenciômetro:** cursor no GPIO34, uma ponta no 3,3 V e a outra no GND, com o ambiente `bancada-3botoes-pot`.
+- **Divisor da bateria:** 100 kΩ entre o J9 pino 1 (nó depois da SW4) e o GPIO34, e 33 kΩ entre o GPIO34 e o GND, com o ambiente `bancada-3botoes-bateria-real`. O divisor não usa o 3,3 V. Conferir antes, com o multímetro, que o GPIO34 fica abaixo de 3,3 V em toda a faixa.
 
 ![Prévia do cobre da v17-sem-pot](previas/placa-v17-sem-pot.png)
 

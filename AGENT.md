@@ -238,7 +238,7 @@ Corpo opcional explicando o porquê da mudança, não o como.
 - Antes de alterar o circuito, leia as instruções de instalação no `README.md`
   e a seção 3.4.1 de `document/documentacao.md`, com o roteiro e as capturas.
 - Preserve ESP32 DevKit v1, GPS/GNSS customizado, chave para lacre e potenciômetro
-  para bateria simulada. Não acrescente acelerômetro. IR físico e modem continuam
+  para bateria simulada (no Wokwi e na bancada; o potenciômetro saiu da placa e do projeto na Sprint 4). Não acrescente acelerômetro. IR físico e modem continuam
   pendentes de definição. Desde o protótipo V2 (cards #65 e #67), os LEDs de status
   deram lugar a um LCD 16x2 I2C, dois botões de navegação e um buzzer. O LED vermelho de
   violação (card #87) saiu na Sprint 3: o LCD e o buzzer já sinalizam a violação e o LED
