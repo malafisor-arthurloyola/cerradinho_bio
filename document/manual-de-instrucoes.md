@@ -28,6 +28,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 26/11/2026 | 2.0 | Grupo G01 | Início da versão 2: lista de componentes da seção 1.1 refeita a partir do projeto da placa do grupo v17, com a situação de teste de cada item e a montagem de bancada validada identificada à parte. Inclusão do filtro do lacre, da alimentação por duas células 18650, da proteção, do regulador de 5 V, do carregador e da chave liga/desliga; suporte das células com acesso ao ponto médio. Retirada desses itens da tabela de previstos, inclusão do GNSS ATGM336H-5N e do módulo 4G opcional como alternativas, conferência da seção 1.2 com o firmware e o painel e delimitação das orientações de descarte da bancada e da placa v17. |
 | 30/11/2026 | 2.1 | Grupo G01 | Abertura das seções 2 a 5, com a estrutura das subseções de montagem, instalação, configuração e operação. |
 | 03/12/2026 | 2.2 | Grupo G01 | Seção 1.1: condições de teste do módulo de proteção, do regulador e do carregador. Seção 5: remoção da subseção 5.4 repetida e correção da referência à seção 3.3. |
+| 04/12/2026 | 2.3 | Grupo G01 | Registro de que o potenciômetro foi removido do projeto na Sprint 4, por não ter mais uso, e de que a variante v17-sem-pot da placa não tem o J5. |
 | 03/12/2026 | 2.3 | Grupo G01 | Seção 4.3: perfil experimental da bateria real, diagnóstico de 0 mV e roteiro pendente do CT91. |
 | 03/12/2026 | 2.4 | Grupo G01 | Seção 6: inclusão da vida útil, do método de descarte e dos riscos das células 18650, do suporte, dos módulos de energia, da chave, dos conectores, dos componentes passivos, dos fixadores, da placa e da solda. |
 | 03/12/2026 | 2.5 | Grupo G01 | Montagem do anel do lacre (seção 2.4), sinais do lacre e o que fazer numa violação (seção 5.3, Tabela 5) e descarte do anel e do buzzer na Tabela 7 da seção 6. |
@@ -210,7 +211,7 @@ As peças ficam do lado sem cobre e são soldadas pelo lado do cobre. Se a placa
 5. Chaves push button R13-507 vermelhas no SW2 (AVANÇAR) e no SW3 (VOLTAR). Em cada uma, um terminal vai ao pino 1 e o outro ao pino 2 (GND). Cada pino tem dois furos ligados entre si, e qualquer um dos dois serve.
 6. Chave de balancim KCD11-101 no SW4.
 
-Deixe vazios e sem solda o J5, do potenciômetro, reservado para testes, e o J11 e o C2, reservados ao módulo 4G opcional. Na variante v17-sem-pot da placa, o J5 nem existe. A Figura 5 mostra esses espaços.
+Deixe vazios e sem solda o J5, do potenciômetro, reservado para testes, e o J11 e o C2, reservados ao módulo 4G opcional. O potenciômetro foi removido do projeto na Sprint 4, e a variante v17-sem-pot da placa nem tem o J5. A Figura 5 mostra esses espaços.
 
 ![Posição dos espaços J5, J11 e C2, que ficam vazios na placa](../assets/manual-de-instrucoes/montagem-placa-v17/passo-10-espacos-vazios.png)
 

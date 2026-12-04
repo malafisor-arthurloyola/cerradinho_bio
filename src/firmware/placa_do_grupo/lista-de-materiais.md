@@ -44,11 +44,11 @@ Procedimento, cálculos e critérios: [avaliação do carregador e do regulador]
 
 O modelo ainda não foi definido e o módulo a usar não chegou. O NEO-6M (GY-NEO6MV2) não enviou dados na bancada, e o ATGM336H-5N foi sugerido como opção.
 
-## Espaço do potenciômetro (J5)
+## Potenciômetro (J5): removido
 
-O J5 é opcional e fica vazio e sem solda. Ele só será usado em testes, se necessário (potenciômetro de 10 kΩ e 3 pinos macho). O potenciômetro não faz parte do dispositivo final e não entra nesta lista de compras.
+O potenciômetro foi removido do projeto na Sprint 4, porque não tinha mais uso: a bateria será lida pelo divisor de tensão. O J5 ficou vazio e sem solda na v17 usinada e não entra na lista de compras.
 
-A variante **v17-sem-pot** não tem o J5. A lista de materiais dela é a mesma desta página, porque os 18 pinos macho já excluem o J5 e nenhum item é trocado.
+A **v17-sem-pot** não tem o J5. A lista de materiais dela é a mesma desta página, porque os 18 pinos macho já excluem o J5 e nenhum item é trocado.
 
 ## Opcional: módulo 4G
 
