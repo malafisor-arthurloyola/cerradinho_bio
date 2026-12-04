@@ -2,14 +2,14 @@
 
 Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo de 3 botões. Tem uma face de cobre e foi projetada para usinagem na prototipadora do laboratório.
 
-> **Situação:** a versão **v17** já foi usinada, soldada e conferida pino a pino com multímetro. Os botões AVANÇAR e VOLTAR são chaves push button R13-507 vermelhas, de 2 terminais, no lugar dos botões táteis 6x6 mm; o ON/OFF continua sendo o botão tátil 6x6 mm. O potenciômetro (J5) foi removido do projeto na Sprint 4, porque não tinha mais uso. Na v17 usinada o J5 ficou vazio e sem solda. A **v18**, que retira o J5 e acrescenta o divisor de tensão da bateria, ainda não foi usinada.
+> **Situação:** a versão **v17** já foi usinada, soldada e conferida pino a pino com multímetro. Os botões AVANÇAR e VOLTAR são chaves push button R13-507 vermelhas, de 2 terminais, no lugar dos botões táteis 6x6 mm; o ON/OFF continua sendo o botão tátil 6x6 mm. O potenciômetro (J5) foi removido do projeto na Sprint 4, porque não tinha mais uso. Na v17 usinada o J5 ficou vazio e sem solda. A **v18**, que retira o J5 e acrescenta o divisor de tensão da bateria, é um adiantamento da Sprint 5: a placa e a arquitetura da Sprint 4 seguem a v17, e a v18 ainda não foi usinada.
 
 ## O que tem nesta pasta
 
 | Item | Para que serve |
 |---|---|
 | [`versoes/v17/`](versoes/v17/) | **Versão usinada.** Zip para usinagem (Gerber, furação e instruções) e projeto no KiCad 10 |
-| [`versoes/v18/`](versoes/v18/) | **Versão para a segunda placa.** A v17 sem o J5 e com o divisor da bateria no GPIO34. Zip espelhado pronto para usinagem |
+| [`versoes/v18/`](versoes/v18/) | **Versão para a segunda placa (adiantamento da Sprint 5; a Sprint 4 segue a v17).** A v17 sem o J5 e com o divisor da bateria no GPIO34. Zip espelhado pronto para usinagem |
 | [`versoes/v15/`](versoes/v15/) | Versão anterior, sem o espaço do módulo 4G, guardada como referência |
 | [`previas/`](previas/) | Imagem do cobre de cada versão |
 | [`visualizacao-3d.html`](visualizacao-3d.html) | Modelo 3D interativo da v18 (baixar e abrir no navegador, com internet) |
@@ -20,6 +20,8 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 ![Prévia do cobre da placa v17](previas/placa-v17.png)
 
 ## Versão v18
+
+> Adiantamento da Sprint 5. A arquitetura e a documentação da Sprint 4 correspondem à v17.
 
 Igual à v17, sem o conector J5 (potenciômetro) e sem as trilhas dele, e com o divisor de tensão da bateria no GPIO34. Tem 96 × 74 mm (chapa de pelo menos 106 × 84 mm) e 94 furos: 90 de 1,2 mm e 4 de 3,2 mm. O DRC não aponta pad desconectado nem violação de isolamento; resta só um aviso de contorno (courtyard) entre o J12 e o R2, que não afeta a usinagem. Os pads do SW1 (ON/OFF) passaram de 2,4 para 2,8 mm e a trilha do GPIO19 entre os pinos dele, de 0,8 para 1,2 mm, para reduzir o risco de mau contato. O esquemático é o da v17: na v18, ignore o J5 e acrescente o divisor descrito abaixo.
 
