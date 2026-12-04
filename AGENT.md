@@ -126,7 +126,7 @@ São **restritos**: cadastros de ativos e fornecedores, notas fiscais, localiza�
 A pasta `src/firmware/placa_do_grupo/` é a **fonte única** da placa física do grupo. Todo o grupo precisa conhecê-la antes de usinar, soldar, comprar componentes ou mudar pinos no firmware.
 
 - Ela reúne as versões (`versoes/`), as prévias (`previas/`), o modelo 3D (`visualizacao-3d.html`), a lista de materiais (`lista-de-materiais.md`) e o `README.md` com a pinagem e os cuidados. Leia o `README.md` da pasta primeiro.
-- Versões guardadas: **v17 (atual)** e v15 (referência, sem o espaço do módulo 4G). Não recrie versões intermediárias no repositório.
+- Versões guardadas: **v17 (atual)**, a variante **v17-sem-pot** (v17 sem o conector J5 do potenciômetro, para a segunda placa) e v15 (referência, sem o espaço do módulo 4G). Não recrie versões intermediárias no repositório.
 - Ao mudar a placa, atualize no mesmo commit a versão, a prévia, o modelo 3D, a lista de materiais e o `README.md` da pasta.
 - Mudou um pino no firmware (`include/config.h` ou `platformio.ini`)? Confira se a placa continua compatível e avise no card.
 - Os arquivos de usinagem já vêm espelhados. Não afirme que a placa foi usinada ou testada sem registro do teste.

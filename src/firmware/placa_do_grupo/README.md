@@ -2,7 +2,7 @@
 
 Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo de 3 botões. Tem uma face de cobre e foi projetada para usinagem na prototipadora do laboratório.
 
-> **Situação:** a versão **v17** já foi usinada, soldada e conferida pino a pino com multímetro. Os botões AVANÇAR e VOLTAR são chaves push button R13-507 vermelhas, de 2 terminais, no lugar dos botões táteis 6x6 mm; o ON/OFF continua sendo o botão tátil 6x6 mm. O espaço do potenciômetro (J5) ficou vazio e sem solda.
+> **Situação:** a versão **v17** já foi usinada, soldada e conferida pino a pino com multímetro. Os botões AVANÇAR e VOLTAR são chaves push button R13-507 vermelhas, de 2 terminais, no lugar dos botões táteis 6x6 mm; o ON/OFF continua sendo o botão tátil 6x6 mm. O espaço do potenciômetro (J5) ficou vazio e sem solda. A variante **v17-sem-pot**, sem o J5, ainda não foi usinada.
 
 ## O que tem nesta pasta
 
@@ -12,7 +12,7 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 | [`versoes/v17-sem-pot/`](versoes/v17-sem-pot/) | **Variante da v17 sem o potenciômetro (J5)**, para uma segunda placa. Mesmo desenho, GPIO34 sem ligação. Zip espelhado pronto para usinagem |
 | [`versoes/v15/`](versoes/v15/) | Versão anterior, sem o espaço do módulo 4G, guardada como referência |
 | [`previas/`](previas/) | Imagem do cobre de cada versão |
-| [`visualizacao-3d.html`](visualizacao-3d.html) | Modelo 3D interativo da v17 (baixar e abrir no navegador, com internet) |
+| [`visualizacao-3d.html`](visualizacao-3d.html) | Modelo 3D interativo da variante v17-sem-pot (a v17 com o J5 vazio) (baixar e abrir no navegador, com internet) |
 | [`lista-de-materiais.md`](lista-de-materiais.md) | Componentes para montar a placa |
 
 ## Prévia da v17 (vista do lado do cobre)
@@ -21,11 +21,9 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 
 ## Variante v17-sem-pot
 
-Idêntica à v17, sem o conector J5 e sem as trilhas dele (87 furos: 83 de 1,2 mm e 4 de 3,2 mm; 96 × 74 mm, chapa de 106 × 84 mm). DRC sem pads desconectados e sem novo aviso em relação à v17. A comparação está em [`previas/placa-v17-vs-sem-pot.png`](previas/placa-v17-vs-sem-pot.png).
+Idêntica à v17, sem o conector J5 (potenciômetro) e sem as trilhas dele, para uma segunda placa. Tem 96 × 74 mm (chapa de pelo menos 106 × 84 mm) e 87 furos: 83 de 1,2 mm e 4 de 3,2 mm. O DRC não aponta pad desconectado nem aviso novo em relação à v17. Os pads do SW1 (ON/OFF) passaram de 2,4 para 2,8 mm e a trilha do GPIO19 entre os pinos dele, de 0,8 para 1,2 mm, para reduzir o risco de mau contato. A comparação está em [`previas/placa-v17-vs-sem-pot.png`](previas/placa-v17-vs-sem-pot.png). O esquemático é o da v17: na variante, basta ignorar o J5.
 
-**SW1 (ON/OFF) reforçado:** como o botão estava com mau contato, nesta variante os pads dele passaram de 2,4 para 2,8 mm e a trilha do GPIO19 entre os pinos de 0,8 para 1,2 mm. Com 3,0 mm de pad o DRC já acusa folga abaixo de 0,4 mm, então 2,8 mm é o limite sem mexer no resto. Ao soldar, usar solda suficiente e o furo de 1,2 mm.
-
-**Atenção ao firmware:** o GPIO34 é a leitura de bateria (`Config::BatteryPin`, `simulatedBatteryPercent()` em `main.cpp`), hoje alimentada só pelo potenciômetro. Sem o J5 o pino fica flutuando: o nível lido é ruído e o alerta de bateria baixa pode disparar à toa. Esta placa só serve com firmware que não dependa dessa leitura, ou depois de ligar o divisor de tensão real da bateria no GPIO34 por fio.
+O potenciômetro é opcional na placa e não faz parte do dispositivo final, que mede a bateria pelo divisor de tensão. O GPIO34 solto não atrapalha o firmware padrão: o ambiente `bancada-3botoes` não lê o ADC (`BATTERY_INPUT_ENABLED=0`), o LCD mostra "sem sensor" e o `status` publica `bateria_pct` nulo. Só os ambientes `bancada-3botoes-pot` (potenciômetro) e `bancada-3botoes-bateria-real` (divisor de 100 kΩ e 33 kΩ) leem o GPIO34. Na variante, o potenciômetro ou o divisor, se forem usados, ligam por fio ao furo do GPIO34 em J1 (pino 15), ao GND e ao 3,3 V.
 
 ![Prévia do cobre da v17-sem-pot](previas/placa-v17-sem-pot.png)
 
@@ -46,7 +44,7 @@ Idêntica à v17, sem o conector J5 e sem as trilhas dele (87 furos: 83 de 1,2 m
 |---|---|
 | J3 | LCD I2C: GND, 5 V, SDA (GPIO21), SCL (GPIO22) |
 | J4 | GNSS: 1 VCC (3,3 V), 2 sem ligação, 3 TX do módulo (GPIO36), 4 GND |
-| J5 | Potenciômetro da bateria simulada: GND, GPIO34, 3,3 V. **Vazio e sem solda:** só será usado em testes, se necessário, e não será alterado até lá |
+| J5 | Potenciômetro opcional da bateria simulada: GND, GPIO34, 3,3 V. **Vazio e sem solda:** só será usado em testes, se necessário. **Não existe na variante v17-sem-pot** |
 | J6 | Buzzer: GPIO13 e GND |
 | J7 | Lacre: GPIO27, com R1 de 1 kΩ e C1 de 100 nF |
 | J8, SW4, J9, J10 | Energia (ver abaixo) |
@@ -87,6 +85,6 @@ Sem 4G, testar a carga real nos pontos de 8,4 V, 7,4 V, 6,5 V e 6,0 V. Com o A76
 - Confirmar o encaixe da chave SW4 (terminais a 5,6 mm) e os 4 furos de 3,2 mm, acima do limite de furo da máquina.
 - O firmware ainda não usa o módulo 4G. Os picos de corrente dele (2 A) com o regulador LM2596 precisam ser testados.
 - O HW-411 ainda precisa do ensaio de regulação e temperatura; não operar perto do limite anunciado de 3 A sem essa validação.
-- A bateria real ainda não é lida: falta o divisor de tensão no GPIO34. O J5 (potenciômetro) segue vazio e sem solda até que algum teste precise dele.
+- A bateria real ainda não é lida: falta o divisor de tensão no GPIO34. O J5 (potenciômetro, opcional) segue vazio e sem solda até que algum teste precise dele; a variante v17-sem-pot não o tem.
 - O módulo GNSS fica sempre alimentado: não há circuito para desligá-lo durante o sono.
 - O lacre está desativado nos ambientes de economia (`SEAL_INPUT_ENABLED=0`).

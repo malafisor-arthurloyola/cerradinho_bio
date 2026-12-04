@@ -46,7 +46,9 @@ O modelo ainda não foi definido e o módulo a usar não chegou. O NEO-6M (GY-NE
 
 ## Espaço do potenciômetro (J5)
 
-O J5 está vazio e sem solda. Ele só será usado em testes, se necessário (potenciômetro de 10 kΩ e 3 pinos macho), e não será alterado até lá.
+O J5 é opcional e fica vazio e sem solda. Ele só será usado em testes, se necessário (potenciômetro de 10 kΩ e 3 pinos macho). O potenciômetro não faz parte do dispositivo final e não entra nesta lista de compras.
+
+A variante **v17-sem-pot** não tem o J5. A lista de materiais dela é a mesma desta página, porque os 18 pinos macho já excluem o J5 e nenhum item é trocado.
 
 ## Opcional: módulo 4G
 

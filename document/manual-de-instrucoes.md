@@ -210,7 +210,7 @@ As peças ficam do lado sem cobre e são soldadas pelo lado do cobre. Se a placa
 5. Chaves push button R13-507 vermelhas no SW2 (AVANÇAR) e no SW3 (VOLTAR). Em cada uma, um terminal vai ao pino 1 e o outro ao pino 2 (GND). Cada pino tem dois furos ligados entre si, e qualquer um dos dois serve.
 6. Chave de balancim KCD11-101 no SW4.
 
-Deixe vazios e sem solda o J5, do potenciômetro, reservado para testes, e o J11 e o C2, reservados ao módulo 4G opcional. A Figura 5 mostra esses espaços.
+Deixe vazios e sem solda o J5, do potenciômetro, reservado para testes, e o J11 e o C2, reservados ao módulo 4G opcional. Na variante v17-sem-pot da placa, o J5 nem existe. A Figura 5 mostra esses espaços.
 
 ![Posição dos espaços J5, J11 e C2, que ficam vazios na placa](../assets/manual-de-instrucoes/montagem-placa-v17/passo-10-espacos-vazios.png)
 
