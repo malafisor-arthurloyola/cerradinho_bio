@@ -8,9 +8,9 @@
 
 | Parte | Comando ou inspeção | Resultado |
 |---|---|---|
-| Contrato de bateria do dashboard | `node --experimental-strip-types src/frontend/tests/batteryContract.node.test.mjs` | 5 testes aprovados: 0%, 20%, 100%, ausência, falha, faixa inválida e histerese |
-| Testes Node do frontend | `npm run test:domain` | 5 arquivos de teste aprovados, incluindo o contrato da bateria |
-| Testes Vitest | `npm test` | 10 testes aprovados |
+| Contrato de bateria do dashboard | `node --experimental-strip-types src/frontend/tests/batteryContract.node.test.mjs` | 7 testes aprovados: 0%, 20%, 100%, ausência, falha, mensagens incompletas, faixa inválida e histerese |
+| Testes Node do frontend | `npm run test:domain` | 6 arquivos de teste aprovados, incluindo o contrato da bateria |
+| Testes Vitest | `npm test` | 14 testes aprovados, incluindo o cenário de falha de sensor atrasada |
 | Compilação do dashboard | `npm run build` | TypeScript e build Vite aprovados; permaneceu apenas o aviso preexistente de bundle acima de 500 kB |
 | Contrato do firmware | `tests/firmware_battery_contract_tests.cpp` | Implementado para comparar ADC, LCD e MQTT, mas não executado nesta estação porque `g++` e PlatformIO não estão instalados |
 | Montagem física | `platformio.ini` e `tests/firmware_battery_disabled_tests.cpp` | Confirmado que a montagem atual desabilita a entrada e não deve ler o GPIO34 flutuante |
