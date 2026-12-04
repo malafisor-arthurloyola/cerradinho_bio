@@ -7,7 +7,7 @@
 
 O GuaráTracking foi projetado para acompanhar equipamentos enviados à manutenção externa, informar a última localização válida, monitorar o prazo de retorno e identificar a abertura do lacre de fixação.
 
-Este manual apresenta os materiais e recursos para reproduzir o protótipo de três botões. A montagem validada nos ensaios é a de bancada, sobre protoboards e alimentada pelo USB do computador. A placa do grupo (v17), que substitui as protoboards e acrescenta a alimentação por duas células 18650, já foi usinada, soldada e conferida pino a pino com multímetro, mas o protótipo completo ainda não foi ensaiado nela, e o módulo de proteção e o carregador ainda não foram testados. Em qualquer das montagens, use uma fonte de alimentação por vez. O nível da bateria e a abertura do lacre ainda são simulados. O painel web oferece demonstração com dados simulados e comunicação MQTT com o protótipo. A seção 6 traz as orientações de reaproveitamento, retirada, armazenamento, transporte e descarte. Esta é a versão 2 do manual: as instruções completas de montagem, instalação, configuração e operação serão incluídas somente depois da validação da montagem de campo; por isso, elas não devem ser inferidas dos exemplos do template.
+Este manual orienta a montagem, a instalação, a configuração e a operação do protótipo de três botões na placa do grupo (v17). A placa já foi montada e conferida pino a pino com multímetro (Figura 15), mas os ensaios do protótipo foram feitos na montagem de bancada, sobre protoboards e alimentada pelo cabo USB do computador. O módulo de proteção e o carregador das células ainda não foram testados: até a aprovação deles, alimente o dispositivo somente pelo cabo USB, e use sempre uma fonte de alimentação por vez. A abertura do lacre é detectada por um anel de fio ligado ao conector J7, e o nível da bateria ainda não é lido pela placa. O painel web oferece um modo de demonstração, com dados fictícios, e um modo de comunicação MQTT com o protótipo. A seção 6 traz as orientações de reaproveitamento, retirada, armazenamento, transporte e descarte.
 
 ---
 
@@ -37,15 +37,11 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 04/12/2026 | 2.9 | Grupo G01 | Seção 4: preparação do computador de gravação, parâmetros de Wi-Fi e broker com valores fictícios, escolha do ambiente, gravação e conferência pelo monitor serial, identificador do dispositivo no painel e alinhamento da recarga à bateria da placa v17. |
 | 04/12/2026 | 2.10 | Grupo G01 | Seção 6: comando para apagar a memória flash do ESP32 antes do descarte, para remover a rede Wi-Fi e a credencial do broker gravadas, e orientação para trocar a senha MQTT quando a placa não aceitar mais gravação. |
 | 04/12/2026 | 2.11 | Grupo G01 | Seção 4: Figura 16, com o `secrets.h` preenchido com valores fictícios, Figura 17, com o registro real do monitor serial, e Figura 18, com a tela Dispositivos do painel conectada ao ESP32. Ordem das mensagens de conferência corrigida conforme o registro, passo de seleção do dispositivo no painel (4.4) e orientação para o reinício por queda de tensão na USB (4.3). Legenda e referência no texto das tabelas da seção 4 (Tabelas 5 a 7) e renumeração das tabelas seguintes (Tabelas 8 a 10). |
+| 04/12/2026 | 2.12 | Grupo G01 | Revisão das seções 1 a 5 para a entrega da versão 2. Seção 1.1: figura dos componentes do kit numerada como a Tabela 1, medidas dos jumpers, dos espaçadores, do cabo USB e dos resistores do divisor, e lacre pelo anel de fio. Seção 2: foto da placa v17 montada. Seção 5.3: foto do LCD na violação. Seção 5.4: registros da Central de comandos. Módulo GNSS ATGM336H-5N na Tabela 1 e na seção 2.3, no lugar do modelo pendente. Seção 3.1: firmware gravado antes da instalação, sinal da rede Wi-Fi no local e alimentação pelo USB até a aprovação do BMS. Seção 4.3: perfil de ensaio da bateria reescrito como instrução. Seção 5: telas do LCD (5.2), com figura e tabela; mensagens do LCD e alerta do painel na 5.3; nova seção 5.5, sobre posição sem sinal do GNSS, bateria sem leitura, tempo acelerado e perda de conexão. Introdução atualizada, retirada dos blocos de cronograma do modelo e renumeração das figuras e das tabelas. |
 
 ---
 
 ## 1. Componentes e Recursos
-
-> 📌 **Cronograma de Preenchimento:**
-> * **Rascunho / Planejamento:** Sprint 3 — Definição dos componentes, sensores e arquitetura de rede.
-> * **Entrega Oficial e Consolidada:** Sprint 4.
-> * **Refinamento Final:** Sprint 5.
 
 ### 1.1. Componentes Externos
 
@@ -56,13 +52,13 @@ A Tabela 1 lista os componentes do projeto da **placa do grupo v17**, uma placa 
 - **Conferido:** a placa v17 foi usinada, soldada e conferida pino a pino com multímetro; as células e a saída do regulador foram medidas no laboratório.
 - **Ainda não testado:** o protótipo completo ainda não foi ensaiado na placa; o módulo de proteção, o carregador e a ligação do módulo GNSS ainda não foram testados nela. Confira cada ligação com multímetro antes de alimentar a placa.
 
-**Montagem validada (bancada).** Os ensaios do protótipo foram feitos com o ESP32, o LCD, o módulo GNSS NEO-6M com a antena e o buzzer da Tabela 1, com três botões táteis de 6 × 6 mm, sobre duas protoboards de 830 furos, com 26 jumpers (18 macho-macho e 8 macho-fêmea) e alimentação pelo cabo USB do computador. Essa é a montagem da Figura 1 e dos ensaios da [seção 3.4.3 da documentação](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3). Os itens 1, 3, 5, 10 a 20 e 22 da Tabela 1 pertencem somente à placa v17.
+**Montagem validada (bancada).** Os ensaios do protótipo foram feitos com o ESP32, o LCD, o módulo GNSS ATGM336H-5N com a antena e o buzzer da Tabela 1, com três botões táteis de 6 × 6 mm, sobre duas protoboards de 830 furos, com 26 jumpers (18 macho-macho e 8 macho-fêmea) e alimentação pelo cabo USB do computador. Essa é a montagem dos ensaios da [seção 3.4.3 da documentação](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3). Os itens 1, 3, 5, 10 a 20 e 22 da Tabela 1 pertencem somente à placa v17.
 
-A Figura 1 é uma referência da montagem anterior, de bancada: mostra as ligações do circuito no simulador, que a placa v17 reproduz com as trilhas de cobre e os conectores da Tabela 1 no lugar das protoboards e dos jumpers.
+A Figura 1 mostra os componentes de um protótipo, com a mesma numeração da Tabela 1.
 
-![Diagrama da montagem de bancada com ESP32, três botões, potenciômetro, buzzer e LCD 16×2 ligado por I2C](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/diagramaWokwi3Botoes.png)
+![Vinte e dois componentes numerados como na Tabela 1: placa v17, ESP32, barras fêmea, botões, LCD, módulo GNSS, antena, buzzer, resistor, capacitor, barra de pinos, jumpers, células 18650, suporte, BMS, chave, regulador, carregador, parafusos com espaçadores, cabo USB e resistores do divisor](../assets/manual-de-instrucoes/1-componentes/kit-componentes.svg)
 
-*Figura 1 — Referência da montagem anterior, de bancada: ligações do protótipo de três botões no Wokwi, sobre protoboards. O módulo GNSS não aparece na captura, e o potenciômetro do simulador foi retirado da montagem física. Fonte: captura do simulador pelo grupo G01, 15/11/2026.*
+*Figura 1 — Componentes de um protótipo, numerados como na Tabela 1. O desenho das peças é simplificado. Fonte: ilustração do grupo G01.*
 
 **Tabela 1 — Componentes por protótipo no projeto da placa do grupo v17.**
 
@@ -74,30 +70,30 @@ A Figura 1 é uma referência da montagem anterior, de bancada: mostra as ligaç
 | **4** | Botão tátil (ON/OFF) | 1 unidade | SW1. 6 × 6 mm, 4 terminais. |
 | **5** | Chave botão push button R13-507, vermelha (AVANÇAR e VOLTAR) | 2 unidades | SW2 e SW3. 2 terminais. Já soldadas na placa. Referência comercial: botão de 13 mm de diâmetro, borda de 19 mm, corpo rosqueado de 15,65 mm e altura de 19,6 mm, sem os terminais (cerca de 25 mm com eles). Distância de 8,5 mm entre os terminais. |
 | **6** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Ligado ao J3 por quatro fios: GND, VCC, SDA e SCL. Endereço I2C: 0x27. |
-| **7** | Módulo GNSS, modelo pendente | 1 unidade | Liga ao J4 por três fios: VCC (3,3 V), TX e GND; o pino RX do módulo fica sem ligação. O GY-GPS6MV2 (NEO-6M) da montagem de bancada não enviou dados nos testes mais recentes, e o ATGM336H-5N (Tabela 3, item 13) é a opção sugerida. Ligação ainda não testada na placa. Medidas do NEO-6M: placa de 35,7 × 26,53 ± 0,05 mm; altura de 3,6 ± 0,05 mm sem pinos e 11,2 mm com pinos. |
+| **7** | Módulo GNSS ATGM336H-5N (GPS e BeiDou) | 1 unidade | Liga ao J4 por três fios: VCC (3,3 V), TX e GND; o pino RX do módulo fica sem ligação. Comunicação serial a 9.600 bit/s. Ligação ainda não testada na placa. Referência comercial: o módulo ATGM336H-5N mede 10,1 × 9,7 mm; a plaquinha que o carrega muda conforme o fornecedor, por exemplo 16,2 × 13,8 × 5,3 mm sem os pinos. Confira a plaquinha recebida. |
 | **8** | Antena GNSS cerâmica com conector u.FL, provisória | 1 unidade | Comprimento e largura: 25 ± 0,25 × 25 ± 0,25 mm. Altura: 8 mm. |
 | **9** | Buzzer (avisador sonoro) | 1 unidade | Diâmetro: 11,95 ± 0,05 mm. Altura do corpo: 9,50 ± 0,5 mm. Altura com a perna longa: 15,95 mm; com a curta: 14,35 ± 0,05 mm. Ligado ao J6, sem resistor. |
 | **10** | Resistor de 1 kΩ | 1 unidade | R1. Filtro da entrada do lacre, em série com o GPIO27. Corpo de 6,3 × 2,5 mm, terminais a 10,16 mm. |
 | **11** | Capacitor cerâmico de 100 nF | 1 unidade | C1. Filtro da entrada do lacre, entre o GPIO27 e o GND. Disco de 5,0 mm, terminais a 5,00 mm. |
 | **12** | Barra de pinos macho, passo de 2,54 mm | 18 pinos | J3 (4), J4 (4), J6 (2), J7 (2), J8 (2), J9 (2) e J10 (2). Pontos de ligação dos módulos e da alimentação. Cortados de uma barra de 1 × 40. O J5, do potenciômetro, fica vazio e sem solda. |
-| **13** | Jumper fêmea-fêmea | 17 unidades | LCD (4), GNSS (3), buzzer (2), lacre (2), bateria protegida ao J8 (2), J9 ao regulador (2) e regulador ao J10 (2). O comprimento depende da posição de cada módulo e não precisa de medida fixa. |
+| **13** | Jumper fêmea-fêmea | 17 unidades | LCD (4), GNSS (3), buzzer (2), lacre (2), bateria protegida ao J8 (2), J9 ao regulador (2) e regulador ao J10 (2). Use jumpers de 20 cm, que alcançam os módulos com folga; se um módulo ficar mais longe da placa, use um jumper mais longo. |
 | **14** | Célula de íon-lítio 18650 Samsung 22P | 2 unidades | Ligadas em série: 7,4 V nominais, 7,8 V medidos no laboratório, sem carga; faixa de trabalho de 8,4 V até o limite inferior que o ensaio deve definir entre 6,5 V e 7,0 V. Use duas células com o mesmo estado de conservação e de carga inicial. Formato 18650: 18 mm de diâmetro e 65 mm de comprimento. |
 | **15** | Suporte para duas células 18650 em série, com acesso ao ponto médio | 1 unidade | Precisa de três pontos de ligação para o item 16: B− (negativo da primeira célula), BM (ponto entre as duas células) e B+ (positivo da segunda). O suporte medido pelo grupo, de 75,9 ± 0,25 × 40,75 ± 0,25 × 20,60 ± 0,1 mm, tem só dois fios de saída: para usá-lo, é preciso acrescentar um fio no contato entre as células; outra opção é um suporte com saída do ponto médio. **A ligação ao módulo de proteção ainda precisa ser validada.** |
 | **16** | Módulo de proteção BMS 2S de 20 A | 1 unidade | Já comprado, mas ainda precisa ser identificado e testado **antes de alimentar a placa pelo J8**. Deve monitorar cada célula e ter proteção documentada contra sobretensão, subtensão, sobrecorrente e curto-circuito; a marcação "20 A" sozinha não comprova essas funções. Confirme também se ele faz o balanceamento das células. Ligado ao suporte por B+, BM e B−; a saída P+ e P− vai ao J8. Referência comercial: 45 × 15 × 3,4 mm na versão padrão e 48 × 20 × 3,4 mm na versão com balanceamento. |
 | **17** | Chave liga/desliga de balancim KCD11-101 | 1 unidade | SW4. Interrompe a alimentação da bateria entre J8 e J9. Dois terminais a 5,6 mm. Referência comercial: frente de 15 × 10 mm, altura de 18 mm com os terminais e recorte de 13,5 × 8,5 mm para encaixe em painel. |
 | **18** | Módulo regulador LM2596 (HW-411) | 1 unidade | Reduz a tensão das células para 5,0 V. Entrada pelo J9 e saída pelo J10. **Ajuste a saída para 5,0 V com multímetro antes de ligar ao J10.** A tensão com as células foi medida no laboratório, mas o uso depende do ensaio de carga e temperatura; o limite inferior efetivo deve ser definido entre 6,5 V e 7,0 V, pois 6,0 V não garante margem para manter 5,0 V sob carga. Referência comercial: cerca de 43,6 × 21 × 14 mm; anúncios do HW-411 indicam até 45 × 23 × 14 mm. |
 | **19** | Módulo carregador IP2326 (2S/3S, com elevador de tensão), configurado para 2S | 1 unidade | Ainda não testado. Antes de usar, confirme no módulo a seleção de 2S, a tensão final, a corrente de carga, o NTC e o circuito de balanceamento. Sem ele, retire as células do protótipo e use somente um carregador externo documentado para duas células em série. Carrega as duas células por USB-C. Ligado no mesmo ponto da saída da proteção (P+ e P−). Não substitui o módulo de proteção. Referência do anúncio indicado na lista de materiais: cerca de 31 × 18 × 8 mm. Outros modelos com esse circuito chegam a 50 × 30 mm. Confira o módulo recebido. |
-| **20** | Parafuso M3 com espaçador de nylon | 4 conjuntos | Fixam a placa pelos furos de 3,2 mm dos cantos e afastam as soldas da superfície. Rosca M3 (3 mm de diâmetro); a altura do espaçador é escolhida na montagem. |
-| **21** | Cabo USB com conector micro-USB | 1 unidade | Na montagem de bancada, alimenta o protótipo e grava o firmware. Na placa v17, é usado para gravar o firmware e consultar o monitor serial; enquanto estiver conectado, é a única fonte do ESP32, com a SW4 desligada e o J10 desconectado. No uso normal, sem o cabo, a alimentação vem das células. Use um cabo que também transmita dados. Comprimento livre. |
-| **22** | Resistores de 100 kΩ e 33 kΩ, tolerância de 1%, para o divisor do GPIO34 | 1 unidade de cada | Reduzem 8,4 V a aproximadamente 2,08 V no GPIO34. O topo do divisor deve ficar depois da SW4 e antes do LM2596, ou ser comutado, para não drenar o pack nem aplicar tensão ao GPIO34 com a placa desligada. O ensaio também compara o circuito sem capacitor e com aproximadamente 100 nF entre GPIO34 e GND. |
+| **20** | Parafuso M3 com espaçador de nylon | 4 conjuntos | Fixam a placa pelos furos de 3,2 mm dos cantos e afastam as soldas da superfície. Rosca M3 (3 mm de diâmetro) e espaçador de 10 mm de altura. |
+| **21** | Cabo USB com conector micro-USB | 1 unidade | Na montagem de bancada, alimenta o protótipo e grava o firmware. Na placa v17, é usado para gravar o firmware e consultar o monitor serial; enquanto estiver conectado, é a única fonte do ESP32, com a SW4 desligada e o J10 desconectado. No uso normal, sem o cabo, a alimentação vem das células. Use um cabo que também transmita dados, de até 1 m: cabos mais longos aumentam a queda de tensão e podem reiniciar o ESP32 quando o Wi-Fi liga. |
+| **22** | Resistores de 100 kΩ e 33 kΩ, tolerância de 1%, para o divisor do GPIO34 | 1 unidade de cada | Corpo de 6,3 × 2,5 mm, como o R1. Reduzem 8,4 V a aproximadamente 2,08 V no GPIO34. O topo do divisor deve ficar depois da SW4 e antes do LM2596, ou ser comutado, para não drenar o pack nem aplicar tensão ao GPIO34 com a placa desligada. O ensaio também compara o circuito sem capacitor e com aproximadamente 100 nF entre GPIO34 e GND. |
 
-*Fonte: [projeto da placa no KiCad](../src/firmware/placa_do_grupo/README.md) e [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md); medidas do ESP32, dos botões táteis, do LCD, do GNSS, da antena, do buzzer e do suporte das células informadas pelo grupo; medidas do resistor, do capacitor e dos conectores conforme o padrão das peças usadas no projeto da placa. As medidas indicadas como referência comercial vêm de fabricantes e lojas, consultados em 29/11/2026, e não foram conferidas na bancada: [LM2596](https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/), [BMS 2S de 20 A](https://www.newegg.com/p/2S7-090G-01D93), [KCD11](https://envistiamall.com/products/mini-rocker-switch-2-pin-on-off-spst-125vac-6a-250vac-3a-black-117s) e [IP2326 de 50 × 30 mm](https://laskakit.cz/en/la123029). Em 03/12/2026, foram consultados o [desenho com as cotas da R13-507](https://kunkune.co.uk/shop/kunkune-accessories/reset-switch-16mm-momentary-push-button-r13-507/), a [altura total da R13-507](https://sharvielectronics.com/product/r13-507-16mm-2-pin-momentary-round-push-button-red) e o [anúncio do IP2326 indicado na lista de materiais](https://www.mercadolivre.com.br/modulo-carga-bateria-de-litio-ip2326-2s-3s-com-boost-tipo-c/up/MLBU4192937589?pdp_filters=item_id%3AMLB4841165009).*
+*Fonte: [projeto da placa no KiCad](../src/firmware/placa_do_grupo/README.md) e [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md); medidas do ESP32, dos botões táteis, do LCD, da antena, do buzzer e do suporte das células informadas pelo grupo; medidas do resistor, do capacitor e dos conectores conforme o padrão das peças usadas no projeto da placa. As medidas indicadas como referência comercial vêm de fabricantes e lojas, consultados em 29/11/2026, e não foram conferidas na bancada: [LM2596](https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/), [BMS 2S de 20 A](https://www.newegg.com/p/2S7-090G-01D93), [KCD11](https://envistiamall.com/products/mini-rocker-switch-2-pin-on-off-spst-125vac-6a-250vac-3a-black-117s) e [IP2326 de 50 × 30 mm](https://laskakit.cz/en/la123029). Em 04/12/2026, foram consultadas as medidas do [módulo ATGM336H-5N](https://www.lcsc.com/product-detail/C90769.html) e de uma [plaquinha com o ATGM336H](https://www.tinytronics.nl/en/communication-and-signals/wireless/gps/modules/atgm336h-gps-module). Em 03/12/2026, foram consultados o [desenho com as cotas da R13-507](https://kunkune.co.uk/shop/kunkune-accessories/reset-switch-16mm-momentary-push-button-r13-507/), a [altura total da R13-507](https://sharvielectronics.com/product/r13-507-16mm-2-pin-momentary-round-push-button-red) e o [anúncio do IP2326 indicado na lista de materiais](https://www.mercadolivre.com.br/modulo-carga-bateria-de-litio-ip2326-2s-3s-com-boost-tipo-c/up/MLBU4192937589?pdp_filters=item_id%3AMLB4841165009).*
 
 Os 17 jumpers correspondem às ligações feitas fora da placa, uma por pino usado dos conectores J3, J4 e J6 a J10; o pino 2 do J4 fica sem ligação. As ligações entre o suporte das células, a proteção e o carregador são feitas diretamente nos módulos, incluindo o fio do ponto médio (BM), e dependem dos terminais de cada um; confira-as no manual do módulo recebido. Confira a pinagem e a polaridade com o multímetro antes de ligar o J8. Não ligue as células diretamente à placa, não una P+ e P− para testar e não ligue USB ou fonte de bancada diretamente às células. As condições completas estão na [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md), na [avaliação da proteção da bateria](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-protecao-bateria.md) e na [avaliação do carregador e do regulador](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-carregador-regulador.md).
 
 **Use uma fonte de alimentação por vez.** A placa v17 não tem diodo para separar o USB da saída do regulador. Para gravar o firmware ou usar o monitor serial, desligue a SW4, desconecte do J10 os fios do regulador e só então conecte o cabo USB, que passa a ser a única fonte do ESP32. Ao terminar, retire o cabo USB, religue os fios ao J10, conferindo a polaridade, e só então ligue a SW4.
 
-Os comandos MQTT simulam a abertura e o fechamento do lacre. O conector J7 e o filtro do lacre já fazem parte da placa, mas a leitura do contato físico permanece desativada no firmware de bancada. O LCD e o buzzer sinalizam a violação; os LEDs externos de sinalização não fazem parte do protótipo. O botão ON/OFF desliga o funcionamento lógico; para cortar a alimentação, desconecte o USB na montagem de bancada ou use a chave SW4 na placa v17.
+O lacre é um anel de fio ligado ao conector J7, lido pelo firmware do ambiente `bancada-3botoes-anel` (seção 2.4). No ambiente `bancada-3botoes`, sem o anel, a abertura e o fechamento do lacre são simulados por comandos MQTT. O LCD e o buzzer sinalizam a violação; os LEDs externos de sinalização não fazem parte do protótipo. O botão ON/OFF desliga o funcionamento lógico; para cortar a alimentação, desconecte o USB na montagem de bancada ou use a chave SW4 na placa v17.
 
 **Tabela 2 — Equipamentos, programas e serviços de apoio.**
 
@@ -107,13 +103,13 @@ Os comandos MQTT simulam a abertura e o fechamento do lacre. O conector J7 e o f
 | **2** | Acesso a rede Wi-Fi de 2,4 GHz com internet | 1 acesso compartilhado | Conecta o ESP32 ao servidor de mensagens em nuvem. Use um roteador ou ponto de acesso de celular. |
 | **3** | Broker MQTT EMQX (servidor de mensagens) | 1 serviço compartilhado | Recebe e distribui mensagens. Use EMQX Cloud Serverless, testado com o protótipo, ou EMQX 5.8.9 local com Docker e Docker Compose, em um computador da mesma rede. |
 | **4** | VS Code com extensão PlatformIO IDE | 1 instalação por computador de gravação | Prepara e grava o programa do ESP32. Também é possível usar o PlatformIO pela linha de comando. |
-| **5** | Firmware GuaráTracking e bibliotecas | 1 programa gravado por ESP32 | Use o ambiente `bancada-3botoes`. O PlatformIO instala o framework Arduino e as bibliotecas TinyGPSPlus, LiquidCrystal_I2C e PubSubClient. |
+| **5** | Firmware GuaráTracking e bibliotecas | 1 programa gravado por ESP32 | Use o ambiente `bancada-3botoes-anel`, com o anel do lacre, ou `bancada-3botoes`, sem ele (seção 4.3). O PlatformIO instala o framework Arduino e as bibliotecas TinyGPSPlus, LiquidCrystal_I2C e PubSubClient. |
 | **6** | Driver USB compatível com o ESP32 | 1 instalação, se necessária | Se o computador não reconhecer a porta serial, instale o driver do conversor USB da placa, como CP210x ou CH340. |
 | **7** | Git | 1 instalação por computador de preparação | Obtém os arquivos do projeto. Opcional ao receber um pacote completo dos arquivos. |
 | **8** | MQTT Explorer | 1 instalação por computador de diagnóstico, opcional | Consulta mensagens no broker e envia comandos de teste ao dispositivo. |
 | **9** | Wokwi | 1 ambiente de simulação, opcional | Permite inspecionar e simular o circuito. A simulação local inclui o GNSS customizado. |
 | **10** | Node.js e npm | 1 instalação por computador que executa o painel | Prepara e executa o painel web. Consulte as versões compatíveis na [seção 3.2](#32-instalar-e-abrir-o-dashboard). |
-| **11** | Painel web GuaráTracking | 1 instância | Oferece modo de demonstração e modo MQTT para trocar mensagens e comandos com o protótipo. A posição GNSS ainda não é enviada pelo firmware ao painel. |
+| **11** | Painel web GuaráTracking | 1 instância | Oferece modo de demonstração e modo MQTT para trocar mensagens e comandos com o protótipo. Mostra o estado, a última posição válida e os alertas enviados pelo dispositivo. |
 
 *Fonte: [configuração de compilação do firmware](../platformio.ini), [guia de comunicação MQTT](outros/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/orientacao-grupo-mqtt.md), [broker local](../docker/emqx/README.md) e [guia do painel de demonstração](../src/frontend/README.md).*
 
@@ -124,7 +120,7 @@ Os itens da Tabela 3 ainda dependem de definição ou testes. A bateria, o carre
 | Item | Componente / Descrição | Quantidade | Observações / Especificações |
 | :---: | :--- | :---: | :--- |
 | **1** | ESP32 DevKit V1, referência inicial da BOM | 1 unidade por dispositivo | Alternativa à DevKitC. Confira a disposição dos pinos e a compatibilidade antes da troca. |
-| **2** | Receptor GNSS Quectel LC76G-PA / LC76GPATA | 1 unidade por dispositivo | Alternativa ao NEO-6M. Modelo, disponibilidade e compatibilidade a confirmar. |
+| **2** | Receptor GNSS Quectel LC76G-PA / LC76GPATA | 1 unidade por dispositivo | Alternativa ao ATGM336H-5N. Modelo, disponibilidade e compatibilidade a confirmar. |
 | **3** | Antena GNSS ativa de 28 dB, conector SMA | 1 unidade por dispositivo com o GNSS alternativo | Prevista para o receptor Quectel. Conector e alimentação a confirmar. |
 | **4** | Sensor magnético de lacre MC-38, com contato reed e ímã | 1 conjunto por dispositivo | Detecta a abertura do lacre físico. Instalação e fixação a validar. |
 | **5** | Gabinete de proteção | 1 unidade por dispositivo | Referência: caixa ABS de 100 × 68 × 50 mm, anunciada como IP65. Dimensões, vedação e condições de uso a validar; avaliar IP67/IP68. |
@@ -135,12 +131,11 @@ Os itens da Tabela 3 ainda dependem de definição ou testes. A bateria, o carre
 | **10** | Lacre numerado de 30 cm | 1 pacote de 100 unidades para o piloto | Referência de aquisição da BOM. Consumo por ciclo e integração com o sensor a definir. |
 | **11** | Fonte de alimentação de 5 V e 2 A | 1 unidade para avaliação na bancada | Alternativa ainda não testada para reduzir os reinícios na partida do Wi-Fi. |
 | **12** | Capacitor de 470 a 1000 µF | 1 unidade para avaliação na bancada | Alternativa ainda não testada para estabilizar a alimentação. Valor, tensão nominal e instalação a definir. |
-| **13** | Receptor GNSS ATGM336H-5N | 1 unidade por dispositivo | Alternativa ao NEO-6M prevista na placa: liga ao J4 por VCC, TX e GND. Ligação ainda não testada com o módulo. |
-| **14** | Módulo 4G A7670SA em placa, com antena | 1 unidade por dispositivo | Opção de comunicação celular reservada na placa: liga ao conector J11 (7 pinos), com entrada de 5 V e comunicação serial de 3,3 V. O firmware ainda não usa o módulo, e os picos de corrente de cerca de 2 A precisam ser medidos. Não alimente o módulo pelo regulador do item 18 da Tabela 1 antes da aprovação nesse ensaio. |
-| **15** | Capacitor eletrolítico de 1000 µF e 16 V | 1 unidade por dispositivo com o módulo 4G | C2 da placa. Estabiliza a alimentação do módulo 4G. Tem polaridade. |
-| **16** | Chip nano-SIM com plano de dados | 1 por dispositivo com o módulo 4G | Instalado no módulo 4G. Operadora e franquia a definir. |
+| **13** | Módulo 4G A7670SA em placa, com antena | 1 unidade por dispositivo | Opção de comunicação celular reservada na placa: liga ao conector J11 (7 pinos), com entrada de 5 V e comunicação serial de 3,3 V. O firmware ainda não usa o módulo, e os picos de corrente de cerca de 2 A precisam ser medidos. Não alimente o módulo pelo regulador do item 18 da Tabela 1 antes da aprovação nesse ensaio. |
+| **14** | Capacitor eletrolítico de 1000 µF e 16 V | 1 unidade por dispositivo com o módulo 4G | C2 da placa. Estabiliza a alimentação do módulo 4G. Tem polaridade. |
+| **15** | Chip nano-SIM com plano de dados | 1 por dispositivo com o módulo 4G | Instalado no módulo 4G. Operadora e franquia a definir. |
 
-*Fonte: proposta de campo de 04/11/2026 preservada nas abas de planejamento da [BOM](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [registro das limitações de alimentação](outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md#7-problemas-encontrados) e, para os itens 13 a 16, [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md).*
+*Fonte: proposta de campo de 04/11/2026 preservada nas abas de planejamento da [BOM](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [registro das limitações de alimentação](outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md#7-problemas-encontrados) e, para os itens 13 a 15, [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md).*
 
 ### 1.2. Requisitos de Conectividade
 
@@ -241,7 +236,7 @@ Faça estas ligações com a SW4 desligada, o cabo USB desconectado e o ESP32 fo
 
 *Figura 7 — Buzzer ligado ao conector J6. Fonte: modelo 3D da placa do grupo G01.*
 
-**Módulo GNSS no J4.** O modelo ainda está pendente, e a ligação ainda não foi testada na placa. Antes de ligar, confirme que o módulo aceita 3,3 V. Ligue o pino 1 ao VCC, o pino 3 ao TX do módulo e o pino 4 ao GND. O pino 2 fica sem ligação, e os pinos RX e PPS do módulo ficam soltos. A Figura 15, na seção 3.1, mostra essa ligação e o encaixe da antena.
+**Módulo GNSS no J4.** Use o ATGM336H-5N, item 7 da Tabela 1. A ligação ainda não foi testada na placa: antes de ligar, confirme na plaquinha do módulo que ela aceita 3,3 V. Ligue o pino 1 ao VCC, o pino 3 ao TX do módulo e o pino 4 ao GND. O pino 2 fica sem ligação, e os pinos RX e PPS do módulo ficam soltos. A Figura 16, na seção 3.1, mostra essa ligação e o encaixe da antena.
 
 O anel do lacre, no J7, é tratado na seção 2.4, e a alimentação, na seção 2.5.
 
@@ -253,7 +248,7 @@ O anel é o lacre do protótipo: um laço de fio que sai do conector J7 da placa
 
 1. Desligue o dispositivo: chave SW4 desligada e cabo USB desconectado.
 2. Passe o fio pelo ponto do equipamento a ser lacrado, como a alça ou a trava da tampa. O equipamento não pode abrir sem que o fio seja rompido ou retirado.
-3. Ligue uma ponta do fio a cada pino do J7, marcado como LACRE (GPIO27 e GND) no [esquemático da placa](documentacao.md#posição-gnss-e-placa-do-grupo). O anel não tem polaridade. A Figura 8 mostra essa ligação.
+3. Ligue uma ponta do fio a cada pino do J7, marcado como LACRE (GPIO27 e GND) no esquemático da Figura 2. O anel não tem polaridade. A Figura 8 mostra essa ligação.
 4. Com o multímetro na escala de continuidade, encoste as pontas nos dois pinos do J7. O multímetro deve apitar, indicando que o anel está fechado.
 5. Ligue o dispositivo com o firmware do ambiente `bancada-3botoes-anel`, como no primeiro teste da seção 2.6. Na tela **Lacre** do LCD, confira "INTEGRO". No painel, o cartão **Lacre** deve mostrar "Íntegro".
 
@@ -338,6 +333,12 @@ A Figura 14 mostra o conjunto completo, com a alimentação pelas células.
 
 *Figura 14 — Conjunto completo. O desenho dos módulos e dos botões é simplificado. Fonte: modelo 3D da placa do grupo G01.*
 
+A Figura 15 mostra uma placa v17 montada pelo grupo, ainda sem as células e os módulos de energia. Os fios saem dos conectores da placa para o LCD, o buzzer, os botões e as antenas.
+
+![Placa do grupo v17 montada, vista de cima, com o ESP32 encaixado e o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/placaGrupoBancada.png)
+
+*Figura 15 — Placa v17 montada, vista de cima, sem as células e os módulos de energia. Fonte: foto do grupo G01.*
+
 ---
 
 ## 3. Guia de Instalação
@@ -348,16 +349,18 @@ Esta seção descreve a instalação do dispositivo e do painel web. Os limites 
 
 Esta instalação vale apenas para o protótipo em bancada ou em teste acompanhado, com a placa do grupo já montada conforme a seção 2 (Guia de Montagem). A bateria e a proteção BMS ainda não foram validadas.
 
+Antes da instalação, o firmware já deve estar gravado e conectado ao broker, conforme a seção 4.3. Instale o dispositivo onde a rede Wi-Fi de 2,4 GHz configurada na seção 4.2 tenha sinal forte; confira com um celular no mesmo ponto. O alcance do Wi-Fi do ESP32 ainda não foi medido.
+
 1. Desligue a chave SW4.
 2. Apoie a placa sobre uma superfície seca, firme e que não conduza eletricidade.
 3. Prenda a placa pelos quatro furos de 3,2 mm dos cantos, com parafusos M3 e espaçadores de nylon, para que as soldas não encostem na superfície.
-4. Encaixe o cabo da antena no conector u.FL do módulo GNSS, sem torcer nem puxar o fio. A Figura 15 mostra a ligação do módulo ao conector J4.
+4. Encaixe o cabo da antena no conector u.FL do módulo GNSS, sem torcer nem puxar o fio. A Figura 16 mostra a ligação do módulo ao conector J4.
 5. Posicione a antena na horizontal, com a face cerâmica voltada para o céu e sem metal por cima. Em local coberto, o sinal pode não ser recebido.
-6. Ligue a chave SW4. O dispositivo inicia ligado. Acompanhe o LCD e use o botão AVANÇAR até chegar à tela de última posição.
+6. Alimente o dispositivo pelo cabo USB, enquanto o BMS não estiver aprovado, ou pela chave SW4, depois dessa aprovação (seção 2.6). O dispositivo inicia ligado. Use o botão AVANÇAR até a tela **Última posição** (seção 5.2) e aguarde a idade da posição aparecer.
 
 ![Ligação do módulo GNSS ao conector J4 da placa do grupo](../assets/manual-de-instrucoes/montagem-placa-v17/passo-08-j4-gnss-e-antena.png)
 
-*Figura 15 — Módulo GNSS ligado ao conector J4: VCC, TX e GND. O desenho do módulo é genérico; siga os nomes impressos no módulo usado. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 16 — Módulo GNSS ligado ao conector J4: VCC, TX e GND. O desenho do módulo é genérico; siga os nomes impressos no módulo usado. Fonte: modelo 3D da placa do grupo G01.*
 
 ### 3.2. Instalar e abrir o dashboard
 
@@ -420,7 +423,7 @@ Os parâmetros de rede ficam no arquivo privado `include/secrets.h`, que não ac
 Copy-Item include/secrets.example.h include/secrets.h
 ```
 
-Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o local, ativo por padrão, e o do EMQX Cloud, comentado. Para a demonstração com o painel, comente o bloco local e ative o bloco do EMQX Cloud. A Figura 16 mostra o arquivo pronto no VS Code, e o trecho abaixo reúne as linhas que mudam. Ambos usam valores fictícios:
+Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o local, ativo por padrão, e o do EMQX Cloud, comentado. Para a demonstração com o painel, comente o bloco local e ative o bloco do EMQX Cloud. A Figura 17 mostra o arquivo pronto no VS Code, e o trecho abaixo reúne as linhas que mudam. Ambos usam valores fictícios:
 
 ```cpp
 #define TRACKER_WIFI_SSID "rede-de-teste"
@@ -440,7 +443,7 @@ Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o loca
 
 ![Arquivo secrets.h aberto no VS Code com o Wi-Fi, o identificador do dispositivo e o bloco do EMQX Cloud ativos e o bloco do broker local comentado, todos com valores fictícios](../assets/manual-de-instrucoes/4-configuracao/secretsExemplo.png)
 
-*Figura 16 — Arquivo `include/secrets.h` preenchido para o EMQX Cloud: bloco do broker local comentado (linhas 14 a 18) e bloco do EMQX Cloud ativo (linhas 20 a 28). Todos os valores são fictícios. Fonte: elaboração do grupo G01 a partir do modelo `include/secrets.example.h`.*
+*Figura 17 — Arquivo `include/secrets.h` preenchido para o EMQX Cloud: bloco do broker local comentado (linhas 14 a 18) e bloco do EMQX Cloud ativo (linhas 20 a 28). Todos os valores são fictícios. Fonte: elaboração do grupo G01 a partir do modelo `include/secrets.example.h`.*
 
 A Tabela 5 explica cada parâmetro.
 
@@ -479,7 +482,7 @@ pio device monitor -b 115200
 
 Se houver mais de uma porta serial, acrescente `--upload-port COM5` à gravação e `--port COM5` ao monitor, trocando `COM5` pela porta anotada na seção 4.1. Feche o monitor antes de gravar de novo, porque ele ocupa a porta.
 
-Depois da gravação, confira no monitor serial as quatro mensagens destacadas na Figura 17, que aparecem nos primeiros segundos:
+Depois da gravação, confira no monitor serial as quatro mensagens destacadas na Figura 18, que aparecem nos primeiros segundos:
 
 1. `[mqtt] conectado a ...`: o broker aceitou a conexão.
 2. `[mqtt] assinatura de cmd enviada ao broker`: o dispositivo está pronto para receber comandos do painel.
@@ -488,7 +491,7 @@ Depois da gravação, confira no monitor serial as quatro mensagens destacadas n
 
 ![Monitor serial do PlatformIO com as mensagens de Wi-Fi conectado, MQTT conectado, assinatura de comandos enviada e status publicado](../assets/manual-de-instrucoes/4-configuracao/monitorSerialConectado.png)
 
-*Figura 17 — Trecho do monitor serial depois da gravação, com as quatro mensagens de conferência numeradas na ordem da lista acima. As linhas longas foram cortadas na borda direita. O endereço do broker foi substituído por um valor fictício. Fonte: registro do monitor serial do protótipo, feito pelo grupo G01 em 04/12/2026.*
+*Figura 18 — Trecho do monitor serial depois da gravação, com as quatro mensagens de conferência numeradas na ordem da lista acima. As linhas longas foram cortadas na borda direita. O endereço do broker foi substituído por um valor fictício. O registro é do ambiente `bancada-3botoes`, sem o anel do lacre; no `bancada-3botoes-anel`, as quatro mensagens de conferência são as mesmas. Fonte: registro do monitor serial do protótipo, feito pelo grupo G01 em 04/12/2026.*
 
 Se aparecer `[mqtt] falha na conexao`, confira host, porta, TLS, usuário e senha do broker. Se o Wi-Fi não conectar, confira o nome da rede, a senha e se a rede é de 2,4 GHz. Em ambos os casos, corrija o `include/secrets.h` e grave novamente.
 
@@ -496,40 +499,19 @@ Se o monitor mostrar `Brownout detector was triggered` e o ESP32 reiniciar logo 
 
 #### Perfil experimental da bateria real
 
-O ambiente `bancada-3botoes-bateria-real` é exclusivo do ensaio CT91. Ele lê o divisor de 100 kΩ / 33 kΩ no GPIO34, com 12 bits, atenuação de 11 dB e média de 16 amostras. O topo do divisor deve ficar depois da SW4 e antes do LM2596, para não drenar o pack nem manter tensão no GPIO34 com o equipamento desligado. Para um pack de 8,4 V, a saída calculada é aproximadamente 2,08 V; mesmo considerando resistores de 1% no pior sentido, permanece em aproximadamente 2,116 V, abaixo de 3,3 V. A impedância de Thévenin vista pelo ADC é aproximadamente 24,8 kΩ. Esses valores são cálculos, não medições.
+O ambiente `bancada-3botoes-bateria-real` serve somente para ensaiar a leitura da bateria pelo divisor de 100 kΩ e 33 kΩ do item 22 da Tabela 1, montado fora da placa v17. Não o use na operação. Com as células em 8,4 V, o divisor entrega cerca de 2,1 V ao GPIO34, abaixo do limite de 3,3 V do pino.
 
-```text
-pio run -e bancada-3botoes-bateria-real -t upload
-```
+1. Ligue o topo do divisor depois da SW4 e antes do LM2596, para não descarregar as células com o dispositivo desligado.
+2. Alimente o divisor por uma fonte com limite de corrente, ainda sem ligá-lo ao GPIO34, e confira com o multímetro que a saída fica abaixo de 3,3 V em toda a faixa de 6,5 a 8,4 V.
+3. Ligue a saída do divisor ao GPIO34 e grave o ambiente:
 
-A escala de 7,0 V a 8,4 V é provisória e serve apenas ao ensaio dos limiares; não representa a curva real de carga das células. Uma leitura de **0 mV** significa pack ausente, divisor interrompido ou sinal preso ao GND. Nesse caso, o firmware emite uma única vez `SENSOR_BATERIA_FALHA`, publica `bateria_pct: null`, `bateria_sensor_ok: false` e `bateria_origem: divisor_gpio34`; ela nunca aparece como 0% saudável.
+   ```text
+   pio run -e bancada-3botoes-bateria-real -t upload
+   ```
 
-Antes de habilitar a entrada no firmware:
+4. Compare a porcentagem da tela **Bateria** do LCD e do painel com a tensão medida no multímetro.
 
-1. alimente o divisor por fonte com limite de corrente, sem ligar o nó ao GPIO34;
-2. confira com multímetro a tensão de entrada, a saída do divisor e a polaridade;
-3. repita a conferência em 6,5 V, 7,0 V, 7,4 V e 8,4 V e **verifique se** 6,0 V sustenta a saída regulada de 5,0 V sob a carga prevista;
-4. conecte o GPIO34 somente depois de confirmar tensão inferior a 3,3 V em toda a faixa;
-5. registre a tensão do pack, a tensão no pino e o valor do ADC para calibrar cada ESP32;
-6. execute o CT91 primeiro sem capacitor e depois com aproximadamente 100 nF entre GPIO34 e GND; registre ruído, tempo de acomodação, erro contra o multímetro e resposta aos degraus antes de decidir pela filtragem;
-7. só então compare a mesma porcentagem no LCD, no `status` MQTT e no painel.
-
-O ADC tem 12 bits, mas a quantização de 4.096 códigos não equivale à exatidão. Com atenuação de 11 dB, a API Arduino-ESP32 documenta faixa mensurável de aproximadamente 0,15 V a 3,10 V, enquanto a documentação do ESP-IDF 4.x recomenda aproximadamente 0,15 V a 2,45 V. O pior caso calculado de 2,116 V permanece dentro das duas faixas. A calibração deve considerar a referência interna, a atenuação, a tolerância dos resistores, a impedância da fonte e o ruído. A curva de descarga das células também não é linear; portanto, não trate a faixa de tensão como porcentagem definitiva sem ensaio.
-
-Com o cabo USB ligado e a SW4 desligada, o divisor depois da SW4 lê 0 mV e o perfil de bateria real sinaliza `SENSOR_BATERIA_FALHA`. Esse é o comportamento esperado nesse perfil de ensaio; para usar somente o USB sem esse diagnóstico, grave o ambiente usual com a entrada de bateria desabilitada.
-
-A Tabela 7 reúne os pontos de medição do ensaio, ainda não executados.
-
-**Tabela 7 — Pontos de medição do ensaio CT91 da bateria real.**
-
-| Ponto | Pack no multímetro | GPIO34 no multímetro | Leitura do firmware | LCD / `status` | Situação |
-|---|---:|---:|---:|---|---|
-| 7,0 V provisórios | não medido | não medido | não medido | não executado | Pendente |
-| 7,4 V nominais | não medido | não medido | não medido | não executado | Pendente |
-| 8,4 V máximos | não medido | não medido | não medido | não executado | Pendente |
-| Pack/divisor ausente | 0 V ou circuito aberto | 0 mV esperado no cenário controlado | `null` | falha do sensor | Pendente |
-
-O CT91 deve partir de 26%, descer a 19%, passar por 20% e 25%, voltar a 19%, subir a 26% e cair novamente a 19%. O primeiro 19% gera um alerta; a faixa de 20% a 25% e a queda seguinte não repetem o alerta; somente 26% rearma a regra e permite o segundo alerta. A aprovação continua pendente até existir gravação contínua com multímetro, LCD, broker e dashboard.
+A escala de 7,0 a 8,4 V desse ambiente é provisória e não representa a curva real de descarga das células. Se o divisor estiver desligado ou interrompido, a leitura é 0 mV: o LCD mostra "sensor com falha" e o painel não mostra porcentagem, em vez de indicar 0%. Isso também acontece com o cabo USB ligado e a SW4 desligada; para usar só o USB, grave um dos ambientes usuais. O roteiro completo do ensaio está na [seção 3.4.4 da documentação](documentacao.md#344-protótipo-físico-do-projeto-online-sprint-4).
 
 ### 4.4. Identificador do dispositivo no painel
 
@@ -539,11 +521,11 @@ O painel encontra o dispositivo pelo identificador dos tópicos. Para que a tele
 2. Use no painel o endpoint WSS do **mesmo** deployment do EMQX Cloud configurado no firmware. O endereço muda de `mqtts://...:8883` no ESP32 para `wss://...:8084/mqtt` no navegador.
 3. Reinicie o painel (`Ctrl+C` e `npm run dev`) depois de alterar o `.env.local`.
 4. No modo **Dispositivo real**, abra **Dispositivos** e escolha o identificador em **Selecionar equipamento / TAG**. A tela abre no primeiro dispositivo da lista, que pode não ser o seu.
-5. Confira se a área **Comunicação** mostra "Conectado ao broker" e se o **Último contato** é atualizado a cada nova mensagem `status`. A Figura 18 mostra a tela com o dispositivo conectado.
+5. Confira se a área **Comunicação** mostra "Conectado ao broker" e se o **Último contato** é atualizado a cada nova mensagem `status`. A Figura 19 mostra a tela com o dispositivo conectado.
 
 ![Tela Dispositivos do painel no modo Dispositivo real, com o identificador prototipo-exemplo, a área Comunicação conectada ao broker e o horário do último contato](../assets/manual-de-instrucoes/4-configuracao/painelDispositivoConectado.png)
 
-*Figura 18 — Tela **Dispositivos** no modo **Dispositivo real**, com o identificador `prototipo-exemplo` selecionado, a comunicação com o broker e o **Último contato**. A bateria aparece como "Sem leitura" porque a leitura está desativada no ambiente `bancada-3botoes`. Fonte: captura do painel pelo grupo G01, 04/12/2026.*
+*Figura 19 — Tela **Dispositivos** no modo **Dispositivo real**, com o identificador `prototipo-exemplo` selecionado, a comunicação com o broker e o **Último contato**. A bateria aparece como "Sem leitura" porque a leitura está desativada no ambiente `bancada-3botoes`. Fonte: captura do painel pelo grupo G01, 04/12/2026.*
 
 Para usar mais de um ESP32 no mesmo broker, dê a cada placa um `MQTT_DEVICE_ID` e um `MQTT_CLIENT_ID` próprios. Para conferir as mensagens fora do painel, assine `guaratracking/<device_id>/#` no MQTT Explorer; o EMQX Cloud não permite assinar `#` sozinho.
 
@@ -563,21 +545,36 @@ Se não houver carregador externo 2S apropriado e o IP2326 físico não puder se
 
 ## 5. Guia de Operação
 
-> 📌 **Cronograma de Preenchimento:**
-> * **Entrega Oficial e Consolidada:** Sprint 4.
-> * **Refinamento Final:** Sprint 5.
-
-Esta seção descreve o uso do protótipo pelo LCD, pelos botões e pelo painel. Os fluxos do painel e os comandos MQTT existentes são roteiros de demonstração e teste, não instruções de operação em campo. Eles usam lacre e bateria simulados e não validam autorização de usuário, precisão de localização, histórico persistente ou alertas de produção. Os cenários reproduzíveis e seus limites estão registrados na [seção 3.4.3](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3).
+Esta seção descreve o uso do protótipo pelo LCD, pelos botões e pelo painel: ligar e desligar (5.1), ler as telas do LCD (5.2), reconhecer os alertas do lacre (5.3), acompanhar o dispositivo e enviar comandos pelo painel (5.4) e agir quando uma leitura não for confiável (5.5). O protótipo foi feito para demonstração e teste em bancada: o painel não confirma a identidade de quem envia os comandos nem guarda histórico depois de recarregado, e no firmware de bancada cada dia do ciclo dura 1 segundo.
 
 ### 5.1. Ligar e desligar
 
-Na placa v17, a chave SW4 liga e corta a alimentação vinda das células. O botão ON/OFF, mantido pressionado por 3 segundos, apenas liga ou desliga o funcionamento lógico: não elimina a tensão da placa enquanto houver USB ou bateria conectada.
+Para ligar, conecte o cabo USB ao computador ou, depois de aprovar o BMS (seção 2.6), ligue a chave SW4. O dispositivo inicia ligado, e o LCD acende na primeira tela (seção 5.2).
 
-Para desligar fisicamente, encerre o ensaio, abra a SW4, remova qualquer carregador e confirme ausência de tensão em J10 antes de tocar na montagem. Se o cabo USB estiver conectado, desconecte-o também. Para usar o USB na gravação ou no monitor serial, mantenha a SW4 desligada e o J10 desconectado, conforme a seção 1.1.
+Na placa v17, a chave SW4 liga e corta a alimentação vinda das células. O botão ON/OFF, mantido pressionado por 3 segundos, apenas liga ou desliga o funcionamento lógico: ao desligar, enquanto ele está pressionado, o LCD mostra "Desligar" e a contagem "segure mais N s". O botão não elimina a tensão da placa enquanto houver USB ou bateria conectada.
+
+Para desligar fisicamente, encerre o ensaio, abra a SW4, remova qualquer carregador e confirme ausência de tensão em J10 antes de tocar na montagem. Se o cabo USB estiver conectado, desconecte-o também. Para usar o USB na gravação ou no monitor serial, mantenha a SW4 desligada e o J10 desconectado, conforme a seção 2.6.
 
 ### 5.2. Telas do LCD
 
-Navegação pelas seis telas com AVANÇAR e VOLTAR e o significado de cada uma: NF da remessa, prazo, última posição, bateria, lacre e conexão.
+Use os botões AVANÇAR e VOLTAR para trocar a tela do LCD. A Figura 20 mostra as seis telas na ordem do AVANÇAR, com valores de exemplo: depois da sexta, volta a primeira. A Tabela 7 explica como ler cada uma.
+
+![Seis telas do LCD numeradas na ordem do botão AVANÇAR: NF da remessa, prazo, última posição, bateria, lacre e conexão](../assets/manual-de-instrucoes/5-operacao/telas-lcd.svg)
+
+*Figura 20 — Telas do LCD na ordem do botão AVANÇAR, com valores de exemplo. Fonte: ilustração do grupo G01 com os textos do firmware.*
+
+**Tabela 7 — Telas do LCD e como ler cada uma.**
+
+| Tela | O que mostra | Como ler |
+| :--- | :--- | :--- |
+| **1. NF da remessa** | Número da nota fiscal de saída registrada pelo painel. | "nao informada" até o registro da NF (seção 5.4). |
+| **2. Prazo** | Dia do ciclo de manutenção e prazo de retorno. | "Prazo: dia 2/5" indica o segundo dia de um prazo de 5. A segunda linha mostra quantos dias faltam, "vence hoje" ou "ATRASO: N dias". Antes de abrir o ciclo, aparece "sem ciclo ativo". |
+| **3. Última posição** | Há quanto tempo o GNSS obteve a última posição válida. | "ha 12 s", "ha 3 min" ou "ha 2 h". As coordenadas aparecem só no painel. Antes da primeira posição, aparece "sem fix ainda"; para uma posição guardada antes de reiniciar, "salva, sem idade". |
+| **4. Bateria** | Nível das células. | "Bateria: 80%" com "normal" ou, abaixo de 20%, "BAIXA". Na placa v17, que não lê a bateria, aparece "sem sensor" (seção 5.5). |
+| **5. Lacre** | Estado do anel do lacre. | "Lacre INTEGRO" e "fechado"; "Lacre VIOLADO" e "aberto sem autor"; ou "Lacre AUTORIZADO" com "pode ser aberto" ou "aberto p/ reparo" (seção 5.3). |
+| **6. Conexão** | Ligação com o broker e eventos guardados. | "MQTT: conectado" ou "MQTT: sem sinal". "Fila: N eventos" indica quantos eventos aguardam envio (seção 5.5). |
+
+Para economizar energia, o LCD apaga depois de 15 segundos sem uso. O primeiro toque em AVANÇAR ou VOLTAR só acende o visor, sem trocar a tela. O LCD também acende quando chega um comando do painel ou aparece uma mensagem. Depois de cada ação, uma mensagem curta, como "NF registrada" ou "Ciclo iniciado", aparece por 2 segundos por cima da tela atual.
 
 ### 5.3. Alertas
 
@@ -590,6 +587,20 @@ O dispositivo avisa a abertura do lacre no próprio equipamento, pelo LCD e pelo
 | **Violação:** lacre aberto sem autorização ou com a autorização vencida | O LCD mostra "VIOLACAO registrada", e a tela **Lacre** passa a "VIOLADO". O buzzer toca em bipes intermitentes até o lacre ser fechado, por no máximo 30 s. | O cartão **Lacre** mostra "Violado". O alerta de lacre aparece primeiro em **Alertas**, e uma faixa de alerta aparece em **Visão da TAG**. |
 | **Retirada autorizada:** lacre aberto dentro da janela de autorização | O LCD mostra "Retirada autorizada". O buzzer não toca. | O evento "Retirada autorizada realizada" aparece, sem alerta. |
 | **Lacre fechado de novo** | O LCD mostra "Lacre fechado apos violacao" ou "Lacre fechado reaplicado". O buzzer para. | O cartão **Lacre** volta a "Íntegro". O alerta da violação continua em **Alertas** até ser tratado. |
+
+A Figura 21 mostra o LCD de um protótipo logo depois de uma violação. A Figura 22 mostra as mensagens do LCD em cada situação, e a Figura 23 mostra o alerta de violação na página **Alertas** do painel.
+
+![LCD do protótipo mostrando "VIOLACAO registrada"](../assets/manual-de-instrucoes/5-operacao/lcd-violacao.jpg)
+
+*Figura 21 — LCD do protótipo logo depois da abertura do lacre sem autorização. Fonte: foto do protótipo de bancada pelo grupo G01.*
+
+![Três mensagens do LCD: VIOLACAO registrada, Retirada autorizada e Lacre fechado apos violacao](../assets/manual-de-instrucoes/5-operacao/mensagens-lacre-lcd.svg)
+
+*Figura 22 — Mensagens do LCD na violação, na retirada autorizada e no fechamento do anel. Fonte: ilustração do grupo G01 com os textos do firmware.*
+
+![Página Alertas do painel com o alerta Violação de lacre do Protótipo ESP32, em aberto, e o botão Ciente](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89Dashboard.jpg)
+
+*Figura 23 — Alerta de violação do lacre na página **Alertas** do painel, com o botão **Ciente**, que inicia o tratamento. Fonte: captura do painel pelo grupo G01, 03/12/2026.*
 
 Sem conexão com o broker, o LCD e o buzzer funcionam da mesma forma. O evento fica guardado na fila do dispositivo e chega ao painel quando a conexão voltar.
 
@@ -608,13 +619,13 @@ Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo
 **Consultar o estado do dispositivo**
 
 1. No menu lateral, no grupo **TAG E DISPOSITIVOS**, abra **Dispositivos**. Em telas estreitas, o menu abre pelo botão ☰ no canto superior esquerdo.
-2. Em **Selecionar equipamento / TAG**, confira se aparece o identificador configurado na ESP32.
+2. Em **Selecionar equipamento / TAG**, escolha o identificador configurado na ESP32. A Figura 19, na seção 4.4, mostra essa tela com o dispositivo conectado.
 3. Leia os cartões de estado:
    - **Lacre:** "Íntegro", "Retirada autorizada" ou "Violado".
-   - **Bateria:** percentual informado pelo dispositivo e o aviso "Bateria baixa" abaixo de 20%.
+   - **Bateria:** percentual informado pelo dispositivo e o aviso "Bateria baixa" abaixo de 20%. Na placa v17, que não lê a bateria, o cartão mostra "Sem leitura".
    - **Comunicação:** "Conectado ao broker" quando a ESP32 está online. "Conexão perdida (LWT)" indica que a ESP32 caiu sem se despedir do broker. O **Último contato** mostra quando chegou a última mensagem.
    - **Fila local:** quantos eventos aguardam envio na memória da ESP32, de um máximo de 8.
-   - **Última posição válida:** a última coordenada recebida e a idade dela. Ela não representa a localização em tempo real.
+   - **Última posição válida:** a última coordenada recebida e a idade dela. Ela não representa a localização em tempo real. Sem sinal do GNSS, o cartão mostra "GNSS sem fix" e avisa que a posição é antiga (seção 5.5).
 4. Para ver as ocorrências, abra **Alertas** no mesmo grupo do menu. A violação do lacre aparece primeiro. Também aparece uma faixa de alerta em **Visão da TAG** enquanto houver lacre violado.
 
 **Enviar um comando**
@@ -624,7 +635,11 @@ Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo
 3. Para **Registrar NF de remessa**, preencha **Número anonimizado da NF** com até 15 caracteres, usando letras, dígitos, `-`, `.` ou `/`. O painel converte as letras para maiúsculas.
 4. Para **Autorizar retirada** e **Encerrar ciclo**, marque a caixa "Confirmo …" depois de conferir o identificador do dispositivo.
 5. Clique em **Enviar comando ao ESP32**. Enquanto o dispositivo não responde, o botão mostra "Aguardando resposta…" e não aceita outro comando.
-6. Acompanhe o registro que aparece abaixo do formulário. A sequência normal é "Criado", "Publicado no broker" e "Executado pelo ESP32". O LCD da placa também mostra uma mensagem curta, como "Ciclo iniciado" ou "Autorizacao ok".
+6. Acompanhe o registro que aparece abaixo do formulário. A sequência normal é "Criado", "Publicado no broker" e "Executado pelo ESP32". O LCD da placa também mostra uma mensagem curta, como "Ciclo iniciado" ou "Autorizacao ok". A Figura 24 mostra dois registros de **Encerrar ciclo**: o de baixo, recusado porque o lacre estava aberto, e o de cima, executado depois que o lacre foi fechado.
+
+![Central de comandos do painel com dois pedidos de Encerrar ciclo: um recusado pelo ESP32 com o motivo lacre_aberto e outro executado pelo ESP32, cada um com as etapas Criado, Publicado no broker e a resposta](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87Dashboard.png)
+
+*Figura 24 — Registros da **Central de comandos**: o pedido mais recente aparece no alto. Fonte: captura do painel pelo grupo G01, 30/11/2026.*
 
 **Ordem dos comandos em um ciclo**
 
@@ -636,7 +651,7 @@ Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo
 
 **Quando o comando não é executado**
 
-Se o registro mostrar "Recusado pelo ESP32", leia o motivo exibido e corrija a situação antes de repetir:
+Se o registro mostrar "Recusado pelo ESP32", como no registro de baixo da Figura 24, leia o motivo exibido e corrija a situação antes de repetir:
 
 - `ciclo_ativo`: já existe um ciclo aberto. Encerre-o antes de abrir outro.
 - `sem_ciclo_ativo`: não há ciclo aberto. Use **Abrir ciclo** primeiro.
@@ -651,20 +666,33 @@ Se o registro mostrar "Sem resposta", nenhuma resposta chegou em 10 s. Não repi
 
 O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com justificativa) e o histórico de comandos ficam apenas nesta aba do navegador e se perdem ao recarregar a página ou ao clicar em **Limpar sessão local**, na página **Alertas**. O estado do ciclo, as NFs e a autorização ficam salvos na memória da ESP32. A [seção 3.3.6](documentacao.md#336-arquitetura-do-protótipo-sprint-4) descreve as mensagens trocadas em cada comando.
 
+### 5.5. Leituras imprecisas e erros
+
+Algumas leituras do protótipo podem estar desatualizadas ou indisponíveis. Antes de tomar uma decisão pelo LCD ou pelo painel, confira os casos abaixo.
+
+**Posição sem sinal do GNSS.** O módulo GNSS precisa de visada do céu. Depois de ligar o dispositivo ao ar livre, a primeira posição pode levar de alguns segundos a vários minutos, conforme o módulo e o tempo que ele ficou desligado. Até lá, a tela **Última posição** mostra "sem fix ainda", e o painel não mostra coordenadas. Em local coberto, o sinal se perde: o dispositivo mantém a última posição válida e a idade cresce, como na Figura 25. No painel, o cartão **Última posição válida** mostra "GNSS sem fix" e avisa que a posição é antiga. Para recuperar o sinal, leve a antena para perto de uma janela ou ao ar livre, com a face cerâmica para cima e sem metal por cima, e aguarde a idade voltar a "ha 0 s". Mesmo com sinal, a posição é a última obtida, não a localização em tempo real, e a precisão do módulo ainda não foi medida.
+
+![LCD do protótipo sem sinal do GNSS, mostrando "Ultima posicao ha 21 s"](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93Print1LcdPerdaSinal.png)
+
+*Figura 25 — LCD sem sinal do GNSS: a última posição é mantida, e a idade cresce. Fonte: foto do protótipo de bancada pelo grupo G01, 03/12/2026.*
+
+**Bateria sem leitura.** Na placa v17, o nível das células não é lido: a tela **Bateria** mostra "sem sensor", e o painel mostra "Sem leitura". Isso não indica bateria vazia. Para saber a carga, meça a tensão entre P+ e P− do BMS com o multímetro: as células devem estar entre 6,5 e 8,4 V (seção 2.5). "sensor com falha" só aparece no ambiente de ensaio da bateria (seção 4.3) e indica divisor desligado ou interrompido.
+
+**Tempo acelerado.** No firmware de bancada, cada dia do ciclo dura 1 segundo. O prazo, o atraso e a janela de 3 dias da autorização de retirada passam em segundos. Use esses valores só para demonstração, não como prazos reais.
+
+**Sem conexão com o broker.** A tela **Conexão** mostra "MQTT: sem sinal", e o painel mostra "Conexão perdida (LWT)" na área **Comunicação**. O dispositivo continua registrando os eventos e guarda até 8 na fila, que aparece em "Fila: N eventos" e no cartão **Fila local**. Ele tenta reconectar ao broker a cada 10 segundos e ao Wi-Fi a cada 30 segundos, e envia os eventos guardados quando a conexão volta. Se a conexão não voltar em alguns minutos, confira a rede Wi-Fi e os parâmetros do broker (seções 4.2 e 4.3).
+
+**Comando sem resposta ou recusado.** Siga as orientações de "Quando o comando não é executado", na seção 5.4.
+
 ---
 
 ## 6. Como Descartar Este Dispositivo
-
-> 📌 **Cronograma de Preenchimento:**
-> * **Rascunho / Planejamento:** Sprint 3.
-> * **Entrega Oficial e Consolidada:** Sprint 4 — Alinhado com os conteúdos de sustentabilidade e impacto ambiental da tecnologia (Semana 7).
-> * **Refinamento Final:** Sprint 5.
 
 Esta seção vale para a montagem de bancada, para a placa v17 e para os itens planejados da versão de campo. A vida útil abaixo é uma **estimativa prática por condição**, não uma duração medida em anos ou ciclos: o componente permanece em uso enquanto estiver íntegro, funcional e seguro. Um defeito de fiação, configuração ou alimentação deve ser descartado antes de condenar a peça.
 
 ### Responsáveis e sequência de decisão
 
-A destinação começa quando o dispositivo deixa de ser necessário, sofre dano que impede o uso seguro ou tem um componente substituído. O descarte não encerra automaticamente o ciclo do equipamento no sistema.
+A destinação começa quando o dispositivo deixa de ser necessário, sofre dano que impede o uso seguro ou tem um componente substituído. O descarte não encerra automaticamente o ciclo do equipamento no sistema. A Tabela 9 mostra o que cabe a cada pessoa.
 
 **Tabela 9 — Responsabilidades para retirada e destinação do dispositivo.**
 
@@ -726,10 +754,6 @@ Os sistemas de logística reversa recebem os eletroeletrônicos em pontos de ent
 
 ## 7. Troubleshooting
 
-> 📌 **Cronograma de Preenchimento:**
-> * **Entrega Oficial e Consolidada:** Sprint 4.
-> * **Refinamento Final:** Sprint 5 — Atualização com base nos problemas encontrados durante os testes de guerrilha com usuários.
-
-**Prevista para a Sprint 4.** O guia de tratamento de falhas será elaborado com base em testes do dispositivo integrado e em validação com usuários. Nesta versão, não é seguro orientar usuários a alterar credenciais, reiniciar o microcontrolador ou modificar a fiação: essas ações são de bancada e exigem pessoa técnica. Os cenários de conexão, fila, queda de energia e comandos recusados, com seus resultados e limites, estão disponíveis na [seção 3.4.3](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3).
+**Prevista para a próxima versão do manual.** O guia de tratamento de falhas será elaborado com base em testes do dispositivo integrado e em validação com usuários. Nesta versão, não é seguro orientar usuários a alterar credenciais, reiniciar o microcontrolador ou modificar a fiação: essas ações são de bancada e exigem pessoa técnica. Os cenários de conexão, fila, queda de energia e comandos recusados, com seus resultados e limites, estão disponíveis na [seção 3.4.3](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3).
 
 <br><br>
