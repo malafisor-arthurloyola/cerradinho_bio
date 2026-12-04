@@ -36,6 +36,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 04/12/2026 | 2.8 | Grupo G01 | Consolidação da seção 6 para todos os componentes: vida útil prática, triagem, riscos, armazenamento, transporte, pontos de entrega e responsabilidades das personas. Registro da proteção 2S obrigatória e das condições para operar sem carregador embarcado. |
 | 04/12/2026 | 2.9 | Grupo G01 | Seção 4: preparação do computador de gravação, parâmetros de Wi-Fi e broker com valores fictícios, escolha do ambiente, gravação e conferência pelo monitor serial, identificador do dispositivo no painel e alinhamento da recarga à bateria da placa v17. |
 | 04/12/2026 | 2.10 | Grupo G01 | Seção 6: comando para apagar a memória flash do ESP32 antes do descarte, para remover a rede Wi-Fi e a credencial do broker gravadas, e orientação para trocar a senha MQTT quando a placa não aceitar mais gravação. |
+| 04/12/2026 | 2.11 | Grupo G01 | Seção 4: Figura 16, com o `secrets.h` preenchido com valores fictícios, Figura 17, com o registro real do monitor serial, e Figura 18, com a tela Dispositivos do painel conectada ao ESP32. Ordem das mensagens de conferência corrigida conforme o registro, passo de seleção do dispositivo no painel (4.4) e orientação para o reinício por queda de tensão na USB (4.3). Legenda e referência no texto das tabelas da seção 4 (Tabelas 5 a 7) e renumeração das tabelas seguintes (Tabelas 8 a 10). |
 
 ---
 
@@ -398,10 +399,6 @@ O procedimento da seção 3.1 vale só para bancada ou teste acompanhado. A bate
 
 ## 4. Guia de Configuração
 
-> 📌 **Cronograma de Preenchimento:**
-> * **Entrega Oficial e Consolidada:** Sprint 4.
-> * **Refinamento Final:** Sprint 5.
-
 Esta seção descreve como preparar o protótipo para se conectar à rede e ao broker. A configuração é feita por pessoa técnica antes da gravação do firmware, por meio de parâmetros privados que não podem aparecer neste manual. O ESP32 não cria um ponto de acesso nem possui tela de configuração.
 
 ### 4.1. Preparação do computador de gravação
@@ -423,7 +420,7 @@ Os parâmetros de rede ficam no arquivo privado `include/secrets.h`, que não ac
 Copy-Item include/secrets.example.h include/secrets.h
 ```
 
-Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o local, ativo por padrão, e o do EMQX Cloud, comentado. Para a demonstração com o painel, comente o bloco local e ative o bloco do EMQX Cloud, como no exemplo abaixo, que usa valores fictícios:
+Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o local, ativo por padrão, e o do EMQX Cloud, comentado. Para a demonstração com o painel, comente o bloco local e ative o bloco do EMQX Cloud. A Figura 16 mostra o arquivo pronto no VS Code, e o trecho abaixo reúne as linhas que mudam. Ambos usam valores fictícios:
 
 ```cpp
 #define TRACKER_WIFI_SSID "rede-de-teste"
@@ -441,6 +438,14 @@ Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o loca
 #define MQTT_CLIENT_ID "guaratracking-prototipo-exemplo"
 ```
 
+![Arquivo secrets.h aberto no VS Code com o Wi-Fi, o identificador do dispositivo e o bloco do EMQX Cloud ativos e o bloco do broker local comentado, todos com valores fictícios](../assets/manual-de-instrucoes/4-configuracao/secretsExemplo.png)
+
+*Figura 16 — Arquivo `include/secrets.h` preenchido para o EMQX Cloud: bloco do broker local comentado (linhas 14 a 18) e bloco do EMQX Cloud ativo (linhas 20 a 28). Todos os valores são fictícios. Fonte: elaboração do grupo G01 a partir do modelo `include/secrets.example.h`.*
+
+A Tabela 5 explica cada parâmetro.
+
+**Tabela 5 — Parâmetros de rede e do broker no `include/secrets.h`.**
+
 | Parâmetro | O que preencher |
 |---|---|
 | `TRACKER_WIFI_SSID` e `TRACKER_WIFI_PASSWORD` | Nome e senha de uma rede Wi-Fi de 2,4 GHz com internet e sem página de login no navegador. |
@@ -454,7 +459,9 @@ Use uma credencial MQTT de teste, restrita aos tópicos `guaratracking/`. Não c
 
 ### 4.3. Gravação do firmware
 
-Escolha o ambiente de compilação de acordo com a montagem:
+Escolha o ambiente de compilação de acordo com a montagem, conforme a Tabela 6.
+
+**Tabela 6 — Ambientes de compilação do firmware.**
 
 | Ambiente | Quando usar |
 |---|---|
@@ -472,14 +479,20 @@ pio device monitor -b 115200
 
 Se houver mais de uma porta serial, acrescente `--upload-port COM5` à gravação e `--port COM5` ao monitor, trocando `COM5` pela porta anotada na seção 4.1. Feche o monitor antes de gravar de novo, porque ele ocupa a porta.
 
-Depois da gravação, confira no monitor serial, nesta ordem:
+Depois da gravação, confira no monitor serial as quatro mensagens destacadas na Figura 17, que aparecem nos primeiros segundos:
 
-1. `[wifi] conectado`: o ESP32 entrou na rede.
-2. `[mqtt] conectado a ...`: o broker aceitou a conexão.
-3. `[mqtt] assinatura de cmd enviada ao broker`: o dispositivo está pronto para receber comandos do painel.
-4. `[mqtt] status publicado`: a mensagem de estado chegou ao broker. Ela se repete periodicamente.
+1. `[mqtt] conectado a ...`: o broker aceitou a conexão.
+2. `[mqtt] assinatura de cmd enviada ao broker`: o dispositivo está pronto para receber comandos do painel.
+3. `[mqtt] status publicado`: a mensagem de estado chegou ao broker. Ela se repete periodicamente.
+4. `[wifi] conectado`: confirma que o ESP32 está na rede. Ela aparece depois das mensagens do MQTT porque o firmware registra o estado do Wi-Fi na primeira verificação periódica, quando a rede já está conectada.
+
+![Monitor serial do PlatformIO com as mensagens de Wi-Fi conectado, MQTT conectado, assinatura de comandos enviada e status publicado](../assets/manual-de-instrucoes/4-configuracao/monitorSerialConectado.png)
+
+*Figura 17 — Trecho do monitor serial depois da gravação, com as quatro mensagens de conferência numeradas na ordem da lista acima. As linhas longas foram cortadas na borda direita. O endereço do broker foi substituído por um valor fictício. Fonte: registro do monitor serial do protótipo, feito pelo grupo G01 em 04/12/2026.*
 
 Se aparecer `[mqtt] falha na conexao`, confira host, porta, TLS, usuário e senha do broker. Se o Wi-Fi não conectar, confira o nome da rede, a senha e se a rede é de 2,4 GHz. Em ambos os casos, corrija o `include/secrets.h` e grave novamente.
+
+Se o monitor mostrar `Brownout detector was triggered` e o ESP32 reiniciar logo depois de conectar, a porta USB não está fornecendo corrente suficiente para os picos do Wi-Fi. Ligue o cabo direto numa porta do computador, sem hub, ou troque o cabo USB. Não é preciso gravar de novo.
 
 #### Perfil experimental da bateria real
 
@@ -505,6 +518,10 @@ O ADC tem 12 bits, mas a quantização de 4.096 códigos não equivale à exatid
 
 Com o cabo USB ligado e a SW4 desligada, o divisor depois da SW4 lê 0 mV e o perfil de bateria real sinaliza `SENSOR_BATERIA_FALHA`. Esse é o comportamento esperado nesse perfil de ensaio; para usar somente o USB sem esse diagnóstico, grave o ambiente usual com a entrada de bateria desabilitada.
 
+A Tabela 7 reúne os pontos de medição do ensaio, ainda não executados.
+
+**Tabela 7 — Pontos de medição do ensaio CT91 da bateria real.**
+
 | Ponto | Pack no multímetro | GPIO34 no multímetro | Leitura do firmware | LCD / `status` | Situação |
 |---|---:|---:|---:|---|---|
 | 7,0 V provisórios | não medido | não medido | não medido | não executado | Pendente |
@@ -521,7 +538,12 @@ O painel encontra o dispositivo pelo identificador dos tópicos. Para que a tele
 1. Use em `VITE_MQTT_DEVICE_ID`, no arquivo `src/frontend/.env.local` (seção 3.3), o mesmo valor de `MQTT_DEVICE_ID` do firmware. Se o firmware usa o padrão, o valor é `prototipo-001`.
 2. Use no painel o endpoint WSS do **mesmo** deployment do EMQX Cloud configurado no firmware. O endereço muda de `mqtts://...:8883` no ESP32 para `wss://...:8084/mqtt` no navegador.
 3. Reinicie o painel (`Ctrl+C` e `npm run dev`) depois de alterar o `.env.local`.
-4. No modo **Dispositivo real**, abra **Dispositivos** e confira se o identificador aparece e se o **Último contato** é atualizado a cada nova mensagem `status`.
+4. No modo **Dispositivo real**, abra **Dispositivos** e escolha o identificador em **Selecionar equipamento / TAG**. A tela abre no primeiro dispositivo da lista, que pode não ser o seu.
+5. Confira se a área **Comunicação** mostra "Conectado ao broker" e se o **Último contato** é atualizado a cada nova mensagem `status`. A Figura 18 mostra a tela com o dispositivo conectado.
+
+![Tela Dispositivos do painel no modo Dispositivo real, com o identificador prototipo-exemplo, a área Comunicação conectada ao broker e o horário do último contato](../assets/manual-de-instrucoes/4-configuracao/painelDispositivoConectado.png)
+
+*Figura 18 — Tela **Dispositivos** no modo **Dispositivo real**, com o identificador `prototipo-exemplo` selecionado, a comunicação com o broker e o **Último contato**. A bateria aparece como "Sem leitura" porque a leitura está desativada no ambiente `bancada-3botoes`. Fonte: captura do painel pelo grupo G01, 04/12/2026.*
 
 Para usar mais de um ESP32 no mesmo broker, dê a cada placa um `MQTT_DEVICE_ID` e um `MQTT_CLIENT_ID` próprios. Para conferir as mensagens fora do painel, assine `guaratracking/<device_id>/#` no MQTT Explorer; o EMQX Cloud não permite assinar `#` sozinho.
 
@@ -559,9 +581,9 @@ Navegação pelas seis telas com AVANÇAR e VOLTAR e o significado de cada uma: 
 
 ### 5.3. Alertas
 
-O dispositivo avisa a abertura do lacre no próprio equipamento, pelo LCD e pelo buzzer, e no painel. A Tabela 5 mostra o que aparece em cada situação.
+O dispositivo avisa a abertura do lacre no próprio equipamento, pelo LCD e pelo buzzer, e no painel. A Tabela 8 mostra o que aparece em cada situação.
 
-**Tabela 5 — Sinais do lacre no equipamento e no painel.**
+**Tabela 8 — Sinais do lacre no equipamento e no painel.**
 
 | Situação | No equipamento | No painel |
 | :--- | :--- | :--- |
@@ -644,14 +666,14 @@ Esta seção vale para a montagem de bancada, para a placa v17 e para os itens p
 
 A destinação começa quando o dispositivo deixa de ser necessário, sofre dano que impede o uso seguro ou tem um componente substituído. O descarte não encerra automaticamente o ciclo do equipamento no sistema.
 
-**Tabela 6 — Responsabilidades para retirada e destinação do dispositivo.**
+**Tabela 9 — Responsabilidades para retirada e destinação do dispositivo.**
 
 | Pessoa | O que fazer |
 | :--- | :--- |
 | **Geraldo (PCM)** | Retirar o dispositivo de operação, identificar a TAG e o equipamento, confirmar que não existe uso ativo e entregar o conjunto desligado à pessoa técnica. Não abrir células nem dessoldar placas. |
 | **Clarice (Fiscal)** | Conferir que retorno físico, NF de retorno e baixa fiscal não foram confundidos com o descarte do dispositivo. A destinação do hardware não substitui os registros fiscais do ciclo. |
 | **Izidio (Logística)** | Coordenar a triagem e a entrega: registrar quantidade, condição, destino, data e comprovante; confirmar antes do transporte que o ponto recebe cada tipo de material; manter baterias separadas dos eletroeletrônicos. |
-| **Pessoa técnica responsável** | Desenergizar, retirar as células, avaliar reaproveitamento e separar os fluxos da Tabela 7. Somente ela pode abrir a área de controle, desconectar o pack ou remover uma placa soldada. |
+| **Pessoa técnica responsável** | Desenergizar, retirar as células, avaliar reaproveitamento e separar os fluxos da Tabela 10. Somente ela pode abrir a área de controle, desconectar o pack ou remover uma placa soldada. |
 
 Para executar sem conhecimento prévio do protótipo:
 
@@ -674,9 +696,9 @@ O **carregador IP2326 embarcado é opcional** somente quando o pack for removido
 
 ### Vida útil, riscos e destino de cada componente
 
-A Tabela 7 cobre todos os itens da lista da placa v17 e da montagem de bancada; componentes com a mesma composição e o mesmo fluxo aparecem juntos. Os itens planejados — case e 4G — só se aplicam se forem incorporados. “Coleta de eletroeletrônicos” significa um ponto que tenha confirmado o recebimento de componentes avulsos, localizado pelos canais do SINIR ou por programa equivalente do fabricante, comércio ou município.
+A Tabela 10 cobre todos os itens da lista da placa v17 e da montagem de bancada; componentes com a mesma composição e o mesmo fluxo aparecem juntos. Os itens planejados — case e 4G — só se aplicam se forem incorporados. “Coleta de eletroeletrônicos” significa um ponto que tenha confirmado o recebimento de componentes avulsos, localizado pelos canais do SINIR ou por programa equivalente do fabricante, comércio ou município.
 
-**Tabela 7 — Triagem, vida útil prática e destinação dos componentes.**
+**Tabela 10 — Triagem, vida útil prática e destinação dos componentes.**
 
 | Componente e material predominante | Vida útil prática estimada / quando retirar | Método e local de destinação | Risco e cuidado específico |
 | :--- | :--- | :--- | :--- |
