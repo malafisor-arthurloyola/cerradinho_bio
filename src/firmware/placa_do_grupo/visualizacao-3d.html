@@ -572,7 +572,7 @@ var STEPS=[
 {t:'J7: fio do lacre',focus:['J7','R1','C1','LACRE'],cam:[48,76,88],wires:['LACRE'],mod:['LACRE'],
  li:['Ligue as duas pontas do fio do lacre ao J7.','Lacre fechado: os dois pinos ficam ligados entre si. Lacre aberto ou fio cortado: violação.'],pins:[[G,'J7 · 1','Fio do lacre (GPIO27, pelo R1)'],[K,'J7 · 2','Volta do fio (GND)']]},
 {t:'J12: fio do divisor da bateria',focus:['J12','R2','R3','C3','J9'],cam:[98,52,100],wires:['J12'],mod:[],
- li:['Solde um fio fino isolado do J9 pino 1 (positivo depois da chave SW4) ao J12.','O R2 (100 kΩ), o R3 (33 kΩ) e o C3 (100 nF) já ficam soldados na placa.','Sem esse fio, o GPIO34 fica em 0 V e o firmware reporta falha do sensor da bateria.'],warn:'Antes de encaixar o ESP32, confira com o multímetro que o GPIO34 fica abaixo de 3,3 V.',pins:[[R,'J12','Positivo depois da SW4, vindo do J9 pino 1']]},
+ li:['Antes do fio, solde na placa o R2 (100 kΩ), o R3 (33 kΩ) e o C3 (100 nF), que fazem parte da v18 e ainda não vêm soldados.','Depois solde um fio fino isolado do J9 pino 1 (positivo depois da chave SW4) ao J12.','Sem esse fio, o GPIO34 fica em 0 V e o firmware reporta falha do sensor da bateria.'],warn:'Antes de encaixar o ESP32, confira com o multímetro que o GPIO34 fica abaixo de 3,3 V.',pins:[[R,'J12','Positivo depois da SW4, vindo do J9 pino 1']]},
 {t:'O que fica vazio',focus:['J11','C2'],cam:[62,52,105],
  li:['J11 e C2: reservados ao módulo 4G A7670SA. Ficam vazios.','Sem o módulo 4G, a placa usa o Wi-Fi.']},
 {t:'J1 e J2: encaixe o ESP32',focus:['J1','J2','KIT'],cam:[50,26,125],mod:['KIT'],
