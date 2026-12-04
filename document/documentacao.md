@@ -695,7 +695,7 @@ Ensaios de resistência à água, previstos no TAPI [6], ficam como trabalho fut
 
 A Matriz de Rastreabilidade (RTM) relaciona os requisitos funcionais (RF), as regras de negócio (RN) e os requisitos não funcionais (RNF) aos casos de teste e às evidências de verificação. Ela permite identificar a cobertura de cada requisito e acompanhar as pendências de validação.
 
-**Resumo de cobertura — conferido em 15/11/2026.** Dos 35 RFs da seção 3.3.1, 12 estão classificados como **Simulado no Wokwi**, 9 como **Parcialmente simulado** e 14 como **Planejado** (RF008 e RF009 passaram a Parcialmente simulado com a evidência física do MQTT). Essa contagem descreve o status de simulação, não aceitação integral nem validação física. A seção 3.4.2 registra 22 cenários físicos executados e 2 planejados; a seção 3.4.3 acrescenta 12 cenários MQTT executados (CT70–CT78, CT83, CT84 e CT85) e 3 planejados (CT86–CT88). Os CT89 a CT99, do protótipo online (seção 3.4.4), estão planejados e não entram nessas contagens. Os limites estão na [cobertura física](#rtm-cobertura-fisica).
+**Resumo de cobertura — conferido em 15/11/2026.** Dos 35 RFs da seção 3.3.1, 12 estão classificados como **Simulado no Wokwi**, 9 como **Parcialmente simulado** e 14 como **Planejado** (RF008 e RF009 passaram a Parcialmente simulado com a evidência física do MQTT). Essa contagem descreve o status de simulação, não aceitação integral nem validação física. A seção 3.4.2 registra 22 cenários físicos executados e 2 planejados; a seção 3.4.3 acrescenta 12 cenários MQTT executados (CT70–CT78, CT83, CT84 e CT85). Os casos do protótipo físico online (CT81 e CT86 a CT99, exceto o CT94) têm o resultado na seção 3.4.4 e não entram nessas contagens; a situação de cada um está nas tabelas abaixo. Os limites estão na [cobertura física](#rtm-cobertura-fisica).
 
 **Cobertura das regras.** Há asserções diretas sobre partes de 12 RNs (RN01, RN03–RN11, RN21 e RN22). As outras 10 — **RN02 e RN12–RN20** — não têm cenário executado que teste diretamente sua regra principal: RN02 tem apoio de cadastro da NF, mas falta abertura com todos os campos; RN20 tem apoio de recusas de encerramento, mas falta distinguir retorno físico de baixa fiscal. RN12/RN13 dependem de cálculo e parametrização fiscal; RN14, de monitor de silêncio na plataforma, ainda não implementado; RN15–RN18, de autenticação, cadastro e tratamento; RN19, de antecedência preventiva. Os cenários CT-F02, CT-F12, CT-F17, CT-F18, CT-F20, CT-F21, CT-F23–CT-F26, CT-F28 e CT-F29 permanecem [planejados](outros/3-desenvolvimento-resultados/validacao-e-limites-sprint1.md#cenarios-planejados). RN08 tem cobertura parcial de retenção/validade: o limite de HDOP ≤2,0 e a data/hora absoluta não são aplicados pelo firmware atual.
 
@@ -3033,7 +3033,7 @@ Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_re
 
 ![Diagrama de sequência do CT97: o operador percorre as seis telas do LCD com AVANÇAR e VOLTAR e compara cada uma com o campo correspondente do dashboard](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.svg)
 
-*Figura 3.4.4-15 — Diagrama de sequência do CT97. Os botões aparecem na coluna Sensor, que reúne as entradas físicas do dispositivo. O dashboard só mostra o estado recebido pelo `status`; nenhum comando é enviado durante a navegação. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
+*Figura 3.4.4-15 — Diagrama de sequência do CT97. Os botões aparecem na coluna Sensor, que reúne as entradas físicas do dispositivo. Da coluna de sinalização local, somente o LCD participa. O dashboard só mostra o estado recebido pelo `status`; nenhum comando é enviado durante a navegação. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.mmd).
 
@@ -3055,11 +3055,11 @@ Com VOLTAR, o LCD foi da NF para a Conexão e seguiu por Lacre, Bateria, Última
 
 #### Fotos do protótipo e do dashboard
 
-A Figura 3.4.4-15 mostra a placa do grupo (versão 17, descrita na seção 3.3.6) na bancada, com o ESP32 encaixado e o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos aos conectores da placa. As capturas do dashboard em modo MQTT com o ESP32 físico estão junto dos casos em que foram registradas (Figuras 3.4.4-4, 3.4.4-6 e 3.4.4-9).
+A Figura 3.4.4-16 mostra a placa do grupo (versão 17, descrita na seção 3.3.6) na bancada, com o ESP32 encaixado e o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos aos conectores da placa. As capturas do dashboard em modo MQTT com o ESP32 físico estão junto dos casos em que foram registradas (Figuras 3.4.4-4, 3.4.4-6 e 3.4.4-9).
 
 ![Placa do grupo na bancada, vista de cima, com o ESP32, o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/placaGrupoBancada.png)
 
-*Figura 3.4.4-15 — Placa do grupo montada na bancada. Fonte: elaboração do grupo.*
+*Figura 3.4.4-16 — Placa do grupo montada na bancada. Fonte: elaboração do grupo.*
 
 #### Resultados
 
@@ -3085,6 +3085,8 @@ Os casos executados até aqui mostram que o protótipo físico conectado ao brok
 **Lacre.** A violação gera `VIOLACAO_LACRE`, atualiza o `status` retido e aciona o LCD e o buzzer; o fechamento gera `LACRE_FECHADO` e devolve o lacre a íntegro (CT71). Com o lacre físico ligado ao GPIO27, o encerramento do ciclo é recusado enquanto o lacre está aberto e aceito depois que ele é fechado (CT87), o que confirma que a regra de encerramento depende do estado real do lacre, e não apenas do comando recebido. Com o anel físico, a retirada gera a mesma violação, com o evento marcado como crítico, e o dashboard abre o alerta de violação, que continua aberto até ser tratado (CT81 e CT89).
 
 **Comandos.** O ESP32 valida o pedido inteiro antes de executá-lo: JSON incompleto ou com chave repetida é recusado com `json_invalido`, sem alterar o ciclo, o lacre ou a autorização (CT86). Todo comando recebe uma resposta em `cmd/resposta`, e o dashboard liga essa resposta ao pedido que a originou, de modo que o operador sabe se a ação foi executada ou recusada e por quê.
+
+**Consulta no LCD.** Os botões AVANÇAR e VOLTAR percorrem as seis telas em ordem circular nos dois sentidos, e a NF, a posição, a bateria, o lacre, a conexão e a fila mostradas no LCD coincidem com o dashboard; o LCD apaga cerca de 15 s depois do último toque (CT97). O prazo total do ciclo ainda não vai no `status`, por isso o dashboard não mostra o prazo nem o atraso que aparecem no LCD.
 
 **Posição.** Com o módulo ATGM336H-5N, o dispositivo obtém o fix poucos segundos depois de ligado e publica a última posição com a idade (CT92). Quando o sinal se perde, o LCD mantém a última posição e mostra a idade crescendo, em vez de apagar a coordenada (CT93); o evento, o `status` e o dashboard durante a perda ainda precisam ser registrados. Isso atende à necessidade de saber onde o equipamento foi visto pela última vez e há quanto tempo.
 
