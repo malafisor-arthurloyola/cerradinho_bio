@@ -2991,7 +2991,7 @@ Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_re
 | Configuração do ambiente | CT92 aprovado; dispositivo com fix e posição já mostrada no dashboard |
 | Ação do usuário | Bloquear o sinal do GNSS (levar a antena para um local sem visada do céu ou cobri-la com metal) e, depois, restaurá-lo |
 | Resposta esperada | Na coleta seguinte, chega um único `GNSS_SEM_FIX` em `evento`. O `status` passa a `gnss_fix` falso, mantém a última `latitude` e `longitude` e a `gnss_idade_s` cresce. O dashboard mostra "GNSS sem fix", a idade e o aviso de que a posição é antiga. Com o sinal de volta, chega um único `GNSS_RECUPERADO` e a posição volta a ser atualizada |
-| Situação | Aprovado, com evidência parcial, em 02/12/2026; o LCD mostra a perda e a volta do sinal |
+| Situação | Aprovado, com evidência parcial, em 02/12 e 03/12/2026: a perda do sinal aparece no LCD e no `status`, e a volta do sinal só no LCD |
 
 ![Diagrama de sequência do CT93: ao perder o sinal, o ESP32 registra GNSS_SEM_FIX uma vez e mantém a última posição com a idade crescendo; com o sinal de volta, registra GNSS_RECUPERADO e atualiza a posição](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93PerdaFix.svg)
 
@@ -2999,7 +2999,15 @@ Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_re
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93PerdaFix.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93PerdaFix.mmd).
 
-**Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93GnssPerdaFix.mp4), com o LCD mostrando a idade da última posição durante a perda do sinal e a volta da conexão.
+**Evidência:** em 02/12/2026, a antena coberta com uma lata de alumínio por cerca de 1 minuto não derrubou o fix; dentro do galpão do Inteli o sinal parou e o LCD passou a mostrar a idade da última posição, sem apagá-la, e de volta ao ar livre voltou a "Ultima posicao ha 0 s" ([vídeo de 02/12](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93GnssPerdaFix.mp4), [print da volta do sinal](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93Print4LcdVoltaSinal.png)). Em 03/12/2026, sob o teto de um galpão sem visada do céu, o LCD mostrou "Ultima posicao ha 21 s" e o MQTT Explorer registrou o `status` com `gnss_fix` falso, a última `latitude` e `longitude` mantidas e a `gnss_idade_s` passando de 25 s para 35 s; o tópico `evento` trouxe uma mensagem com `motivo` `sem_fix` e `satelites` 0, sem o tipo legível na tela ([vídeo editado, sem áudio e acelerado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93GnssPerdaFixMqtt.mp4), [print do `evento`](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93Print3MqttEventoSemFix.png)).
+
+![LCD do protótipo sem sinal do GNSS, mostrando "Ultima posicao ha 21 s"](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93Print1LcdPerdaSinal.png)
+
+*Figura 3.4.4-14 — LCD durante a perda do sinal no CT93: a última posição é mantida e a idade cresce. Fonte: elaboração do grupo, gravação de 03/12/2026.*
+
+![MQTT Explorer com o status do dispositivo em gnss_fix falso e a última latitude mantida](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93Print2MqttStatusSemFix.png)
+
+*Figura 3.4.4-15 — `status` no MQTT Explorer durante a perda do sinal no CT93, com `gnss_fix` falso e a última posição mantida. Fonte: elaboração do grupo, gravação de 03/12/2026.*
 
 ##### CT95 — Senha do broker incorreta
 
@@ -3014,7 +3022,7 @@ Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_re
 
 ![Diagrama de sequência do CT95: o broker recusa a senha errada, o ESP32 continua funcionando, guarda a abertura e o fechamento do anel na fila e mostra o aviso no LCD; com a senha correta, volta a online](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct95SenhaBrokerIncorreta.svg)
 
-*Figura 3.4.4-14 — Diagrama de sequência do CT95. O caminho de falha mostra o que reprovaria o caso: o ESP32 travar ou mensagens do dispositivo chegarem ao broker com a senha errada. Fonte: elaboração do grupo, com base no firmware e no ensaio de 04/12/2026.*
+*Figura 3.4.4-16 — Diagrama de sequência do CT95. O caminho de falha mostra o que reprovaria o caso: o ESP32 travar ou mensagens do dispositivo chegarem ao broker com a senha errada. Fonte: elaboração do grupo, com base no firmware e no ensaio de 04/12/2026.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct95SenhaBrokerIncorreta.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct95SenhaBrokerIncorreta.mmd).
 
@@ -3024,7 +3032,7 @@ Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_re
 
 ![Captura do dashboard no CT95: prototipo-001-luiz com conexão perdida e lacre íntegro enquanto o LCD registra a violação](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct95Dashboard.jpg)
 
-*Figura 3.4.4-15 — Dashboard em modo MQTT durante o CT95, às 10:42 (horário de Brasília): a violação mostrada no LCD não chegou ao broker. Fonte: elaboração do grupo.*
+*Figura 3.4.4-17 — Dashboard em modo MQTT durante o CT95, às 10:42 (horário de Brasília): a violação mostrada no LCD não chegou ao broker. Fonte: elaboração do grupo.*
 
 ##### CT96 — LCD e buzzer acompanham o estado do dashboard
 
@@ -3039,7 +3047,7 @@ Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_re
 
 ![Diagrama de sequência do CT96: conexão ao broker, perda e retorno da conexão e, depois da reconexão, violação do lacre, com o LCD, o buzzer e o dashboard mostrando o mesmo estado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.svg)
 
-*Figura 3.4.4-16 — Diagrama de sequência do CT96. Os LEDs externos foram dispensados, por isso a sinalização local é feita pelo LCD e pelo buzzer. O MQTT Explorer aparece separado do dashboard: ele envia os comandos e recebe `cmd/resposta`, e o dashboard só mostra o estado recebido pelo broker. O contato físico do lacre não participa: a abertura é simulada pelo comando `lacre`. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
+*Figura 3.4.4-18 — Diagrama de sequência do CT96. Os LEDs externos foram dispensados, por isso a sinalização local é feita pelo LCD e pelo buzzer. O MQTT Explorer aparece separado do dashboard: ele envia os comandos e recebe `cmd/resposta`, e o dashboard só mostra o estado recebido pelo broker. O contato físico do lacre não participa: a abertura é simulada pelo comando `lacre`. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.mmd).
 
@@ -3058,7 +3066,7 @@ Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_re
 
 ![Diagrama de sequência do CT97: o operador percorre as seis telas do LCD com AVANÇAR e VOLTAR e compara cada uma com o campo correspondente do dashboard](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.svg)
 
-*Figura 3.4.4-17 — Diagrama de sequência do CT97. Os botões aparecem na coluna Sensor, que reúne as entradas físicas do dispositivo. Da coluna de sinalização local, somente o LCD participa. O dashboard só mostra o estado recebido pelo `status`; nenhum comando é enviado durante a navegação. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
+*Figura 3.4.4-19 — Diagrama de sequência do CT97. Os botões aparecem na coluna Sensor, que reúne as entradas físicas do dispositivo. Da coluna de sinalização local, somente o LCD participa. O dashboard só mostra o estado recebido pelo `status`; nenhum comando é enviado durante a navegação. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.mmd).
 
@@ -3091,7 +3099,7 @@ Com VOLTAR, o LCD foi da NF para a Conexão e seguiu por Lacre, Bateria, Última
 
 ![Diagrama de sequência do CT98: com o dashboard fechado, a violação gera o status retido com o lacre violado; uma nova assinatura recebe esse status com RETAIN igual a 1 e o dashboard aberto em nova sessão mostra Violado na primeira atualização](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct98DashboardNovaSessao.svg)
 
-*Figura 3.4.4-18 — Diagrama de sequência do CT98. O contato físico do lacre não participa: a abertura é simulada por comando publicado no MQTT Explorer. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
+*Figura 3.4.4-20 — Diagrama de sequência do CT98. O contato físico do lacre não participa: a abertura é simulada por comando publicado no MQTT Explorer. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct98DashboardNovaSessao.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct98DashboardNovaSessao.mmd).
 
@@ -3103,11 +3111,11 @@ Com VOLTAR, o LCD foi da NF para a Conexão e seguiu por Lacre, Bateria, Última
 
 ![Dashboard em nova sessão, conectado ao broker, com o lacre violado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct98AberturaNovaSessao.png)
 
-*Figura 3.4.4-19 — Dashboard aberto em nova sessão durante o CT98, com o lacre violado recebido pelo `status` retido. Fonte: elaboração do grupo, gravação de bancada de 03/12/2026.*
+*Figura 3.4.4-21 — Dashboard aberto em nova sessão durante o CT98, com o lacre violado recebido pelo `status` retido. Fonte: elaboração do grupo, gravação de bancada de 03/12/2026.*
 
 ![Dashboard e LCD do protótipo indicando o lacre violado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct98ViolacaoDashboard.png)
 
-*Figura 3.4.4-20 — Dashboard e LCD do protótipo com o lacre violado, com o painel já aberto no momento da violação. Fonte: elaboração do grupo, gravação de bancada de 03/12/2026.*
+*Figura 3.4.4-22 — Dashboard e LCD do protótipo com o lacre violado, com o painel já aberto no momento da violação. Fonte: elaboração do grupo, gravação de bancada de 03/12/2026.*
 
 ##### CT99 — Dashboard sem acesso ao broker
 
@@ -3122,7 +3130,7 @@ Com VOLTAR, o LCD foi da NF para a Conexão e seguiu por Lacre, Bateria, Última
 
 ![Diagrama de sequência do CT99: com a rede do computador interrompida, o dashboard avisa a desconexão e marca os dados como desatualizados; na volta, aplica o status retido mantendo o aviso e só o remove com um status novo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99DashboardSemBroker.svg)
 
-*Figura 3.4.4-21 — Diagrama de sequência do CT99. O sensor e a sinalização local não participam: a interrupção é só entre o computador e o broker. Fonte: elaboração do grupo, com base no dashboard.*
+*Figura 3.4.4-23 — Diagrama de sequência do CT99. O sensor e a sinalização local não participam: a interrupção é só entre o computador e o broker. Fonte: elaboração do grupo, com base no dashboard.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99DashboardSemBroker.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99DashboardSemBroker.mmd).
 
@@ -3130,15 +3138,15 @@ Com VOLTAR, o LCD foi da NF para a Conexão e seguiu por Lacre, Bateria, Última
 
 ![Dashboard durante a interrupção, com os valores de lacre e bateria preservados e o selo de último estado da placa](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99UltimoEstadoDashboard.png)
 
-*Figura 3.4.4-22 — Dashboard durante a interrupção do acesso ao broker no CT99, com a última telemetria preservada. Fonte: elaboração do grupo, gravação de tela do reteste de 25/11/2026.*
+*Figura 3.4.4-24 — Dashboard durante a interrupção do acesso ao broker no CT99, com a última telemetria preservada. Fonte: elaboração do grupo, gravação de tela do reteste de 25/11/2026.*
 
 #### Fotos do protótipo e do dashboard
 
-A Figura 3.4.4-23 mostra a placa do grupo (versão 17, descrita na seção 3.3.6) na bancada, com o ESP32 encaixado e o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos aos conectores da placa. As capturas do dashboard em modo MQTT com o ESP32 físico estão junto dos casos em que foram registradas (Figuras 3.4.4-4, 3.4.4-6, 3.4.4-9, 3.4.4-15, 3.4.4-19, 3.4.4-20 e 3.4.4-22).
+A Figura 3.4.4-25 mostra a placa do grupo (versão 17, descrita na seção 3.3.6) na bancada, com o ESP32 encaixado e o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos aos conectores da placa. As capturas do dashboard em modo MQTT com o ESP32 físico estão junto dos casos em que foram registradas (Figuras 3.4.4-4, 3.4.4-6, 3.4.4-9, 3.4.4-17, 3.4.4-21, 3.4.4-22 e 3.4.4-24).
 
 ![Placa do grupo na bancada, vista de cima, com o ESP32, o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/placaGrupoBancada.png)
 
-*Figura 3.4.4-23 — Placa do grupo montada na bancada. Fonte: elaboração do grupo.*
+*Figura 3.4.4-25 — Placa do grupo montada na bancada. Fonte: elaboração do grupo.*
 
 #### Resultados
 
@@ -3153,7 +3161,7 @@ A Figura 3.4.4-23 mostra a placa do grupo (versão 17, descrita na seção 3.3.6
 | CT90 | **Não executado no protótipo físico** | Contratos automatizados do firmware e do dashboard cobrem valores, falha e indisponibilidade; a foto anterior registra uma integração anterior com 32% nas duas interfaces | Medir pack e saída do divisor, calibrar a porcentagem e registrar em uma captura conjunta LCD, `status`, evento `BATERIA_BAIXA` e alerta no dashboard, com vídeo e logs |
 | CT91 | **Não executado no protótipo físico** | Teste host cobre divisor, escala provisória e sequência 26→19→20→25→19→26→19; simulador cobre broker–dashboard | Montar e medir o divisor, calibrar a porcentagem e anexar vídeo/log com pack real, LCD, broker e dashboard |
 | CT92 | Aprovado — evidência parcial | Em 01/12/2026, com o ATGM336H-5N no protótipo, o Serial registrou `fix=valido` 3 s depois do boot. O grupo relata que o LCD ("Ultima posicao"), o `status` (`gnss_fix` verdadeiro, `latitude`, `longitude` e `gnss_idade_s`) e o dashboard concordaram. O [vídeo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92GnssFix.mp4) mostra o `status` no MQTT Explorer, com as coordenadas ilegíveis. | Anexar captura redigida do `status`, foto do LCD na tela de posição e tela do dashboard. HDOP não verificado (RN08) |
-| CT93 | Aprovado — evidência parcial | Em 02/12/2026, com o ATGM336H-5N no protótipo, o grupo cobriu a antena com uma lata de alumínio por cerca de 1 minuto e o fix não caiu. Ao entrar no galpão do Inteli o sinal parou e o LCD passou a mostrar "Última posição há 21 s", sem apagar a posição. De volta ao ar livre, o LCD mostrou "MQTT: conectado" ([vídeo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93GnssPerdaFix.mp4)) | Registrar o evento `GNSS_SEM_FIX` único, o `status` com `gnss_fix` falso e a idade crescendo, o aviso de posição antiga no dashboard e o `GNSS_RECUPERADO` na volta do sinal |
+| CT93 | Aprovado — evidência parcial | Em 02/12/2026, dentro do galpão, o LCD manteve a última posição com a idade crescendo e, de volta ao ar livre, voltou a "Ultima posicao ha 0 s". Em 03/12/2026, sem visada do céu, o `status` passou a `gnss_fix` falso, manteve a última `latitude` e `longitude` e a `gnss_idade_s` cresceu de 25 s para 35 s; o `evento` trouxe `motivo` `sem_fix` com `satelites` 0 (vídeos e prints) | Registrar o tipo `GNSS_SEM_FIX` legível, a volta do sinal no `status` (`gnss_fix` verdadeiro) com o `GNSS_RECUPERADO` e o aviso de posição antiga no dashboard |
 | CT95 | Aprovado | Com a senha errada, o broker recusou a conexão (`estado=4`) e nenhuma mensagem do dispositivo chegou a ele; o LCD mostrou "MQTT: sem sinal" e a fila subindo até 8 eventos, com a violação e o fechamento do anel; o dashboard manteve a conexão perdida e o lacre íntegro; com a senha correta, o dispositivo voltou a `online` | Conferir no broker o reenvio da fila depois da reconexão |
 | CT96 | Planejado | — | Executar na placa do grupo, registrar separadamente o tempo até o `offline` no tópico `online` e até a mudança do dashboard e gravar o LCD, o buzzer, o dashboard e o MQTT Explorer no mesmo vídeo |
 | CT97 | Aprovado, com ressalva | AVANÇAR e VOLTAR percorreram as seis telas em ordem circular nos dois sentidos; NF, posição, bateria, lacre, conexão e fila iguais ao dashboard; LCD apagou cerca de 15 s depois do último toque; dias fora coincidentes | Enviar o prazo total no `status` e mostrar no dashboard o prazo e o atraso; repetir na placa do grupo |
@@ -3174,7 +3182,7 @@ Os casos executados até aqui mostram que o protótipo físico conectado ao brok
 
 **Dashboard.** Quem abre o painel depois de uma violação vê o lacre como violado já na primeira atualização, porque o broker entrega o `status` retido, sem depender de um novo evento (CT98). Quando o computador perde o acesso ao broker, o painel conserva a última telemetria e indica que ela é o último estado conhecido da placa, e volta ao normal com as próximas atualizações (CT99). O aviso geral de desconexão foi confirmado apenas no teste automatizado com broker simulado.
 
-**Posição.** Com o módulo ATGM336H-5N, o dispositivo obtém o fix poucos segundos depois de ligado e publica a última posição com a idade (CT92). Quando o sinal se perde, o LCD mantém a última posição e mostra a idade crescendo, em vez de apagar a coordenada (CT93); o evento, o `status` e o dashboard durante a perda ainda precisam ser registrados. Isso atende à necessidade de saber onde o equipamento foi visto pela última vez e há quanto tempo.
+**Posição.** Com o módulo ATGM336H-5N, o dispositivo obtém o fix poucos segundos depois de ligado e publica a última posição com a idade (CT92). Quando o sinal se perde, o LCD e o `status` mantêm a última posição e a idade cresce, em vez de a coordenada ser apagada (CT93); a volta do sinal no `status` e o aviso de posição antiga no dashboard ainda precisam ser registrados. Isso atende à necessidade de saber onde o equipamento foi visto pela última vez e há quanto tempo.
 
 **Bateria.** A regra de alerta abaixo de 20% e o rearme somente acima de 25% estão implementados no firmware e no dashboard e cobertos por testes automatizados, mas ainda não foram confirmados com a leitura física da bateria (CT90 e CT91).
 
