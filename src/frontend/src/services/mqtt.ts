@@ -110,10 +110,10 @@ const eventTitle = (type: string) => ({
 
 function addAlert(kind: Alert['kind'], at: string) {
   const current = snapshot.alerts.find(item => item.assetId === asset().id && item.kind === kind && item.status !== 'resolved');
-  if (!current) snapshot.alerts.unshift({id: `MQTT-AL-${kind}-${Date.now()}`, assetId: asset().id, kind, at, status: 'open'});
+  if (!current) snapshot.alerts.unshift({id: `MQTT-AL-${kind}-${Date.now()}-${snapshot.alerts.length}`, assetId: asset().id, kind, at, status: 'open'});
 }
 
-function updateCommonState(message: Json, receivedAt: string) {
+function updateCommonState(message: Json, receivedAt: string, acceptBatteryTelemetry = true) {
   const current = asset();
   const deviceId = asText(message.device_id);
   if (deviceId) current.tag = deviceId;
@@ -123,9 +123,13 @@ function updateCommonState(message: Json, receivedAt: string) {
   if (seal === 'integro' || seal === 'intact') current.seal = 'intact';
   if (seal === 'autorizado' || seal === 'authorized') current.seal = 'authorized';
 
-  const batteryTelemetry = applyBatteryTelemetry(current, message);
-  if (batteryTelemetry.lowTransition) {
-    addAlert('battery', receivedAt);
+  if (acceptBatteryTelemetry) {
+    const batteryTelemetry = applyBatteryTelemetry(current, message);
+    // Abre somente na transição para o estado latched. Resolver o alerta não
+    // rearma a RN10; o rearme ocorre apenas quando uma leitura passa de 25%.
+    if (batteryTelemetry.lowTransition) {
+      addAlert('battery', receivedAt);
+    }
   }
 
   const cycleActive = asBoolean(message.ciclo_ativo);
@@ -194,7 +198,9 @@ function receiveOnline(payload: Uint8Array, packet: Packet, receivedAt: string) 
 }
 
 function receiveEvent(message: Json, receivedAt: string) {
-  updateCommonState(message, receivedAt);
+  // Eventos podem sair da fila muito depois de ocorrerem. Seus campos de
+  // bateria são históricos e não podem substituir o status atual.
+  updateCommonState(message, receivedAt, false);
   applyPosition(message, receivedAt);
   const type = asText(message.type) || asText(message.tipo) || 'EVENTO_MQTT';
   const occurredAt = validIso(message.occurred_at) || receivedAt;
@@ -215,15 +221,19 @@ function receiveEvent(message: Json, receivedAt: string) {
     addAlert('seal', occurredAt);
   }
   if (type === 'BATERIA_BAIXA') {
-    const wasLatched = asset().batteryLatched === true;
-    asset().batteryLatched = true;
-    // O evento e o status podem chegar em qualquer ordem. So a transicao apos
-    // um rearme abre ocorrencia; resolver no painel nao rearma o dispositivo.
-    if (!wasLatched) addAlert('battery', occurredAt);
+    const current = asset();
+    // Um evento atrasado não rebaixa uma leitura atual já recuperada.
+    if ((current.battery === null && !current.batteryFault) ||
+        (current.battery !== null && current.battery < 20)) {
+      const wasLatched = Boolean(current.batteryLatched);
+      current.batteryLatched = true;
+      if (!wasLatched) addAlert('battery', occurredAt);
+    }
   }
   if (type === 'SENSOR_BATERIA_FALHA') {
-    asset().battery = null;
-    asset().batteryFault = true;
+    // O evento pode sair da fila depois de um status válido mais recente. Só
+    // registra a falha quando ainda não existe uma leitura atual a preservar.
+    if (asset().battery === null) asset().batteryFault = true;
   }
   asset().lastContact = receivedAt;
 }
@@ -397,6 +407,21 @@ class MqttGateway {
 }
 
 const gateway = new MqttGateway();
+
+// Superfície determinística usada apenas pelos testes de contrato MQTT. Não
+// abre conexão: injeta status/eventos diretamente no mesmo estado do gateway.
+export const __mqttBatteryTest = {
+  reset: () => gateway.reset(),
+  receiveStatus: (message: Json, receivedAt = '2026-12-02T12:00:00.000Z') =>
+    receiveStatus(message, {} as Packet, receivedAt),
+  receiveEvent: (message: Json, receivedAt = '2026-12-02T12:00:01.000Z') =>
+    receiveEvent(message, receivedAt),
+  resolveBatteryAlert: () => {
+    const alert = snapshot.alerts.find(item => item.kind === 'battery' && item.status !== 'resolved');
+    if (alert) gateway.updateAlert(alert.id, 'resolved', 'Resolvido no teste');
+  },
+  snapshot: () => structuredClone(snapshot),
+};
 
 export const mqttApi = {
   snapshot: () => gateway.getSnapshot(),
