@@ -207,7 +207,7 @@ As peças ficam do lado sem cobre e são soldadas pelo lado do cobre. Se a placa
 5. Chaves push button R13-507 vermelhas no SW2 (AVANÇAR) e no SW3 (VOLTAR). Em cada uma, um terminal vai ao pino 1 e o outro ao pino 2 (GND). Cada pino tem dois furos ligados entre si, e qualquer um dos dois serve.
 6. Chave de balancim KCD11-101 no SW4.
 
-Deixe vazios e sem solda o J5, do potenciômetro removido do projeto na Sprint 4 (a v18 da placa nem o tem), e o J11 e o C2, reservados ao módulo 4G opcional. A Figura 5 mostra esses espaços na v17; o modelo 3D atual do repositório é o da v18.
+Deixe vazios e sem solda o J5, do potenciômetro removido do projeto na Sprint 4 (a v18 da placa nem o tem), e o J11 e o C2, reservados ao módulo 4G opcional. A Figura 5 mostra esses espaços na v17; o modelo 3D atual do repositório é o da v18, adiantamento da Sprint 5; a arquitetura da Sprint 4 segue a v17.
 
 ![Posição dos espaços J5, J11 e C2, que ficam vazios na placa](../assets/manual-de-instrucoes/montagem-placa-v17/passo-10-espacos-vazios.png)
 
