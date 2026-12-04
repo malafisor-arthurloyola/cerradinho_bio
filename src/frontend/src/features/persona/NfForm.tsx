@@ -73,6 +73,7 @@ export function NfForm({ asset, kind, onDone }: { asset: PortfolioAsset; kind: '
           <input type="checkbox" checked={danfe} onChange={e => setDanfe(e.target.checked)} /> DANFE impressa e entregue ao PCM para seguir com o ativo
         </label>
       )}
+      {isMqttMode && <p role="note" style={{ fontSize: 16 }}>No modo real só o número da NF é enviado à placa. O valor e a chave de acesso são conferidos aqui, mas não são gravados nela.</p>}
       {error && <p role="alert" className="form-error">{error}</p>}
       <CmdStatus out={cmd.out} />
       <div className="row-gap">
