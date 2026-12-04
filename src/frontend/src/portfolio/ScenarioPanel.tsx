@@ -25,7 +25,7 @@ export function ScenarioPanel() {
   const [reads, setReads] = useState<number>(() => {
     try {
       const v = Number(localStorage.getItem('guaratracking.leituras-cerca'));
-      if (v === 2 || v === 3) setFenceConfirmations(v);
+      if (v === 1 || v === 2 || v === 3) setFenceConfirmations(v);
     } catch {
       /* sem armazenamento */
     }
@@ -84,6 +84,7 @@ export function ScenarioPanel() {
         <select value={reads} onChange={e => changeReads(Number(e.target.value))}>
           <option value={3}>3 leituras (padrão)</option>
           <option value={2}>2 leituras (teste curto a pé)</option>
+          <option value={1}>1 leitura (só para teste rápido: pode errar perto da borda)</option>
         </select>
       </label>
       <h4><Radio size={16} aria-hidden /> Dispositivo ↔ ativo</h4>

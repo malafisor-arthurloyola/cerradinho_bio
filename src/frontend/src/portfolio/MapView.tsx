@@ -13,6 +13,7 @@ import { FenceTools } from './FenceTools';
 import { MapControls } from './MapControls';
 import { ScenarioPanel } from './ScenarioPanel';
 import { TrajetoPanel, TrajetoTimeline } from './TrajetoTest';
+import { DeviceLayer, isDeviceAsset } from './DeviceLayer';
 
 /**
  * Mapa real (OpenStreetMap) da região da usina em Goiás e das oficinas.
@@ -130,7 +131,7 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       markers.current.push(mk);
     }
     // Ativos na estrada: caminhão; vermelho se houver alerta.
-    for (const a of assets.filter(x => (x.stage === 'ida' || x.stage === 'retorno') && x.position)) {
+    for (const a of assets.filter(x => (x.stage === 'ida' || x.stage === 'retorno') && x.position && !isDeviceAsset(x))) {
       const tone = statusOf(a, state.now, state.suppliers).tone;
       const node = document.createElement('button');
       node.className = `mk-truck ${tone === 'alert' ? 'alert' : ''}`;
@@ -158,6 +159,7 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       <div ref={el} className="map-el" role="region" aria-label="Mapa da usina, das oficinas e dos ativos em trânsito" />
       {error && <p className="map-error">{error}</p>}
       <MapControls map={mapObj} assets={assets} />
+      <DeviceLayer map={mapObj} assets={assets} />
       <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} assetsIn={assetsIn} onOpenAsset={id => navRef.current(`/ativos/${id}`)} onNewSupplier={supplier => dispatch({ type: 'add_supplier', supplier })} />
       <TrajetoPanel map={mapObj} />
       <ScenarioPanel />

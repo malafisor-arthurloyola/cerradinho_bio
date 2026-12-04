@@ -12,9 +12,9 @@ export type Fence = { id: string; name: string; kind: FenceKind; shape: FenceSha
 export const FENCE_MARGIN_M = 20; // folga do GNSS: só vale dentro/fora além desta distância da borda
 export const FENCE_CONFIRMATIONS = 3; // leituras seguidas iguais para confirmar a mudança (padrão)
 let confirmations = FENCE_CONFIRMATIONS;
-/** Ajuste para teste de campo (2 ou 3 leituras); o padrão do produto continua 3. */
+/** Ajuste para teste de campo (1 a 3 leituras); o padrão do produto continua 3. */
 export function setFenceConfirmations(n: number) {
-  confirmations = Math.min(3, Math.max(2, Math.round(n) || FENCE_CONFIRMATIONS));
+  confirmations = Math.min(3, Math.max(1, Math.round(n) || FENCE_CONFIRMATIONS));
 }
 export const getFenceConfirmations = () => confirmations;
 

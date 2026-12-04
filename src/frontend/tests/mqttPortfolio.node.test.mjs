@@ -99,3 +99,9 @@ test('mergeFromBroker: sem cerca de fato a etapa é a do broker; encerramento e 
   assert.equal(next.stage, 'aguardando_coleta');
   assert.equal(next.fenceState, undefined);
 });
+
+import { daysSinceNf } from '../src/portfolio/logic.ts';
+test('NF sem data de emissão (placa informa só o número) não gera prazo legal', () => {
+  const a = { remittance: { number: 'NF-1', series: '1', issuedAt: '', cfop: '', value: 0 }, returnInvoice: null };
+  assert.equal(daysSinceNf(a, '2026-12-03T20:00:00.000Z'), null);
+});

@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { isMqttMode } from '@/services/runtime';
 import { getHybridDevice, useHybrid } from './hybrid';
+import { getFenceConfirmations, setFenceConfirmations } from './geofence';
+import { shouldAskPosition } from './positionPolicy';
 import type { Fence } from './geofence';
+import { isObserver } from './observer';
 import type { PortfolioAsset, SealState } from './types';
 import type { Asset } from '@/services/types';
 
@@ -38,6 +41,10 @@ export function linkedAssetId(assets: PortfolioAsset[], deviceTag: string | unde
   return (deviceTag && assets.find(a => a.tag === deviceTag)?.id) || null;
 }
 
+// Instante (ms) da leitura de posição mais recente aplicada ao ativo, vinda do status ou da resposta ao comando `posicao`.
+let lastReadingAt = 0;
+export const getLastReadingAt = () => lastReadingAt;
+
 const SEAL: Partial<Record<Asset['seal'], SealState>> = { intact: 'integro', violated: 'violado' };
 
 /**
@@ -52,7 +59,8 @@ export function pickDevice(assets: Asset[]): Asset | null {
 }
 
 export type DeviceAction =
-  | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source: 'dispositivo' }
+  | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source: 'dispositivo'; at?: string | null }
+  | { type: 'observe_position'; id: string; lat: number; lng: number; at?: string | null }
   | { type: 'device_update'; id: string; seal?: SealState; battery?: number | null; lastSignalAt?: string | null };
 
 /**
@@ -66,7 +74,16 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
   const seen = useRef({ pos: '', seal: '', battery: '', contact: '' });
   useEffect(() => {
     if (!isMqttMode && !hybrid) return;
+    // Dados reais do dispositivo: a posição chega a cada ~15 s (comando `posicao`) ou 60 s (status), então por padrão 2 leituras
+    // seguidas confirmam a cerca, a menos que a pessoa tenha escolhido outra coisa no painel.
+    try {
+      if (localStorage.getItem('guaratracking.leituras-cerca') === null && getFenceConfirmations() > 2) setFenceConfirmations(2);
+    } catch {
+      /* sem armazenamento */
+    }
     let alive = true;
+    let lastAsk = 0;
+    let lastFreshReplyAt = 0;
     const tick = async () => {
       try {
         const { mqttApi } = await import('@/services/mqtt');
@@ -76,12 +93,31 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
         const id = linkedAssetId(latest.current.assets, dev.tag);
         if (!id) return;
         const s = seen.current;
+        // Leitura rápida: o firmware só manda a posição no status (a cada 60 s); o comando `posicao` a devolve na hora.
+        // Cada resposta com posição atual conta como uma leitura (mesmo sem a lat/lng mudar).
+        if (shouldAskPosition({ observer: isObserver, fastOn: fastPositionOn(), connection: dev.connection, gnss: dev.gnss, now: Date.now(), lastAsk, lastFreshReplyAt, fastMs: POSITION_EVERY_MS, slowMs: POSITION_SLOW_MS })) {
+          lastAsk = Date.now();
+          void mqttApi.requestPosition(dev.tag);
+        }
+        for (const r of mqttApi.takePositionReplies()) {
+          const m = r.message as Record<string, unknown>;
+          const lat = typeof m.latitude === 'number' ? m.latitude : null;
+          const lng = typeof m.longitude === 'number' ? m.longitude : null;
+          const idade = typeof m.idade_s === 'number' ? m.idade_s : null;
+          if (r.deviceId !== dev.tag || m.posicao !== 'atual' || lat === null || lng === null || idade === null || idade > 45) continue;
+          lastReadingAt = Math.max(lastReadingAt, Date.parse(r.at) - idade * 1000);
+          lastFreshReplyAt = Date.now();
+          const at = new Date(Date.parse(r.at) - idade * 1000).toISOString();
+          // O observador vê as respostas aos pedidos do painel motor, mas só move o ponto (sem cercas).
+          dispatch(isObserver ? { type: 'observe_position', id, lat, lng, at } : { type: 'position', id, lat, lng, fences: latest.current.fences, source: 'dispositivo', at });
+        }
         const pos = dev.position;
         if (pos && typeof pos.lat === 'number' && typeof pos.lng === 'number') {
           const stamp = `${id}|${pos.lat},${pos.lng},${pos.at ?? ''}`;
           if (stamp !== s.pos) {
             s.pos = stamp;
-            dispatch({ type: 'position', id, lat: pos.lat, lng: pos.lng, fences: latest.current.fences, source: 'dispositivo' });
+            if (pos.at) lastReadingAt = Math.max(lastReadingAt, Date.parse(pos.at));
+            dispatch(isObserver ? { type: 'observe_position', id, lat: pos.lat, lng: pos.lng, at: pos.at } : { type: 'position', id, lat: pos.lat, lng: pos.lng, fences: latest.current.fences, source: 'dispositivo', at: pos.at });
           }
         }
         // Lacre, bateria e último contato: só se mudaram desde a última leitura aplicada a este ativo.
@@ -103,6 +139,17 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
       clearInterval(t);
     };
   }, [dispatch, hybrid]);
+}
+
+export const POSITION_EVERY_MS = 15000; // intervalo entre pedidos de posição com fix
+export const POSITION_SLOW_MS = 60000; // intervalo sem fix (só para descobrir quando o fix volta)
+/** Pedir a posição ao dispositivo (15 s com fix, 60 s sem fix). Desligar: localStorage guaratracking.posicao-rapida = 0. */
+export function fastPositionOn(): boolean {
+  try {
+    return localStorage.getItem('guaratracking.posicao-rapida') !== '0';
+  } catch {
+    return true;
+  }
 }
 
 export type DeviceSignal = {

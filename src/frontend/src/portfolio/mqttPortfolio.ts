@@ -49,7 +49,8 @@ function toPortfolioAsset(a: Asset, events: Event[]): PortfolioAsset {
     seal: SEAL[a.seal],
     battery: a.battery,
     lastSignalAt: a.lastContact,
-    position: a.position && a.position.at ? { lat: a.position.lat, lng: a.position.lng, label: a.position.label, at: a.position.at } : null,
+    // Sem idade informada (referência antiga da NVS) a posição continua valendo, com `at` vazio: o mapa a mostra como antiga.
+    position: a.position ? { lat: a.position.lat, lng: a.position.lng, label: a.position.label, at: a.position.at ?? '' } : null,
     lastFollowUpAt: null,
     history: events
       .filter(e => e.assetId === a.id)
@@ -91,4 +92,35 @@ export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState)
     return { ...s, ...auto, history, fenceState: e.fenceState, geoAlerts: e.geoAlerts };
   });
   return { ...state, now: incoming.now, assets };
+}
+
+/**
+ * Lacre violado no status do dispositivo: avisa PCM, Logística e Fiscal e registra no histórico do ativo, como o
+ * `device_update` faz fora do modo MQTT. Vale quando o lacre passa a violado e também quando o painel abre (ou
+ * recarrega) com o lacre já violado, para a central de avisos nunca ficar vazia com o lacre rompido. Um aviso por
+ * ativo e persona, sem repetir.
+ */
+export function sealNotices(before: PortfolioState, after: PortfolioState): PortfolioState {
+  const at = new Date().toISOString();
+  let notices = after.notices;
+  const personas = ['pcm', 'logistica', 'fiscal'] as const;
+  const assets = after.assets.map(a => {
+    const was = before.assets.find(x => x.id === a.id);
+    // Lacre fechado de novo depois de violado: registra no histórico e avisa que voltou ao normal.
+    if (was?.seal === 'violado' && a.seal !== 'violado') {
+      const text = `${a.name} (${a.id}): lacre íntegro de novo.`;
+      notices = [...personas.map(to => ({ id: `NT-lacre-ok-${a.id}-${to}-${Date.parse(at)}`, to, at, assetId: a.id, text, read: false })), ...notices];
+      return { ...a, history: [{ at, who: 'Dispositivo', text: 'Lacre íntegro de novo (sinal do dispositivo).', tone: 'success' as const }, ...a.history] };
+    }
+    if (was?.seal === 'violado' || a.seal !== 'violado') return a;
+    const text = `ALTA PRIORIDADE: ${a.name} (${a.id}) está com o lacre violado.`;
+    const when = was ? at : (a.lastSignalAt ?? at);
+    // Painel aberto com o lacre já violado: um aviso por persona, sem repetir o que ainda não foi lido.
+    const fresh = personas
+      .filter(to => was || !notices.some(n => n.assetId === a.id && n.to === to && n.text === text && !n.read))
+      .map(to => ({ id: `NT-lacre-${a.id}-${to}-${Date.parse(when) || Date.now()}`, to, at: when, assetId: a.id, text, read: false }));
+    notices = [...fresh, ...notices];
+    return { ...a, history: [{ at: when, who: 'Dispositivo', text: 'Lacre violado (sinal do dispositivo).', tone: 'critical' as const }, ...a.history] };
+  });
+  return { ...after, assets, notices };
 }

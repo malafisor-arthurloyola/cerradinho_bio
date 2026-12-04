@@ -53,10 +53,12 @@ export function whereIs(a: PortfolioAsset, fences: Fence[], suppliers: Supplier[
     // Com cerca de usina desenhada, a posição conta: antes da saída, estar longe dela é "fora da usina" (não "na usina").
     const hasUsina = fences.some(f => f.kind === 'usina');
     if (a.stage === 'na_usina' || (AT_PLANT.includes(a.stage) && !hasUsina)) return { kind: 'usina', text: 'Na usina', since: sinceOf(a) };
-    const plant = fences.find(f => f.kind === 'usina');
-    const origin = plant ? centerOf(plant.shape) : PLANT_FALLBACK;
-    const km = Math.round(distanceM(a.position, origin) / 1000);
-    return { kind: 'transito', text: `Em trânsito, a ${km} km da usina`, since: sinceOf(a) };
+    // A distância é até a usina mais próxima (pode haver mais de uma cerca de usina).
+    const usinas = fences.filter(f => f.kind === 'usina');
+    const origin = usinas.length ? centerOf(usinas.reduce((best, f) => (distanceM(a.position!, centerOf(f.shape)) < distanceM(a.position!, centerOf(best.shape)) ? f : best), usinas[0]).shape) : PLANT_FALLBACK;
+    const meters = distanceM(a.position, origin);
+    const dist = meters < 1000 ? `${Math.round(meters / 10) * 10} m` : `${Math.round(meters / 1000)} km`;
+    return { kind: 'transito', text: `${AT_PLANT.includes(a.stage) ? 'Fora da usina' : 'Em trânsito'}, a ${dist} da usina`, since: sinceOf(a) };
   }
   if (a.stage === 'oficina' && sup) return { kind: 'oficina', text: `Na oficina ${sup.name}`, supplierId: sup.id, since: sinceOf(a) };
   if (AT_PLANT.includes(a.stage)) return { kind: 'usina', text: 'Na usina', since: sinceOf(a) };

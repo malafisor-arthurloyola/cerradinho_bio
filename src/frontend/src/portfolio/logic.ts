@@ -31,7 +31,8 @@ export const supplierOf = (a: PortfolioAsset, suppliers: Supplier[]) => supplier
 export const legalLimitDays = (supplier: Supplier | null) => (supplier?.uf === 'GO' ? 270 : 360);
 
 /** Dias fora contados a partir da emissão da NF de remessa (RF012). */
-export const daysSinceNf = (a: PortfolioAsset, now: string) => (a.remittance ? Math.max(0, diff(a.remittance.issuedAt, a.returnInvoice?.issuedAt ?? now)) : null);
+// Sem data de emissão (a placa informa só o número da NF), não há como contar o prazo legal: não calcula.
+export const daysSinceNf = (a: PortfolioAsset, now: string) => (a.remittance && Number.isFinite(Date.parse(a.remittance.issuedAt)) ? Math.max(0, diff(a.remittance.issuedAt, a.returnInvoice?.issuedAt ?? now)) : null);
 
 export function legalRemaining(a: PortfolioAsset, now: string, suppliers: Supplier[]) {
   const d = daysSinceNf(a, now);

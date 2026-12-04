@@ -38,7 +38,7 @@ export function PortfolioLed() {
   const s: LedState = crit ? 'alerta' : soon ? 'transmitindo' : 'aceso';
   const text = crit ? `Problema · ${crit} críticos` : soon ? `Atenção · ${soon} perto do prazo` : 'Tudo em dia';
   return (
-    <Link to="/" className={`led-status s-${s}`} title={text} aria-label={`Estado da carteira: ${text}`}>
+    <Link to="/avisos" className={`led-status s-${s}`} title={text} aria-label={`Estado da carteira: ${text}`}>
       <GuaraBird state={s} size={34} />
       <span>{text}</span>
     </Link>

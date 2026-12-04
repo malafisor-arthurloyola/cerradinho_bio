@@ -14,6 +14,7 @@ import {mqttRuntime} from './runtime';
 import {expectedResponseId, findCommand, MAX_PAYLOAD_BYTES, payloadBytes} from './cmdContract';
 import {reportedPosition} from './domain';
 import {applyBatteryTelemetry} from './batteryContract';
+import { isObserver } from '@/portfolio/observer';
 
 type Json = Record<string, unknown>;
 
@@ -170,6 +171,8 @@ function applyPosition(message: Json, receivedAt: string, retained = false) {
     ? reportedPosition(lat, lng, ageSeconds, receivedAt, retained, current.position)
     : {label: 'Última posição válida do ESP32', lat, lng, at: capturedAt};
   current.position = position;
+  // Posição recente com fix: vale mais que um status retido antigo que dizia "sem fix" (o status sai a cada 60 s).
+  if (!retained && ageSeconds !== null && ageSeconds < 60 && asBoolean(message.fix_valid) !== false && asBoolean(message.gnss_fix) !== false) current.gnss = 'fix';
   const history = current.positions || [];
   const last = history.at(-1);
   // Cada status repete a última posição: o histórico só ganha uma linha quando ela muda.
@@ -220,6 +223,9 @@ function receiveEvent(message: Json, receivedAt: string) {
     asset().seal = 'violated';
     addAlert('seal', occurredAt);
   }
+  // O evento de recuperação do GNSS não traz campo de fix: sem isto o painel ficava em "sem fix" até o próximo status.
+  if (type === 'GNSS_RECUPERADO') asset().gnss = 'fix';
+  if (type === 'GNSS_SEM_FIX') asset().gnss = 'no_fix';
   if (type === 'BATERIA_BAIXA') {
     const current = asset();
     // Um evento atrasado não rebaixa uma leitura atual já recuperada.
@@ -243,8 +249,17 @@ function commandStep(command: CommandRecord, status: CommandStatus, at: string) 
   command.status = status;
 }
 
+// Respostas do comando `posicao` que o dashboard pede sozinho para ter uma leitura nova; não entram no histórico de comandos.
+type PositionReply = { deviceId: string; at: string; id: string; message: Json };
+const positionReplies: PositionReply[] = [];
+
 function receiveResponse(message: Json, receivedAt: string) {
   const id = asText(message.id) || asText(message.command_id) || '';
+  if (id.startsWith('pos-')) {
+    positionReplies.push({ deviceId: activeDevice, at: receivedAt, id, message });
+    if (positionReplies.length > 20) positionReplies.shift();
+    return;
+  }
   const command = findCommand(snapshot.commands ?? [], id);
   if (!command) return;
   command.responseText = JSON.stringify(message);
@@ -274,6 +289,14 @@ class MqttGateway {
   private awaitingFreshStatus = false;
   private lastUpdateAt: string | null = null;
   private timeoutHandles = new Map<string, ReturnType<typeof setTimeout>>();
+
+  /** Pede a posição ao dispositivo na hora (comando `posicao`): a resposta chega em cmd/resposta. */
+  async requestPosition(deviceId?: string) {
+    if (isObserver) return; // modo observador: só escuta, nunca pede a posição
+    await this.connect();
+    if (!this.client?.connected) return;
+    this.client.publish(`guaratracking/${deviceId || mqttRuntime.deviceId}/cmd`, JSON.stringify({ id: `pos-${Date.now().toString(36)}`, acao: 'posicao' }), { qos: 0, retain: false });
+  }
 
   isConnected() {
     return this.client?.connected === true && this.subscribed;
@@ -472,6 +495,8 @@ export const __mqttBatteryTest = {
 export const mqttApi = {
   snapshot: () => gateway.getSnapshot(),
   isConnected: () => gateway.isConnected(),
+  requestPosition: (deviceId?: string) => gateway.requestPosition(deviceId),
+  takePositionReplies: () => positionReplies.splice(0),
   updateAlert: async (id: string, status: AlertStatus, reason: string) => gateway.updateAlert(id, status, reason),
   registerAsset: async (_input: Record<string, string>) => { throw new Error('Cadastro de ativos depende do backend e não é enviado ao ESP32.'); },
   command: (input: CommandInput) => gateway.command(input),

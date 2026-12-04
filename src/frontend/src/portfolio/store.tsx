@@ -3,11 +3,12 @@ import { createPortfolio, PLANT } from './seed';
 import { cfopFor, supplierOf } from './logic';
 import { isMqttMode } from '@/services/runtime';
 import { useSnapshot } from '@/services/useSnapshot';
-import { mergeFromBroker, portfolioFromSnapshot } from './mqttPortfolio';
+import { mergeFromBroker, portfolioFromSnapshot, sealNotices } from './mqttPortfolio';
 import type { HistoryEntry, Invoice, Notice, Persona, PortfolioAsset, PortfolioState, Supplier } from './types';
 import { applyPosition, checkDeadlines } from './geoAutomation';
 import { isScenarioAsset, SCENARIO } from './scenario';
 import { sendAlarm } from './alarm';
+import { isObserver, observePosition } from './observer';
 import { useDevicePosition } from './devicePosition';
 import type { SealState } from './types';
 import { useFences } from './fenceStore';
@@ -27,7 +28,8 @@ type Action =
   | { type: 'add_supplier'; supplier: Supplier }
   | { type: 'read_notices'; to: Persona }
   | { type: 'reset' }
-  | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source?: 'simulador' | 'dispositivo' } // leitura de posição: roda as cercas
+  | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source?: 'simulador' | 'dispositivo'; at?: string | null } // leitura de posição: roda as cercas
+  | { type: 'observe_position'; id: string; lat: number; lng: number; at?: string | null } // modo observador: só o ponto, sem cercas
   | { type: 'alarms_done'; ids: string[] }
   | { type: 'mqtt_sync'; state: PortfolioState } // modo MQTT: ativos do broker, preservando o que a automação da cerca decidiu
   | { type: 'device_update'; id: string; seal?: SealState; battery?: number | null; lastSignalAt?: string | null } // lacre, bateria e sinal do dispositivo ligado
@@ -60,7 +62,7 @@ function reducer(state: PortfolioState, action: Action): PortfolioState {
     return { ...state, suppliers: state.suppliers.some(x => x.id === action.supplier.id) ? state.suppliers.map(x => (x.id === action.supplier.id ? action.supplier : x)) : [...state.suppliers, action.supplier], assets: [...action.assets, ...state.assets.filter(a => !action.assets.some(n => n.id === a.id))], notices: state.notices.filter(n => !isScenarioAsset(n.assetId)) };
   if (action.type === 'scenario_clear')
     return { ...state, assets: state.assets.filter(a => !isScenarioAsset(a.id)), suppliers: state.suppliers.filter(x => x.id !== SCENARIO.supplierId), notices: state.notices.filter(n => !isScenarioAsset(n.assetId)), alarms: (state.alarms ?? []).filter(x => !isScenarioAsset(x.assetId)) };
-  if (action.type === 'mqtt_sync') return mergeFromBroker(state, action.state);
+  if (action.type === 'mqtt_sync') return sealNotices(state, mergeFromBroker(state, action.state));
   if (action.type === 'alarms_done') return { ...state, alarms: (state.alarms ?? []).filter(x => !action.ids.includes(x.id)) };
   if (action.type === 'remote_load') return { ...state, assets: action.assets, notices: action.notices, ...(action.suppliers ? { suppliers: action.suppliers } : {}) };
   if (action.type === 'remote_suppliers') return { ...state, suppliers: action.suppliers };
@@ -119,8 +121,12 @@ function reducer(state: PortfolioState, action: Action): PortfolioState {
       }
       break;
     }
+    case 'observe_position':
+      a = observePosition(a, { lat: action.lat, lng: action.lng }, now, 'Posição do dispositivo', action.at ?? null);
+      break;
     case 'position': {
-      const r = applyPosition(a, { lat: action.lat, lng: action.lng }, action.fences, state.suppliers, now, action.source === 'simulador' ? 'Posição simulada' : 'Posição do dispositivo');
+      if (isObserver) break; // o observador não roda o motor de cercas
+      const r = applyPosition(a, { lat: action.lat, lng: action.lng }, action.fences, state.suppliers, now, action.source === 'simulador' ? 'Posição simulada' : 'Posição do dispositivo', action.source === 'dispositivo' ? action.at ?? null : undefined);
       a = r.asset;
       for (const n of r.notices) next = notice(next, n.to, a, n.text);
       if (r.alarms.length) {
@@ -148,7 +154,8 @@ function reducer(state: PortfolioState, action: Action): PortfolioState {
     case 'device_update': {
       const was = a.seal;
       a = { ...a, ...(action.battery !== undefined ? { battery: action.battery } : {}), ...(action.lastSignalAt !== undefined ? { lastSignalAt: action.lastSignalAt } : {}) };
-      if (action.seal && action.seal !== was) {
+      if (action.seal && action.seal !== was && isObserver) a = { ...a, seal: action.seal }; // o aviso de lacre é do painel motor
+      else if (action.seal && action.seal !== was) {
         if (action.seal === 'violado') {
           a = log({ ...a, seal: 'violado' }, 'Dispositivo', 'Lacre violado (sinal do dispositivo).', 'critical');
           for (const to of ['pcm', 'logistica', 'fiscal'] as const) next = notice(next, to, a, `ALTA PRIORIDADE: ${a.name} (${a.id}) está com o lacre violado.`);
@@ -200,7 +207,7 @@ type Ctx = {
 const PortfolioContext = createContext<Ctx | null>(null);
 
 // No modo MQTT a carteira vem do broker (só leitura para o cadastro), mas a automação da cerca e o `alarme` seguem valendo.
-const MQTT_ACTIONS = new Set<Action['type']>(['position', 'device_update', 'alarms_done', 'mqtt_sync']);
+const MQTT_ACTIONS = new Set<Action['type']>(['position', 'observe_position', 'device_update', 'alarms_done', 'mqtt_sync', 'read_notices']);
 
 export function PortfolioProvider({ children }: { children: ReactNode }) {
   const [state, localDispatch] = useReducer(reducer, undefined, () => (isMqttMode ? portfolioFromSnapshot(undefined) : load()));
@@ -208,7 +215,11 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   // sincronizado com o snapshot do broker, em vez de ser trocado por ele, para não perder o que a cerca decidiu.
   const snapshot = useSnapshot();
   useEffect(() => {
-    if (isMqttMode) localDispatch({ type: 'mqtt_sync', state: portfolioFromSnapshot(snapshot.data) });
+    if (!isMqttMode) return;
+    const all = portfolioFromSnapshot(snapshot.data);
+    // VITE_MQTT_SOMENTE_DISPOSITIVO=1: só o dispositivo do .env.local (VITE_MQTT_DEVICE_ID) aparece como ativo.
+    const only = import.meta.env.VITE_MQTT_SOMENTE_DISPOSITIVO === '1' ? (import.meta.env.VITE_MQTT_DEVICE_ID as string | undefined) : undefined;
+    localDispatch({ type: 'mqtt_sync', state: only ? { ...all, assets: all.assets.filter(a => a.tag === only) } : all });
   }, [snapshot.data]);
   const dispatch = useCallback((a: Action) => { if (!isMqttMode || MQTT_ACTIONS.has(a.type)) localDispatch(a); }, []);
   const [persona, setPersonaState] = useState<Persona>(() => {
@@ -222,6 +233,8 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   const { fences, setFences, error: fenceError } = useFences();
   // No modo MQTT a carteira vem do broker: não sincroniza ativos, avisos e oficinas com o Supabase (as cercas seguem no banco).
   const syncEnabled = remoteEnabled && !isMqttMode;
+  // O observador lê o banco (carga inicial e Realtime), mas nunca grava: quem grava etapa, posição e avisos é o painel motor.
+  const writeEnabled = syncEnabled && !isObserver;
   const [sync, setSync] = useState<Ctx['sync']>(syncEnabled ? 'conectando' : 'local');
   // O que o banco já conhece: id -> objeto. Só o que mudou de referência é gravado.
   const known = useRef<{ assets: Map<string, PortfolioAsset>; notices: Map<string, Notice>; suppliers: Map<string, Supplier>; ready: boolean; wrote: Map<string, number> }>({
@@ -242,6 +255,14 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     fetchPortfolio()
       .then(async remote => {
         if (!alive) return;
+        if (isObserver) {
+          remote.assets.forEach(a => k.assets.set(a.id, a));
+          remote.notices.forEach(n => k.notices.set(n.id, n));
+          dispatch({ type: 'remote_load', assets: remote.assets, notices: remote.notices, ...(remote.suppliers ? { suppliers: remote.suppliers } : {}) });
+          k.ready = true;
+          setSync('online');
+          return;
+        }
         if (remote.assets.length === 0) {
           const cur = latest.current;
           await upsertAssets(cur.assets);
@@ -311,7 +332,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   // Grava no banco só o que mudou desde a última sincronização.
   useEffect(() => {
     const k = known.current;
-    if (!syncEnabled || !k.ready) return;
+    if (!writeEnabled || !k.ready) return;
     const changedA = state.assets.filter(a => k.assets.get(a.id) !== a);
     const changedN = state.notices.filter(n => k.notices.get(n.id) !== n);
     const ids = new Set(state.assets.map(a => a.id));
@@ -343,7 +364,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   // Pedidos de alarme gerados pelas cercas: publica no cmd (se houver MQTT) e tira da fila.
   useEffect(() => {
     const list = state.alarms ?? [];
-    if (!list.length) return;
+    if (!list.length || isObserver) return;
     const ids = list.map(x => x.id);
     dispatch({ type: 'alarms_done', ids });
     list.forEach(req => void sendAlarm(req));

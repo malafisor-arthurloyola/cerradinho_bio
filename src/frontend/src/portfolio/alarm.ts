@@ -1,6 +1,14 @@
 import { mqttActive } from './hybrid';
 import { getHybridDevice } from './hybrid';
 import type { AlarmRequest } from './types';
+import { isObserver } from './observer';
+import { canSendAlarm, pastStartupGrace } from './alarmGap';
+
+let lastSentAt = 0;
+const startedAt = Date.now();
+
+// Pedidos já publicados neste navegador: o mesmo pedido nunca sai duas vezes.
+const sent = new Set<string>();
 
 /**
  * Envia o comando `alarme` ao dispositivo (buzzer por alguns segundos) em `guaratracking/<device_id>/cmd`, com o
@@ -8,7 +16,13 @@ import type { AlarmRequest } from './types';
  * no híbrido e com o broker conectado; fora disso o pedido fica registrado no histórico do ativo.
  */
 export async function sendAlarm(req: AlarmRequest): Promise<'enviado' | 'registrado'> {
-  if (!mqttActive()) return 'registrado';
+  if (isObserver || !mqttActive()) return 'registrado'; // o observador nunca publica no cmd
+  if ((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_ALARME_AUTOMATICO === '0') return 'registrado'; // opção de configuração: 0 só registra no histórico, sem enviar à placa
+  if (sent.has(req.id)) return 'enviado';
+  sent.add(req.id);
+  if (!pastStartupGrace(Date.now(), startedAt)) return 'registrado'; // painel recém-aberto: só fica no histórico
+  if (!canSendAlarm(Date.now(), lastSentAt)) return 'registrado'; // alarme recente: só fica no histórico
+  lastSentAt = Date.now();
   try {
     const { mqttApi } = await import('@/services/mqtt');
     const { pickDevice } = await import('./devicePosition');
