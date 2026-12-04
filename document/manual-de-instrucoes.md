@@ -21,7 +21,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 18/11/2026 | 0.4 | Grupo G01 | Confirmação da retirada do resistor do buzzer na Sprint 3 e remoção dessa pendência da lista de componentes. |
 | 19/11/2026 | 0.5 | Grupo G01 | Preenchimento inicial da seção 6 com orientações de reaproveitamento, manuseio e descarte dos componentes atuais e nota sobre a bateria prevista. |
 | 20/11/2026 | 0.6 | Grupo G01 | Revisão de entrega: substituição de exemplos genéricos do template pelos requisitos reais de conectividade e delimitação explícita das seções ainda previstas. |
-| 26/11/2026 | 0.7 | Grupo G01 | Seção 6: inclusão da Tabela 6, com vida útil estimada, método de descarte e riscos do LCD, das protoboards e dos jumpers. O protótipo não usa LEDs externos de sinalização. |
+| 26/11/2026 | 0.7 | Grupo G01 | Seção 6: inclusão da Tabela 7, com vida útil estimada, método de descarte e riscos do LCD, das protoboards e dos jumpers. O protótipo não usa LEDs externos de sinalização. |
 | 26/11/2026 | 0.8 | Grupo G01 | Inclusão do guia de instalação do dashboard e da verificação de telemetria em bancada na seção 3. |
 | 30/11/2026 | 0.9 | Grupo G01 | Retirada do potenciômetro da montagem: remoção do item da Tabela 1, renumeração dos itens, nova contagem de 26 jumpers e ajuste das orientações de descarte. |
 | 30/11/2026 | 1.0 | Grupo G01 | Troca dos botões AVANÇAR e VOLTAR por chaves push button R13-507 vermelhas, de 2 terminais, já soldadas; o ON/OFF segue com o botão tátil 6 × 6 mm. |
@@ -30,8 +30,9 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 03/12/2026 | 2.2 | Grupo G01 | Seção 1.1: condições de teste do módulo de proteção, do regulador e do carregador. Seção 5: remoção da subseção 5.4 repetida e correção da referência à seção 3.3. |
 | 03/12/2026 | 2.3 | Grupo G01 | Seção 4.3: perfil experimental da bateria real, diagnóstico de 0 mV e roteiro pendente do CT91. |
 | 03/12/2026 | 2.4 | Grupo G01 | Seção 6: inclusão da vida útil, do método de descarte e dos riscos das células 18650, do suporte, dos módulos de energia, da chave, dos conectores, dos componentes passivos, dos fixadores, da placa e da solda. |
-| 03/12/2026 | 2.5 | Grupo G01 | Seção 2: guia de montagem na placa v17, com ferramentas, solda, ligação dos módulos, alimentação e conferência, esquemático e figuras. Seção 1.1: referência de medidas da R13-507 e do IP2326 e comprimento do cabo USB. Renumeração da figura da seção 3.1. Inclusão, nas seções 2.5 e 2.6, do limite inferior do regulador e do divisor do GPIO34. |
-| 03/12/2026 | 2.6 | Grupo G01 | Seção 2: ferramentas e insumos em tabela, com figura; montagem do anel do lacre no J7; leitura da bateria na placa v17; gravação do firmware no primeiro teste; figuras sem o painel lateral do modelo 3D. Renumeração das figuras e das tabelas. |
+| 03/12/2026 | 2.5 | Grupo G01 | Montagem do anel do lacre (seção 2.4), sinais do lacre e o que fazer numa violação (seção 5.3, Tabela 5) e descarte do anel e do buzzer na Tabela 7 da seção 6. |
+| 03/12/2026 | 2.6 | Grupo G01 | Seção 2: guia de montagem na placa v17, com ferramentas, solda, ligação dos módulos, alimentação e conferência, esquemático e figuras. Seção 1.1: referência de medidas da R13-507 e do IP2326 e comprimento do cabo USB. Renumeração da figura da seção 3.1. Inclusão, nas seções 2.5 e 2.6, do limite inferior do regulador e do divisor do GPIO34. |
+| 03/12/2026 | 2.7 | Grupo G01 | Seção 2: ferramentas e insumos em tabela, com figura; figura do anel do lacre na seção 2.4; leitura da bateria na placa v17; gravação do firmware no primeiro teste; figuras sem o painel lateral do modelo 3D. Renumeração das figuras e das tabelas. |
 
 ---
 
@@ -242,19 +243,21 @@ O anel do lacre, no J7, é tratado na seção 2.4, e a alimentação, na seção
 
 ### 2.4. Montagem do anel do lacre
 
-O lacre do protótipo é um anel de fio: um laço que passa pela peça a ser lacrada e tem as duas pontas ligadas ao J7. Com o anel inteiro, o dispositivo indica lacre fechado. Se uma ponta sair do conector ou o fio for cortado, ele registra a abertura do lacre. O resistor R1 e o capacitor C1, soldados na seção 2.2, filtram o ruído do fio.
+O anel é o lacre do protótipo: um laço de fio que sai do conector J7 da placa, passa pelo ponto do equipamento que deve ficar lacrado e volta ao J7. Enquanto o anel estiver inteiro, o dispositivo considera o lacre fechado. Se o fio for cortado ou se soltar do conector, o dispositivo registra a abertura.
 
-Com a SW4 desligada e o cabo USB desconectado:
+**Material:** um fio isolado com comprimento suficiente para dar a volta no ponto de fixação, com as duas pontas preparadas para o conector J7. Na bancada, o anel é um jumper.
 
-1. Passe pela peça a ser lacrada um jumper fêmea-fêmea (item 13 da Tabela 1) com comprimento suficiente para envolvê-la.
-2. Ligue uma ponta ao pino 1 do J7 e a outra ao pino 2 (GND), como na Figura 8. O fio não tem polaridade.
-3. Para que o dispositivo leia o anel, grave o firmware no ambiente `bancada-3botoes-anel`, como no primeiro teste da seção 2.6. Nos demais ambientes, a entrada do lacre fica desativada, e o lacre é simulado por comando.
+1. Desligue o dispositivo: chave SW4 desligada e cabo USB desconectado.
+2. Passe o fio pelo ponto do equipamento a ser lacrado, como a alça ou a trava da tampa. O equipamento não pode abrir sem que o fio seja rompido ou retirado.
+3. Ligue uma ponta do fio a cada pino do J7, marcado como LACRE (GPIO27 e GND) no [esquemático da placa](documentacao.md#posição-gnss-e-placa-do-grupo). O anel não tem polaridade. A Figura 8 mostra essa ligação.
+4. Com o multímetro na escala de continuidade, encoste as pontas nos dois pinos do J7. O multímetro deve apitar, indicando que o anel está fechado.
+5. Ligue o dispositivo com o firmware do ambiente `bancada-3botoes-anel`, como no primeiro teste da seção 2.6. Na tela **Lacre** do LCD, confira "INTEGRO". No painel, o cartão **Lacre** deve mostrar "Íntegro".
 
 ![Fio do lacre formando um laço com as duas pontas ligadas ao conector J7, ao lado do resistor R1 e do capacitor C1](../assets/manual-de-instrucoes/montagem-placa-v17/passo-09-j7-lacre.png)
 
 *Figura 8 — Anel do lacre ligado ao J7: pino 1 ao GPIO27, pelo R1, e pino 2 ao GND. Fonte: modelo 3D da placa do grupo G01.*
 
-Com o dispositivo ligado e o anel fechado, a tela Lacre do LCD mostra "Lacre INTEGRO". Ao retirar uma ponta do fio sem autorização de retirada, o LCD mostra "VIOLACAO registrada" e o buzzer toca; ao recolocá-la, o buzzer para e o lacre volta a fechado. A autorização é enviada pelo painel, como descrito na seção 5.4. O sensor magnético da Tabela 3 ainda está em avaliação e não substitui o anel nesta montagem.
+> ⚠️ Com o dispositivo ligado, abrir o anel sem autorização registra uma violação e aciona o buzzer. Para retirar o anel de forma planejada, peça antes a autorização de retirada pelo painel (seção 5.4). O anel é uma montagem de ensaio em bancada e não substitui um lacre de segurança em campo.
 
 ### 2.5. Alimentação e recarga
 
@@ -481,7 +484,25 @@ Navegação pelas seis telas com AVANÇAR e VOLTAR e o significado de cada uma: 
 
 ### 5.3. Alertas
 
-Sinalização da violação do lacre pelo LCD e pelo buzzer e o que fazer quando ela ocorrer.
+O dispositivo avisa a abertura do lacre no próprio equipamento, pelo LCD e pelo buzzer, e no painel. A Tabela 5 mostra o que aparece em cada situação.
+
+**Tabela 5 — Sinais do lacre no equipamento e no painel.**
+
+| Situação | No equipamento | No painel |
+| :--- | :--- | :--- |
+| **Violação:** lacre aberto sem autorização ou com a autorização vencida | O LCD mostra "VIOLACAO registrada", e a tela **Lacre** passa a "VIOLADO". O buzzer toca em bipes intermitentes até o lacre ser fechado, por no máximo 30 s. | O cartão **Lacre** mostra "Violado". O alerta de lacre aparece primeiro em **Alertas**, e uma faixa de alerta aparece em **Visão da TAG**. |
+| **Retirada autorizada:** lacre aberto dentro da janela de autorização | O LCD mostra "Retirada autorizada". O buzzer não toca. | O evento "Retirada autorizada realizada" aparece, sem alerta. |
+| **Lacre fechado de novo** | O LCD mostra "Lacre fechado apos violacao" ou "Lacre fechado reaplicado". O buzzer para. | O cartão **Lacre** volta a "Íntegro". O alerta da violação continua em **Alertas** até ser tratado. |
+
+Sem conexão com o broker, o LCD e o buzzer funcionam da mesma forma. O evento fica guardado na fila do dispositivo e chega ao painel quando a conexão voltar.
+
+**O que fazer numa violação**
+
+1. Confira o equipamento: veja se a abertura foi uma entrega ou retirada esquecida de autorizar ou se houve intervenção indevida no lacre.
+2. Avise o analista de PCM responsável pelo ciclo, informando o horário mostrado no painel.
+3. Feche o anel de novo, conforme a seção 2.4. O buzzer para, mas a violação continua registrada.
+4. No painel, em **Alertas**, o PCM registra o tratamento (**Ciente**, **Em tratamento** e **Resolvido**), com a justificativa.
+5. Na próxima abertura planejada, use **Autorizar retirada** antes de abrir o lacre (seção 5.4) e abra-o dentro da janela. No protótipo de bancada, a janela de 3 dias dura 3 s, porque cada dia do ciclo dura 1 s.
 
 ### 5.4. Acompanhamento pelo painel
 
@@ -542,7 +563,7 @@ O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com jus
 > * **Entrega Oficial e Consolidada:** Sprint 4 — Alinhado com os conteúdos de sustentabilidade e impacto ambiental da tecnologia (Semana 7).
 > * **Refinamento Final:** Sprint 5.
 
-Estas orientações valem para a **montagem de bancada**, alimentada por USB, e para a **placa v17**. As Tabelas 5 e 6 tratam do ESP32, do LCD, do módulo GNSS com a antena, dos botões, do buzzer, das protoboards, dos jumpers e do cabo USB descritos na seção 1.1. A Tabela 7 complementa essas orientações com os itens exclusivos da alimentação, da fixação e da montagem soldada da placa v17. A destinação deverá ser revista quando forem incorporados o lacre definitivo, o gabinete e o módulo de rede.
+Estas orientações valem para a **montagem de bancada**, alimentada por USB, e para a **placa v17**. As Tabelas 6 e 7 tratam do ESP32, do LCD, do módulo GNSS com a antena, dos botões, do buzzer, das protoboards, dos jumpers e do cabo USB descritos na seção 1.1. A Tabela 8 complementa essas orientações com os itens exclusivos da alimentação, da fixação e da montagem soldada da placa v17. A destinação deverá ser revista quando forem incorporados o lacre definitivo, o gabinete e o módulo de rede.
 
 ### Antes do descarte
 
@@ -552,9 +573,9 @@ Estas orientações valem para a **montagem de bancada**, alimentada por USB, e 
 
 ### Destino dos componentes
 
-Os itens sem condições de uso devem seguir para coleta de resíduos eletroeletrônicos, conforme a Tabela 5. Não os coloque no lixo comum nem nos coletores de plástico ou metal da coleta seletiva convencional. Antes da entrega, confirme se o ponto escolhido aceita componentes avulsos e cabos.
+Os itens sem condições de uso devem seguir para coleta de resíduos eletroeletrônicos, conforme a Tabela 6. Não os coloque no lixo comum nem nos coletores de plástico ou metal da coleta seletiva convencional. Antes da entrega, confirme se o ponto escolhido aceita componentes avulsos e cabos.
 
-**Tabela 5 — Orientações iniciais de descarte dos componentes da montagem de bancada.**
+**Tabela 6 — Orientações iniciais de descarte dos componentes da montagem de bancada.**
 
 | Grupo de Componentes | Tipo de Material | Instrução de Descarte Consciente |
 | :--- | :--- | :--- |
@@ -565,15 +586,17 @@ Os itens sem condições de uso devem seguir para coleta de resíduos eletroelet
 
 *Fonte: agrupamento dos componentes da seção 1.1 e orientações do [SINIR sobre resíduos eletroeletrônicos](https://sinir.gov.br/perfis/logistica-reversa/logistica-reversa/eletroeletronicos), consultadas em 19/11/2026.*
 
-### Visor, protoboards e jumpers
+### Visor, lacre, buzzer, protoboards e jumpers
 
-A Tabela 6 indica, para o visor e os materiais de montagem, quando cada item deve ser descartado, como descartá-lo e o que pode dar errado se o descarte for feito de forma incorreta. Antes de descartar qualquer um deles, teste-o em outra montagem: um defeito de fiação ou de pino do ESP32 pode parecer defeito do componente.
+A Tabela 7 indica, para o visor, o anel do lacre, o buzzer e os materiais de montagem, quando cada item deve ser descartado, como descartá-lo e o que pode dar errado se o descarte for feito de forma incorreta. Antes de descartar qualquer um deles, teste-o em outra montagem: um defeito de fiação ou de pino do ESP32 pode parecer defeito do componente.
 
-**Tabela 6 — Vida útil e descarte do visor e dos materiais de montagem.**
+**Tabela 7 — Vida útil e descarte do visor, do lacre, do buzzer e dos materiais de montagem.**
 
 | Material | Vida útil estimada (quando descartar) | Método de descarte | Risco do descarte incorreto |
 | :--- | :--- | :--- | :--- |
 | **LCD 16×2 com módulo I2C** — vidro com cristal líquido, placa de circuito com solda, luz de fundo de LED e moldura plástica | Pode ser reaproveitado por várias montagens, porque fica apagado a maior parte do tempo. Descarte quando o vidro trincar, houver mancha ou vazamento no visor, faltarem caracteres ou a luz de fundo não acender, mesmo com a fiação conferida. | Desligue os quatro fios e guarde o visor inteiro, com o módulo I2C, em uma caixa ou saco que proteja o vidro. Entregue em ponto de coleta de eletroeletrônicos. Não separe o vidro da placa. | **Maior risco deste grupo.** O vidro quebrado corta e expõe o cristal líquido; a solda e os componentes da placa podem conter chumbo e outros metais que contaminam solo e água se forem para o lixo comum ou para aterro. Se o vidro quebrar, recolha os cacos com luvas e não toque no líquido. |
+| **Anel do lacre** — fio de cobre com isolamento plástico; o resistor R1 e o capacitor C1 do J7 ficam soldados na placa e seguem com ela | Troque o anel depois de cada violação em que ele foi cortado, e sempre que o isolamento estiver danificado ou as pontas não firmarem no J7. Não emende um anel rompido. | Junte o fio aos jumpers e entregue em coleta que aceite cabos e fios. | Um anel emendado ou com mau contato abre e fecha sozinho e gera violações falsas, que tiram a confiança no alerta. Queimar o isolamento para retirar o cobre libera fumaça tóxica. |
+| **Buzzer** — carcaça plástica com bobina de cobre, ímã, membrana metálica e terminais soldados | Pode ser reaproveitado por várias montagens. Descarte quando não emitir som com a ligação ao GPIO13 conferida, quando um terminal quebrar ou quando a carcaça rachar e expuser a membrana. | Entregue inteiro, sem desmontar, em ponto de coleta de eletroeletrônicos, junto com os demais componentes. | No lixo comum, o cobre e o ímã não são recuperados, e a solda dos terminais pode conter chumbo, que contamina solo e água. Queimada, a carcaça libera fumaça tóxica. |
 | **Protoboard de 830 furos** — base plástica com tiras de contato metálicas e fita adesiva no fundo | Reutilizável em muitas montagens. Descarte quando os contatos ficarem frouxos (componentes soltos ou mau contato intermitente que some ao trocar de furo), quando o plástico rachar ou quando a fita do fundo descolar e expuser as tiras metálicas. | Retire todos os componentes e fios e entregue a protoboard inteira em coleta de eletroeletrônicos. Não arranque as tiras de metal. | Queimada, a base plástica libera fumaça tóxica; no lixo comum, o metal das tiras não é recuperado. Com a fita descolada, as tiras expostas podem causar curto-circuito se a placa for reaproveitada. |
 | **Jumpers macho-macho e macho-fêmea** — fio de cobre com isolamento plástico e pontas metálicas | Reutilizáveis enquanto estiverem íntegros. Descarte quando o isolamento estiver cortado ou ressecado, quando a ponta macho entortar ou oxidar, ou quando a ponta fêmea não segurar mais o pino. | Junte os fios em um maço e entregue em coleta que aceite cabos e fios, junto com o cabo USB. | Queimar o isolamento para retirar o cobre libera fumaça tóxica, que faz mal a quem respira e polui o ar. No lixo comum, o cobre deixa de ser reciclado. Fio com isolamento danificado, se reutilizado, pode causar curto-circuito. |
 
@@ -584,7 +607,7 @@ A Tabela 6 indica, para o visor e os materiais de montagem, quando cada item dev
 
 As células 18650, o suporte, o BMS 2S, o carregador, o regulador, a SW4, os conectores, o resistor R1, o capacitor C1, os parafusos com espaçadores e a placa soldada já fazem parte do projeto da placa v17, mas ainda não foram validados como conjunto energizado. As orientações abaixo servem para triagem e descarte e não autorizam montar, abrir ou reparar o pack.
 
-**Tabela 7 — Vida útil e descarte dos materiais da alimentação e da montagem soldada.**
+**Tabela 8 — Vida útil e descarte dos materiais da alimentação e da montagem soldada.**
 
 | Material | Vida útil estimada (quando retirar de uso) | Método de descarte | Risco do descarte incorreto |
 | :--- | :--- | :--- | :--- |
