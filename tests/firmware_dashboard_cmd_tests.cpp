@@ -190,6 +190,16 @@ int main() {
   expectOk("{\"acao\":\"rede\",\"valor\":\"ligada\"}", "", "rede");  // cancela o prazo
   assert(simulatedNetworkAvailable() && networkRestoreAt == 0);
 
+  // ---- alarme manual: 1 a 30 s, o buzzer para sozinho ----
+  expectError("{\"acao\":\"alarme\"}", "segundos_invalido");
+  expectError("{\"acao\":\"alarme\",\"segundos\":0}", "segundos_invalido");
+  expectError("{\"acao\":\"alarme\",\"segundos\":31}", "segundos_invalido");
+  assert(!manualAlarmActive);
+  expectOk("{\"id\":\"al1\",\"acao\":\"alarme\",\"segundos\":2}", "al1", "alarme");
+  assert(manualAlarmActive);
+  run(2100);
+  assert(!manualAlarmActive && !buzzerOn);
+
   // ---- ligar e desligar ----
   expectOk("{\"id\":\"p1\",\"acao\":\"desligar\"}", "p1", "desligar");
   run(50);

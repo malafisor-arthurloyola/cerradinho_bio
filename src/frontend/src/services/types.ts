@@ -11,7 +11,7 @@ export type Filter = 'attention' | 'all' | 'active' | 'overdue' | 'seal' | 'sile
 
 export type CommandType = 'open'|'remittance'|'authorize'|'return_nf'|'physical_return'|'reapply'|'close'|'raw';
 export type CommandStatus = 'created'|'published'|'received'|'executed'|'refused'|'timeout'|'expired';
-export type CommandInput = {assetId:string;type:CommandType;payload:Record<string,string>;scenario:'normal'|'refused'|'timeout'|'expired'};
+export type CommandInput = {deviceId?:string;assetId:string;type:CommandType;payload:Record<string,string>;scenario:'normal'|'refused'|'timeout'|'expired'};
 export type CommandRecord = CommandInput & {id:string;tag:string;cycleId:string;resultCycleId?:string;issuedAt:string;expiresAt:string;status:CommandStatus;reason:string;steps:{status:CommandStatus;at:string}[];sentText?:string;responseText?:string;responseId?:string};
 export type ArchivedCycle = {cycleId:string;asset:Asset;events:Event[];alerts:Alert[]};
 export type Scenario = 'violate'|'open_seal'|'close_seal'|'battery19'|'battery21'|'battery26'|'battery_fault'|'no_fix'|'fix'|'offline'|'sleep'|'reconnect'|'overflow'|'late_event'|'expire_authorization'|'advance_day'|'advance_14';

@@ -13,6 +13,7 @@ import type {
 import {mqttRuntime} from './runtime';
 import {expectedResponseId, findCommand, MAX_PAYLOAD_BYTES, payloadBytes} from './cmdContract';
 import {reportedPosition} from './domain';
+import {applyBatteryTelemetry} from './batteryContract';
 
 type Json = Record<string, unknown>;
 
@@ -109,10 +110,10 @@ const eventTitle = (type: string) => ({
 
 function addAlert(kind: Alert['kind'], at: string) {
   const current = snapshot.alerts.find(item => item.assetId === asset().id && item.kind === kind && item.status !== 'resolved');
-  if (!current) snapshot.alerts.unshift({id: `MQTT-AL-${kind}-${Date.now()}`, assetId: asset().id, kind, at, status: 'open'});
+  if (!current) snapshot.alerts.unshift({id: `MQTT-AL-${kind}-${Date.now()}-${snapshot.alerts.length}`, assetId: asset().id, kind, at, status: 'open'});
 }
 
-function updateCommonState(message: Json, receivedAt: string) {
+function updateCommonState(message: Json, receivedAt: string, acceptBatteryTelemetry = true) {
   const current = asset();
   const deviceId = asText(message.device_id);
   if (deviceId) current.tag = deviceId;
@@ -122,10 +123,13 @@ function updateCommonState(message: Json, receivedAt: string) {
   if (seal === 'integro' || seal === 'intact') current.seal = 'intact';
   if (seal === 'autorizado' || seal === 'authorized') current.seal = 'authorized';
 
-  const battery = asNumber(message.bateria_pct) ?? asNumber(message.battery_pct) ?? asNumber(message.battery_sim_pct);
-  if (battery !== null) {
-    current.battery = Math.max(0, Math.min(100, battery));
-    current.batteryFault = false;
+  if (acceptBatteryTelemetry) {
+    const batteryTelemetry = applyBatteryTelemetry(current, message);
+    // Abre somente na transição para o estado latched. Resolver o alerta não
+    // rearma a RN10; o rearme ocorre apenas quando uma leitura passa de 25%.
+    if (batteryTelemetry.lowTransition) {
+      addAlert('battery', receivedAt);
+    }
   }
 
   const cycleActive = asBoolean(message.ciclo_ativo);
@@ -194,7 +198,9 @@ function receiveOnline(payload: Uint8Array, packet: Packet, receivedAt: string) 
 }
 
 function receiveEvent(message: Json, receivedAt: string) {
-  updateCommonState(message, receivedAt);
+  // Eventos podem sair da fila muito depois de ocorrerem. Seus campos de
+  // bateria são históricos e não podem substituir o status atual.
+  updateCommonState(message, receivedAt, false);
   applyPosition(message, receivedAt);
   const type = asText(message.type) || asText(message.tipo) || 'EVENTO_MQTT';
   const occurredAt = validIso(message.occurred_at) || receivedAt;
@@ -214,10 +220,20 @@ function receiveEvent(message: Json, receivedAt: string) {
     asset().seal = 'violated';
     addAlert('seal', occurredAt);
   }
-  if (type === 'BATERIA_BAIXA') addAlert('battery', occurredAt);
+  if (type === 'BATERIA_BAIXA') {
+    const current = asset();
+    // Um evento atrasado não rebaixa uma leitura atual já recuperada.
+    if ((current.battery === null && !current.batteryFault) ||
+        (current.battery !== null && current.battery < 20)) {
+      const wasLatched = Boolean(current.batteryLatched);
+      current.batteryLatched = true;
+      if (!wasLatched) addAlert('battery', occurredAt);
+    }
+  }
   if (type === 'SENSOR_BATERIA_FALHA') {
-    asset().battery = null;
-    asset().batteryFault = true;
+    // O evento pode sair da fila depois de um status válido mais recente. Só
+    // registra a falha quando ainda não existe uma leitura atual a preservar.
+    if (asset().battery === null) asset().batteryFault = true;
   }
   asset().lastContact = receivedAt;
 }
@@ -259,7 +275,7 @@ class MqttGateway {
   private lastUpdateAt: string | null = null;
   private timeoutHandles = new Map<string, ReturnType<typeof setTimeout>>();
 
-  private isConnected() {
+  isConnected() {
     return this.client?.connected === true && this.subscribed;
   }
 
@@ -394,7 +410,7 @@ class MqttGateway {
     if (input.type === 'remittance') payload.valor = input.payload.nf;
     record.sentText = raw ? rawText : JSON.stringify(payload);
     if (raw) record.responseId = expectedResponseId(rawText);
-    const topic = `guaratracking/${mqttRuntime.deviceId}/cmd`;
+    const topic = `guaratracking/${input.deviceId || mqttRuntime.deviceId}/cmd`; // o dispositivo vinculado, quando informado
     try {
       await new Promise<void>((resolve, reject) => this.client!.publish(topic, record.sentText!, {qos: 0, retain: false}, error => error ? reject(error) : resolve()));
     } catch (error) {
@@ -438,8 +454,24 @@ class MqttGateway {
 
 const gateway = new MqttGateway();
 
+// Superfície determinística usada apenas pelos testes de contrato MQTT. Não
+// abre conexão: injeta status/eventos diretamente no mesmo estado do gateway.
+export const __mqttBatteryTest = {
+  reset: () => gateway.reset(),
+  receiveStatus: (message: Json, receivedAt = '2026-12-02T12:00:00.000Z') =>
+    receiveStatus(message, {} as Packet, receivedAt),
+  receiveEvent: (message: Json, receivedAt = '2026-12-02T12:00:01.000Z') =>
+    receiveEvent(message, receivedAt),
+  resolveBatteryAlert: () => {
+    const alert = snapshot.alerts.find(item => item.kind === 'battery' && item.status !== 'resolved');
+    if (alert) gateway.updateAlert(alert.id, 'resolved', 'Resolvido no teste');
+  },
+  snapshot: () => structuredClone(snapshot),
+};
+
 export const mqttApi = {
   snapshot: () => gateway.getSnapshot(),
+  isConnected: () => gateway.isConnected(),
   updateAlert: async (id: string, status: AlertStatus, reason: string) => gateway.updateAlert(id, status, reason),
   registerAsset: async (_input: Record<string, string>) => { throw new Error('Cadastro de ativos depende do backend e não é enviado ao ESP32.'); },
   command: (input: CommandInput) => gateway.command(input),
