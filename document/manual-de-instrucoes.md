@@ -30,8 +30,9 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 03/12/2026 | 2.2 | Grupo G01 | Seção 1.1: condições de teste do módulo de proteção, do regulador e do carregador. Seção 5: remoção da subseção 5.4 repetida e correção da referência à seção 3.3. |
 | 03/12/2026 | 2.3 | Grupo G01 | Seção 4.3: perfil experimental da bateria real, diagnóstico de 0 mV e roteiro pendente do CT91. |
 | 03/12/2026 | 2.4 | Grupo G01 | Seção 6: inclusão da vida útil, do método de descarte e dos riscos das células 18650, do suporte, dos módulos de energia, da chave, dos conectores, dos componentes passivos, dos fixadores, da placa e da solda. |
-| 03/12/2026 | 2.5 | Grupo G01 | Seção 4: preparação do computador de gravação, parâmetros de Wi-Fi e broker com valores fictícios, escolha do ambiente, gravação e conferência pelo monitor serial, identificador do dispositivo no painel e alinhamento da recarga à bateria da placa v17. |
-| 03/12/2026 | 2.6 | Grupo G01 | Seção 6: inclusão do ESP32 e do cabo USB na Tabela 5, com vida útil, método de descarte, apagamento das credenciais gravadas e riscos do descarte incorreto. |
+| 03/12/2026 | 2.5 | Grupo G01 | Montagem do anel do lacre (seção 2.4), sinais do lacre e o que fazer numa violação (seção 5.3, Tabela 7) e descarte do anel e do buzzer na Tabela 5 da seção 6. |
+| 03/12/2026 | 2.6 | Grupo G01 | Seção 4: preparação do computador de gravação, parâmetros de Wi-Fi e broker com valores fictícios, escolha do ambiente, gravação e conferência pelo monitor serial, identificador do dispositivo no painel e alinhamento da recarga à bateria da placa v17. |
+| 03/12/2026 | 2.7 | Grupo G01 | Seção 6: inclusão do ESP32 e do cabo USB na Tabela 5, com vida útil, método de descarte, apagamento das credenciais gravadas e riscos do descarte incorreto. |
 
 ---
 
@@ -177,7 +178,17 @@ Ligação do ESP32, do LCD, do módulo GNSS e do buzzer aos conectores da placa.
 
 ### 2.4. Montagem do anel do lacre
 
-Montagem do anel do lacre e sua ligação à placa.
+O anel é o lacre do protótipo: um laço de fio que sai do conector J7 da placa, passa pelo ponto do equipamento que deve ficar lacrado e volta ao J7. Enquanto o anel estiver inteiro, o dispositivo considera o lacre fechado. Se o fio for cortado ou se soltar do conector, o dispositivo registra a abertura.
+
+**Material:** um fio isolado com comprimento suficiente para dar a volta no ponto de fixação, com as duas pontas preparadas para o conector J7. Na bancada, o anel é um jumper.
+
+1. Desligue o dispositivo: chave SW4 desligada e cabo USB desconectado.
+2. Passe o fio pelo ponto do equipamento a ser lacrado, como a alça ou a trava da tampa. O equipamento não pode abrir sem que o fio seja rompido ou retirado.
+3. Ligue uma ponta do fio a cada pino do J7, marcado como LACRE (GPIO27 e GND) no [esquemático da placa](documentacao.md#posição-gnss-e-placa-do-grupo). O anel não tem polaridade.
+4. Com o multímetro na escala de continuidade, encoste as pontas nos dois pinos do J7. O multímetro deve apitar, indicando que o anel está fechado.
+5. Ligue o dispositivo com o firmware do ambiente `bancada-3botoes-anel` (seção 4.3). Na tela **Lacre** do LCD, confira "INTEGRO". No painel, o cartão **Lacre** deve mostrar "Íntegro".
+
+> ⚠️ Com o dispositivo ligado, abrir o anel sem autorização registra uma violação e aciona o buzzer. Para retirar o anel de forma planejada, peça antes a autorização de retirada pelo painel (seção 5.4). O anel é uma montagem de ensaio em bancada e não substitui um lacre de segurança em campo.
 
 ### 2.5. Alimentação e recarga
 
@@ -427,7 +438,25 @@ Navegação pelas seis telas com AVANÇAR e VOLTAR e o significado de cada uma: 
 
 ### 5.3. Alertas
 
-Sinalização da violação do lacre pelo LCD e pelo buzzer e o que fazer quando ela ocorrer.
+O dispositivo avisa a abertura do lacre no próprio equipamento, pelo LCD e pelo buzzer, e no painel. A Tabela 7 mostra o que aparece em cada situação.
+
+**Tabela 7 — Sinais do lacre no equipamento e no painel.**
+
+| Situação | No equipamento | No painel |
+| :--- | :--- | :--- |
+| **Violação:** lacre aberto sem autorização ou com a autorização vencida | O LCD mostra "VIOLACAO registrada", e a tela **Lacre** passa a "VIOLADO". O buzzer toca em bipes intermitentes até o lacre ser fechado, por no máximo 30 s. | O cartão **Lacre** mostra "Violado". O alerta de lacre aparece primeiro em **Alertas**, e uma faixa de alerta aparece em **Visão da TAG**. |
+| **Retirada autorizada:** lacre aberto dentro da janela de autorização | O LCD mostra "Retirada autorizada". O buzzer não toca. | O evento "Retirada autorizada realizada" aparece, sem alerta. |
+| **Lacre fechado de novo** | O LCD mostra "Lacre fechado apos violacao" ou "Lacre fechado reaplicado". O buzzer para. | O cartão **Lacre** volta a "Íntegro". O alerta da violação continua em **Alertas** até ser tratado. |
+
+Sem conexão com o broker, o LCD e o buzzer funcionam da mesma forma. O evento fica guardado na fila do dispositivo e chega ao painel quando a conexão voltar.
+
+**O que fazer numa violação**
+
+1. Confira o equipamento: veja se a abertura foi uma entrega ou retirada esquecida de autorizar ou se houve intervenção indevida no lacre.
+2. Avise o analista de PCM responsável pelo ciclo, informando o horário mostrado no painel.
+3. Feche o anel de novo, conforme a seção 2.4. O buzzer para, mas a violação continua registrada.
+4. No painel, em **Alertas**, o PCM registra o tratamento (**Ciente**, **Em tratamento** e **Resolvido**), com a justificativa.
+5. Na próxima abertura planejada, use **Autorizar retirada** antes de abrir o lacre (seção 5.4) e abra-o dentro da janela. No protótipo de bancada, a janela de 3 dias dura 3 s, porque cada dia do ciclo dura 1 s.
 
 ### 5.4. Acompanhamento pelo painel
 
@@ -511,17 +540,19 @@ Os itens sem condições de uso devem seguir para coleta de resíduos eletroelet
 
 *Fonte: agrupamento dos componentes da seção 1.1 e orientações do [SINIR sobre resíduos eletroeletrônicos](https://sinir.gov.br/perfis/logistica-reversa/logistica-reversa/eletroeletronicos), consultadas em 19/11/2026.*
 
-### ESP32, visor, cabo USB e materiais de montagem
+### ESP32, visor, lacre, buzzer, cabo USB e materiais de montagem
 
-A Tabela 5 indica, para o ESP32, o visor, o cabo USB e os materiais de montagem, quando cada item deve ser descartado, como descartá-lo e o que pode dar errado se o descarte for feito de forma incorreta. Antes de descartar qualquer um deles, teste-o em outra montagem: um defeito de fiação, de cabo ou de pino do ESP32 pode parecer defeito do componente.
+A Tabela 5 indica, para o ESP32, o visor, o anel do lacre, o buzzer, o cabo USB e os materiais de montagem, quando cada item deve ser descartado, como descartá-lo e o que pode dar errado se o descarte for feito de forma incorreta. Antes de descartar qualquer um deles, teste-o em outra montagem: um defeito de fiação, de cabo ou de pino do ESP32 pode parecer defeito do componente.
 
-**Tabela 5 — Vida útil e descarte do ESP32, do visor, do cabo USB e dos materiais de montagem.**
+**Tabela 5 — Vida útil e descarte do ESP32, do visor, do lacre, do buzzer, do cabo USB e dos materiais de montagem.**
 
 | Material | Vida útil estimada (quando descartar) | Método de descarte | Risco do descarte incorreto |
 | :--- | :--- | :--- | :--- |
 | **ESP32 DevKitC V4** — placa de circuito com microcontrolador, antena de Wi-Fi impressa, conversor USB, regulador e solda | Pode ser regravado e reaproveitado em várias montagens. Descarte quando não for mais reconhecido pelo computador com outro cabo de dados e outra porta, quando não aceitar gravação, quando aquecer ao ser ligado sem nada conectado ou quando houver trilha rompida, conector USB solto ou componente queimado. | Antes do descarte, apague toda a memória flash com `pio run -e bancada-3botoes -t erase` (seção 4.3), para remover a rede Wi-Fi, as credenciais do broker e os eventos guardados. Se a placa não aceitar gravação, avise o responsável pelo broker para trocar a senha MQTT. Retire a placa dos conectores sem forçar os pinos e entregue-a inteira em ponto de coleta de eletroeletrônicos. | A memória flash guarda o nome e a senha da rede e a credencial do broker; uma placa descartada sem apagar permite que outra pessoa leia esses dados. A solda e os componentes podem conter chumbo e outros metais que contaminam solo e água se forem para o lixo comum. Pinos tortos ou quebrados podem ferir e perfurar embalagens. |
 | **Cabo USB de dados** — fios de cobre com isolamento plástico, malha metálica e conectores com carcaça | Reutilizável enquanto mantiver a conexão de dados. Descarte quando o isolamento estiver rompido ou ressecado, quando o conector estiver folgado, quebrado ou oxidado ou quando a porta serial do ESP32 sumir e voltar ao mexer no cabo. | Enrole o cabo sem dobrar os conectores e entregue-o em coleta que aceite cabos e fios, junto com os jumpers. Não corte os conectores nem queime o isolamento para separar o cobre. | Queimar o isolamento libera fumaça tóxica, e no lixo comum o cobre deixa de ser reciclado. Um cabo danificado, se reaproveitado, pode causar mau contato durante a gravação ou curto-circuito na alimentação do ESP32. |
 | **LCD 16×2 com módulo I2C** — vidro com cristal líquido, placa de circuito com solda, luz de fundo de LED e moldura plástica | Pode ser reaproveitado por várias montagens, porque fica apagado a maior parte do tempo. Descarte quando o vidro trincar, houver mancha ou vazamento no visor, faltarem caracteres ou a luz de fundo não acender, mesmo com a fiação conferida. | Desligue os quatro fios e guarde o visor inteiro, com o módulo I2C, em uma caixa ou saco que proteja o vidro. Entregue em ponto de coleta de eletroeletrônicos. Não separe o vidro da placa. | **Maior risco deste grupo.** O vidro quebrado corta e expõe o cristal líquido; a solda e os componentes da placa podem conter chumbo e outros metais que contaminam solo e água se forem para o lixo comum ou para aterro. Se o vidro quebrar, recolha os cacos com luvas e não toque no líquido. |
+| **Anel do lacre** — fio de cobre com isolamento plástico; o resistor R1 e o capacitor C1 do J7 ficam soldados na placa e seguem com ela | Troque o anel depois de cada violação em que ele foi cortado, e sempre que o isolamento estiver danificado ou as pontas não firmarem no J7. Não emende um anel rompido. | Junte o fio aos jumpers e entregue em coleta que aceite cabos e fios. | Um anel emendado ou com mau contato abre e fecha sozinho e gera violações falsas, que tiram a confiança no alerta. Queimar o isolamento para retirar o cobre libera fumaça tóxica. |
+| **Buzzer** — carcaça plástica com bobina de cobre, ímã, membrana metálica e terminais soldados | Pode ser reaproveitado por várias montagens. Descarte quando não emitir som com a ligação ao GPIO13 conferida, quando um terminal quebrar ou quando a carcaça rachar e expuser a membrana. | Entregue inteiro, sem desmontar, em ponto de coleta de eletroeletrônicos, junto com os demais componentes. | No lixo comum, o cobre e o ímã não são recuperados, e a solda dos terminais pode conter chumbo, que contamina solo e água. Queimada, a carcaça libera fumaça tóxica. |
 | **Protoboard de 830 furos** — base plástica com tiras de contato metálicas e fita adesiva no fundo | Reutilizável em muitas montagens. Descarte quando os contatos ficarem frouxos (componentes soltos ou mau contato intermitente que some ao trocar de furo), quando o plástico rachar ou quando a fita do fundo descolar e expuser as tiras metálicas. | Retire todos os componentes e fios e entregue a protoboard inteira em coleta de eletroeletrônicos. Não arranque as tiras de metal. | Queimada, a base plástica libera fumaça tóxica; no lixo comum, o metal das tiras não é recuperado. Com a fita descolada, as tiras expostas podem causar curto-circuito se a placa for reaproveitada. |
 | **Jumpers macho-macho e macho-fêmea** — fio de cobre com isolamento plástico e pontas metálicas | Reutilizáveis enquanto estiverem íntegros. Descarte quando o isolamento estiver cortado ou ressecado, quando a ponta macho entortar ou oxidar, ou quando a ponta fêmea não segurar mais o pino. | Junte os fios em um maço e entregue em coleta que aceite cabos e fios, junto com o cabo USB. | Queimar o isolamento para retirar o cobre libera fumaça tóxica, que faz mal a quem respira e polui o ar. No lixo comum, o cobre deixa de ser reciclado. Fio com isolamento danificado, se reutilizado, pode causar curto-circuito. |
 
