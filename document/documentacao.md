@@ -989,7 +989,7 @@ A evolução online deverá acrescentar serviço de aplicação e persistência,
 
 #### Vídeo da arquitetura
 
-_Vídeo de explicação sobre a arquitetura do protótipo físico: link a incluir._
+**Vídeo da arquitetura do protótipo:** [assistir no Google Drive](https://drive.google.com/file/d/1U0KPZiJWaGTVzc__ZTQPJ_00xFM1yzFx/view?usp=sharing). Produzido no HyperFrames com narração gerada no ElevenLabs, o vídeo percorre o diagrama da Figura 3.3.6-1 em 14 cenas, cobrindo as camadas e a legenda, o ESP32 e a flash NVS, o GNSS, o lacre, a bateria, os botões, o LCD e o buzzer, a placa v17, as ligações sem fio e os tópicos MQTT. Fecha com os fluxos de violação do lacre e de comando do painel e com o que já está verificado e o que ainda depende de ensaio.
 
 #### Visão de tecnologia do RM-ODP
 
