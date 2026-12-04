@@ -850,7 +850,7 @@ Os casos abaixo são os da seção 3.4.4 e cobrem o protótipo físico ligado ao
 | CT92 | RF005, RF009, RF015 | RN08 | RNF01.1, RNF04.2 | PLANEJADO | GNSS com fix, com o módulo ATGM336H-5N: posição e idade no `status` e no dashboard; HDOP não verificado |
 | CT93 | RF005, RF009, RF031 | RN08, RN22 | RNF04.2 | PLANEJADO | Perda do fix: `GNSS_SEM_FIX` único e última posição mostrada como antiga |
 | CT94 | RF006, RF008, RF010 | RN05, RN09 | RNF05.3 | PLANEJADO | Queda do Wi-Fi durante uma violação: evento na fila e reenvio na ordem |
-| CT95 | RF008, RF009, RF010 | RN09 | Apoio RNF06.4 | PLANEJADO | Senha do broker incorreta: conexão recusada, aviso no LCD e fila preservada |
+| CT95 | RF008, RF009, RF010 | RN09 | Apoio RNF06.4 | APROVADO | Senha do broker incorreta: conexão recusada, aviso no LCD e fila preservada (seção 3.4.4) |
 | CT96 | RF008, RF009, RF010, RF032 | RN05, RN09 | — | PLANEJADO | LCD e buzzer acompanham conexão, perda do broker e violação mostradas no dashboard |
 | CT97 | RF034 | — | Apoio à interface | APROVADO, com ressalva | AVANÇAR e VOLTAR: cada tela mostra o mesmo valor do dashboard |
 | CT98 | RF006, RF009, RF015 | RN05 | — | APROVADO | Dashboard exibiu **Violado** na nova sessão e uma nova assinatura recebeu o `status` com `RETAIN=1`. Ensaio com ESP32 real e abertura simulada por MQTT. |
@@ -3097,6 +3097,31 @@ sequenceDiagram
 
 *Figura 3.4.4-13 — Diagrama de sequência do CT93. Fonte: elaboração do grupo, com base no firmware.*
 
+##### CT95 — Senha do broker incorreta
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF008, RF009, RF010; RN09 · apoio ao RNF06.4 |
+| Persona | P2 Clarice — P2-C4 Falha |
+| Configuração do ambiente | Firmware `bancada-3botoes-anel` no protótipo de 3 botões montado em protoboard, gravado com a senha do broker alterada; Wi-Fi de 2,4 GHz disponível; dispositivo `prototipo-001-luiz`; dashboard em modo MQTT com o mesmo `device_id`; anel do lacre fechado; sem autorização de retirada vigente |
+| Ação do usuário | Ligar o dispositivo com a senha errada, retirar e recolocar o anel do lacre e, ao final, gravar de novo o firmware com a senha correta |
+| Resposta esperada | O Wi-Fi conecta, mas o broker recusa a conexão por credencial inválida. O ESP32 continua funcionando e tenta de novo a cada 10 s. O LCD mostra "MQTT: sem sinal" e a quantidade de eventos na fila. A abertura e o fechamento do anel aparecem no LCD e entram na fila local, sem chegar ao broker; o dashboard continua com "Conexão perdida (LWT)" e o lacre "Íntegro". Com a senha correta, o dispositivo volta a `online` |
+| Situação | Aprovado em 04/12/2026. O reenvio dos eventos guardados depois da reconexão não foi acompanhado no broker neste ensaio |
+
+![Diagrama de sequência do CT95: o broker recusa a senha errada, o ESP32 continua funcionando, guarda a abertura e o fechamento do anel na fila e mostra o aviso no LCD; com a senha correta, volta a online](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct95SenhaBrokerIncorreta.svg)
+
+*Figura 3.4.4-14 — Diagrama de sequência do CT95. O caminho de falha mostra o que reprovaria o caso: o ESP32 travar ou mensagens do dispositivo chegarem ao broker com a senha errada. Fonte: elaboração do grupo, com base no firmware e no ensaio de 04/12/2026.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct95SenhaBrokerIncorreta.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct95SenhaBrokerIncorreta.mmd).
+
+**Resultado observado.** A cada tentativa, a Serial mostrou `[mqtt] falha na conexao, estado=4`, código de credencial inválida, com o Wi-Fi conectado e o ESP32 em funcionamento. O LCD mostrou "MQTT: sem sinal" com a fila subindo de 4 para 8 eventos; ao retirar o anel, "VIOLACAO registrada" e o buzzer; ao recolocar, "Lacre fechado apos violacao". Durante cerca de 1 min de escuta antes da regravação, o broker não recebeu nenhuma mensagem do dispositivo, só as mensagens retidas anteriores, com `offline` no tópico `online`. O dashboard manteve "Conexão perdida (LWT)" e o lacre "Íntegro". Gravado de novo com a senha correta, o dispositivo voltou a `online` às 10:43:49 e o `status` informou a fila vazia.
+
+**Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct95SenhaBrokerIncorreta.mp4), sem áudio, com o LCD e, ao final, a captura do dashboard; [log da Serial](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct95SenhaBrokerIncorreta.serial.txt), com a recusa `estado=4`; e [log do broker](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct95SenhaBrokerIncorreta.mqtt.txt), com o período sem mensagem nova e a volta a `online` (horários em UTC; Brasília = UTC−3).
+
+![Captura do dashboard no CT95: prototipo-001-luiz com conexão perdida e lacre íntegro enquanto o LCD registra a violação](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct95Dashboard.jpg)
+
+*Figura 3.4.4-15 — Dashboard em modo MQTT durante o CT95, às 10:42 (horário de Brasília): a violação mostrada no LCD não chegou ao broker. Fonte: elaboração do grupo.*
+
 ##### CT96 — LCD e buzzer acompanham o estado do dashboard
 
 | Campo | Descrição |
@@ -3110,7 +3135,7 @@ sequenceDiagram
 
 ![Diagrama de sequência do CT96: conexão ao broker, perda e retorno da conexão e, depois da reconexão, violação do lacre, com o LCD, o buzzer e o dashboard mostrando o mesmo estado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.svg)
 
-*Figura 3.4.4-14 — Diagrama de sequência do CT96. Os LEDs externos foram dispensados, por isso a sinalização local é feita pelo LCD e pelo buzzer. O MQTT Explorer aparece separado do dashboard: ele envia os comandos e recebe `cmd/resposta`, e o dashboard só mostra o estado recebido pelo broker. O contato físico do lacre não participa: a abertura é simulada pelo comando `lacre`. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
+*Figura 3.4.4-16 — Diagrama de sequência do CT96. Os LEDs externos foram dispensados, por isso a sinalização local é feita pelo LCD e pelo buzzer. O MQTT Explorer aparece separado do dashboard: ele envia os comandos e recebe `cmd/resposta`, e o dashboard só mostra o estado recebido pelo broker. O contato físico do lacre não participa: a abertura é simulada pelo comando `lacre`. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct96EstadoLocalDashboard.mmd).
 
@@ -3129,7 +3154,7 @@ sequenceDiagram
 
 ![Diagrama de sequência do CT97: o operador percorre as seis telas do LCD com AVANÇAR e VOLTAR e compara cada uma com o campo correspondente do dashboard](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.svg)
 
-*Figura 3.4.4-15 — Diagrama de sequência do CT97. Os botões aparecem na coluna Sensor, que reúne as entradas físicas do dispositivo. O dashboard só mostra o estado recebido pelo `status`; nenhum comando é enviado durante a navegação. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
+*Figura 3.4.4-17 — Diagrama de sequência do CT97. Os botões aparecem na coluna Sensor, que reúne as entradas físicas do dispositivo. O dashboard só mostra o estado recebido pelo `status`; nenhum comando é enviado durante a navegação. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
 
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.mmd).
 
@@ -3263,6 +3288,7 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT89 | Aprovado | Com o ciclo 8 ativo, abrir o anel gerou `VIOLACAO_LACRE` crítico, o `status` violado e o alerta "Violação de lacre" em Alertas; ao recolocar, `LACRE_FECHADO` e o `status` íntegro, com o alerta mantido; LCD e buzzer conferidos no ensaio | Texto do LCD legível no vídeo |
 | CT90 | **Não executado no protótipo físico** | Contratos automatizados do firmware e do dashboard cobrem valores, falha e indisponibilidade; a foto anterior registra uma integração anterior com 32% nas duas interfaces | Medir pack e saída do divisor, calibrar a porcentagem e registrar em uma captura conjunta LCD, `status`, evento `BATERIA_BAIXA` e alerta no dashboard, com vídeo e logs |
 | CT91 | **Não executado no protótipo físico** | Teste host cobre divisor, escala provisória e sequência 26→19→20→25→19→26→19; simulador cobre broker–dashboard | Montar e medir o divisor, calibrar a porcentagem e anexar vídeo/log com pack real, LCD, broker e dashboard |
+| CT95 | Aprovado | Com a senha errada, o broker recusou a conexão (`estado=4`) e nenhuma mensagem do dispositivo chegou a ele; o LCD mostrou "MQTT: sem sinal" e a fila subindo até 8 eventos, com a violação e o fechamento do anel; o dashboard manteve a conexão perdida e o lacre íntegro; com a senha correta, o dispositivo voltou a `online` | Conferir no broker o reenvio da fila depois da reconexão |
 | CT96 | Planejado | — | Executar na placa do grupo, registrar separadamente o tempo até o `offline` no tópico `online` e até a mudança do dashboard e gravar o LCD, o buzzer, o dashboard e o MQTT Explorer no mesmo vídeo |
 | CT97 | Aprovado, com ressalva | AVANÇAR e VOLTAR percorreram as seis telas em ordem circular nos dois sentidos; NF, posição, bateria, lacre, conexão e fila iguais ao dashboard; LCD apagou cerca de 15 s depois do último toque; dias fora coincidentes | Enviar o prazo total no `status` e mostrar no dashboard o prazo e o atraso; repetir na placa do grupo |
 | CT98 | Aprovado em 03/12/2026 | Uma nova assinatura recebeu `lacre=violado` com `RETAIN=1`. O dashboard exibiu **Violado** na primeira atualização da nova sessão, após a abertura simulada com ESP32 real. | — |
