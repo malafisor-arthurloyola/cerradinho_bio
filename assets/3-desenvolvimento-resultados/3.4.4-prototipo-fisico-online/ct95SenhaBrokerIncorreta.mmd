@@ -1,0 +1,31 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CT95 — senha do broker incorreta
+    accDescr: Com a senha do broker errada no firmware, o Wi-Fi conecta, mas o broker recusa a conexão MQTT por credencial inválida. O ESP32 segue funcionando, tenta de novo a cada 10 s e mostra MQTT sem sinal no LCD. A abertura e o fechamento do anel ficam na fila local, que sobe até 8 eventos, e nada chega ao broker nem ao dashboard, que continua com a conexão perdida e o lacre íntegro. Com a senha correta, o dispositivo volta online. Na falha, o ESP32 trava ou publica sem autenticação.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor (anel no GPIO27)
+    participant ESP as ESP32
+    participant Local as LCD, LEDs e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard ou MQTT Explorer
+
+    Note over Operador,Dash: Configuração: firmware bancada-3botoes-anel com a senha do broker alterada, Wi-Fi de 2,4 GHz disponível, anel fechado, sem autorização de retirada vigente
+    ESP->>Broker: CONNECT com usuário e senha errada
+    alt Sucesso: o broker recusa e o ESP32 segue funcionando
+        Broker-->>ESP: CONNACK recusado, credencial inválida (estado=4)
+        ESP->>Local: LCD "MQTT: sem sinal" e "Fila: N eventos"
+        loop a cada 10 s
+            ESP->>Broker: Nova tentativa, recusada
+        end
+        Operador->>Sensor: Retira e recoloca o fio do anel
+        Sensor->>ESP: GPIO27 alto e depois baixo, estável por 60 ms
+        ESP->>Local: "VIOLACAO registrada", buzzer, "Lacre fechado apos violacao"
+        ESP->>ESP: VIOLACAO_LACRE e LACRE_FECHADO na fila local (até 8 eventos)
+        Dash-->>Operador: "Conexão perdida (LWT)" e lacre "Íntegro", sem mensagem nova do dispositivo
+        Operador->>ESP: Grava o firmware com a senha correta
+        ESP->>Broker: CONNECT aceito, online e status com fila 0
+        Broker->>Dash: online e status
+    else Falha: o ESP32 trava ou publica sem autenticação
+        ESP->>Local: LCD parado ou sem aviso de conexão
+        Broker->>Dash: Mensagens do dispositivo com a senha errada
+    end

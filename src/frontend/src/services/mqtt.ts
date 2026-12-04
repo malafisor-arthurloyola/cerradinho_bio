@@ -111,10 +111,10 @@ const eventTitle = (type: string) => ({
 
 function addAlert(kind: Alert['kind'], at: string) {
   const current = snapshot.alerts.find(item => item.assetId === asset().id && item.kind === kind && item.status !== 'resolved');
-  if (!current) snapshot.alerts.unshift({id: `MQTT-AL-${kind}-${Date.now()}`, assetId: asset().id, kind, at, status: 'open'});
+  if (!current) snapshot.alerts.unshift({id: `MQTT-AL-${kind}-${Date.now()}-${snapshot.alerts.length}`, assetId: asset().id, kind, at, status: 'open'});
 }
 
-function updateCommonState(message: Json, receivedAt: string) {
+function updateCommonState(message: Json, receivedAt: string, acceptBatteryTelemetry = true) {
   const current = asset();
   const deviceId = asText(message.device_id);
   if (deviceId) current.tag = deviceId;
@@ -124,9 +124,13 @@ function updateCommonState(message: Json, receivedAt: string) {
   if (seal === 'integro' || seal === 'intact') current.seal = 'intact';
   if (seal === 'autorizado' || seal === 'authorized') current.seal = 'authorized';
 
-  const batteryTelemetry = applyBatteryTelemetry(current, message);
-  if (batteryTelemetry.lowTransition) {
-    addAlert('battery', receivedAt);
+  if (acceptBatteryTelemetry) {
+    const batteryTelemetry = applyBatteryTelemetry(current, message);
+    // Abre somente na transição para o estado latched. Resolver o alerta não
+    // rearma a RN10; o rearme ocorre apenas quando uma leitura passa de 25%.
+    if (batteryTelemetry.lowTransition) {
+      addAlert('battery', receivedAt);
+    }
   }
 
   const cycleActive = asBoolean(message.ciclo_ativo);
@@ -197,7 +201,9 @@ function receiveOnline(payload: Uint8Array, packet: Packet, receivedAt: string) 
 }
 
 function receiveEvent(message: Json, receivedAt: string) {
-  updateCommonState(message, receivedAt);
+  // Eventos podem sair da fila muito depois de ocorrerem. Seus campos de
+  // bateria são históricos e não podem substituir o status atual.
+  updateCommonState(message, receivedAt, false);
   applyPosition(message, receivedAt);
   const type = asText(message.type) || asText(message.tipo) || 'EVENTO_MQTT';
   const occurredAt = validIso(message.occurred_at) || receivedAt;
@@ -221,15 +227,19 @@ function receiveEvent(message: Json, receivedAt: string) {
   if (type === 'GNSS_RECUPERADO') asset().gnss = 'fix';
   if (type === 'GNSS_SEM_FIX') asset().gnss = 'no_fix';
   if (type === 'BATERIA_BAIXA') {
-    const wasLatched = asset().batteryLatched === true;
-    asset().batteryLatched = true;
-    // O evento e o status podem chegar em qualquer ordem. So a transicao apos
-    // um rearme abre ocorrencia; resolver no painel nao rearma o dispositivo.
-    if (!wasLatched) addAlert('battery', occurredAt);
+    const current = asset();
+    // Um evento atrasado não rebaixa uma leitura atual já recuperada.
+    if ((current.battery === null && !current.batteryFault) ||
+        (current.battery !== null && current.battery < 20)) {
+      const wasLatched = Boolean(current.batteryLatched);
+      current.batteryLatched = true;
+      if (!wasLatched) addAlert('battery', occurredAt);
+    }
   }
   if (type === 'SENSOR_BATERIA_FALHA') {
-    asset().battery = null;
-    asset().batteryFault = true;
+    // O evento pode sair da fila depois de um status válido mais recente. Só
+    // registra a falha quando ainda não existe uma leitura atual a preservar.
+    if (asset().battery === null) asset().batteryFault = true;
   }
   asset().lastContact = receivedAt;
 }
@@ -273,7 +283,11 @@ const actionByType: Partial<Record<CommandInput['type'], string>> = {
 class MqttGateway {
   private client: MqttClient | null = null;
   private connecting: Promise<void> | null = null;
+  private subscription: Promise<void> | null = null;
   private subscribed = false;
+  private hasSnapshot = false;
+  private awaitingFreshStatus = false;
+  private lastUpdateAt: string | null = null;
   private timeoutHandles = new Map<string, ReturnType<typeof setTimeout>>();
 
   /** Pede a posição ao dispositivo na hora (comando `posicao`): a resposta chega em cmd/resposta. */
@@ -285,67 +299,109 @@ class MqttGateway {
   }
 
   isConnected() {
-    return !!this.client?.connected && this.subscribed;
+    return this.client?.connected === true && this.subscribed;
   }
 
   connect() {
-    if (this.client?.connected && this.subscribed) return Promise.resolve();
+    if (this.isConnected()) return Promise.resolve();
     if (this.connecting) return this.connecting;
     if (!this.client) this.createClient();
     this.connecting = new Promise<void>((resolve, reject) => {
       const client = this.client!;
-      const timer = setTimeout(() => reject(new Error('Tempo esgotado ao conectar e assinar o broker MQTT.')), 6000);
-      const subscribe = () => {
-        client.subscribe(['guaratracking/+/status', 'guaratracking/+/evento', 'guaratracking/+/online', 'guaratracking/+/cmd/resposta'], {qos: 0}, error => {
-          clearTimeout(timer);
-          if (error) reject(error); else { this.subscribed = true; resolve(); }
-        });
+      const cleanup = () => {
+        clearTimeout(timer);
+        client.removeListener('connect', waitForSubscription);
       };
-      if (client.connected) subscribe(); else client.once('connect', subscribe);
+      const waitForSubscription = () => {
+        this.subscription?.then(
+          () => { cleanup(); resolve(); },
+          error => { cleanup(); reject(error); },
+        );
+      };
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('Tempo esgotado ao conectar e assinar o broker MQTT.'));
+      }, 6000);
+      if (client.connected) waitForSubscription();
+      else client.once('connect', waitForSubscription);
     }).finally(() => { this.connecting = null; });
     return this.connecting;
   }
 
   private createClient() {
-      const options: IClientOptions = {
-        clientId: `guaratracking-dashboard-${crypto.randomUUID().slice(0, 8)}`,
-        clean: true,
-        reconnectPeriod: 2000,
-        connectTimeout: 5000,
-        username: mqttRuntime.username,
-        password: mqttRuntime.password,
-      };
-      const client = mqtt.connect(mqttRuntime.url, options);
-      this.client = client;
-      client.on('message', (topic, payload, packet) => {
-        const receivedAt = now();
-        snapshot.asOf = receivedAt;
-        const [root, deviceId, ...rest] = topic.split('/');
-        if (root !== 'guaratracking' || !deviceId) return;
-        activeDevice = deviceId;
-        const suffix = rest.join('/');
-        if (suffix === 'online') receiveOnline(payload, packet, receivedAt);
-        else {
-          const message = parseJson(payload);
-          if (!message) return;
-          if (suffix === 'status') receiveStatus(message, packet, receivedAt);
-          if (suffix === 'evento') receiveEvent(message, receivedAt);
-          if (suffix === 'cmd/resposta') receiveResponse(message, receivedAt);
+    const options: IClientOptions = {
+      clientId: `guaratracking-dashboard-${crypto.randomUUID().slice(0, 8)}`,
+      clean: true,
+      reconnectPeriod: 2000,
+      connectTimeout: 5000,
+      keepalive: 15,
+      resubscribe: false,
+      username: mqttRuntime.username,
+      password: mqttRuntime.password,
+    };
+    const client = mqtt.connect(mqttRuntime.url, options);
+    this.client = client;
+    const prefix = 'guaratracking/+/';
+    const topics = [`${prefix}status`, `${prefix}evento`, `${prefix}online`, `${prefix}cmd/resposta`];
+    client.on('connect', () => {
+      const subscription = client.subscribeAsync(topics, {qos: 0}).then(grants => {
+        if (this.subscription !== subscription || !client.connected) return;
+        if (grants.length !== topics.length || grants.some(grant => grant.qos === 128)) {
+          throw new Error('O broker MQTT recusou a assinatura dos tópicos do dispositivo.');
         }
+        this.subscribed = true;
       });
-      client.on('offline', () => {
-        for (const item of snapshot.assets) {
-          item.connection = 'unknown';
-          item.connectionReason = 'unknown';
+      this.subscription = subscription;
+      // Na primeira conexão, connect() encaminha o erro. Nas demais, a interface segue sinalizando a queda.
+      void subscription.catch(() => {});
+    });
+    client.on('message', (topic, payload, packet) => {
+      const [root, deviceId, ...rest] = topic.split('/');
+      if (root !== 'guaratracking' || !deviceId) return;
+      activeDevice = deviceId;
+      const receivedAt = now();
+      const suffix = rest.join('/');
+      if (suffix === 'online') {
+        receiveOnline(payload, packet, receivedAt);
+        return;
+      }
+      const message = parseJson(payload);
+      if (!message) return;
+      if (suffix === 'status') {
+        receiveStatus(message, packet, receivedAt);
+        // Em uma sessão nova, o retido é a primeira atualização visível do painel.
+        // Após uma queda, só um status novo confirma a retomada.
+        if (packet.cmd === 'publish') {
+          if (!packet.retain) this.awaitingFreshStatus = false;
+          if (!this.awaitingFreshStatus) this.lastUpdateAt = receivedAt;
         }
-      });
-      client.on('end', () => { this.subscribed = false; });
+      }
+      if (suffix === 'evento') {
+        receiveEvent(message, receivedAt);
+        this.lastUpdateAt = receivedAt;
+      }
+      if (suffix === 'cmd/resposta') receiveResponse(message, receivedAt);
+    });
+    const markStale = () => { if (this.hasSnapshot) this.awaitingFreshStatus = true; };
+    client.on('close', () => {
+      this.subscribed = false;
+      this.subscription = null;
+      markStale();
+    });
   }
 
   async getSnapshot() {
-    await this.connect();
-    snapshot.asOf = now();
-    return structuredClone(snapshot);
+    if (!this.hasSnapshot) {
+      await this.connect();
+      this.hasSnapshot = true;
+    }
+    const connected = this.isConnected();
+    if (!connected) this.awaitingFreshStatus = true;
+    return structuredClone({
+      ...snapshot,
+      asOf: now(),
+      mqtt: {connected, stale: this.awaitingFreshStatus, lastUpdateAt: this.lastUpdateAt},
+    });
   }
 
   async command(input: CommandInput) {
@@ -356,7 +412,7 @@ class MqttGateway {
     const rawText = raw ? input.payload.raw ?? '' : '';
     if (raw && !rawText.trim()) throw new Error('Informe o JSON a publicar em cmd.');
     if (raw && payloadBytes(rawText) > MAX_PAYLOAD_BYTES) throw new Error(`O JSON passa de ${MAX_PAYLOAD_BYTES} bytes, o limite do ESP32.`);
-    if (!this.client?.connected) throw new Error('Dashboard desconectado do broker MQTT.');
+    if (!this.isConnected()) throw new Error('Dashboard desconectado do broker MQTT.');
     activeDevice = mqttRuntime.deviceId; // comandos vão para o dispositivo configurado
     const id = `web-${Date.now().toString(36)}`;
     const issuedAt = now();
@@ -420,6 +476,21 @@ class MqttGateway {
 }
 
 const gateway = new MqttGateway();
+
+// Superfície determinística usada apenas pelos testes de contrato MQTT. Não
+// abre conexão: injeta status/eventos diretamente no mesmo estado do gateway.
+export const __mqttBatteryTest = {
+  reset: () => gateway.reset(),
+  receiveStatus: (message: Json, receivedAt = '2026-12-02T12:00:00.000Z') =>
+    receiveStatus(message, {} as Packet, receivedAt),
+  receiveEvent: (message: Json, receivedAt = '2026-12-02T12:00:01.000Z') =>
+    receiveEvent(message, receivedAt),
+  resolveBatteryAlert: () => {
+    const alert = snapshot.alerts.find(item => item.kind === 'battery' && item.status !== 'resolved');
+    if (alert) gateway.updateAlert(alert.id, 'resolved', 'Resolvido no teste');
+  },
+  snapshot: () => structuredClone(snapshot),
+};
 
 export const mqttApi = {
   snapshot: () => gateway.getSnapshot(),

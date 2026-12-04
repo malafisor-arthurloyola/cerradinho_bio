@@ -7,7 +7,7 @@
 
 O GuaráTracking foi projetado para acompanhar equipamentos enviados à manutenção externa, informar a última localização válida, monitorar o prazo de retorno e identificar a abertura do lacre de fixação.
 
-Este manual apresenta os materiais e recursos para reproduzir o protótipo de três botões. A montagem validada nos ensaios é a de bancada, sobre protoboards e alimentada pelo USB do computador. A placa do grupo (v17), que substitui as protoboards e acrescenta a alimentação por duas células 18650, já foi usinada, soldada e conferida pino a pino com multímetro, mas o protótipo completo ainda não foi ensaiado nela, e o módulo de proteção e o carregador ainda não foram testados. Em qualquer das montagens, use uma fonte de alimentação por vez. O nível da bateria e a abertura do lacre ainda são simulados. O painel web oferece demonstração com dados simulados e comunicação MQTT com o protótipo. A seção 6 traz orientações iniciais de descarte. Esta é a versão 2 do manual: as instruções completas de montagem, instalação, configuração e operação serão incluídas somente depois da validação da montagem de campo; por isso, elas não devem ser inferidas dos exemplos do template.
+Este manual apresenta os materiais e recursos para reproduzir o protótipo de três botões. A montagem validada nos ensaios é a de bancada, sobre protoboards e alimentada pelo USB do computador. A placa do grupo (v17), que substitui as protoboards e acrescenta a alimentação por duas células 18650, já foi usinada, soldada e conferida pino a pino com multímetro, mas o protótipo completo ainda não foi ensaiado nela, e o módulo de proteção e o carregador ainda não foram testados. Em qualquer das montagens, use uma fonte de alimentação por vez. O nível da bateria e a abertura do lacre ainda são simulados. O painel web oferece demonstração com dados simulados e comunicação MQTT com o protótipo. A seção 6 traz as orientações de reaproveitamento, retirada, armazenamento, transporte e descarte. Esta é a versão 2 do manual: as instruções completas de montagem, instalação, configuração e operação serão incluídas somente depois da validação da montagem de campo; por isso, elas não devem ser inferidas dos exemplos do template.
 
 ---
 
@@ -21,7 +21,7 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 18/11/2026 | 0.4 | Grupo G01 | Confirmação da retirada do resistor do buzzer na Sprint 3 e remoção dessa pendência da lista de componentes. |
 | 19/11/2026 | 0.5 | Grupo G01 | Preenchimento inicial da seção 6 com orientações de reaproveitamento, manuseio e descarte dos componentes atuais e nota sobre a bateria prevista. |
 | 20/11/2026 | 0.6 | Grupo G01 | Revisão de entrega: substituição de exemplos genéricos do template pelos requisitos reais de conectividade e delimitação explícita das seções ainda previstas. |
-| 26/11/2026 | 0.7 | Grupo G01 | Seção 6: inclusão da Tabela 5, com vida útil estimada, método de descarte e riscos do LCD, das protoboards e dos jumpers. O protótipo não usa LEDs externos de sinalização. |
+| 26/11/2026 | 0.7 | Grupo G01 | Seção 6: inclusão da Tabela 7, com vida útil estimada, método de descarte e riscos do LCD, das protoboards e dos jumpers. O protótipo não usa LEDs externos de sinalização. |
 | 26/11/2026 | 0.8 | Grupo G01 | Inclusão do guia de instalação do dashboard e da verificação de telemetria em bancada na seção 3. |
 | 30/11/2026 | 0.9 | Grupo G01 | Retirada do potenciômetro da montagem: remoção do item da Tabela 1, renumeração dos itens, nova contagem de 26 jumpers e ajuste das orientações de descarte. |
 | 30/11/2026 | 1.0 | Grupo G01 | Troca dos botões AVANÇAR e VOLTAR por chaves push button R13-507 vermelhas, de 2 terminais, já soldadas; o ON/OFF segue com o botão tátil 6 × 6 mm. |
@@ -29,7 +29,15 @@ Este manual apresenta os materiais e recursos para reproduzir o protótipo de tr
 | 30/11/2026 | 2.1 | Grupo G01 | Abertura das seções 2 a 5, com a estrutura das subseções de montagem, instalação, configuração e operação. |
 | 03/12/2026 | 2.2 | Grupo G01 | Seção 1.1: condições de teste do módulo de proteção, do regulador e do carregador. Seção 5: remoção da subseção 5.4 repetida e correção da referência à seção 3.3. |
 | 03/12/2026 | 2.3 | Grupo G01 | Seção 4.3: perfil experimental da bateria real, diagnóstico de 0 mV e roteiro pendente do CT91. |
-| 03/12/2026 | 2.4 | Grupo G01 | Tabela 1 e seções 2.5, 2.6, 4.3, 4.5 e 5.1: divisor do GPIO34, faixa do pack, alimentação, desligamento, medição e recarga do pack 2S. |
+| 03/12/2026 | 2.4 | Grupo G01 | Seção 6: inclusão da vida útil, do método de descarte e dos riscos das células 18650, do suporte, dos módulos de energia, da chave, dos conectores, dos componentes passivos, dos fixadores, da placa e da solda. |
+| 03/12/2026 | 2.5 | Grupo G01 | Montagem do anel do lacre (seção 2.4), sinais do lacre e o que fazer numa violação (seção 5.3, Tabela 5) e descarte do anel e do buzzer na Tabela 7 da seção 6. |
+| 03/12/2026 | 2.6 | Grupo G01 | Seção 2: guia de montagem na placa v17, com ferramentas, solda, ligação dos módulos, alimentação e conferência, esquemático e figuras. Seção 1.1: referência de medidas da R13-507 e do IP2326 e comprimento do cabo USB. Renumeração da figura da seção 3.1. Inclusão, nas seções 2.5 e 2.6, do limite inferior do regulador e do divisor do GPIO34. |
+| 03/12/2026 | 2.7 | Grupo G01 | Seção 2: ferramentas e insumos em tabela, com figura; figura do anel do lacre na seção 2.4; leitura da bateria na placa v17; gravação do firmware no primeiro teste; figuras sem o painel lateral do modelo 3D. Renumeração das figuras e das tabelas. |
+| 04/12/2026 | 2.8 | Grupo G01 | Consolidação da seção 6 para todos os componentes: vida útil prática, triagem, riscos, armazenamento, transporte, pontos de entrega e responsabilidades das personas. Registro da proteção 2S obrigatória e das condições para operar sem carregador embarcado. |
+| 04/12/2026 | 2.9 | Grupo G01 | Seção 4: preparação do computador de gravação, parâmetros de Wi-Fi e broker com valores fictícios, escolha do ambiente, gravação e conferência pelo monitor serial, identificador do dispositivo no painel e alinhamento da recarga à bateria da placa v17. |
+| 04/12/2026 | 2.10 | Grupo G01 | Seção 6: comando para apagar a memória flash do ESP32 antes do descarte, para remover a rede Wi-Fi e a credencial do broker gravadas, e orientação para trocar a senha MQTT quando a placa não aceitar mais gravação. |
+| 04/12/2026 | 2.11 | Grupo G01 | Seção 4: Figura 16, com o `secrets.h` preenchido com valores fictícios, Figura 17, com o registro real do monitor serial, e Figura 18, com a tela Dispositivos do painel conectada ao ESP32. Ordem das mensagens de conferência corrigida conforme o registro, passo de seleção do dispositivo no painel (4.4) e orientação para o reinício por queda de tensão na USB (4.3). Legenda e referência no texto das tabelas da seção 4 (Tabelas 5 a 7) e renumeração das tabelas seguintes (Tabelas 8 a 10). |
+| 04/12/2026 | 2.12 | Grupo G01 | Registro de que o potenciômetro foi removido do projeto na Sprint 4, por não ter mais uso, e de que a v18 da placa não tem o J5 e traz o divisor da bateria. |
 
 ---
 
@@ -65,7 +73,7 @@ A Figura 1 é uma referência da montagem anterior, de bancada: mostra as ligaç
 | **2** | ESP32 DevKitC V4 (38 pinos) | 1 unidade | 48 × 28 × 13 mm. Encaixado com o conector USB voltado para a borda de cima da placa. |
 | **3** | Barra de pinos fêmea de 19 vias, passo de 2,54 mm | 2 unidades | J1 e J2. Recebem o ESP32, que pode ser retirado sem dessoldar. 25,40 mm entre as duas barras. |
 | **4** | Botão tátil (ON/OFF) | 1 unidade | SW1. 6 × 6 mm, 4 terminais. |
-| **5** | Chave botão push button R13-507, vermelha (AVANÇAR e VOLTAR) | 2 unidades | SW2 e SW3. 2 terminais. Já soldadas na placa. |
+| **5** | Chave botão push button R13-507, vermelha (AVANÇAR e VOLTAR) | 2 unidades | SW2 e SW3. 2 terminais. Já soldadas na placa. Referência comercial: botão de 13 mm de diâmetro, borda de 19 mm, corpo rosqueado de 15,65 mm e altura de 19,6 mm, sem os terminais (cerca de 25 mm com eles). Distância de 8,5 mm entre os terminais. |
 | **6** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Ligado ao J3 por quatro fios: GND, VCC, SDA e SCL. Endereço I2C: 0x27. |
 | **7** | Módulo GNSS, modelo pendente | 1 unidade | Liga ao J4 por três fios: VCC (3,3 V), TX e GND; o pino RX do módulo fica sem ligação. O GY-GPS6MV2 (NEO-6M) da montagem de bancada não enviou dados nos testes mais recentes, e o ATGM336H-5N (Tabela 3, item 13) é a opção sugerida. Ligação ainda não testada na placa. Medidas do NEO-6M: placa de 35,7 × 26,53 ± 0,05 mm; altura de 3,6 ± 0,05 mm sem pinos e 11,2 mm com pinos. |
 | **8** | Antena GNSS cerâmica com conector u.FL, provisória | 1 unidade | Comprimento e largura: 25 ± 0,25 × 25 ± 0,25 mm. Altura: 8 mm. |
@@ -79,12 +87,12 @@ A Figura 1 é uma referência da montagem anterior, de bancada: mostra as ligaç
 | **16** | Módulo de proteção BMS 2S de 20 A | 1 unidade | Já comprado, mas ainda precisa ser identificado e testado **antes de alimentar a placa pelo J8**. Deve monitorar cada célula e ter proteção documentada contra sobretensão, subtensão, sobrecorrente e curto-circuito; a marcação "20 A" sozinha não comprova essas funções. Confirme também se ele faz o balanceamento das células. Ligado ao suporte por B+, BM e B−; a saída P+ e P− vai ao J8. Referência comercial: 45 × 15 × 3,4 mm na versão padrão e 48 × 20 × 3,4 mm na versão com balanceamento. |
 | **17** | Chave liga/desliga de balancim KCD11-101 | 1 unidade | SW4. Interrompe a alimentação da bateria entre J8 e J9. Dois terminais a 5,6 mm. Referência comercial: frente de 15 × 10 mm, altura de 18 mm com os terminais e recorte de 13,5 × 8,5 mm para encaixe em painel. |
 | **18** | Módulo regulador LM2596 (HW-411) | 1 unidade | Reduz a tensão das células para 5,0 V. Entrada pelo J9 e saída pelo J10. **Ajuste a saída para 5,0 V com multímetro antes de ligar ao J10.** A tensão com as células foi medida no laboratório, mas o uso depende do ensaio de carga e temperatura; o limite inferior efetivo deve ser definido entre 6,5 V e 7,0 V, pois 6,0 V não garante margem para manter 5,0 V sob carga. Referência comercial: cerca de 43,6 × 21 × 14 mm; anúncios do HW-411 indicam até 45 × 23 × 14 mm. |
-| **19** | Módulo carregador IP2326 (2S/3S, com elevador de tensão), configurado para 2S | 1 unidade | Ainda não testado. Antes de usar, confirme no módulo a seleção de 2S, a tensão final, a corrente de carga, o NTC e o circuito de balanceamento. Sem ele, retire as células do protótipo e use somente um carregador externo documentado para duas células em série. Carrega as duas células por USB-C. Ligado no mesmo ponto da saída da proteção (P+ e P−). Não substitui o módulo de proteção. Não há medida padrão: os módulos com esse circuito variam de 31 × 18 mm a 50 × 30 mm. Confira o módulo recebido. |
+| **19** | Módulo carregador IP2326 (2S/3S, com elevador de tensão), configurado para 2S | 1 unidade | Ainda não testado. Antes de usar, confirme no módulo a seleção de 2S, a tensão final, a corrente de carga, o NTC e o circuito de balanceamento. Sem ele, retire as células do protótipo e use somente um carregador externo documentado para duas células em série. Carrega as duas células por USB-C. Ligado no mesmo ponto da saída da proteção (P+ e P−). Não substitui o módulo de proteção. Referência do anúncio indicado na lista de materiais: cerca de 31 × 18 × 8 mm. Outros modelos com esse circuito chegam a 50 × 30 mm. Confira o módulo recebido. |
 | **20** | Parafuso M3 com espaçador de nylon | 4 conjuntos | Fixam a placa pelos furos de 3,2 mm dos cantos e afastam as soldas da superfície. Rosca M3 (3 mm de diâmetro); a altura do espaçador é escolhida na montagem. |
-| **21** | Cabo USB com conector micro-USB | 1 unidade | Na montagem de bancada, alimenta o protótipo e grava o firmware. Na placa v17, é usado para gravar o firmware e consultar o monitor serial; enquanto estiver conectado, é a única fonte do ESP32, com a SW4 desligada e o J10 desconectado. No uso normal, sem o cabo, a alimentação vem das células. Use um cabo que também transmita dados. |
+| **21** | Cabo USB com conector micro-USB | 1 unidade | Na montagem de bancada, alimenta o protótipo e grava o firmware. Na placa v17, é usado para gravar o firmware e consultar o monitor serial; enquanto estiver conectado, é a única fonte do ESP32, com a SW4 desligada e o J10 desconectado. No uso normal, sem o cabo, a alimentação vem das células. Use um cabo que também transmita dados. Comprimento livre. |
 | **22** | Resistores de 100 kΩ e 33 kΩ, tolerância de 1%, para o divisor do GPIO34 | 1 unidade de cada | Reduzem 8,4 V a aproximadamente 2,08 V no GPIO34. O topo do divisor deve ficar depois da SW4 e antes do LM2596, ou ser comutado, para não drenar o pack nem aplicar tensão ao GPIO34 com a placa desligada. O ensaio também compara o circuito sem capacitor e com aproximadamente 100 nF entre GPIO34 e GND. |
 
-*Fonte: [projeto da placa no KiCad](../src/firmware/placa_do_grupo/README.md) e [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md); medidas do ESP32, dos botões táteis, do LCD, do GNSS, da antena, do buzzer e do suporte das células informadas pelo grupo; medidas do resistor, do capacitor e dos conectores conforme o padrão das peças usadas no projeto da placa. As medidas indicadas como referência comercial vêm de fabricantes e lojas, consultados em 29/11/2026, e não foram conferidas na bancada: [LM2596](https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/), [BMS 2S de 20 A](https://www.newegg.com/p/2S7-090G-01D93), [KCD11](https://envistiamall.com/products/mini-rocker-switch-2-pin-on-off-spst-125vac-6a-250vac-3a-black-117s) e [IP2326](https://laskakit.cz/en/la123029).*
+*Fonte: [projeto da placa no KiCad](../src/firmware/placa_do_grupo/README.md) e [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md); medidas do ESP32, dos botões táteis, do LCD, do GNSS, da antena, do buzzer e do suporte das células informadas pelo grupo; medidas do resistor, do capacitor e dos conectores conforme o padrão das peças usadas no projeto da placa. As medidas indicadas como referência comercial vêm de fabricantes e lojas, consultados em 29/11/2026, e não foram conferidas na bancada: [LM2596](https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/), [BMS 2S de 20 A](https://www.newegg.com/p/2S7-090G-01D93), [KCD11](https://envistiamall.com/products/mini-rocker-switch-2-pin-on-off-spst-125vac-6a-250vac-3a-black-117s) e [IP2326 de 50 × 30 mm](https://laskakit.cz/en/la123029). Em 03/12/2026, foram consultados o [desenho com as cotas da R13-507](https://kunkune.co.uk/shop/kunkune-accessories/reset-switch-16mm-momentary-push-button-r13-507/), a [altura total da R13-507](https://sharvielectronics.com/product/r13-507-16mm-2-pin-momentary-round-push-button-red) e o [anúncio do IP2326 indicado na lista de materiais](https://www.mercadolivre.com.br/modulo-carga-bateria-de-litio-ip2326-2s-3s-com-boost-tipo-c/up/MLBU4192937589?pdp_filters=item_id%3AMLB4841165009).*
 
 Os 17 jumpers correspondem às ligações feitas fora da placa, uma por pino usado dos conectores J3, J4 e J6 a J10; o pino 2 do J4 fica sem ligação. As ligações entre o suporte das células, a proteção e o carregador são feitas diretamente nos módulos, incluindo o fio do ponto médio (BM), e dependem dos terminais de cada um; confira-as no manual do módulo recebido. Confira a pinagem e a polaridade com o multímetro antes de ligar o J8. Não ligue as células diretamente à placa, não una P+ e P− para testar e não ligue USB ou fonte de bancada diretamente às células. As condições completas estão na [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md), na [avaliação da proteção da bateria](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-protecao-bateria.md) e na [avaliação do carregador e do regulador](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-carregador-regulador.md).
 
@@ -155,53 +163,181 @@ O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [
 
 ## 2. Guia de Montagem
 
-> 📌 **Cronograma de Preenchimento:**
-> * **Entrega Oficial e Consolidada:** Sprint 4 — O protótipo físico estará montado e integrado.
-> * **Refinamento Final:** Sprint 5.
+Esta seção descreve a montagem do protótipo na placa do grupo v17, com os componentes da Tabela 1 da seção 1.1. A Figura 2 mostra o esquemático da placa, que serve de referência para todas as ligações. Pinos com o mesmo nome de rede estão ligados entre si, e o X marca pino sem ligação.
 
-Esta seção descreve a montagem do protótipo na placa do grupo, com os componentes da Tabela 1 da seção 1.1. Cada etapa terá os passos numerados e as figuras correspondentes, com base no esquemático da placa.
+> ⚠️ **Não alimente a placa pelo J8 antes de identificar e testar o módulo de proteção (BMS).** Até lá, faça os testes somente com o cabo USB, com a chave SW4 desligada e o J10 desconectado, como descrito na seção 2.6.
+
+![Esquemático da placa do grupo v17, com o ESP32, os conectores dos módulos, os botões e a cadeia de alimentação](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/esquematicoPlacaV17.svg)
+
+*Figura 2 — Esquemático da placa do grupo v17. Fonte: elaboração do grupo a partir do projeto da placa no KiCad.*
 
 ### 2.1. Preparação e ferramentas
 
-Ferramentas necessárias e preparo das peças antes da solda.
+Separe os componentes da Tabela 1 e as ferramentas e os insumos da Tabela 4, que não acompanham o kit. A Figura 3 mostra esses itens. Faça a solda em local ventilado.
+
+**Tabela 4 — Ferramentas e insumos para a montagem, não incluídos no kit.**
+
+| Item | Ferramenta / Insumo | Quantidade Recomendada | Aplicação no Processo de Montagem |
+| :---: | :--- | :---: | :--- |
+| **1** | Ferro de solda para eletrônica, com suporte e esponja | 1 unidade | Solda das peças e das barras de pinos na placa. |
+| **2** | Estanho para eletrônica, em fio fino | Conforme necessidade | Material das soldas. |
+| **3** | Alicate de corte | 1 unidade | Separação das barras de pinos e corte das sobras dos terminais. |
+| **4** | Multímetro com teste de continuidade e medição de tensão contínua | 1 unidade | Conferência de curtos e ligações, medição das células e ajuste do regulador em 5,0 V. |
+| **5** | Chave adequada aos parafusos M3 | 1 unidade | Fixação da placa pelos quatro furos dos cantos. |
+| **6** | Chave de fenda pequena | 1 unidade | Ajuste do parafuso do regulador LM2596. |
+| **7** | Óculos de proteção | 1 por pessoa | Proteção dos olhos durante a solda e o corte dos terminais. |
+
+![Ferramentas numeradas de 1 a 7: ferro de solda com suporte, estanho, alicate de corte, multímetro, chave para os parafusos M3, chave de fenda pequena e óculos de proteção](../assets/manual-de-instrucoes/montagem-placa-v17/ferramentas-montagem.svg)
+
+*Figura 3 — Ferramentas e insumos da Tabela 4, com a mesma numeração. Fonte: ilustração do grupo G01.*
+
+Antes de soldar:
+
+1. Corte duas barras fêmea de 19 pinos, para J1 e J2.
+2. Corte a barra macho em dois trechos de 4 pinos (J3 e J4) e cinco trechos de 2 pinos (J6 a J10).
+3. Compare a placa com a Figura 4 e localize cada conector. O pino 1 é o marcado com um quadrado.
+
+![Placa v17 com os conectores J1 a J10, os três botões e a chave SW4 identificados](../assets/manual-de-instrucoes/montagem-placa-v17/passo-01-conheca-a-placa.png)
+
+*Figura 4 — Posição dos conectores, dos botões e da chave SW4 na placa. O desenho dos botões é simplificado. Fonte: modelo 3D da placa do grupo G01.*
 
 ### 2.2. Solda das peças na placa
 
-Ordem de solda dos componentes e dos conectores na placa. O ON/OFF (SW1) usa o botão tátil de 6 × 6 mm, e AVANÇAR (SW2) e VOLTAR (SW3) usam chaves push button R13-507 vermelhas, de 2 terminais. O conector do potenciômetro (J5) fica vazio e sem solda, reservado para testes, se necessário.
+As peças ficam do lado sem cobre e são soldadas pelo lado do cobre. Se a placa já estiver soldada, vá direto à conferência no fim desta seção. Solde das peças mais baixas para as mais altas:
+
+1. Resistor R1 (1 kΩ) e capacitor C1 (100 nF), do filtro do lacre. Nenhum dos dois tem polaridade.
+2. Botão tátil de 6 × 6 mm no SW1 (ON/OFF).
+3. Barras de pinos macho nos conectores J3, J4 e J6 a J10.
+4. Barras fêmea J1 e J2. Encaixe o ESP32 nelas para manter o alinhamento, solde os pinos das pontas, retire o ESP32 e solde os demais.
+5. Chaves push button R13-507 vermelhas no SW2 (AVANÇAR) e no SW3 (VOLTAR). Em cada uma, um terminal vai ao pino 1 e o outro ao pino 2 (GND). Cada pino tem dois furos ligados entre si, e qualquer um dos dois serve.
+6. Chave de balancim KCD11-101 no SW4.
+
+Deixe vazios e sem solda o J5, do potenciômetro removido do projeto na Sprint 4 (a v18 da placa nem o tem), e o J11 e o C2, reservados ao módulo 4G opcional. A Figura 5 mostra esses espaços na v17; o modelo 3D atual do repositório é o da v18.
+
+![Posição dos espaços J5, J11 e C2, que ficam vazios na placa](../assets/manual-de-instrucoes/montagem-placa-v17/passo-10-espacos-vazios.png)
+
+*Figura 5 — Espaços que ficam vazios na montagem: J5, J11 e C2. Fonte: modelo 3D da placa do grupo G01.*
+
+Com o ESP32 fora da placa e nenhum módulo ou fonte ligado, confira com o multímetro em continuidade:
+
+1. Não há ligação entre pinos vizinhos de J1 e de J2. A folga é de cerca de 0,5 mm e facilita pontes de solda.
+2. Não há curto entre o 5 V e o GND (pinos 1 e 2 do J10) nem entre o 3,3 V e o GND (pinos 1 e 4 do J4).
+3. Com a SW4 desligada, não há ligação entre o pino 1 do J8 e o pino 1 do J9. Com a SW4 ligada, há. Ao terminar, deixe a SW4 desligada.
+
+Depois, prenda a placa pelos quatro furos dos cantos, com os parafusos M3 e os espaçadores de nylon.
 
 ### 2.3. Ligação dos módulos
 
-Ligação do ESP32, do LCD, do módulo GNSS e do buzzer aos conectores da placa. O modelo do módulo GNSS ainda está pendente.
+Faça estas ligações com a SW4 desligada, o cabo USB desconectado e o ESP32 fora da placa. Ele só é encaixado na seção 2.6. Em cada módulo, siga os nomes impressos na peça, porque a ordem dos pinos pode mudar de um fabricante para outro.
+
+**LCD no J3.** Ligue os quatro fios do módulo I2C, como na Figura 6: pino 1 no GND, pino 2 no VCC (5 V), pino 3 no SDA e pino 4 no SCL.
+
+![Display LCD ligado ao conector J3 por quatro fios](../assets/manual-de-instrucoes/montagem-placa-v17/passo-06-j3-lcd.png)
+
+*Figura 6 — LCD ligado ao conector J3. Fonte: modelo 3D da placa do grupo G01.*
+
+**Buzzer no J6.** Ligue o terminal positivo, de perna longa, ao pino 1 e o outro terminal ao pino 2 (GND), como na Figura 7.
+
+![Buzzer ligado ao conector J6](../assets/manual-de-instrucoes/montagem-placa-v17/passo-07-j6-buzzer.png)
+
+*Figura 7 — Buzzer ligado ao conector J6. Fonte: modelo 3D da placa do grupo G01.*
+
+**Módulo GNSS no J4.** O modelo ainda está pendente, e a ligação ainda não foi testada na placa. Antes de ligar, confirme que o módulo aceita 3,3 V. Ligue o pino 1 ao VCC, o pino 3 ao TX do módulo e o pino 4 ao GND. O pino 2 fica sem ligação, e os pinos RX e PPS do módulo ficam soltos. A Figura 15, na seção 3.1, mostra essa ligação e o encaixe da antena.
+
+O anel do lacre, no J7, é tratado na seção 2.4, e a alimentação, na seção 2.5.
 
 ### 2.4. Montagem do anel do lacre
 
-Montagem do anel do lacre e sua ligação à placa.
+O anel é o lacre do protótipo: um laço de fio que sai do conector J7 da placa, passa pelo ponto do equipamento que deve ficar lacrado e volta ao J7. Enquanto o anel estiver inteiro, o dispositivo considera o lacre fechado. Se o fio for cortado ou se soltar do conector, o dispositivo registra a abertura.
+
+**Material:** um fio isolado com comprimento suficiente para dar a volta no ponto de fixação, com as duas pontas preparadas para o conector J7. Na bancada, o anel é um jumper.
+
+1. Desligue o dispositivo: chave SW4 desligada e cabo USB desconectado.
+2. Passe o fio pelo ponto do equipamento a ser lacrado, como a alça ou a trava da tampa. O equipamento não pode abrir sem que o fio seja rompido ou retirado.
+3. Ligue uma ponta do fio a cada pino do J7, marcado como LACRE (GPIO27 e GND) no [esquemático da placa](documentacao.md#posição-gnss-e-placa-do-grupo). O anel não tem polaridade. A Figura 8 mostra essa ligação.
+4. Com o multímetro na escala de continuidade, encoste as pontas nos dois pinos do J7. O multímetro deve apitar, indicando que o anel está fechado.
+5. Ligue o dispositivo com o firmware do ambiente `bancada-3botoes-anel`, como no primeiro teste da seção 2.6. Na tela **Lacre** do LCD, confira "INTEGRO". No painel, o cartão **Lacre** deve mostrar "Íntegro".
+
+![Fio do lacre formando um laço com as duas pontas ligadas ao conector J7, ao lado do resistor R1 e do capacitor C1](../assets/manual-de-instrucoes/montagem-placa-v17/passo-09-j7-lacre.png)
+
+*Figura 8 — Anel do lacre ligado ao J7: pino 1 ao GPIO27, pelo R1, e pino 2 ao GND. Fonte: modelo 3D da placa do grupo G01.*
+
+> ⚠️ Com o dispositivo ligado, abrir o anel sem autorização registra uma violação e aciona o buzzer. Para retirar o anel de forma planejada, peça antes a autorização de retirada pelo painel (seção 5.4). O anel é uma montagem de ensaio em bancada e não substitui um lacre de segurança em campo.
 
 ### 2.5. Alimentação e recarga
 
-O caminho de alimentação por bateria é:
+As células alimentam a placa nesta ordem: suporte das células, BMS, J8, chave SW4, J9, regulador LM2596 e J10. Com as duas células em série, a tensão chega a 8,4 V, e o regulador a reduz para 5,0 V. O limite inferior de uso ainda será definido em ensaio, entre 6,5 e 7,0 V, porque 6,0 V não garante os 5,0 V sob carga.
 
-`duas células 18650 em série → BMS 2S → J8 → SW4 → J9 → LM2596 ajustado em 5,0 V → J10`
+> ⚠️ **Só siga os passos desta seção depois de identificar o BMS, conferir os pinos B+, BM, B−, P+ e P− na documentação dele e testar os cortes de proteção.** O BMS é obrigatório: não una P+ e P− nem ligue as células diretamente à placa. As condições estão na [avaliação da proteção da bateria](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-protecao-bateria.md).
 
-As funções não são intercambiáveis:
+Comece com a SW4 desligada, o cabo USB desconectado, o ESP32 fora da placa e as células fora do suporte:
 
-| Componente | Função | Situação |
-|---|---|---|
-| BMS 2S | Supervisionar cada célula e interromper sobretensão, subtensão, sobrecorrente e curto-circuito. | **Obrigatório**, mas o módulo comprado ainda precisa ter modelo, pinagem, limiares e balanceamento conferidos. |
-| Carregador IP2326 | Aplicar a recarga CC/CV de um pack 2S. | Pode ficar fora do dispositivo somente quando existir carregador externo 2S apropriado. O módulo físico ainda não foi validado. |
-| Regulador LM2596 HW-411 | Reduzir a tensão do pack para 5,0 V. | A entrada de 6,0 V não garante 5,0 V sob carga. O ensaio deve fixar o limite inferior efetivo entre 6,5 V e 7,0 V, considerando queda no BMS, corrente e temperatura. |
-| Divisor de 100 kΩ / 33 kΩ | Reduzir a tensão medida pelo GPIO34. | Deve ser ligado depois da SW4, antes do LM2596, ou receber uma chave eletrônica própria. Ligá-lo permanentemente antes da SW4 drena o pack e pode manter tensão no GPIO34 com a placa desligada. |
+1. Ligue o pino 1 do J9 ao IN+ do regulador e o pino 2 ao IN−, como na Figura 9. Não ligue nada à saída do regulador.
+2. Ligue o suporte ao BMS pelos terminais B−, BM (ponto entre as duas células) e B+, na ordem indicada pela documentação do módulo. Se o suporte tiver só dois fios de saída, acrescente um fio no contato entre as células.
+3. Coloque as duas células, conferindo a polaridade. Elas devem ter o mesmo estado de conservação e de carga.
+4. Meça a tensão entre P+ e P− do BMS. Ela deve estar entre 6,5 e 8,4 V. Só então ligue P+ ao pino 1 do J8 e P− ao pino 2, como na Figura 10.
+5. Confira que o J10 está vazio e ligue a SW4. Meça a saída do regulador, entre OUT+ e OUT−, e gire o parafuso de ajuste até marcar 5,0 V. Desligue a SW4. A Figura 11 mostra esse ajuste.
+6. Com a SW4 desligada, ligue OUT+ ao pino 1 do J10 e OUT− ao pino 2, como na Figura 12.
+
+![Entrada do regulador LM2596 ligada ao conector J9](../assets/manual-de-instrucoes/montagem-placa-v17/passo-02-j9-entrada-do-regulador.png)
+
+*Figura 9 — Entrada do regulador ligada ao J9. Fonte: modelo 3D da placa do grupo G01.*
+
+![Células ligadas ao BMS e saída do BMS ligada ao conector J8](../assets/manual-de-instrucoes/montagem-placa-v17/passo-03-j8-bateria-pela-protecao.png)
+
+*Figura 10 — Saída do BMS ligada ao J8. O desenho dos módulos é simplificado; siga os nomes impressos nas peças. Fonte: modelo 3D da placa do grupo G01.*
+
+![Chave SW4 e ajuste da saída do regulador em 5,0 V](../assets/manual-de-instrucoes/montagem-placa-v17/passo-04-chave-sw4-e-ajuste-5v.png)
+
+*Figura 11 — Ajuste da saída do regulador em 5,0 V, com o J10 vazio. Fonte: modelo 3D da placa do grupo G01.*
+
+![Saída do regulador ligada ao conector J10](../assets/manual-de-instrucoes/montagem-placa-v17/passo-05-j10-saida-5v.png)
+
+*Figura 12 — Saída de 5,0 V do regulador ligada ao J10. Fonte: modelo 3D da placa do grupo G01.*
+
+O regulador foi medido somente sem carga. O uso com a placa ligada ainda depende do ensaio de carga e temperatura, e abaixo de 7,0 V ele pode não manter os 5,0 V.
+
+**Leitura da bateria.** A placa v17 ainda não tem lugar para o divisor de tensão do item 22 da Tabela 1, que leva a tensão das células ao GPIO34. Por isso, nesta montagem o nível da bateria não é lido, e a tela Bateria do LCD mostra "sem sensor". Não ligue as células diretamente ao GPIO34 nem ao J10. O ensaio com o divisor, feito fora desta montagem, está descrito na seção 4.3.
+
+**Recarga.** O carregador IP2326 fica fora da placa e ainda não foi testado. Antes de ligá-lo à saída do BMS, confirme a seleção de duas células (2S), a tensão final, a corrente de carga, o NTC, o balanceamento e se o BMS usa a mesma porta para carga e descarga. Sem ele, retire as células do protótipo e use somente um carregador externo próprio para duas células em série. Não ligue USB ou fonte de bancada diretamente às células. Selecione 2S no módulo antes de ligar as células e confira a polaridade de cada fio, porque esses módulos podem não ter proteção contra inversão. Os critérios estão na [avaliação do carregador e do regulador](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-carregador-regulador.md).
 
 ### 2.6. Conferência antes de ligar
 
-Este procedimento é exclusivo de bancada e deve ser executado por pessoa técnica. Ele não autoriza montar o pack enquanto as células e o BMS não estiverem identificados.
+Com a SW4 desligada e o cabo USB desconectado:
 
-1. Mantenha as células fora do suporte ou eletricamente desconectadas enquanto confere o esquema e a pinagem do BMS. Não use a marcação genérica “2S 20 A” como substituta do datasheet.
-2. Confira polaridade, tensão individual e correspondência das duas células. Não combine células de modelo, estado de carga ou condição física diferentes.
-3. Ajuste o LM2596 para **5,0 V sem a placa conectada**, usando uma fonte com limite de corrente. Confirme a saída e a polaridade com multímetro antes de ligar J10.
-4. Conecte a placa somente pela saída protegida do BMS, passando por SW4 e pelo regulador. Ligue o topo do divisor ao nó posterior à SW4 e anterior ao LM2596; não ligue o pack diretamente ao GPIO34 nem a J10.
+1. Confira cada fio, do pino do conector até o pino do módulo, pela seção 2.3 e pelo esquemático da Figura 2.
+2. Confira se não há fios soltos nem metal encostando nas soldas.
+3. Encaixe o ESP32 em J1 e J2, com o conector USB virado para a borda de cima, como na Figura 13. Pressione por igual, sem entortar os pinos.
 
-Interrompa o uso diante de aquecimento, odor, inchaço, dano, corrosão, ruído no regulador, queda da saída de 5 V ou reinício do ESP32. A montagem com bateria permanece **não validada** até que as tensões do pack, do divisor, do regulador e do GPIO34 sejam registradas sob carga.
+![ESP32 encaixado nos soquetes J1 e J2, com o conector USB virado para a borda de cima](../assets/manual-de-instrucoes/montagem-placa-v17/passo-11-j1-j2-esp32.png)
+
+*Figura 13 — Encaixe do ESP32 em J1 e J2. Fonte: modelo 3D da placa do grupo G01.*
+
+**Primeiro teste, pelo cabo USB.** Use este teste enquanto o BMS não estiver aprovado.
+
+1. Mantenha a SW4 desligada e desconecte os fios do J10.
+2. Conecte o cabo USB ao computador. Ele passa a ser a única fonte do ESP32.
+3. Se o firmware ainda não estiver gravado, crie o arquivo `include/secrets.h` a partir do modelo `include/secrets.example.h`, preencha a rede Wi-Fi e o broker (seção 4.2) e, na pasta do projeto, grave o ambiente com o anel do lacre:
+
+   ```text
+   pio run -e bancada-3botoes-anel -t upload
+   ```
+
+4. O LCD deve acender. Use AVANÇAR e VOLTAR para trocar as telas e confira, na tela Lacre, a mensagem "Lacre INTEGRO".
+5. Retire o cabo USB ao terminar.
+
+**Teste pelas células, somente depois de aprovar o BMS e concluir a seção 2.5.**
+
+1. Confira que o cabo USB está desconectado e que a saída do regulador, ajustada em 5,0 V, está ligada ao J10 com a polaridade certa.
+2. Ligue a SW4. O dispositivo inicia ligado e o LCD acende. Não segure o botão ON/OFF: segurá-lo por 3 segundos desliga o dispositivo, e segurar de novo o religa.
+3. Meça a tensão entre os pinos 1 e 2 do J10. Ela deve ficar entre 4,75 e 5,25 V.
+4. Desligue a SW4 imediatamente se algo aquecer, inchar ou cheirar a queimado, se o ESP32 reiniciar ou se a tensão sair dessa faixa.
+
+A Figura 14 mostra o conjunto completo, com a alimentação pelas células.
+
+![Conjunto montado com ESP32, LCD, buzzer, GNSS, regulador, BMS, células e fio do lacre](../assets/manual-de-instrucoes/montagem-placa-v17/passo-12-conferencia-final.png)
+
+*Figura 14 — Conjunto completo. O desenho dos módulos e dos botões é simplificado. Fonte: modelo 3D da placa do grupo G01.*
 
 ---
 
@@ -216,13 +352,13 @@ Esta instalação vale apenas para o protótipo em bancada ou em teste acompanha
 1. Desligue a chave SW4.
 2. Apoie a placa sobre uma superfície seca, firme e que não conduza eletricidade.
 3. Prenda a placa pelos quatro furos de 3,2 mm dos cantos, com parafusos M3 e espaçadores de nylon, para que as soldas não encostem na superfície.
-4. Encaixe o cabo da antena no conector u.FL do módulo GNSS, sem torcer nem puxar o fio. A Figura 2 mostra a ligação do módulo ao conector J4.
+4. Encaixe o cabo da antena no conector u.FL do módulo GNSS, sem torcer nem puxar o fio. A Figura 15 mostra a ligação do módulo ao conector J4.
 5. Posicione a antena na horizontal, com a face cerâmica voltada para o céu e sem metal por cima. Em local coberto, o sinal pode não ser recebido.
 6. Ligue a chave SW4. O dispositivo inicia ligado. Acompanhe o LCD e use o botão AVANÇAR até chegar à tela de última posição.
 
 ![Ligação do módulo GNSS ao conector J4 da placa do grupo](../assets/manual-de-instrucoes/montagem-placa-v17/passo-08-j4-gnss-e-antena.png)
 
-*Figura 2 — Módulo GNSS ligado ao conector J4: VCC, TX e GND. O desenho do módulo é genérico; siga os nomes impressos no módulo usado. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 15 — Módulo GNSS ligado ao conector J4: VCC, TX e GND. O desenho do módulo é genérico; siga os nomes impressos no módulo usado. Fonte: modelo 3D da placa do grupo G01.*
 
 ### 3.2. Instalar e abrir o dashboard
 
@@ -264,23 +400,100 @@ O procedimento da seção 3.1 vale só para bancada ou teste acompanhado. A bate
 
 ## 4. Guia de Configuração
 
-> 📌 **Cronograma de Preenchimento:**
-> * **Entrega Oficial e Consolidada:** Sprint 4.
-> * **Refinamento Final:** Sprint 5.
-
 Esta seção descreve como preparar o protótipo para se conectar à rede e ao broker. A configuração é feita por pessoa técnica antes da gravação do firmware, por meio de parâmetros privados que não podem aparecer neste manual. O ESP32 não cria um ponto de acesso nem possui tela de configuração.
 
 ### 4.1. Preparação do computador de gravação
 
-Instalação das ferramentas da Tabela 2 usadas na gravação e conexão do ESP32 pelo cabo USB.
+A gravação usa os itens 1, 4, 5, 6 e 7 da Tabela 2. Prepare o computador uma vez:
+
+1. Obtenha os arquivos do projeto com o Git ou por um pacote completo e abra a **pasta raiz** do projeto no VS Code. A pasta raiz é a que contém o arquivo `platformio.ini`.
+2. Instale a extensão PlatformIO IDE no VS Code e aguarde a conclusão da instalação. Na primeira compilação, o PlatformIO baixa o framework Arduino e as bibliotecas do firmware; mantenha o computador conectado à internet.
+3. Ligue o ESP32 ao computador com um cabo USB de dados. Cabos somente de carga alimentam a placa, mas não criam a porta serial.
+4. No terminal do PlatformIO, execute `pio device list` e anote a porta do ESP32 (no Windows, um nome como `COM5`). Se nenhuma porta nova aparecer, instale o driver do conversor USB da placa (item 6 da Tabela 2), troque o cabo e repita o comando.
+
+Durante a gravação, mantenha a chave SW4 desligada e use somente o USB como fonte, conforme a seção 2.6.
 
 ### 4.2. Parâmetros de rede e do broker
 
-Preenchimento dos parâmetros privados do firmware: rede Wi-Fi de 2,4 GHz, endereço e credenciais do broker e identificador do dispositivo.
+Os parâmetros de rede ficam no arquivo privado `include/secrets.h`, que não acompanha os arquivos do projeto. Se ele ainda não existir, crie-o a partir do modelo. No PowerShell, na pasta raiz:
+
+```text
+Copy-Item include/secrets.example.h include/secrets.h
+```
+
+Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o local, ativo por padrão, e o do EMQX Cloud, comentado. Para a demonstração com o painel, comente o bloco local e ative o bloco do EMQX Cloud. A Figura 16 mostra o arquivo pronto no VS Code, e o trecho abaixo reúne as linhas que mudam. Ambos usam valores fictícios:
+
+```cpp
+#define TRACKER_WIFI_SSID "rede-de-teste"
+#define TRACKER_WIFI_PASSWORD "senha-da-rede"
+
+#define MQTT_TLS 1
+#define MQTT_HOST "broker.exemplo.invalid"
+#define MQTT_PORT 8883
+#define MQTT_USER "usuario-de-teste"
+#define MQTT_PASSWORD "senha-de-teste"
+#include "mqtt_ca_emqx.h"
+#define MQTT_CA_CERT MQTT_CA_EMQX
+
+#define MQTT_DEVICE_ID "prototipo-exemplo"
+#define MQTT_CLIENT_ID "guaratracking-prototipo-exemplo"
+```
+
+![Arquivo secrets.h aberto no VS Code com o Wi-Fi, o identificador do dispositivo e o bloco do EMQX Cloud ativos e o bloco do broker local comentado, todos com valores fictícios](../assets/manual-de-instrucoes/4-configuracao/secretsExemplo.png)
+
+*Figura 16 — Arquivo `include/secrets.h` preenchido para o EMQX Cloud: bloco do broker local comentado (linhas 14 a 18) e bloco do EMQX Cloud ativo (linhas 20 a 28). Todos os valores são fictícios. Fonte: elaboração do grupo G01 a partir do modelo `include/secrets.example.h`.*
+
+A Tabela 5 explica cada parâmetro.
+
+**Tabela 5 — Parâmetros de rede e do broker no `include/secrets.h`.**
+
+| Parâmetro | O que preencher |
+|---|---|
+| `TRACKER_WIFI_SSID` e `TRACKER_WIFI_PASSWORD` | Nome e senha de uma rede Wi-Fi de 2,4 GHz com internet e sem página de login no navegador. |
+| `MQTT_TLS`, `MQTT_HOST` e `MQTT_PORT` | Para o EMQX Cloud: TLS ativado, o endereço do deployment sem `mqtts://` nem caminho e a porta 8883. Para o EMQX local: TLS desativado, o IPv4 do computador do broker e a porta 1883. |
+| `MQTT_USER` e `MQTT_PASSWORD` | Usuário e senha MQTT criados no painel do deployment do EMQX Cloud. No broker local, deixe em branco. |
+| `MQTT_CA_CERT` | Certificado da autoridade que valida o EMQX Cloud. O arquivo `mqtt_ca_emqx.h` já acompanha o firmware; não use a opção `MQTT_TLS_INSECURE` fora de diagnóstico. |
+| `MQTT_DEVICE_ID` | Opcional. Nome do dispositivo nos tópicos `guaratracking/<device_id>/...`. O padrão é `prototipo-001`. O painel deve usar o mesmo valor (seção 4.4). |
+| `MQTT_CLIENT_ID` | Opcional. Nome da conexão no broker, único para cada ESP32. Dois ESP32 com o mesmo nome derrubam a conexão um do outro. O padrão é `guaratracking-prototipo-001`. |
+
+Use uma credencial MQTT de teste, restrita aos tópicos `guaratracking/`. Não coloque valores reais no arquivo de modelo, em capturas de tela ou em mensagens. Qualquer alteração no `include/secrets.h` só vale depois de uma nova gravação (seção 4.3).
 
 ### 4.3. Gravação do firmware
 
-Compilação e gravação do firmware no ESP32 e conferência da conexão pelo monitor serial.
+Escolha o ambiente de compilação de acordo com a montagem, conforme a Tabela 6.
+
+**Tabela 6 — Ambientes de compilação do firmware.**
+
+| Ambiente | Quando usar |
+|---|---|
+| `bancada-3botoes` | Montagem padrão de três botões, na bancada ou na placa v17. O lacre é simulado por comando e a leitura da bateria fica desativada. |
+| `bancada-3botoes-anel` | Placa com o anel de fio do lacre ligado ao J7 (GPIO27). A leitura da bateria fica desativada. |
+| `bancada-3botoes-bateria-real` | Somente para o ensaio da bateria descrito abaixo. |
+
+No terminal do PlatformIO, na pasta raiz, compile, grave e abra o monitor serial. O exemplo usa o ambiente padrão:
+
+```text
+pio run -e bancada-3botoes
+pio run -e bancada-3botoes -t upload
+pio device monitor -b 115200
+```
+
+Se houver mais de uma porta serial, acrescente `--upload-port COM5` à gravação e `--port COM5` ao monitor, trocando `COM5` pela porta anotada na seção 4.1. Feche o monitor antes de gravar de novo, porque ele ocupa a porta.
+
+Depois da gravação, confira no monitor serial as quatro mensagens destacadas na Figura 17, que aparecem nos primeiros segundos:
+
+1. `[mqtt] conectado a ...`: o broker aceitou a conexão.
+2. `[mqtt] assinatura de cmd enviada ao broker`: o dispositivo está pronto para receber comandos do painel.
+3. `[mqtt] status publicado`: a mensagem de estado chegou ao broker. Ela se repete periodicamente.
+4. `[wifi] conectado`: confirma que o ESP32 está na rede. Ela aparece depois das mensagens do MQTT porque o firmware registra o estado do Wi-Fi na primeira verificação periódica, quando a rede já está conectada.
+
+![Monitor serial do PlatformIO com as mensagens de Wi-Fi conectado, MQTT conectado, assinatura de comandos enviada e status publicado](../assets/manual-de-instrucoes/4-configuracao/monitorSerialConectado.png)
+
+*Figura 17 — Trecho do monitor serial depois da gravação, com as quatro mensagens de conferência numeradas na ordem da lista acima. As linhas longas foram cortadas na borda direita. O endereço do broker foi substituído por um valor fictício. Fonte: registro do monitor serial do protótipo, feito pelo grupo G01 em 04/12/2026.*
+
+Se aparecer `[mqtt] falha na conexao`, confira host, porta, TLS, usuário e senha do broker. Se o Wi-Fi não conectar, confira o nome da rede, a senha e se a rede é de 2,4 GHz. Em ambos os casos, corrija o `include/secrets.h` e grave novamente.
+
+Se o monitor mostrar `Brownout detector was triggered` e o ESP32 reiniciar logo depois de conectar, a porta USB não está fornecendo corrente suficiente para os picos do Wi-Fi. Ligue o cabo direto numa porta do computador, sem hub, ou troque o cabo USB. Não é preciso gravar de novo.
 
 #### Perfil experimental da bateria real
 
@@ -306,6 +519,10 @@ O ADC tem 12 bits, mas a quantização de 4.096 códigos não equivale à exatid
 
 Com o cabo USB ligado e a SW4 desligada, o divisor depois da SW4 lê 0 mV e o perfil de bateria real sinaliza `SENSOR_BATERIA_FALHA`. Esse é o comportamento esperado nesse perfil de ensaio; para usar somente o USB sem esse diagnóstico, grave o ambiente usual com a entrada de bateria desabilitada.
 
+A Tabela 7 reúne os pontos de medição do ensaio, ainda não executados.
+
+**Tabela 7 — Pontos de medição do ensaio CT91 da bateria real.**
+
 | Ponto | Pack no multímetro | GPIO34 no multímetro | Leitura do firmware | LCD / `status` | Situação |
 |---|---:|---:|---:|---|---|
 | 7,0 V provisórios | não medido | não medido | não medido | não executado | Pendente |
@@ -317,11 +534,23 @@ O CT91 deve partir de 26%, descer a 19%, passar por 20% e 25%, voltar a 19%, sub
 
 ### 4.4. Identificador do dispositivo no painel
 
-Configuração do painel com o mesmo identificador do dispositivo usado no firmware.
+O painel encontra o dispositivo pelo identificador dos tópicos. Para que a telemetria e os comandos cheguem ao lugar certo:
+
+1. Use em `VITE_MQTT_DEVICE_ID`, no arquivo `src/frontend/.env.local` (seção 3.3), o mesmo valor de `MQTT_DEVICE_ID` do firmware. Se o firmware usa o padrão, o valor é `prototipo-001`.
+2. Use no painel o endpoint WSS do **mesmo** deployment do EMQX Cloud configurado no firmware. O endereço muda de `mqtts://...:8883` no ESP32 para `wss://...:8084/mqtt` no navegador.
+3. Reinicie o painel (`Ctrl+C` e `npm run dev`) depois de alterar o `.env.local`.
+4. No modo **Dispositivo real**, abra **Dispositivos** e escolha o identificador em **Selecionar equipamento / TAG**. A tela abre no primeiro dispositivo da lista, que pode não ser o seu.
+5. Confira se a área **Comunicação** mostra "Conectado ao broker" e se o **Último contato** é atualizado a cada nova mensagem `status`. A Figura 18 mostra a tela com o dispositivo conectado.
+
+![Tela Dispositivos do painel no modo Dispositivo real, com o identificador prototipo-exemplo, a área Comunicação conectada ao broker e o horário do último contato](../assets/manual-de-instrucoes/4-configuracao/painelDispositivoConectado.png)
+
+*Figura 18 — Tela **Dispositivos** no modo **Dispositivo real**, com o identificador `prototipo-exemplo` selecionado, a comunicação com o broker e o **Último contato**. A bateria aparece como "Sem leitura" porque a leitura está desativada no ambiente `bancada-3botoes`. Fonte: captura do painel pelo grupo G01, 04/12/2026.*
+
+Para usar mais de um ESP32 no mesmo broker, dê a cada placa um `MQTT_DEVICE_ID` e um `MQTT_CLIENT_ID` próprios. Para conferir as mensagens fora do painel, assine `guaratracking/<device_id>/#` no MQTT Explorer; o EMQX Cloud não permite assinar `#` sozinho.
 
 ### 4.5. Recarga da bateria
 
-O protótipo USB não possui bateria para recarregar. A recarga abaixo é uma **condição de projeto**, não um procedimento liberado ao usuário final. Ela só poderá ser executada depois que células, BMS, portas de carga e limites de corrente estiverem identificados.
+A placa v17 tem o caminho de bateria com duas células 18650 em série (seção 2.5), mas o BMS e o carregador ainda não foram ensaiados. Na montagem de bancada, alimentada só pelo USB, não há bateria para recarregar. A recarga abaixo é uma **condição de projeto**, não um procedimento liberado ao usuário final. Ela só poderá ser executada depois que células, BMS, portas de carga e limites de corrente estiverem identificados.
 
 **Com IP2326 embarcado:** confirme que o módulo físico está configurado para 2S, com tensão final e corrente de carga compatíveis com as células, polaridade correta, ligação à saída protegida do BMS, NTC e presença ou ausência de balanceamento. A compatibilidade do circuito integrado IP2326 com 2S não comprova a configuração da placa comercial.
 
@@ -353,7 +582,25 @@ Navegação pelas seis telas com AVANÇAR e VOLTAR e o significado de cada uma: 
 
 ### 5.3. Alertas
 
-Sinalização da violação do lacre pelo LCD e pelo buzzer e o que fazer quando ela ocorrer.
+O dispositivo avisa a abertura do lacre no próprio equipamento, pelo LCD e pelo buzzer, e no painel. A Tabela 8 mostra o que aparece em cada situação.
+
+**Tabela 8 — Sinais do lacre no equipamento e no painel.**
+
+| Situação | No equipamento | No painel |
+| :--- | :--- | :--- |
+| **Violação:** lacre aberto sem autorização ou com a autorização vencida | O LCD mostra "VIOLACAO registrada", e a tela **Lacre** passa a "VIOLADO". O buzzer toca em bipes intermitentes até o lacre ser fechado, por no máximo 30 s. | O cartão **Lacre** mostra "Violado". O alerta de lacre aparece primeiro em **Alertas**, e uma faixa de alerta aparece em **Visão da TAG**. |
+| **Retirada autorizada:** lacre aberto dentro da janela de autorização | O LCD mostra "Retirada autorizada". O buzzer não toca. | O evento "Retirada autorizada realizada" aparece, sem alerta. |
+| **Lacre fechado de novo** | O LCD mostra "Lacre fechado apos violacao" ou "Lacre fechado reaplicado". O buzzer para. | O cartão **Lacre** volta a "Íntegro". O alerta da violação continua em **Alertas** até ser tratado. |
+
+Sem conexão com o broker, o LCD e o buzzer funcionam da mesma forma. O evento fica guardado na fila do dispositivo e chega ao painel quando a conexão voltar.
+
+**O que fazer numa violação**
+
+1. Confira o equipamento: veja se a abertura foi uma entrega ou retirada esquecida de autorizar ou se houve intervenção indevida no lacre.
+2. Avise o analista de PCM responsável pelo ciclo, informando o horário mostrado no painel.
+3. Feche o anel de novo, conforme a seção 2.4. O buzzer para, mas a violação continua registrada.
+4. No painel, em **Alertas**, o PCM registra o tratamento (**Ciente**, **Em tratamento** e **Resolvido**), com a justificativa.
+5. Na próxima abertura planejada, use **Autorizar retirada** antes de abrir o lacre (seção 5.4) e abra-o dentro da janela. No protótipo de bancada, a janela de 3 dias dura 3 s, porque cada dia do ciclo dura 1 s.
 
 ### 5.4. Acompanhamento pelo painel
 
@@ -414,49 +661,67 @@ O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com jus
 > * **Entrega Oficial e Consolidada:** Sprint 4 — Alinhado com os conteúdos de sustentabilidade e impacto ambiental da tecnologia (Semana 7).
 > * **Refinamento Final:** Sprint 5.
 
-Estas orientações iniciais valem para a **montagem de bancada**, alimentada por USB: o ESP32, o LCD, o módulo GNSS com a antena, os botões, o buzzer, as protoboards, os jumpers e o cabo USB descritos na seção 1.1. Para a **placa v17**, essas mesmas orientações valem para os componentes que ela compartilha com a bancada; o descarte dos itens exclusivos da placa ainda está pendente e é tratado ao final desta seção. A destinação deverá ser revista quando forem incorporados o lacre definitivo, o gabinete e o módulo de rede.
+Esta seção vale para a montagem de bancada, para a placa v17 e para os itens planejados da versão de campo. A vida útil abaixo é uma **estimativa prática por condição**, não uma duração medida em anos ou ciclos: o componente permanece em uso enquanto estiver íntegro, funcional e seguro. Um defeito de fiação, configuração ou alimentação deve ser descartado antes de condenar a peça.
 
-### Antes do descarte
+### Responsáveis e sequência de decisão
 
-1. **Desconecte o cabo USB.** O botão ON/OFF desliga o funcionamento lógico, mas mantém a placa alimentada enquanto o USB estiver conectado.
-2. **Priorize o reaproveitamento.** Separe os componentes em bom estado para manutenção, reposição ou uso em outra montagem.
-3. **Manuseie sem forçar.** Retire fios pelos conectores e componentes pelo corpo. Evite quebrar o LCD, a antena ou as placas para separar materiais.
+A destinação começa quando o dispositivo deixa de ser necessário, sofre dano que impede o uso seguro ou tem um componente substituído. O descarte não encerra automaticamente o ciclo do equipamento no sistema.
 
-### Destino dos componentes
+**Tabela 9 — Responsabilidades para retirada e destinação do dispositivo.**
 
-Os itens sem condições de uso devem seguir para coleta de resíduos eletroeletrônicos, conforme a Tabela 4. Não os coloque no lixo comum nem nos coletores de plástico ou metal da coleta seletiva convencional. Antes da entrega, confirme se o ponto escolhido aceita componentes avulsos e cabos.
+| Pessoa | O que fazer |
+| :--- | :--- |
+| **Geraldo (PCM)** | Retirar o dispositivo de operação, identificar a TAG e o equipamento, confirmar que não existe uso ativo e entregar o conjunto desligado à pessoa técnica. Não abrir células nem dessoldar placas. |
+| **Clarice (Fiscal)** | Conferir que retorno físico, NF de retorno e baixa fiscal não foram confundidos com o descarte do dispositivo. A destinação do hardware não substitui os registros fiscais do ciclo. |
+| **Izidio (Logística)** | Coordenar a triagem e a entrega: registrar quantidade, condição, destino, data e comprovante; confirmar antes do transporte que o ponto recebe cada tipo de material; manter baterias separadas dos eletroeletrônicos. |
+| **Pessoa técnica responsável** | Desenergizar, retirar as células, avaliar reaproveitamento e separar os fluxos da Tabela 10. Somente ela pode abrir a área de controle, desconectar o pack ou remover uma placa soldada. |
 
-**Tabela 4 — Orientações iniciais de descarte dos componentes da montagem de bancada.**
+Para executar sem conhecimento prévio do protótipo:
 
-| Grupo de Componentes | Tipo de Material | Instrução de Descarte Consciente |
-| :--- | :--- | :--- |
-| **ESP32, módulo GNSS com antena e LCD com interface I2C** | Placas e conjuntos eletrônicos | Entregue inteiros a um ponto de coleta que aceite placas e módulos eletrônicos. |
-| **Botões e buzzer** | Componentes com metais e materiais isolantes | Encaminhe com os demais componentes eletrônicos, conforme o aceite do coletor. |
-| **Protoboards** | Plástico com contatos metálicos | Encaminhe inteiras para coleta de eletrônicos; os contatos metálicos fazem parte do conjunto. |
-| **Cabo USB e jumpers** | Condutores metálicos com revestimento isolante | Entregue em coleta que aceite cabos e fios. Não queime o revestimento para retirar o metal. |
+1. Anote o identificador da TAG e fotografe o conjunto antes de desmontar.
+2. Desligue a chave SW4, desconecte o cabo USB e nunca mantenha as duas fontes ligadas. Aguarde a pessoa técnica confirmar ausência de tensão.
+3. Retire as duas células 18650 do suporte sem usar ferramenta metálica entre os terminais. Isole os terminais de cada célula separadamente com fita não condutiva.
+4. Separe quatro grupos: **células**, **placas e módulos eletrônicos**, **cabos e fios** e **peças mecânicas**. Resíduo de solda gerado em reparo fica em recipiente próprio e identificado.
+5. Teste para reaproveitamento somente peças sem inchaço, corrosão, trinca, carbonização, fio exposto ou aquecimento anormal. Etiquete a peça aprovada e guarde-a em embalagem antiestática ou caixa seca, conforme o tipo.
+6. Consulte os pontos indicados pelo [SINIR para eletroeletrônicos](https://www.sinir.gov.br/logistica-reversa/sistemas-implementados/eletroeletronicos/) e pelo [SINIR para pilhas e baterias](https://sinir.gov.br/logistica-reversa/logistica-reversa/pilhas-e-baterias/). Antes de sair, confirme por telefone ou pelo canal do operador o endereço, horário, quantidade aceita e se o ponto recebe **célula de íon-lítio 18650**, **placa avulsa**, **cabo** ou **acrílico**, conforme o caso.
+7. Transporte células em embalagem individual não condutiva, sem contato com metal, calor, umidade ou outras peças. Placas e visor viajam inteiros, protegidos contra quebra; não desmonte no ponto de entrega.
+8. Registre o nome do receptor, os itens e as quantidades entregues, a data e o comprovante disponível. Esse registro permite a Izidio consolidar a destinação sem refazer a coleta de informações.
 
-*Fonte: agrupamento dos componentes da seção 1.1 e orientações do [SINIR sobre resíduos eletroeletrônicos](https://sinir.gov.br/perfis/logistica-reversa/logistica-reversa/eletroeletronicos), consultadas em 19/11/2026.*
+Se uma célula estiver quente, inchada, vazando, amassada ou com odor anormal, não a carregue, não a perfure e não a transporte junto com as demais. Isole a área de materiais combustíveis, evite contato com o conteúdo e peça instrução ao fabricante, ao responsável de segurança da instituição ou ao receptor especializado antes de movimentá-la.
 
-### Visor, protoboards e jumpers
+### Proteção, carregamento e aquisição
 
-A Tabela 5 indica, para o visor e os materiais de montagem, quando cada item deve ser descartado, como descartá-lo e o que pode dar errado se o descarte for feito de forma incorreta. Antes de descartar qualquer um deles, teste-o em outra montagem: um defeito de fiação ou de pino do ESP32 pode parecer defeito do componente.
+O **BMS 2S é obrigatório** na arquitetura atual. Ele monitora cada célula e deve oferecer proteção documentada contra sobretensão, subtensão, sobrecorrente e curto-circuito. O módulo já disponível ainda precisa ser identificado e ensaiado; se essas funções e o pinout não puderem ser confirmados, ele deve ser substituído antes de energizar J8. O BMS não é carregador e não deve ser ponteado.
 
-**Tabela 5 — Vida útil e descarte do visor e dos materiais de montagem.**
+O **carregador IP2326 embarcado é opcional** somente quando o pack for removido e houver carregador externo documentado para duas células em série, com perfil CC/CV, corrente compatível e supervisão por célula. Sem essa alternativa, é necessário obter e validar um IP2326 configurado para 2S ou carregador equivalente antes da primeira recarga. Nunca ligue USB ou fonte de bancada diretamente às células. O regulador LM2596 continua necessário no caminho de alimentação e ainda depende de ensaio sob carga e temperatura.
 
-| Material | Vida útil estimada (quando descartar) | Método de descarte | Risco do descarte incorreto |
+### Vida útil, riscos e destino de cada componente
+
+A Tabela 10 cobre todos os itens da lista da placa v17 e da montagem de bancada; componentes com a mesma composição e o mesmo fluxo aparecem juntos. Os itens planejados — case e 4G — só se aplicam se forem incorporados. “Coleta de eletroeletrônicos” significa um ponto que tenha confirmado o recebimento de componentes avulsos, localizado pelos canais do SINIR ou por programa equivalente do fabricante, comércio ou município.
+
+**Tabela 10 — Triagem, vida útil prática e destinação dos componentes.**
+
+| Componente e material predominante | Vida útil prática estimada / quando retirar | Método e local de destinação | Risco e cuidado específico |
 | :--- | :--- | :--- | :--- |
-| **LCD 16×2 com módulo I2C** — vidro com cristal líquido, placa de circuito com solda, luz de fundo de LED e moldura plástica | Pode ser reaproveitado por várias montagens, porque fica apagado a maior parte do tempo. Descarte quando o vidro trincar, houver mancha ou vazamento no visor, faltarem caracteres ou a luz de fundo não acender, mesmo com a fiação conferida. | Desligue os quatro fios e guarde o visor inteiro, com o módulo I2C, em uma caixa ou saco que proteja o vidro. Entregue em ponto de coleta de eletroeletrônicos. Não separe o vidro da placa. | **Maior risco deste grupo.** O vidro quebrado corta e expõe o cristal líquido; a solda e os componentes da placa podem conter chumbo e outros metais que contaminam solo e água se forem para o lixo comum ou para aterro. Se o vidro quebrar, recolha os cacos com luvas e não toque no líquido. |
-| **Protoboard de 830 furos** — base plástica com tiras de contato metálicas e fita adesiva no fundo | Reutilizável em muitas montagens. Descarte quando os contatos ficarem frouxos (componentes soltos ou mau contato intermitente que some ao trocar de furo), quando o plástico rachar ou quando a fita do fundo descolar e expuser as tiras metálicas. | Retire todos os componentes e fios e entregue a protoboard inteira em coleta de eletroeletrônicos. Não arranque as tiras de metal. | Queimada, a base plástica libera fumaça tóxica; no lixo comum, o metal das tiras não é recuperado. Com a fita descolada, as tiras expostas podem causar curto-circuito se a placa for reaproveitada. |
-| **Jumpers macho-macho e macho-fêmea** — fio de cobre com isolamento plástico e pontas metálicas | Reutilizáveis enquanto estiverem íntegros. Descarte quando o isolamento estiver cortado ou ressecado, quando a ponta macho entortar ou oxidar, ou quando a ponta fêmea não segurar mais o pino. | Junte os fios em um maço e entregue em coleta que aceite cabos e fios, junto com o cabo USB. | Queimar o isolamento para retirar o cobre libera fumaça tóxica, que faz mal a quem respira e polui o ar. No lixo comum, o cobre deixa de ser reciclado. Fio com isolamento danificado, se reutilizado, pode causar curto-circuito. |
+| **Células 18650 de íon-lítio Samsung 22P** — aço, eletrólito e materiais ativos | Reutilize apenas o par equivalente e sem dano. Retire diante de inchaço, vazamento, amassado, corrosão, aquecimento anormal, diferença de tensão fora do limite do fabricante ou perda de capacidade confirmada. | Isole cada terminal, embale cada célula separadamente e entregue em ponto de logística reversa que confirme receber baterias recarregáveis de íon-lítio. Não misture com placas ou lixo comum. | Curto, perfuração, calor e recarga incorreta podem causar incêndio. Não abra, esmague, solde diretamente nem deixe junto de metal. |
+| **Suporte 2S** — plástico, contatos e fios metálicos | Reaproveite enquanto os contatos prenderem as células, os fios estiverem isolados e não houver derretimento, corrosão ou deformação. | Retire as células e entregue o suporte inteiro em coleta de eletroeletrônicos. Não arranque nem queime os contatos para separar o metal. | Um contato frouxo ou fio exposto pode aquecer e fechar curto. Nunca descarte com células instaladas. |
+| **BMS 2S** — placa, MOSFETs, cobre e solda | Reutilize somente se identificado, ensaiado e sem carbonização, corrosão ou corte indevido. Retire se falhar em qualquer proteção exigida. | Separe das células e entregue inteiro em coleta de eletroeletrônicos. | Reutilização sem pinout e limiares confirmados pode deixar o pack sem proteção. Não confunda “20 A” comercial com função comprovada. |
+| **Carregador IP2326** — placa, semicondutores, cobre e USB-C | Reutilize se a configuração 2S, a corrente, a tensão final, o NTC e o balanceamento estiverem confirmados e não houver aquecimento ou dano. | Entregue inteiro em coleta de eletroeletrônicos. | Configuração errada pode sobrecarregar as células. Ausência do módulo exige carregador externo 2S adequado; BMS não faz carga CC/CV. |
+| **Regulador LM2596 HW-411** — placa, indutor, diodo, capacitores e solda | Reutilize enquanto sustentar 5 V na carga prevista, sem reinício, instabilidade ou temperatura anormal. | Entregue inteiro em coleta de eletroeletrônicos. | Saída desajustada pode danificar a placa; perto do limite inferior do pack pode perder regulação. Descarregue os capacitores antes de manusear. |
+| **Placa v17 de fenolite cobreada, juntas de solda, pinos e conectores** | Repare soldas e conectores quando seguro. Reaproveite os conectores enquanto os encaixes estiverem firmes, sem pinos tortos, corrosão ou escurecimento por calor. Retire a placa diante de carbonização, delaminação, corrosão extensa ou trilha sem reparo confiável. | Preserve a placa e os conectores soldados inteiros e entregue-os em coleta de eletroeletrônicos. Guarde conectores soltos em recipiente fechado. Restos de solda e escória de manutenção ficam em recipiente identificado para o fluxo institucional de resíduo químico. | **Risco específico da placa e da solda:** cortar, lixar, queimar ou aquecer para separar materiais gera poeira e fumaça; a liga de solda deve ser tratada como potencialmente contendo chumbo enquanto sua composição não for confirmada. Pinos expostos podem ferir, perfurar embalagens ou fechar curto com outros metais. |
+| **ESP32, módulo GNSS, antena GNSS, módulo 4G opcional e sua antena** — placas, semicondutores, metais, cerâmica e polímeros | Reaproveite enquanto passarem no teste funcional e não apresentarem conector solto, corrosão, trinca ou aquecimento. | Antes da entrega, apague toda a memória flash do ESP32 com `pio run -e bancada-3botoes -t erase` (seção 4.3); se a placa não aceitar mais gravação, peça ao responsável pelo broker a troca da senha MQTT. Mantenha os módulos inteiros e entregue em coleta de eletroeletrônicos. | Quebra e desmontagem expõem pequenas peças e metais; antenas e conectores danificados cortam. O descarte do ESP32 sem apagar a flash pode expor a senha do Wi-Fi e a credencial do broker gravadas. |
+| **LCD 16×2 com I2C** — vidro, cristal líquido, placa, solda, LED e moldura plástica | Reutilize enquanto caracteres e iluminação funcionarem e o vidro estiver íntegro. Retire se houver trinca, mancha, vazamento ou falha confirmada fora da fiação. | Proteja o vidro e entregue o conjunto inteiro em coleta de eletroeletrônicos. | **Risco específico do visor:** vidro quebrado corta; não toque no líquido nem separe o vidro da placa. Recolha fragmentos com luvas e recipiente rígido. |
+| **Botões SW1–SW3 e chave SW4** — metais e polímeros | Reutilize enquanto houver acionamento firme, continuidade correta e carcaça íntegra; a SW4 deve interromper a alimentação de forma confiável. Retire se travar, apresentar contato intermitente, derretimento, corrosão ou falha no desligamento. | Com as células retiradas, entregue o conjunto com os componentes eletroeletrônicos. | Uma SW4 defeituosa pode manter o circuito energizado sem indicação ou impedir o desligamento durante uma falha. Outros contatos intermitentes podem ligar o dispositivo; peças pequenas não devem ficar soltas. |
+| **Buzzer** — carcaça plástica com bobina de cobre, ímã, membrana metálica e terminais soldados | Reaproveite enquanto emitir som com a ligação ao GPIO13 conferida e mantiver terminais e carcaça íntegros. Retire se um terminal quebrar ou a carcaça rachar e expuser a membrana. | Entregue inteiro, sem desmontar, em coleta de eletroeletrônicos. | No lixo comum, cobre e ímã não são recuperados; a solda pode conter chumbo. Queimar a carcaça libera fumaça tóxica. |
+| **Resistor, capacitores C1/C2 e barras de pinos** — cerâmica, metal, polímero, eletrólito e solda | Reaproveite somente peças identificadas, sem terminal quebrado, vazamento, estufamento ou valor fora da tolerância. | Se soldados, mantenha-os na placa. Peças avulsas vão para coleta de eletroeletrônicos em recipiente fechado. | Capacitor eletrolítico tem polaridade e pode reter carga; terminal cortado perfura e peças pequenas podem se perder no lixo comum. |
+| **Jumpers e cabo USB** — cobre, terminais e isolamento plástico | Reutilize enquanto o isolamento estiver íntegro e o terminal prender sem oxidação. Retire se houver fio exposto, ressecamento ou mau contato. | Agrupe sem cortar e entregue em ponto que confirme receber cabos e fios ou eletroeletrônicos. | Queimar o isolamento libera fumaça tóxica; fio danificado pode causar curto se voltar ao estoque. |
+| **Protoboards** — base plástica, contatos metálicos e adesivo | Reutilize enquanto os contatos segurarem os terminais e a base estiver fechada. Retire se houver mau contato persistente, trinca ou tiras expostas. | Retire componentes e entregue a protoboard inteira em coleta de eletroeletrônicos. | Não arranque nem queime as tiras. Metal exposto pode fechar curto e o plástico queimado libera fumaça. |
+| **Parafusos M3 e peças metálicas de fixação** — aço; **espaçadores** — nylon | Reutilize enquanto rosca, cabeça e espaçador estiverem íntegros. Retire se houver rosca espanada, corrosão, trinca ou deformação. | Separe peças limpas: metal em fluxo de sucata/reciclagem metálica que confirme o aceite; nylon em fluxo de plástico que aceite esse polímero. Se não houver separação segura, entregue com o conjunto eletrônico. | Parafuso solto pode fechar curto; pontas e rebarbas cortam. Não deixe ferragens junto das células. |
+| **Case planejada; cenário em acrílico (PMMA)** | A case e o material final ainda não foram definidos nem fabricados. Se o acrílico for adotado, reutilize enquanto não houver trinca, lasca, deformação térmica ou perda da fixação e da proteção dos componentes. | Remova toda eletrônica e ferragem. Se a peça for de PMMA, encaminhe a um reciclador de plásticos que confirme receber esse polímero; se não houver aceite local, use gestor de resíduos sólidos autorizado. | **Risco específico da case:** acrílico quebrado produz bordas cortantes; queimar libera fumaça. Não anuncie resistência, vedação ou vida útil antes do ensaio da peça real. |
+| **Anel do lacre** — fio de cobre com isolamento plástico; o resistor R1 e o capacitor C1 do J7 ficam soldados na placa e seguem com ela | Troque depois de cada violação em que o anel for cortado e sempre que o isolamento estiver danificado ou as pontas não firmarem no J7. Não emende um anel rompido. | Junte o fio aos jumpers e entregue em coleta que aceite cabos e fios. | Um anel emendado ou com mau contato gera violações falsas. Queimar o isolamento para retirar o cobre libera fumaça tóxica. |
+| **Nano-SIM opcional** — polímero, contatos metálicos e dados da operadora | Retire ao cancelar ou transferir a linha ou quando houver falha confirmada. | Cancele ou desvincule a linha, inutilize o chip conforme orientação da operadora e entregue em coleta de eletroeletrônicos que aceite cartões. | Descarte sem cancelamento pode manter vínculo de serviço e informação de identificação. Não publique nem copie dados do chip. |
 
-*Fonte: componentes da seção 1.1, regras de funcionamento do visor descritas na [seção 3.3.6 da documentação](documentacao.md#336-arquitetura-do-protótipo-sprint-4) e orientações do [SINIR sobre resíduos eletroeletrônicos](https://sinir.gov.br/perfis/logistica-reversa/logistica-reversa/eletroeletronicos), consultadas em 19/11/2026. A vida útil é uma estimativa a partir do uso na bancada, não uma medição.*
-
-
-### Itens exclusivos da placa v17 (pendente)
-
-As orientações de vida útil, método de descarte e riscos dos itens exclusivos da placa v17 serão registradas depois do ensaio do protótipo completo na placa: a placa de fenolite com solda, os conectores, o resistor e o capacitor, as células 18650 com o suporte, o módulo de proteção, a chave liga/desliga, o regulador, o carregador e os parafusos com espaçadores. Até lá, as Tabelas 4 e 5 não se aplicam a esses itens.
-
-As células 18650 já fazem parte da placa e não devem esperar essa revisão para serem separadas: antes de qualquer desmontagem, desligue a SW4 e retire as células do suporte. Não as misture aos demais resíduos; encaminhe-as ao canal de coleta indicado para baterias de íon-lítio e confirme o aceite com o fabricante ou coletor. Consulte as orientações do [SINIR para pilhas e baterias](https://sinir.gov.br/perfis/logistica-reversa/logistica-reversa/pilhas-e-baterias/). Na próxima revisão, também será identificado o canal de coleta aplicável à instituição ou ao local de uso.
+Os sistemas de logística reversa recebem os eletroeletrônicos em pontos de entrega e encaminham o material para armazenamento, transporte, tratamento e destinação ambientalmente adequada. O [SINIR](https://www.sinir.gov.br/logistica-reversa/sistemas-implementados/eletroeletronicos/) direciona para os localizadores das entidades gestoras; o ponto deve confirmar o aceite antes da entrega. Para células, o canal específico é a [logística reversa de pilhas e baterias](https://sinir.gov.br/logistica-reversa/logistica-reversa/pilhas-e-baterias/). A cautela com solda de composição desconhecida considera os riscos do chumbo descritos pela [Organização Mundial da Saúde](https://www.who.int/news-room/fact-sheets/detail/lead-poisoning-and-health). Fontes consultadas em 03/12/2026.
 
 ---
 
