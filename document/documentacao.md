@@ -740,7 +740,7 @@ A Matriz de Rastreabilidade (RTM) relaciona os requisitos funcionais (RF), as re
 | P1 Geraldo — P1-C4 Falha | RF031 | RN22, RN08, RN09; HDOP ≤2,0 e data/hora absoluta não implementados nem cobertos | CT45; CT66 (físico), CT67 (planejado) | CT45 — APROVADO no simulador para o motivo `sem_fix`, com os dois eventos não críticos na fila e reenviados na ordem; `sem_dados` não exercitado nessa rodada (coberto depois pelo CT66 físico); `sinal_fraco` sem teste ([fila](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct45Fila.png), [log sem rede](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct45-gnss.serial.txt); rodada de 02 e 03/11/2026); ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. |
 | P1 Geraldo — P1-C3 Lacre aberto | RF032 | RN05 | CT38; CT50 (físico), CT69 (físico) | [Violação](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct38Violacao.png), [fechado](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct38Fechado.png), [limite de 30 s](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct38Limite30s.png) e [retirada autorizada](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct38RetiradaAutorizada.png) — APROVADO no simulador, com quatro vídeos, entre eles o [vídeo do LED](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct38-led.mkv); cadência elétrica do buzzer não medida; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. |
 | P1 Geraldo — P1-C1 Saída com TAG e lacre | RF033 | RN02 | CT39; CT59 (físico) | [CT39](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct39NfRegistrada.png) — APROVADO no simulador: NF registrada e exibida, 15 caracteres aceitos, recusas por caractere inválido, comprimento e falta de ciclo ([6 capturas](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct39SemCiclo.png)); ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. |
-| P1 Geraldo — P1-C2 Acompanhamento | RF034 | Não se aplica — comportamento de interface definido no RF; metas de usabilidade nos RNFs | CT36, CT37, CT40; CT46 (físico), CT52 (físico), CT54 (físico), CT55 (físico) | [CT36](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct36Nf.png), [CT37](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct37AntesPrazo.png) e [CT40](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40Apagado.png) — APROVADOS no simulador: navegação circular, prazo no LCD e apagamento com despertar; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. CT40 repetido e aprovado em 05/11/2026: [apagado](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40ApagadoReteste.png), [primeiro avançar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40PrimeiroAvancarReteste.png), [segundo avançar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40SegundoAvancarReteste.png), [primeiro voltar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40PrimeiroVoltarReteste.png), [segundo voltar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40SegundoVoltarReteste.png). |
+| P1 Geraldo — P1-C2 Acompanhamento | RF034 | Não se aplica — comportamento de interface definido no RF; metas de usabilidade nos RNFs | CT36, CT37, CT40; CT46 (físico), CT52 (físico), CT54 (físico), CT55 (físico); CT97 (físico online) | [CT36](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct36Nf.png), [CT37](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct37AntesPrazo.png) e [CT40](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40Apagado.png) — APROVADOS no simulador: navegação circular, prazo no LCD e apagamento com despertar; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. CT40 repetido e aprovado em 05/11/2026: [apagado](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40ApagadoReteste.png), [primeiro avançar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40PrimeiroAvancarReteste.png), [segundo avançar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40SegundoAvancarReteste.png), [primeiro voltar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40PrimeiroVoltarReteste.png), [segundo voltar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40SegundoVoltarReteste.png). CT97 — APROVADO, com ressalva, em 03/12/2026: [vídeo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.mp4) com as telas do LCD comparadas ao dashboard. |
 | P1 Geraldo — P1-C3 Lacre aberto | RF035 | RN21 (início) e RN11 (encerramento); feedback e duração das mensagens definidos no RF | CT41, CT42; CT47 (físico), CT48 (físico), CT49 (físico), CT50 (físico), CT53 (físico), CT56 (físico), CT57 (físico), CT58 (físico), CT69 (físico) | [CT41](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct41ContagemAutorizar.png) e [CT42](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct42AposViolacao.png) — APROVADOS no simulador: contagem dos 3 s, soltura antecipada e mensagens temporárias; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. |
 
 
@@ -852,7 +852,7 @@ Os casos abaixo são os da seção 3.4.4 e cobrem o protótipo físico ligado ao
 | CT94 | RF006, RF008, RF010 | RN05, RN09 | RNF05.3 | PLANEJADO | Queda do Wi-Fi durante uma violação: evento na fila e reenvio na ordem |
 | CT95 | RF008, RF009, RF010 | RN09 | Apoio RNF06.4 | PLANEJADO | Senha do broker incorreta: conexão recusada, aviso no LCD e fila preservada |
 | CT96 | RF008, RF009, RF010, RF032 | RN05, RN09 | — | PLANEJADO | LCD e buzzer acompanham conexão, perda do broker e violação mostradas no dashboard |
-| CT97 | RF034 | — | Apoio à interface | PLANEJADO | AVANÇAR e VOLTAR: cada tela mostra o mesmo valor do dashboard |
+| CT97 | RF034 | — | Apoio à interface | APROVADO, com ressalva | AVANÇAR e VOLTAR: cada tela mostra o mesmo valor do dashboard |
 | CT98 | RF006, RF009, RF015 | RN05 | — | PLANEJADO | Dashboard aberto depois de uma violação: estado atual pelo `status` retido |
 | CT99 | RF015 | — | Apoio RNF04.2 | PLANEJADO | Dashboard sem acesso ao broker: aviso de desconexão e dados marcados como desatualizados |
 
@@ -3115,6 +3115,39 @@ sequenceDiagram
 
 **Evidência:** a registrar na execução: o tempo até o `offline` no tópico `online`, o tempo até a mudança do dashboard e um único vídeo com o LCD, o buzzer, o dashboard e o MQTT Explorer.
 
+##### CT97 — Navegação do LCD conferida com o dashboard
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF034; sem RN, porque o comportamento da interface é definido no próprio RF |
+| Persona | P1 Geraldo — P1-C2 Acompanhamento |
+| Configuração do ambiente | Firmware `bancada-3botoes` no protótipo de três botões em protoboard, alimentado só pelo cabo USB; LCD 16x2 I2C com SDA no GPIO21 e SCL no GPIO22; AVANÇAR no GPIO25 e VOLTAR no GPIO4; Wi-Fi de 2,4 GHz; EMQX Cloud; dashboard em modo **Dispositivo real**, com o mesmo `device_id` do ESP32, aberto no detalhe do equipamento; ciclo ativo, com a NF de remessa `NF-000123` registrada pelo dashboard; lacre fechado; fila vazia; GNSS sem fix; leitura da bateria desabilitada no firmware (`BATTERY_INPUT_ENABLED=0`); modo demonstração, em que 1 dia do ciclo dura 1 s; LCD apagado |
+| Ação do usuário | 1. Tocar uma vez em AVANÇAR para acender o LCD. 2. Tocar em AVANÇAR seis vezes, parando em cada tela e comparando-a com o campo correspondente do dashboard. 3. Tocar em VOLTAR até percorrer as telas no sentido inverso e voltar à NF. 4. Ficar 15 s sem tocar nos botões |
+| Resposta esperada | 1. O LCD acende sem trocar de tela. 2. As telas seguem a ordem NF, Prazo, Última posição, Bateria, Lacre e Conexão e, depois da Conexão, voltam à NF. Cada tela mostra o mesmo valor do dashboard: a NF de remessa; os dias fora; "sem fix ainda" e "GNSS sem fix"; "sem sensor" e "Sem leitura"; "Lacre INTEGRO" e "Íntegro"; "MQTT: conectado" e "Conectado ao broker"; "Fila: 0 eventos" e a fila local "0/8". 3. Da NF, VOLTAR vai para a Conexão e segue a ordem inversa até a NF. 4. O LCD e a luz de fundo apagam |
+| Situação | Aprovado, com ressalva na tela Prazo. Executado em 03/12/2026 |
+
+![Diagrama de sequência do CT97: o operador percorre as seis telas do LCD com AVANÇAR e VOLTAR e compara cada uma com o campo correspondente do dashboard](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.svg)
+
+*Figura 3.4.4-15 — Diagrama de sequência do CT97. Os botões aparecem na coluna Sensor, que reúne as entradas físicas do dispositivo. O dashboard só mostra o estado recebido pelo `status`; nenhum comando é enviado durante a navegação. Fonte: elaboração do grupo, com base no firmware e no dashboard.*
+
+[Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.mmd).
+
+**Resultado observado.** O primeiro toque em AVANÇAR acendeu o LCD na tela da NF. Com AVANÇAR, o LCD mostrou, nesta ordem:
+
+1. "NF da remessa" e `NF-000123`;
+2. "Dia 6640/5" e "ATRASO: 6635 dia";
+3. "Ultima posicao" e "sem fix ainda";
+4. "Bateria" e "sem sensor";
+5. "Lacre INTEGRO" e "fechado";
+6. "MQTT: conectado" e "Fila: 0 eventos";
+7. de novo a NF.
+
+Com VOLTAR, o LCD foi da NF para a Conexão e seguiu por Lacre, Bateria, Última posição e Prazo ("Dia 6711/5" e "ATRASO: 6706 dia") até a NF. Cerca de 15 s depois do último toque, o LCD e a luz de fundo apagaram. No dashboard, a NF de remessa, "GNSS sem fix", a bateria "Sem leitura", o lacre "Íntegro", "Conectado ao broker" e a fila local "0/8" mostraram os mesmos valores do LCD.
+
+**Ressalva na tela Prazo.** Os dias fora coincidem. No vídeo, o dashboard mostra 6692 dias fora e, 17 s depois, o LCD mostra o dia 6711, diferença que corresponde ao modo demonstração, de 1 dia por segundo. O LCD também mostra o prazo total do ciclo, de 5 dias, e o atraso. O `status` não envia o prazo total, só os dias fora, por isso o dashboard mostra "Prazo previsto: Não informado" e "Atraso atual: 0 dias".
+
+**Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.mp4), com o LCD e o dashboard no mesmo vídeo.
+
 #### Fotos do protótipo e do dashboard
 
 As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta parte à medida que os casos forem executados.
@@ -3132,6 +3165,7 @@ As fotos da placa do grupo e as capturas do dashboard de cada caso entram nesta 
 | CT90 | **Não executado no protótipo físico** | Contratos automatizados do firmware e do dashboard cobrem valores, falha e indisponibilidade; a foto anterior registra uma integração anterior com 32% nas duas interfaces | Medir pack e saída do divisor, calibrar a porcentagem e registrar em uma captura conjunta LCD, `status`, evento `BATERIA_BAIXA` e alerta no dashboard, com vídeo e logs |
 | CT91 | **Não executado no protótipo físico** | Teste host cobre divisor, escala provisória e sequência 26→19→20→25→19→26→19; simulador cobre broker–dashboard | Montar e medir o divisor, calibrar a porcentagem e anexar vídeo/log com pack real, LCD, broker e dashboard |
 | CT96 | Planejado | — | Executar na placa do grupo, registrar separadamente o tempo até o `offline` no tópico `online` e até a mudança do dashboard e gravar o LCD, o buzzer, o dashboard e o MQTT Explorer no mesmo vídeo |
+| CT97 | Aprovado, com ressalva | AVANÇAR e VOLTAR percorreram as seis telas em ordem circular nos dois sentidos; NF, posição, bateria, lacre, conexão e fila iguais ao dashboard; LCD apagou cerca de 15 s depois do último toque; dias fora coincidentes | Enviar o prazo total no `status` e mostrar no dashboard o prazo e o atraso; repetir na placa do grupo |
 
 #### Conclusões preliminares
 
