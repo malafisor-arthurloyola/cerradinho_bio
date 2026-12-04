@@ -387,6 +387,7 @@ function wire(a,b,col,lift,grp){
   var disc=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,2.5,28),M(0xd07a2a));disc.rotation.x=Math.PI/2;disc.position.set(cx,4.2,cz);cg.add(disc);
   box(.5,3.6,.5,GOLD,c3[0][1],1.8,cz,cg);box(.5,3.6,.5,GOLD,c3[1][1],1.8,cz,cg);
   reg('C3',cg,new THREE.Vector3(cx,8.2,cz),'C3 capacitor de 100 nF','<p>Do GPIO34 ao GND: filtra o ruído do sinal da bateria.</p>');
+  wire([DATA.pads.J9[0][1],12,DATA.pads.J9[0][2]],[DATA.pads.J12[0][1],12,DATA.pads.J12[0][2]],0xd33a2c,16);
 })();
 /* espaco do modulo 4G */
 (function(){
@@ -570,12 +571,14 @@ var STEPS=[
  warn:'O J4 fornece 3,3 V. Confirme que o módulo aceita essa tensão. Desenho genérico: modelo ainda não definido.'},
 {t:'J7: fio do lacre',focus:['J7','R1','C1','LACRE'],cam:[48,76,88],wires:['LACRE'],mod:['LACRE'],
  li:['Ligue as duas pontas do fio do lacre ao J7.','Lacre fechado: os dois pinos ficam ligados entre si. Lacre aberto ou fio cortado: violação.'],pins:[[G,'J7 · 1','Fio do lacre (GPIO27, pelo R1)'],[K,'J7 · 2','Volta do fio (GND)']]},
+{t:'J12: fio do divisor da bateria',focus:['J12','R2','R3','C3','J9'],cam:[98,52,100],wires:['J12'],mod:[],
+ li:['Antes do fio, solde na placa o R2 (100 kΩ), o R3 (33 kΩ) e o C3 (100 nF), que fazem parte da v18 e ainda não vêm soldados.','Depois solde um fio fino isolado do J9 pino 1 (positivo depois da chave SW4) ao J12.','Sem esse fio, o GPIO34 fica em 0 V e o firmware reporta falha do sensor da bateria.'],warn:'Antes de encaixar o ESP32, confira com o multímetro que o GPIO34 fica abaixo de 3,3 V.',pins:[[R,'J12','Positivo depois da SW4, vindo do J9 pino 1']]},
 {t:'O que fica vazio',focus:['J11','C2'],cam:[62,52,105],
  li:['J11 e C2: reservados ao módulo 4G A7670SA. Ficam vazios.','Sem o módulo 4G, a placa usa o Wi-Fi.']},
 {t:'J1 e J2: encaixe o ESP32',focus:['J1','J2','KIT'],cam:[50,26,125],mod:['KIT'],
  li:['Com a chave SW4 desligada, alinhe o DevKitC aos dois soquetes.','O conector USB fica virado para a borda de cima.','Pressione por igual, sem entortar os pinos.'],
  warn:'Não ligue o cabo USB junto com a bateria: a placa não tem diodo de proteção entre as duas fontes.'},
-{t:'Conferência final',focus:['SW4','SW1','SW2','SW3'],cam:[44,62,150],mod:['KIT','LCD','BUZ','GNSS','REG','BMS','CELL','LACRE'],wires:['J3','J4','J6','J8','J9','J10','LACRE','PW'],
+{t:'Conferência final',focus:['SW4','SW1','SW2','SW3'],cam:[44,62,150],mod:['KIT','LCD','BUZ','GNSS','REG','BMS','CELL','LACRE'],wires:['J3','J4','J6','J8','J9','J10','J12','LACRE','PW'],
  li:['Confira cada fio contra os passos anteriores.','Ligue a chave SW4: o dispositivo inicia ligado e o LCD acende.','Não segure ON/OFF: segurar por 3 segundos desliga o dispositivo, e segurar de novo o religa.','Use AVANÇAR e VOLTAR para trocar as telas do LCD.']}
 ];
 var i=Math.max(0,Math.min(STEPS.length-1,(+q.get('passo')||1)-1));
@@ -588,7 +591,7 @@ reg('LACRE',sg,new THREE.Vector3(47,4,108),'Fio do lacre','');
 labs.LACRE=document.createElement('button');labs.LACRE.className='lab';labs.LACRE.textContent='fio do lacre';stage.appendChild(labs.LACRE);
 labs.REG.textContent='LM2596';
 /* etiqueta cada fio pelo conector onde encosta */
-function tag(w){var e=w.userData.ends;for(var k in DATA.pads){if(k.charAt(0)!=='J')continue;if(DATA.pads[k].some(function(p){return e.some(function(a){return Math.abs(a[0]-p[1])<.1&&Math.abs(a[2]-p[2])<.1})}))return k}return 'PW'}
+function tag(w){var e=w.userData.ends;if(DATA.pads.J12.some(function(p){return e.some(function(a){return Math.abs(a[0]-p[1])<.1&&Math.abs(a[2]-p[2])<.1})}))return 'J12';for(var k in DATA.pads){if(k.charAt(0)!=='J')continue;if(DATA.pads[k].some(function(p){return e.some(function(a){return Math.abs(a[0]-p[1])<.1&&Math.abs(a[2]-p[2])<.1})}))return k}return 'PW'}
 var S=STEPS[i],fim=i===STEPS.length-1,has=function(l,v){return (l||[]).indexOf(v)>=0};
 guide={focus:S.focus};
 mods.visible=true;pw.visible=true;
@@ -607,7 +610,7 @@ S.focus.forEach(function(id){var P=DATA.pads[id];if(!P||id==='J1'||id==='J2')ret
  x0=Math.min.apply(0,xs)-3.4,x1=Math.max.apply(0,xs)+3.4,z0=Math.min.apply(0,zs)-3.4,z1=Math.max.apply(0,zs)+3.4,m=M(0xff7a00,{emissive:0xff6a00,emissiveIntensity:.9});
  box(x1-x0,.5,.8,m,(x0+x1)/2,.35,z0);box(x1-x0,.5,.8,m,(x0+x1)/2,.35,z1);box(.8,.5,z1-z0,m,x0,.35,(z0+z1)/2);box(.8,.5,z1-z0,m,x1,.35,(z0+z1)/2);
  if(id.charAt(0)==='J'&&id!=='J11'&&!fim&&i){P.forEach(function(p){var b=document.createElement('canvas');b.width=b.height=64;var c=b.getContext('2d');c.fillStyle='#ff7a00';c.beginPath();c.arc(32,32,30,0,7);c.fill();c.fillStyle='#111';c.font='bold 40px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(p[0],32,35);
-  if(p[0]!=='1')return;var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(b),depthTest:false}));sp.scale.set(3.2,3.2,1);var hz=P[1][2]===P[0][2];sp.position.set(p[1]+(hz?6:-5),2,p[2]+(hz?0:-1));scene.add(sp)})}
+  if(p[0]!=='1')return;var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(b),depthTest:false}));sp.scale.set(3.2,3.2,1);var hz=P.length>1&&P[1][2]===P[0][2];sp.position.set(p[1]+(hz?6:-5),2,p[2]+(hz?0:-1));scene.add(sp)})}
 });
 var el=document.createElement('aside');el.id='gp';
 el.innerHTML='<div class="n">PASSO '+(i+1)+' DE '+STEPS.length+'</div><h2>'+S.t+'</h2><ol><li>'+S.li.join('</li><li>')+'</li></ol>'+
