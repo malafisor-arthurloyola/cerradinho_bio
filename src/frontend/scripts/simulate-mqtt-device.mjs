@@ -12,9 +12,11 @@ const options={
 };
 const client=mqtt.connect(broker,options);
 const state={seal:'integro',battery:68,cycleActive:true,cycleId:12,nf:'NF-000123',daysOutside:39,queue:0,returnNf:false};
+const batteryCt90=process.env.MQTT_BATTERY_CT90==='1';
+const batteryCt91=process.env.MQTT_BATTERY_CT91==='1';
 const publish=(suffix,payload,retain=false)=>client.publish(`${prefix}${suffix}`,typeof payload==='string'?payload:JSON.stringify(payload),{qos:0,retain});
 const event=(type,extra={})=>publish('evento',{device_id:deviceId,type,uptime_ms:Math.floor(process.uptime()*1000),clock:'uptime_only',demo:true,seal:state.seal==='violado'?'violated':'intact',battery_sim_pct:state.battery,ciclo_id:state.cycleId,ciclo_ativo:state.cycleActive,dias_fora:state.daysOutside,dia_ocorrencia:state.daysOutside,atraso:false,permanencia:false,critico:type==='VIOLACAO_LACRE',...extra});
-const status=()=>publish('status',{device_id:deviceId,lacre:state.seal,bateria_pct:state.battery,ciclo_ativo:state.cycleActive,nf:state.nf,dias_fora:state.daysOutside,gnss_fix:true,fila:state.queue},true);
+const status=()=>publish('status',{device_id:deviceId,lacre:state.seal,bateria_pct:state.battery,bateria_sensor_ok:true,bateria_origem:'potenciometro_gpio34',ciclo_ativo:state.cycleActive,nf:state.nf,dias_fora:state.daysOutside,gnss_fix:true,fila:state.queue},true);
 const location=()=>event('location_sample',{fix_valid:true,latitude:-21.120000,longitude:-48.520000,distance_m:null,moved:false,baseline_created:false});
 const respond=(id,acao,ok,erro,extra={})=>publish('cmd/resposta',{id:id||'',acao:acao||'',ok,...(!ok&&erro?{erro}:{}),...extra});
 
@@ -62,7 +64,26 @@ client.on('connect',()=>{
   publish('online','online',true);
   status();
   event('location_sample',{fix_valid:true,latitude:-21.120000,longitude:-48.520000,distance_m:null,moved:null,baseline_created:true});
-  setTimeout(()=>{state.seal='violado';event('VIOLACAO_LACRE');status();},1000);
+  if(batteryCt91){
+    const points=[
+      [1000,26,false],
+      [2000,19,true],
+      [3000,20,false],
+      [4000,25,false],
+      [5000,19,false],
+      [6000,26,false],
+      [7000,19,true],
+    ];
+    for(const [delay,battery,lowEvent] of points){
+      setTimeout(()=>{state.battery=battery;status();if(lowEvent)event('BATERIA_BAIXA');},delay);
+    }
+  }else if(batteryCt90){
+    setTimeout(()=>{state.battery=26;status();},1000);
+    setTimeout(()=>{state.battery=20;status();},2000);
+    setTimeout(()=>{state.battery=19;status();event('BATERIA_BAIXA');},3000);
+  }else{
+    setTimeout(()=>{state.seal='violado';event('VIOLACAO_LACRE');status();},1000);
+  }
   setInterval(()=>{status();location();},5000);
 });
 client.on('message',(topic,payload)=>{if(topic===`${prefix}cmd`)handleCommand(payload);});

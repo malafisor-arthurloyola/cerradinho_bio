@@ -14,6 +14,7 @@
 #define HIGH 1
 #define CHANGE 3
 #define SERIAL_8N1 0
+#define ADC_11db 3
 class String {
   std::string value_;
  public:
@@ -79,7 +80,9 @@ void pinMode(int,int);
 void digitalWrite(int,int);
 int digitalRead(int);
 int analogRead(int);
+int analogReadMilliVolts(int);
 void analogReadResolution(int);
+void analogSetPinAttenuation(int,int);
 void tone(int,unsigned int,unsigned long=0);
 void noTone(int);
 inline double ledcSetup(uint8_t,double,uint8_t){return 0;}

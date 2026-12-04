@@ -65,6 +65,29 @@ static void readAndPublish(int raw, int expectedPct) {
   assert(contains(status, "\"bateria_origem\":\"potenciometro_gpio34\""));
 }
 
+static void readTransition(int raw, int expectedPct, bool expectedLowSent) {
+  fakeAdc = raw;
+  analogReads = 0;
+  fakeMs += Config::BatteryCheckMs;
+  readBattery(fakeMs);
+  assert(analogReads == 16);
+  assert(batteryReadingValid && batteryPct == expectedPct);
+  assert(battery.lowSent == expectedLowSent);
+
+  screens.show(Screen::Battery);
+  poweredOn = true;
+  lcdLit = true;
+  updateDisplay(fakeMs, clockMs());
+  char expectedLcd[17];
+  std::snprintf(expectedLcd, sizeof(expectedLcd), "Bateria: %d%%", expectedPct);
+  assert(std::strcmp(shownTop, expectedLcd) == 0);
+
+  mqtt.published.clear();
+  publishMqttStatus();
+  const std::string expectedJson = "\"bateria_pct\":" + std::to_string(expectedPct);
+  assert(!mqtt.published.empty() && contains(mqtt.published.back(), expectedJson.c_str()));
+}
+
 int main() {
   FakeNVS::reset();
   for (int &pin : fakePins) pin = HIGH;
@@ -75,6 +98,16 @@ int main() {
   readAndPublish(1, 0);
   readAndPublish(819, 20);
   readAndPublish(4095, 100);
+
+  // CT91: o filtro visual nao pode divergir da trava. Em 25 -> 19 a trava
+  // continua ativa; em 25 -> 26 ela rearma e LCD/status precisam mostrar 26%.
+  batteryInit(&battery, Config::BatteryLowPct, Config::BatteryRecoverPct);
+  batteryPct = 25;
+  batteryReadingValid = true;
+  battery.lowSent = true;
+  readTransition(778, 19, true);
+  batteryPct = 25;
+  readTransition(1065, 26, false);
 
   // Leitura invalida nao reaproveita a porcentagem anterior como se fosse uma medida atual.
   fakeAdc = 0;
@@ -96,6 +129,6 @@ int main() {
   assert(contains(invalidStatus, "\"bateria_pct\":null"));
   assert(contains(invalidStatus, "\"bateria_sensor_ok\":false"));
 
-  std::puts("PASS: GPIO34 usa uma leitura em 0/20/100 no LCD e MQTT; ADC zero vira falha e null");
+  std::puts("PASS: GPIO34 alinha LCD/MQTT em 25->19 e 25->26; ADC zero vira falha e null");
   return 0;
 }

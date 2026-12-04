@@ -1,0 +1,24 @@
+sequenceDiagram
+    accTitle: CT91 — rearme da bateria real
+    accDescr: Com o pack real medido pelo divisor no GPIO34, a primeira queda abaixo de 20 por cento gera um alerta. Leituras de 20 a 25 por cento e uma nova queda não repetem o alerta. Somente uma leitura acima de 25 por cento rearma a regra e permite um novo alerta.
+    actor Operador as Operador (PCM)
+    participant Pack as Pack 2S e divisor
+    participant ESP as ESP32
+    participant Local as LCD
+    participant Broker as Broker MQTT
+    participant Dash as Dashboard
+
+    Note over Operador,Dash: Pré-condição: divisor conferido com multímetro, ambiente bateria-real e dispositivo online
+    Operador->>Pack: Ajustar carga para 26%, depois 19%
+    Pack->>ESP: Tensão dividida no GPIO34
+    ESP->>Local: Bateria 19% / BAIXA
+    ESP->>Broker: status 19% + BATERIA_BAIXA
+    Broker->>Dash: Abre um alerta
+    Operador->>Pack: Passar por 20%, 25% e voltar a 19%
+    Pack->>ESP: Leituras dentro da histerese
+    ESP->>Broker: status, sem novo evento
+    Broker->>Dash: Mantém um único alerta
+    Operador->>Pack: Subir para 26% e cair novamente a 19%
+    Pack->>ESP: Recuperação acima de 25% e nova queda
+    ESP->>Broker: novo BATERIA_BAIXA
+    Broker->>Dash: Registra o segundo alerta
