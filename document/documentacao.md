@@ -852,8 +852,8 @@ Os casos abaixo são os da seção 3.4.4 e cobrem o protótipo físico ligado ao
 | CT95 | RF008, RF009, RF010 | RN09 | Apoio RNF06.4 | PLANEJADO | Senha do broker incorreta: conexão recusada, aviso no LCD e fila preservada |
 | CT96 | RF008, RF009, RF010, RF032 | RN05, RN09 | — | PLANEJADO | LCD e buzzer acompanham conexão, perda do broker e violação mostradas no dashboard |
 | CT97 | RF034 | — | Apoio à interface | APROVADO, com ressalva | AVANÇAR e VOLTAR: cada tela mostra o mesmo valor do dashboard |
-| CT98 | RF006, RF009, RF015 | RN05 | — | PLANEJADO | Dashboard aberto depois de uma violação: estado atual pelo `status` retido |
-| CT99 | RF015 | — | Apoio RNF04.2 | PLANEJADO | Dashboard sem acesso ao broker: aviso de desconexão e dados marcados como desatualizados |
+| CT98 | RF006, RF009, RF015 | RN05 | — | APROVADO | Dashboard exibiu **Violado** na nova sessão e uma nova assinatura recebeu o `status` com `RETAIN=1`. Ensaio com ESP32 real e abertura simulada por MQTT. |
+| CT99 | RF015 | — | Apoio RNF04.2 | APROVADO COM EVIDÊNCIA FÍSICA PARCIAL | O reteste registrou a preservação da telemetria. O teste automatizado com broker simulado verificou o aviso e a remoção da indicação de desatualização após um `status` novo. |
 
 <a name="rtm-cobertura-fisica"></a>
 
@@ -3053,6 +3053,92 @@ Com VOLTAR, o LCD foi da NF para a Conexão e seguiu por Lacre, Bateria, Última
 
 **Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.mp4), com o LCD e o dashboard no mesmo vídeo.
 
+##### CT98 — Dashboard aberto após uma violação do lacre
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF006, RF009, RF015 e RN05. O caso verifica a exibição do estado de violação já publicado. |
+| Persona | P1 Geraldo — P1-C3 Lacre aberto |
+| Configuração do ambiente | ESP32 online no EMQX Cloud, com ciclo ativo, lacre fechado e sem autorização de retirada vigente. Dashboard fechado, com o modo Dispositivo real configurado para o mesmo broker e `device_id`. |
+| Ação do usuário | Com o dashboard fechado, provocar a violação e usar um cliente MQTT para verificar que o broker entrega `status` com `lacre = violado` e `RETAIN = 1` a uma nova assinatura. Em seguida, abrir o dashboard em uma nova sessão com o mesmo dispositivo, sem provocar outra violação. Se a montagem de três botões for usada, acionar a violação por comando `lacre` com valor `aberto` e registrar que a entrada foi simulada no firmware. |
+| Resposta esperada | Após conectar e assinar o tópico `guaratracking/<device_id>/status`, o dashboard exibe **Violado** na primeira atualização com o `status` retido, sem depender de um novo evento `VIOLACAO_LACRE` nem de uma nova publicação periódica. O caso falha se, tendo recebido o `status` retido de violação, o painel exibir outro estado ou só mostrar a violação após uma nova publicação. |
+| Situação | Aprovado em 03/12/2026 com ESP32 real e abertura do lacre simulada por comando MQTT. |
+
+```mermaid
+sequenceDiagram
+    accTitle: CT98 — Dashboard aberto após uma violação do lacre
+    actor Operador as Operador (PCM)
+    participant Cliente as Cliente MQTT
+    participant Broker as Broker EMQX Cloud
+    participant ESP as ESP32
+    participant Local as LCD e buzzer
+    participant Dash as Dashboard
+
+    Note over Operador,Dash: Ciclo ativo, lacre fechado, sem autorização e dashboard fechado
+    Operador->>Cliente: Solicita abertura simulada do lacre
+    Cliente->>Broker: Publica comando lacre = aberto
+    Broker->>ESP: Entrega o comando
+    ESP->>Local: Exibe e sinaliza a violação
+    ESP->>Broker: Publica status retido com lacre = violado
+    Cliente->>Broker: Abre nova assinatura do tópico status
+    Broker->>Cliente: Entrega status com lacre = violado e RETAIN = 1
+    Operador->>Dash: Abre o dashboard em uma nova sessão
+    Dash->>Broker: Conecta por WSS e assina o tópico status do dispositivo
+    Broker->>Dash: Entrega status com lacre = violado e RETAIN = 1
+    alt Sucesso — painel aplica o estado retido na primeira atualização
+        Dash-->>Operador: Exibe lacre Violado sem nova violação
+    else Falha — painel não aplica o estado retido
+        Dash-->>Operador: Mostra outro estado ou só atualiza após nova publicação
+    end
+```
+
+**Evidência de bancada (03/12/2026).** O ensaio usou um ESP32 real na protoboard com o perfil `bancada-3botoes` e ciclo ativo. O comando MQTT `lacre=aberto` simulou a abertura sem autorização vigente.
+
+- **Broker MQTT.** Após a abertura, um cliente abriu uma nova assinatura do tópico `guaratracking/<device_id>/status` e recebeu `lacre=violado`, `ciclo_ativo=true` e `RETAIN=1`. O indicador `RETAIN` veio do pacote MQTT.
+- **Nova sessão do dashboard.** A violação foi provocada com o painel fechado. A gravação mostra o LCD indicando a violação, a abertura de uma janela anônima por volta de `00:20`, a conexão ao broker e a exibição de **Violado** assim que os dados da TAG aparecem, por volta de `00:30`. Nenhuma nova abertura do lacre foi provocada durante o carregamento. [Vídeo da nova sessão](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct98AberturaNovaSessao.mp4)
+- **Evidência complementar.** Na primeira gravação, o painel já estava aberto quando ocorreu a violação. Em `00:24`, o dashboard e o LCD indicam **Violado**. [Vídeo com o painel aberto](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct98ViolacaoDashboard.mp4)
+
+##### CT99 — Dashboard sem acesso ao broker
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF015, quanto à apresentação da telemetria no painel. A interrupção do acesso pelo navegador não equivale à ausência de comunicação da placa prevista na RN14. |
+| Persona | P1 Geraldo — P1-C4 Falha |
+| Configuração do ambiente | ESP32 ligado ao EMQX Cloud. Dashboard em modo Dispositivo real, com a telemetria da placa visível e o horário do último contato identificado. |
+| Ação do usuário | Desconectar o computador da internet sem recarregar o dashboard nem desligar a placa. Observar o painel durante a interrupção. Restabelecer a internet e aguardar um novo `status`. |
+| Resposta esperada | O painel avisa que perdeu a conexão com o broker e conserva os últimos valores com indicação de que estão desatualizados. Na reconexão, aplica o `status` retido sem remover a indicação. O aviso desaparece após chegar um `status` não retido. |
+| Situação | Reteste de 25/11/2026 aprovado, com evidência física parcial complementada por teste automatizado. |
+
+```mermaid
+sequenceDiagram
+    accTitle: CT99 — Dashboard sem acesso ao broker
+    actor Operador as Operador (PCM)
+    participant ESP as ESP32
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard
+
+    Note over Operador,Dash: Placa online e telemetria já visível no dashboard
+    ESP->>Broker: Publica status do dispositivo
+    Broker->>Dash: Entrega status por WebSocket seguro
+    Dash-->>Operador: Exibe a telemetria e o horário do último contato
+    Operador->>Dash: Interrompe a rede do computador sem recarregar o painel
+    Note over ESP,Broker: A conexão da placa permanece fora da interrupção planejada
+    alt Sucesso — painel sinaliza a perda de acesso ao broker
+        Dash-->>Operador: Avisa sobre a desconexão e marca os últimos dados como desatualizados
+        Operador->>Dash: Restabelece a rede do computador
+        Dash->>Broker: Reconecta e assina os tópicos do dispositivo
+        Broker->>Dash: Entrega o status retido
+        Dash-->>Operador: Mostra o estado retido e mantém o aviso
+        ESP->>Broker: Publica novo status
+        Broker->>Dash: Entrega novo status
+        Dash-->>Operador: Atualiza a telemetria e remove o aviso
+    else Falha — painel mantém a indicação de conexão anterior
+        Dash-->>Operador: Exibe os valores antigos sem aviso de desconexão ou desatualização
+    end
+```
+
+**Evidência:** [vídeo do reteste](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99RetesteDesconexao.mp4) e [captura durante a interrupção](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99UltimoEstadoDashboard.png). Na gravação de tela com o ESP32 real, o painel preserva o lacre e a leitura de bateria. Em `00:36`, o cartão **Comunicação** mostra **Último estado da placa: conectado ao broker**. Após a retomada das atualizações, o cartão volta a exibir a conexão normal. O banner geral de desconexão não aparece no trecho registrado. O [teste automatizado no navegador](../src/frontend/e2e/mqtt-desconexao.spec.ts), com broker simulado, verificou o banner, a indicação de dados desatualizados e sua remoção após um `status` novo.
+
 #### Fotos do protótipo e do dashboard
 
 A Figura 3.4.4-16 mostra a placa do grupo (versão 17, descrita na seção 3.3.6) na bancada, com o ESP32 encaixado e o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos aos conectores da placa. As capturas do dashboard em modo MQTT com o ESP32 físico estão junto dos casos em que foram registradas (Figuras 3.4.4-4, 3.4.4-6 e 3.4.4-9).
@@ -3060,6 +3146,18 @@ A Figura 3.4.4-16 mostra a placa do grupo (versão 17, descrita na seção 3.3.6
 ![Placa do grupo na bancada, vista de cima, com o ESP32, o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/placaGrupoBancada.png)
 
 *Figura 3.4.4-16 — Placa do grupo montada na bancada. Fonte: elaboração do grupo.*
+
+![CT98: lacre violado na nova sessão do dashboard, conectado ao broker](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct98AberturaNovaSessao.png)
+
+*CT98 — Estado Violado após a abertura de uma nova sessão. Fonte: gravação de bancada de 03/12/2026, em 00:31.*
+
+![CT98: dashboard e LCD do protótipo indicando lacre violado](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct98ViolacaoDashboard.png)
+
+*CT98 — Estado Violado no dashboard e no LCD do protótipo. Fonte: gravação de bancada de 03/12/2026, em 00:24.*
+
+![Captura do CT99 com os valores de lacre e bateria preservados e o selo de último estado da placa durante a interrupção](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct99UltimoEstadoDashboard.png)
+
+*CT99 — Telemetria preservada durante a interrupção de acesso do dashboard ao broker. Fonte: gravação de tela do reteste de 25/11/2026.*
 
 #### Resultados
 
@@ -3077,6 +3175,8 @@ A Figura 3.4.4-16 mostra a placa do grupo (versão 17, descrita na seção 3.3.6
 | CT93 | Aprovado — evidência parcial | Em 02/12/2026, com o ATGM336H-5N no protótipo, o grupo cobriu a antena com uma lata de alumínio por cerca de 1 minuto e o fix não caiu. Ao entrar no galpão do Inteli o sinal parou e o LCD passou a mostrar "Última posição há 21 s", sem apagar a posição. De volta ao ar livre, o LCD mostrou "MQTT: conectado" ([vídeo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93GnssPerdaFix.mp4)) | Registrar o evento `GNSS_SEM_FIX` único, o `status` com `gnss_fix` falso e a idade crescendo, o aviso de posição antiga no dashboard e o `GNSS_RECUPERADO` na volta do sinal |
 | CT96 | Planejado | — | Executar na placa do grupo, registrar separadamente o tempo até o `offline` no tópico `online` e até a mudança do dashboard e gravar o LCD, o buzzer, o dashboard e o MQTT Explorer no mesmo vídeo |
 | CT97 | Aprovado, com ressalva | AVANÇAR e VOLTAR percorreram as seis telas em ordem circular nos dois sentidos; NF, posição, bateria, lacre, conexão e fila iguais ao dashboard; LCD apagou cerca de 15 s depois do último toque; dias fora coincidentes | Enviar o prazo total no `status` e mostrar no dashboard o prazo e o atraso; repetir na placa do grupo |
+| CT98 | Aprovado em 03/12/2026 | Uma nova assinatura recebeu `lacre=violado` com `RETAIN=1`. O dashboard exibiu **Violado** na primeira atualização da nova sessão, após a abertura simulada com ESP32 real. | — |
+| CT99 | Aprovado no reteste de 25/11/2026 — evidência física parcial | A gravação com ESP32 real mostra a última telemetria preservada, o selo **Último estado da placa** e a retomada das atualizações. O banner geral e a indicação de desatualização foram verificados no teste automatizado com broker simulado. | Registrar o banner geral durante um ensaio com ESP32 real. |
 
 #### Conclusões preliminares
 
