@@ -7,18 +7,21 @@ A placa v17 já foi usinada, soldada e conferida pino a pino com multímetro.
 | Qtd | Componente | Onde |
 |---|---|---|
 | 2 | Barra de pinos fêmea de 19 (cortar de uma [tira 1x40, 180°](https://www.mercadolivre.com.br/10-pecas-barra-de-pinos-femea-1x40-passo-254mm-mci-180graus/up/MLBU1402453138?pdp_filters=item_id%3AMLB1219257329)) | J1 e J2 (ESP32) |
-| 18 pinos | [Barra de pinos macho 1x40, 180°](https://www.mercadolivre.com.br/barra-de-pinos-macho-1x40-vias-254mm-180-10-pecas/up/MLBU5081581833) | J3, J4 e J6 a J10 (J5 fica vazio, ver abaixo) |
+| 18 pinos (19 na v18) | [Barra de pinos macho 1x40, 180°](https://www.mercadolivre.com.br/barra-de-pinos-macho-1x40-vias-254mm-180-10-pecas/up/MLBU5081581833) | J3, J4 e J6 a J10 (J5 não é soldado) e, na v18, 1 pino para o J12 |
 | 1 | Botão tátil 6x6 mm, 4 terminais | SW1 (ON/OFF) |
 | 2 | Chave botão push button R13-507, 2 terminais, vermelha | SW2 (avançar) e SW3 (voltar) |
 | 1 | Chave de balancim KCD11-101 | SW4 |
 | 1 | Resistor 1 kΩ 1/4 W | R1 |
 | 1 | Capacitor cerâmico 100 nF | C1 |
+| 2 (v18) | Resistor 100 kΩ e 33 kΩ, 1%, 1/4 W (1 de cada) | R2 e R3, divisor da bateria |
+| 1 (v18) | Capacitor cerâmico 100 nF | C3, filtro do divisor |
 | 4 | Parafuso M3 com espaçador de nylon | cantos |
 
 ## Ligar por fio
 
 | Qtd | Componente |
 |---|---|
+| 1 (v18) | Fio fino isolado, do J9 pino 1 ao J12 (positivo depois da SW4, até 8,4 V) |
 | 1 | ESP32 DevKitC de 38 pinos |
 | 1 | Display LCD 16x2 com módulo I2C |
 | 1 | Módulo GNSS, **modelo pendente** (ver abaixo) |
@@ -46,9 +49,9 @@ O modelo ainda não foi definido e o módulo a usar não chegou. O NEO-6M (GY-NE
 
 ## Potenciômetro (J5): removido
 
-O potenciômetro foi removido do projeto na Sprint 4, porque não tinha mais uso: a bateria será lida pelo divisor de tensão. O J5 ficou vazio e sem solda na v17 usinada e não entra na lista de compras.
+O potenciômetro foi removido do projeto na Sprint 4, porque não tinha mais uso. O J5 ficou vazio e sem solda na v17 usinada e não entra na lista de compras.
 
-A **v17-sem-pot** não tem o J5. A lista de materiais dela é a mesma desta página, porque os 18 pinos macho já excluem o J5 e nenhum item é trocado.
+A **v18** não tem o J5 e acrescenta o divisor da bateria: R2 (100 kΩ) e R3 (33 kΩ), de 1%, e C3 (100 nF), mais 1 pino macho para o J12 e um fio fino do J9 pino 1 ao J12.
 
 ## Opcional: módulo 4G
 
