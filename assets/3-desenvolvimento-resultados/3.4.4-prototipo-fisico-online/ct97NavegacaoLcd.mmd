@@ -5,9 +5,9 @@ sequenceDiagram
     actor Operador as Operador (PCM)
     participant Sensor as Sensor (botões)
     participant ESP as ESP32
-    participant Local as LCD
+    participant Local as LCD, LEDs e buzzer
     participant Broker as Broker EMQX Cloud
-    participant Dash as Dashboard
+    participant Dash as Dashboard ou MQTT Explorer
 
     Note over Operador,Dash: Configuração: firmware bancada-3botoes, alimentação só pelo USB, dashboard em modo Dispositivo real com o mesmo device_id, ciclo ativo com NF de remessa registrada pelo dashboard, lacre fechado, fila vazia, LCD apagado
     Note over ESP: Modo demonstração: 1 dia do ciclo dura 1 s

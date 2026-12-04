@@ -1,0 +1,29 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CT99 — Dashboard sem acesso ao broker
+    accDescr: Com a placa online e a telemetria visível, a rede do computador é interrompida sem recarregar o painel. O dashboard avisa a desconexão e marca os últimos dados como desatualizados; na volta, aplica o status retido mantendo o aviso e só o remove com um status novo.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor
+    participant ESP as ESP32
+    participant Local as LCD, LEDs e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard ou MQTT Explorer
+
+    Note over Operador,Dash: Placa online no broker e telemetria já visível no dashboard
+    ESP->>Broker: status do dispositivo
+    Broker->>Dash: status por WebSocket seguro
+    Dash-->>Operador: Telemetria e horário do último contato
+    Operador->>Dash: Interrompe a rede do computador sem recarregar o painel
+    Note over ESP,Broker: A placa continua conectada ao broker
+    alt Sucesso: o painel sinaliza a perda de acesso ao broker
+        Dash-->>Operador: Aviso de desconexão e últimos dados marcados como desatualizados
+        Operador->>Dash: Restabelece a rede do computador
+        Dash->>Broker: Reconecta e assina os tópicos do dispositivo
+        Broker->>Dash: status retido
+        Dash-->>Operador: Estado retido, com o aviso mantido
+        ESP->>Broker: Novo status
+        Broker->>Dash: Novo status
+        Dash-->>Operador: Telemetria atualizada e aviso removido
+    else Falha: o painel mantém a conexão anterior
+        Dash-->>Operador: Valores antigos sem aviso de desconexão nem de desatualização
+    end

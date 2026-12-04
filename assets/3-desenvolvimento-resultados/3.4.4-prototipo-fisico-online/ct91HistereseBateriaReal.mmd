@@ -1,24 +1,34 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
 sequenceDiagram
     accTitle: CT91 — rearme da bateria real
-    accDescr: Com o pack real medido pelo divisor no GPIO34, a primeira queda abaixo de 20 por cento gera um alerta. Leituras de 20 a 25 por cento e uma nova queda não repetem o alerta. Somente uma leitura acima de 25 por cento rearma a regra e permite um novo alerta.
+    accDescr: Com o pack real medido pelo divisor no GPIO34, a primeira queda abaixo de 20 por cento gera um único alerta. Leituras de 20 a 25 por cento e uma nova queda não repetem o alerta. Somente uma leitura acima de 25 por cento rearma a regra e permite o segundo alerta.
     actor Operador as Operador (PCM)
-    participant Pack as Pack 2S e divisor
+    participant Sensor as Sensor (bateria no GPIO34)
     participant ESP as ESP32
-    participant Local as LCD
-    participant Broker as Broker MQTT
-    participant Dash as Dashboard
+    participant Local as LCD, LEDs e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard ou MQTT Explorer
 
-    Note over Operador,Dash: Pré-condição: divisor conferido com multímetro, ambiente bateria-real e dispositivo online
-    Operador->>Pack: Ajustar carga para 26%, depois 19%
-    Pack->>ESP: Tensão dividida no GPIO34
-    ESP->>Local: Bateria 19% / BAIXA
-    ESP->>Broker: status 19% + BATERIA_BAIXA
-    Broker->>Dash: Abre um alerta
-    Operador->>Pack: Passar por 20%, 25% e voltar a 19%
-    Pack->>ESP: Leituras dentro da histerese
-    ESP->>Broker: status, sem novo evento
-    Broker->>Dash: Mantém um único alerta
-    Operador->>Pack: Subir para 26% e cair novamente a 19%
-    Pack->>ESP: Recuperação acima de 25% e nova queda
-    ESP->>Broker: novo BATERIA_BAIXA
-    Broker->>Dash: Registra o segundo alerta
+    Note over Operador,Dash: Pack protegido, divisor 100 kΩ / 33 kΩ medido, firmware de bateria real e dashboard no mesmo broker
+    Operador->>Sensor: Partir de 26% e descer a 19%
+    Sensor->>ESP: Tensão reduzida no ADC1/GPIO34
+    ESP->>Local: LCD "Bateria: 19%" e "BAIXA"
+    ESP->>Broker: status 19% e evento BATERIA_BAIXA
+    Broker->>Dash: status e evento
+    Dash-->>Operador: Primeiro alerta "Bateria baixa"
+    Operador->>Sensor: Passar por 20% e 25% e voltar a 19%
+    Sensor->>ESP: Leituras dentro da faixa de rearme
+    alt Sucesso: a regra só rearma acima de 25%
+        ESP->>Broker: status com a porcentagem, sem novo evento
+        Broker->>Dash: status
+        Dash-->>Operador: Porcentagem atualizada e um único alerta
+        Operador->>Sensor: Subir a 26% e cair de novo a 19%
+        Sensor->>ESP: Leitura acima de 25% e nova queda
+        ESP->>Broker: Segundo evento BATERIA_BAIXA
+        Broker->>Dash: evento
+        Dash-->>Operador: Segundo alerta, depois do rearme
+    else Falha: alerta repetido dentro da faixa
+        ESP->>Broker: Novo BATERIA_BAIXA sem passar de 25%
+        Broker->>Dash: evento
+        Dash-->>Operador: Alerta duplicado
+    end

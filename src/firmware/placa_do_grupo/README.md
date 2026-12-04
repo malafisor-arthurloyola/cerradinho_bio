@@ -2,21 +2,34 @@
 
 Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo de 3 botões. Tem uma face de cobre e foi projetada para usinagem na prototipadora do laboratório.
 
-> **Situação:** a versão **v17** já foi usinada, soldada e conferida pino a pino com multímetro. Os botões AVANÇAR e VOLTAR são chaves push button R13-507 vermelhas, de 2 terminais, no lugar dos botões táteis 6x6 mm; o ON/OFF continua sendo o botão tátil 6x6 mm. O espaço do potenciômetro (J5) ficou vazio e sem solda.
+> **Situação:** a versão **v17** já foi usinada, soldada e conferida pino a pino com multímetro. Os botões AVANÇAR e VOLTAR são chaves push button R13-507 vermelhas, de 2 terminais, no lugar dos botões táteis 6x6 mm; o ON/OFF continua sendo o botão tátil 6x6 mm. O potenciômetro (J5) foi removido do projeto na Sprint 4, porque não tinha mais uso. Na v17 usinada o J5 ficou vazio e sem solda. A **v18**, que retira o J5 e acrescenta o divisor de tensão da bateria, ainda não foi usinada.
 
 ## O que tem nesta pasta
 
 | Item | Para que serve |
 |---|---|
-| [`versoes/v17/`](versoes/v17/) | **Versão atual.** Zip para usinagem (Gerber, furação e instruções) e projeto no KiCad 10 |
+| [`versoes/v17/`](versoes/v17/) | **Versão usinada.** Zip para usinagem (Gerber, furação e instruções) e projeto no KiCad 10 |
+| [`versoes/v18/`](versoes/v18/) | **Versão para a segunda placa.** A v17 sem o J5 e com o divisor da bateria no GPIO34. Zip espelhado pronto para usinagem |
 | [`versoes/v15/`](versoes/v15/) | Versão anterior, sem o espaço do módulo 4G, guardada como referência |
 | [`previas/`](previas/) | Imagem do cobre de cada versão |
-| [`visualizacao-3d.html`](visualizacao-3d.html) | Modelo 3D interativo da v17 (baixar e abrir no navegador, com internet) |
+| [`visualizacao-3d.html`](visualizacao-3d.html) | Modelo 3D interativo da v18 (baixar e abrir no navegador, com internet) |
 | [`lista-de-materiais.md`](lista-de-materiais.md) | Componentes para montar a placa |
 
 ## Prévia da v17 (vista do lado do cobre)
 
 ![Prévia do cobre da placa v17](previas/placa-v17.png)
+
+## Versão v18
+
+Igual à v17, sem o conector J5 (potenciômetro) e sem as trilhas dele, e com o divisor de tensão da bateria no GPIO34. Tem 96 × 74 mm (chapa de pelo menos 106 × 84 mm) e 94 furos: 90 de 1,2 mm e 4 de 3,2 mm. O DRC não aponta pad desconectado nem violação de isolamento; resta só um aviso de contorno (courtyard) entre o J12 e o R2, que não afeta a usinagem. Os pads do SW1 (ON/OFF) passaram de 2,4 para 2,8 mm e a trilha do GPIO19 entre os pinos dele, de 0,8 para 1,2 mm, para reduzir o risco de mau contato. O esquemático é o da v17: na v18, ignore o J5 e acrescente o divisor descrito abaixo.
+
+**Divisor da bateria (R2, R3, C3 e J12).** Fica à esquerda, onde ficava o J5. O J12 é um pad de 1 pino onde se solda **um fio vindo do J9 pino 1** (positivo depois da chave SW4, até 8,4 V). O R2 (100 kΩ, 1%) liga o J12 ao GPIO34, o R3 (33 kΩ, 1%) liga o GPIO34 ao GND, e o C3 (100 nF, sem polaridade) filtra o sinal. Com 8,4 V no J12, o GPIO34 recebe cerca de 2,1 V. O fio é necessário porque, numa face só, não há caminho de cobre entre o J9 e o GPIO34. Se o fio soltar, o GPIO34 cai a 0 V e o firmware reporta falha do sensor em vez de uma bateria falsa. O divisor só é lido pelo ambiente `bancada-3botoes-bateria-real`; antes de gravá-lo, confira com o multímetro que o GPIO34 fica abaixo de 3,3 V em toda a faixa.
+
+O potenciômetro foi removido na Sprint 4 porque não tinha mais uso no dispositivo. Os casos de teste que o usaram (CT12, CT13, CT23, CT51, CT55 e CT60) seguem válidos como registro da bancada e do simulador. Para um ensaio com potenciômetro, solde um fio na ilha do GPIO34 em J1 (pino 15), pelo lado do cobre, e use o ambiente `bancada-3botoes-pot`: cursor no GPIO34, uma ponta no 3,3 V (J4 pino 1) e a outra no GND (J6 pino 2 ou J7 pino 2).
+
+**Cuidado com o firmware:** o ADC lê o GPIO34 nos ambientes `bancada-3botoes-pot` e `bancada-3botoes-bateria-real`, e também em `demo`, `weekly`, `bancada`, `bancada-antiga` e `bancada-alternada`, porque `BATTERY_INPUT_ENABLED` vale 1 por padrão. O `demo` é o ambiente padrão do PlatformIO. Se o fio do J12 ainda não estiver soldado, grave com `-e bancada-3botoes`, que não lê o ADC: o LCD mostra "sem sensor" e o `status` publica `bateria_pct` nulo.
+
+![Prévia do cobre da v18](previas/placa-v18.png)
 
 ## Antes de usinar
 
@@ -35,7 +48,8 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 |---|---|
 | J3 | LCD I2C: GND, 5 V, SDA (GPIO21), SCL (GPIO22) |
 | J4 | GNSS: 1 VCC (3,3 V), 2 sem ligação, 3 TX do módulo (GPIO36), 4 GND |
-| J5 | Potenciômetro da bateria simulada: GND, GPIO34, 3,3 V. **Vazio e sem solda:** só será usado em testes, se necessário, e não será alterado até lá |
+| J5 | **Removido na Sprint 4.** Era o potenciômetro da bateria simulada (GND, GPIO34, 3,3 V). Na v17 usinada ficou vazio e sem solda, e a v18 não o tem |
+| J12 (v18) | Entrada do divisor da bateria: fio vindo do J9 pino 1, depois da SW4. R2 (100 kΩ) até o GPIO34, R3 (33 kΩ) do GPIO34 ao GND e C3 (100 nF) de filtro |
 | J6 | Buzzer: GPIO13 e GND |
 | J7 | Lacre: GPIO27, com R1 de 1 kΩ e C1 de 100 nF |
 | J8, SW4, J9, J10 | Energia (ver abaixo) |
@@ -76,6 +90,6 @@ Sem 4G, testar a carga real nos pontos de 8,4 V, 7,4 V, 6,5 V e 6,0 V. Com o A76
 - Confirmar o encaixe da chave SW4 (terminais a 5,6 mm) e os 4 furos de 3,2 mm, acima do limite de furo da máquina.
 - O firmware ainda não usa o módulo 4G. Os picos de corrente dele (2 A) com o regulador LM2596 precisam ser testados.
 - O HW-411 ainda precisa do ensaio de regulação e temperatura; não operar perto do limite anunciado de 3 A sem essa validação.
-- A bateria real ainda não é lida: falta o divisor de tensão no GPIO34. O J5 (potenciômetro) segue vazio e sem solda até que algum teste precise dele.
+- O divisor da bateria só existe na v18 e ainda não foi usinado, soldado nem ensaiado (CT91). Na v17 usinada ele não existe e a bateria não é lida. O J5 (potenciômetro) foi removido do projeto; na v17 ele segue vazio e sem solda, e a v18 não o tem.
 - O módulo GNSS fica sempre alimentado: não há circuito para desligá-lo durante o sono.
 - O lacre está desativado nos ambientes de economia (`SEAL_INPUT_ENABLED=0`).
