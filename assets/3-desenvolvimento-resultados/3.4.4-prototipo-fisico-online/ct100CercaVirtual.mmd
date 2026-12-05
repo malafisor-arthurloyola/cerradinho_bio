@@ -1,0 +1,19 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CT100 — Cerca virtual e saída da usina
+    accDescr: A simulação fornece posições de dois ativos; o painel confirma a saída da cerca e distingue remessas com e sem NF.
+    actor Geraldo as Geraldo (PCM)
+    participant Sim as Simulador de trajetos
+    participant Dash as Dashboard
+    participant Cerca as Regras da cerca
+    Geraldo->>Sim: Inicia trajetos dos dois ativos
+    loop Leituras simuladas até confirmar a saída
+        Sim-)Dash: Posição simulada de cada ativo
+        Dash->>Cerca: Avalia posições, margem e zona da usina
+        Cerca-->>Dash: Saída confirmada
+    end
+    alt Ativo com NF
+        Dash-)Geraldo: Etapa atualizada para deslocamento à oficina
+    else Ativo sem NF
+        Dash-)Geraldo: Aviso de alta prioridade
+    end

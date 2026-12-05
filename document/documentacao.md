@@ -744,7 +744,7 @@ A Matriz de Rastreabilidade (RTM) relaciona os requisitos funcionais (RF), as re
 | P1 Geraldo — P1-C2 Acompanhamento | RF034 | Não se aplica — comportamento de interface definido no RF; metas de usabilidade nos RNFs | CT36, CT37, CT40; CT46 (físico), CT52 (físico), CT54 (físico), CT55 (físico); CT97 (físico online); CT90 (não executado no físico); CT74, CT78 (físico, MQTT) | [CT36](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct36Nf.png), [CT37](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct37AntesPrazo.png) e [CT40](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40Apagado.png) — APROVADOS no simulador: navegação circular, prazo no LCD e apagamento com despertar; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. CT40 repetido e aprovado em 05/11/2026: [apagado](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40ApagadoReteste.png), [primeiro avançar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40PrimeiroAvancarReteste.png), [segundo avançar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40SegundoAvancarReteste.png), [primeiro voltar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40PrimeiroVoltarReteste.png), [segundo voltar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40SegundoVoltarReteste.png). CT97 — APROVADO, com ressalva, em 03/12/2026: [vídeo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.mp4) com as telas do LCD comparadas ao dashboard. Protótipo físico online: CT90 — NÃO EXECUTADO no protótipo físico (seção 3.4.4). [CT74](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct74Comandos3Botoes.mp4) e [CT78](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct78Desligado3Botoes.mp4) — APROVADOS: troca de telas por comando e recusa com o dispositivo desligado (seção 3.4.3). |
 | P1 Geraldo — P1-C3 Lacre aberto | RF035 | RN21 (início) e RN11 (encerramento); feedback e duração das mensagens definidos no RF | CT41, CT42; CT47 (físico), CT48 (físico), CT49 (físico), CT50 (físico), CT53 (físico), CT56 (físico), CT57 (físico), CT58 (físico), CT69 (físico); CT87 (físico online) | [CT41](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct41ContagemAutorizar.png) e [CT42](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct42AposViolacao.png) — APROVADOS no simulador: contagem dos 3 s, soltura antecipada e mensagens temporárias; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. Protótipo físico online: CT87 — APROVADO, com adaptação, em 30/11/2026: encerramento pelo dashboard recusado com `lacre_aberto` e aceito com o anel fechado (seção 3.4.4). |
 | P1 Geraldo — P1-C2 Acompanhamento | RF036 | RN23 | CT100 (simulação em painel); ensaio de campo planejado, Sprint 5 | Simulação de trajeto no painel, sem ensaio de campo (CT100). Há também testes automatizados do painel no repositório (`geofence.node.test.mjs`, `geoAutomation.node.test.mjs`); resultado não registrado aqui. |
-| P1 Geraldo — P1-C3 Lacre aberto | RF037 | RN23; apoio RN05 | CT101 (simulação em painel); ensaio físico planejado, Sprint 5 | O painel mostrou o comando `alarme` enviado (CT101); o buzzer da placa não foi registrado nesse trecho. O comando existe no firmware e no painel. |
+| P1 Geraldo — P1-C3 Lacre aberto | RF037 | RN23; apoio RN05 | CT101 (simulação em painel); ensaio físico planejado, Sprint 5 | O painel mostrou a indicação de alarme de 10 s (CT101). A publicação MQTT, a resposta da placa e o som do buzzer ainda precisam de evidência de bancada. |
 
 
 **Casos de teste transversais:** [CT17](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct17.png) (APROVADO no simulador, [log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT17-CT23.serial.txt)) e CT35 ([desligado](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct35Desligado.png), [religado](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct35.png)) verificam aspectos transversais e, por isso, não são atribuídos a um RF ou a uma RN específicos nesta matriz.
@@ -858,8 +858,8 @@ Os casos abaixo são os da seção 3.4.4 e cobrem o protótipo físico ligado ao
 | CT98 | RF006, RF009, RF015 | RN05 | — | APROVADO | Dashboard exibiu **Violado** na nova sessão e uma nova assinatura recebeu o `status` com `RETAIN=1`. Ensaio com ESP32 real e abertura simulada por MQTT. |
 | CT99 | RF015 | — | Apoio RNF04.2 | APROVADO (evidência parcial) | O reteste registrou a preservação da telemetria. O teste automatizado com broker simulado verificou o aviso e a remoção da indicação de desatualização após um `status` novo. |
 | CT100 | RF036 | RN23 | — | APROVADO EM SIMULAÇÃO (sem ensaio de campo) | Cerca virtual: dois ativos saem juntos da usina (Inteli) rumo à oficina (Poli USP), um com NF e outro sem NF, em trajeto simulado pelo painel; o ativo sem NF gera aviso de alta prioridade |
-| CT101 | RF037 | RN23 | — | APROVADO EM SIMULAÇÃO (sem ensaio de campo) | Saída sem NF: o painel envia o comando `alarme` e mostra "ALARME tocando no dispositivo (10 s)"; o buzzer da placa não foi observado nesse trecho |
-| CT102 | RF006, RF007, RF009, RF010, RF019, RF027, RF032, RF034 | RN05, RN06, RN09, RN10 | Apoio RNF01 e RNF02.1 | APROVADO EM HOST. ENSAIO FÍSICO PENDENTE | Montagem integrada com dois LEDs, dois botões, lacre, ADC, LCD e reenvio por MQTT. |
+| CT101 | RF037 | RN23 | — | INDICAÇÃO VERIFICADA EM SIMULAÇÃO | Saída sem NF: o painel indica alarme de 10 s. A publicação MQTT, a resposta da placa e o buzzer aguardam ensaio físico. |
+| CT102 | RF006, RF007, RF009, RF010, RF032, RF034 | RN05, RN06, RN09 | Apoio RNF01 | APROVADO EM COMPUTADOR. RETESTE FÍSICO PENDENTE | Botões, LCD, lacre digital, buzzer e reenvio MQTT no perfil `bancada-3botoes-anel`. |
 
 <a name="rtm-cobertura-fisica"></a>
 
@@ -1021,7 +1021,7 @@ Os identificadores da Tabela 3.3.6-1 correspondem aos blocos da figura. A tabela
 | 01 | Antena GPS cerâmica · recepção | Capta os sinais GPS L1 e BeiDou B1 usados pelo receptor para determinar posição. | Recepção sem fio dos satélites e ligação física de RF ao módulo 02. Antena provisória instalada na bancada. |
 | 02 | Módulo ATGM336H-5N (Zhongke Microelectronics) · receptor de posição | Receptor GPS e BeiDou. Fornece mensagens NMEA 0183 com latitude e longitude, data e hora e indicadores de fix e satélites. O firmware registra as coordenadas em graus decimais com seis casas. | UART2 cabeada a 9.600 bit/s, 8N1, que é a configuração de fábrica do módulo. TX do receptor → RX/GPIO36 do ESP32. Na protoboard, RX do receptor ← TX/GPIO17 do ESP32; na placa do grupo, o RX do receptor fica sem ligação, porque o firmware só lê o módulo. O chip opera de 2,7 a 3,6 V. A tensão aceita pela placa do módulo recebido deve ser conferida antes de ligá-lo em 5 V. GND comum. |
 | 03 | Três botões · entradas digitais | AVANÇAR e VOLTAR, chaves push button R13-507 vermelhas de 2 terminais, navegam no LCD. ON/OFF, botão tátil de 6 × 6 mm, alterna o funcionamento lógico após 3 s pressionado. O firmware filtra o repique dos contatos com debounce de 50 ms. | AVANÇAR no GPIO25, VOLTAR no GPIO4 e ON/OFF no GPIO19. Cada botão fecha seu pino ao GND. O pull-up interno mantém o nível alto em repouso. Na placa do grupo, os três ficam soldados em SW1 a SW3. A alimentação continua ligada quando o protótipo é desligado logicamente. |
-| 04 | ESP32 DevKitC V4 com ESP32-WROOM-32 · microcontrolador | Executa o firmware em C++ com Arduino e PlatformIO. Lê NMEA e botões no laço principal em operação normal, fecha amostras GNSS, avalia lacre e ciclo, atualiza o LCD e o alarme e troca mensagens MQTT. Usa TinyGPSPlus 1.0.3, LiquidCrystal_I2C 1.1.4 e PubSubClient 2.8. | Integra UART, GPIO, I²C, PWM e flash. O rádio integrado usa Wi-Fi de 2,4 GHz em modo estação. |
+| 04 | ESP32 DevKitC V4 com ESP32-WROOM-32U e antena Wi-Fi externa · microcontrolador e rádio | Executa o firmware em C++ com Arduino e PlatformIO. Lê NMEA e botões no laço principal em operação normal, fecha amostras GNSS, avalia lacre e ciclo, atualiza o LCD e o alarme e troca mensagens MQTT. Usa TinyGPSPlus 1.0.3, LiquidCrystal_I2C 1.1.4 e PubSubClient 2.8. | Integra UART, GPIO, I²C, PWM e flash. O rádio usa Wi-Fi de 2,4 GHz em modo estação. A antena externa SMA se liga ao conector u.FL por cabo adaptador, conforme o item 2 do manual e a [foto da placa v17](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/placaGrupoBancada.png). |
 | 05 | Flash NVS com Preferences · armazenamento local | Persiste contexto do ciclo e do lacre, referência de posição e fila de até oito eventos de negócio. Mantém até 16 registros de diagnóstico em área própria. | Leitura e gravação na flash interna. O firmware recupera o contexto salvo ao reiniciar. |
 | 06 | LCD de caracteres 16×2 com adaptador I²C · display | Exibe seis telas com NF de remessa, prazo e dias fora, idade ou disponibilidade da última posição, bateria, lacre e conexão MQTT com fila. Também mostra mensagens de confirmação e violação. | SDA no GPIO21 e SCL no GPIO22, endereço `0x27`, 50 kHz, 5 V e GND comum. Apaga após 15 s de inatividade. O primeiro toque de navegação desperta o visor. |
 | 07 | Buzzer · atuador sonoro | Sinaliza violação do lacre com tom de 2.700 Hz, alternando 500 ms ligado e 500 ms desligado por até 30 s, ou até cessar a condição de alarme. | Saída PWM do periférico LEDC no GPIO13, com retorno ao GND. Também toca por 1 a 30 s quando o painel envia o comando `alarme` em `cmd`. A atuação se limita ao alarme local. |
@@ -2781,7 +2781,7 @@ Esta subseção registra um **planejamento**, e não um protótipo construído: 
 
 ### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)	
 
-Esta seção apresenta os ensaios do GuaráTracking com ESP32 físico, broker MQTT e dashboard. O protótipo registrou a violação de um lacre durante um ciclo ativo (CT89) e recusou o encerramento de um ciclo com o lacre aberto (CT87). O ambiente com dois LEDs informacionais passou em teste em computador e aguarda demonstração na placa física.
+Esta seção apresenta os ensaios do GuaráTracking com ESP32 físico, broker MQTT e dashboard. O protótipo registrou a violação de um lacre durante um ciclo ativo (CT89) e recusou o encerramento de um ciclo com o lacre aberto (CT87). O LCD I²C e o buzzer fazem a sinalização local da montagem entregue.
 
 <a name="artefato-12-evidencias"></a>
 
@@ -2789,15 +2789,15 @@ Esta seção apresenta os ensaios do GuaráTracking com ESP32 físico, broker MQ
 
 | Critério | Resultado comprovado e evidência | Alcance |
 |---|---|---|
-| **Duas saídas informacionais em LEDs** | O LED verde no GPIO18 indica dispositivo ligado. O vermelho no GPIO26 indica violação lógica do lacre. O [CT102](#artefato-12-ct102) verificou os dois estados de saída nos dois perfis de firmware. Há também registro de um LED vermelho de violação na [montagem física offline do CT50](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct50LedAceso.png). | **Dois LEDs verificados em computador. Ensaio dos dois LEDs juntos na montagem física online pendente.** |
+| **Duas saídas informacionais em LEDs** | Os LEDs externos foram dispensados por orientação do professor, registrada no RF032 e na [seção 3.3.6](#interface-local-lcd-e-botões). A sinalização local usa LCD I²C e buzzer. | **A montagem entregue não tem os dois LEDs do barema.** |
 | **Duas entradas booleanas por botões** | AVANÇAR (GPIO25) e VOLTAR (GPIO4) foram acionados no ESP32 físico. O LCD percorreu seis telas em ordem circular nos dois sentidos e apagou após cerca de 15 s de inatividade. [CT97](#artefato-12-ct97) · [Vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.mp4). | **Verificado na montagem física em protoboard.** |
-| **Dois sensores distintos, um analógico e um digital** | Analógico: o potenciômetro físico no ADC1/GPIO34 representou o nível da bateria. O LCD e o dashboard exibiram 32% no ensaio online anterior, e o CT60 registrou duas passagens pelo limiar de bateria baixa. Digital: o anel de fio no GPIO27 registrou abertura e fechamento físicos no CT89. [Foto do LCD e do dashboard em 32%](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131PrototipoDashboardBateria.png) · [Log do ADC no CT60](../assets/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/ct60-limiares-bateria.serial.txt) · [CT89](#artefato-12-ct89). | **Entradas analógica e digital verificadas fisicamente em montagens distintas.** O potenciômetro fornece um estímulo real no ADC com nível de bateria simulado. A medição calibrada do pack pelo divisor e o ensaio conjunto no CT102 estão pendentes. |
+| **Dois sensores distintos, um analógico e um digital** | O anel do lacre no GPIO27 é a entrada digital verificada no [CT89](#artefato-12-ct89). A montagem entregue não tem leitura analógica funcional. A integração anterior da Sprint 3 com potenciômetro em 32% é [evidência histórica](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131PrototipoDashboardBateria.png). | **Sensor digital verificado.** O potenciômetro foi retirado na Sprint 4. A montagem e a calibração do divisor e os ensaios físicos CT90 e CT91 continuam pendentes. |
 | **Componente de comunicação serial** | LCD 16×2 I²C, com SDA no GPIO21 e SCL no GPIO22 na montagem de três botões. O visor executou a navegação física do CT97. A placa v17 fotografada também mostra o LCD ligado ao J3. [CT97](#artefato-12-ct97) · [Foto da placa v17](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/placaGrupoBancada.png) · [Pinagem da placa](../src/firmware/placa_do_grupo/README.md). | **Verificado no protótipo físico.** |
 | **Comunicação MQTT com broker** | O ESP32 publicou `evento` e `status` no EMQX Cloud. No CT87, o painel enviou `cmd` e recebeu `cmd/resposta`. [Log MQTT do CT89](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89ViolacaoAnel.mqtt.txt) · [Painel do CT87](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87Dashboard.png). | **Verificado com ESP32 físico e broker remoto.** |
-| **Dashboard para registro dos dados** | O painel recebeu a leitura analógica no ensaio de 18/11/2026, registrou o alerta no CT89 e mostrou o estado retido na primeira atualização de uma nova sessão no CT98. [Leitura de 32% no painel](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/issue131DashboardEstadoFisico.png) · [Alerta do CT89](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89Dashboard.jpg) · [CT98](#artefato-12-ct98). | **Registro e consulta verificados no modo MQTT.** O histórico de eventos e alertas fica em memória na sessão do navegador. O broker fornece o último estado retido. |
+| **Dashboard para registro dos dados** | O painel registrou o alerta no CT89 e mostrou o estado retido na primeira atualização de uma nova sessão no CT98. [Alerta do CT89](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89Dashboard.jpg) · [CT98](#artefato-12-ct98). | **Registro e consulta verificados no modo MQTT.** O histórico de eventos e alertas fica em memória na sessão do navegador. O broker fornece o último estado retido. |
 | **Atuador ou alerta associado a uma regra de negócio do TAPI** | RN05, TAPI MVP 5: retirar o anel sem autorização durante a manutenção gera `VIOLACAO_LACRE` com `critico:true`, sinalização local pelo buzzer e alerta “Violação de lacre” em Alertas. O alerta permaneceu aberto mesmo depois de fechar o anel. [CT89](#artefato-12-ct89) · [Log do evento](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89ViolacaoAnel.mqtt.txt) · [Captura do alerta](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89Dashboard.jpg). | **Evento e alerta comprovados em ensaio físico.** A equipe ouviu o buzzer e leu o LCD durante o ensaio. O vídeo disponível está sem áudio. |
 | **Dois ou mais casos aprovados com diagramas de sequência UML e descrições objetivas** | CT87 (P2 Clarice, RN11): recusa de encerramento com o lacre aberto e aceitação depois do fechamento, com NF de retorno já registrada. CT89 (P1 Geraldo, RN05): violação do lacre físico, alerta e retorno ao estado íntegro. Cada caso contém pré-condições, ação, resposta esperada, registro observado e diagrama editável. [CT87 e seu diagrama](#artefato-12-ct87) · [CT89 e seu diagrama](#artefato-12-ct89). | **Dois ensaios físicos com resultado observado**, incluindo recusa e fluxo bem-sucedido. O CT87 passou no reteste após um reinício por subtensão. |
-| **Ilustrações do protótipo e conclusões preliminares** | Foto da placa v17 em bancada e capturas do dashboard nos casos executados. As conclusões consolidam o funcionamento, as condições observadas e o que precisa de medição física. [Figuras do protótipo](#artefato-12-figuras) · [Conclusões preliminares](#artefato-12-conclusoes). | A foto mostra a montagem usada pelo grupo, com LCD e buzzer. A foto da montagem do CT102 com os dois LEDs aguarda o ensaio. |
+| **Ilustrações do protótipo e conclusões preliminares** | Foto da placa v17 em bancada e capturas do dashboard nos casos executados. As conclusões consolidam o funcionamento, as condições observadas e o que precisa de medição física. [Figuras do protótipo](#artefato-12-figuras) · [Conclusões preliminares](#artefato-12-conclusoes). | A foto mostra a montagem usada pelo grupo, com LCD e buzzer. |
 
 #### Como ler os casos de teste
 
@@ -3188,40 +3188,71 @@ Com VOLTAR, o LCD foi da NF para a Conexão e seguiu por Lacre, Bateria, Última
 
 *Figura 3.4.4-24 — Dashboard durante a interrupção do acesso ao broker no CT99, com a última telemetria preservada. Fonte: elaboração do grupo, gravação de tela do reteste de 25/11/2026.*
 
-<a name="artefato-12-ct102"></a>
-
-##### CT102 — Operação integrada com dois LEDs e retorno da conexão
+##### CT100 — Cerca virtual e saída da usina
 
 | Campo | Descrição |
 |---|---|
-| RF / RN | RF006, RF007, RF009, RF010, RF019, RF027, RF032, RF034; RN05, RN06, RN09, RN10 |
-| Persona | P1 Geraldo — P1-C2 Acompanhamento e P1-C3 Lacre aberto |
-| Pré-condições | Ciclo ativo e sem autorização de retirada. Lacre fechado. Dois LEDs, dois botões de navegação e LCD conectados. Bancada `bancada-artefato12` com potenciômetro ou `bancada-artefato12-bateria-real` com divisor. Broker disponível e dashboard conectado. |
-| Ação | Usar AVANÇAR e VOLTAR. Interromper o acesso do ESP32 ao broker. Abrir e fechar o anel, recuperar a conexão e conferir os eventos. Alterar a leitura do ADC de 26% para 19% e conferir o valor na tela Bateria do LCD e no dashboard. |
-| Resposta esperada | O verde indica que o equipamento está ligado, inclusive durante a queda da rede. A abertura sem autorização acende o vermelho e aciona LCD e buzzer. Fechar o anel apaga o vermelho e interrompe o buzzer. A reconexão envia `VIOLACAO_LACRE` e `LACRE_FECHADO`. O LCD e o `status` indicam 19% e o evento `BATERIA_BAIXA` ocorre uma vez. |
-| Critério de reprovação | Algum botão não altera a tela no sentido esperado, os LEDs divergem do estado local, os eventos não chegam após reconectar, a leitura diverge entre LCD e painel ou o alerta de bateria baixa não é registrado. |
-| Resultado em host | Firmware compilado para o computador com substitutos de GPIO, Wi-Fi e cliente MQTT. As duas fontes analógicas foram exercitadas. Passaram a navegação, os estados dos LEDs, o descarte de um pulso curto, a retirada autorizada sem alarme, o reenvio após restaurar o Wi-Fi simulado, a leitura de 19% com o evento correspondente e o desligamento dos LEDs. |
-| Resultado físico | Pendente. A tensão do divisor, o comportamento sob carga do buzzer e a entrega ao dashboard pela placa ainda precisam ser registrados na mesma montagem. |
+| RF / RN | RF036; RN23 |
+| Pré-condições | Modo de simulação de trajetos no dashboard. Cercas da usina e da oficina configuradas. Dois ativos, um com NF de remessa e outro sem NF. |
+| Ação | Iniciar o trajeto dos dois ativos e observar a saída da cerca da usina e o deslocamento em direção à oficina. |
+| Resultado observado | O painel avançou a etapa do ativo com NF e abriu um aviso de alta prioridade para o ativo sem NF. A execução usou posições simuladas. |
+| Validação pendente | Repetir a travessia física com posições recebidas do GNSS e registrar a confirmação de saída no painel. |
 
-![Diagrama de sequência do CT102: os dois botões mudam a tela, a abertura sem rede gera sinalização local e eventos pendentes, a reconexão envia a fila e a leitura abaixo de 20% gera alerta no painel](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct102MontagemIntegrada.svg)
+![CT100: o dashboard aplica as regras da cerca virtual a dois trajetos simulados e sinaliza a saída sem nota fiscal](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct100CercaVirtual.svg)
 
-*Figura 3.4.4-25 — Fluxo de aceitação da montagem integrada. O diagrama representa o percurso a validar na placa. Fonte: elaboração do grupo com base no firmware e no contrato MQTT.*
+*Figura 3.4.4-25 — Avaliação da cerca virtual com posições simuladas. Fonte: elaboração do grupo com base na demonstração da Sprint 4.*
 
-[Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct102MontagemIntegrada.mmd) · [Teste em host](../tests/firmware_artefato12_tests.cpp) · [Roteiro da execução física](outros/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/roteiro-ensaio-artefato12.md).
+[Fonte editável do CT100](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct100CercaVirtual.mmd).
+
+##### CT101 — Comando de alarme na saída sem NF
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF037; RN23 |
+| Pré-condições | Saída da usina detectada no cenário simulado. Ativo com TAG vinculada e sem NF de remessa. |
+| Ação | Simular a saída da cerca e acompanhar a indicação de alarme no painel. |
+| Resultado observado | O painel indicou um alarme de 10 s. O trecho gravado mostra a interface do painel. |
+| Validação pendente | Capturar a publicação de `alarme` em `cmd`, a resposta do dispositivo e o som durante os 10 s com ESP32 físico. |
+
+![CT101: a saída sem nota fiscal aciona a indicação de um alarme de dez segundos no painel](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct101AlarmeSaidaSemNf.svg)
+
+*Figura 3.4.4-26 — Solicitação do alarme e resposta prevista do dispositivo. Fonte: elaboração do grupo com base no código e na demonstração da Sprint 4.*
+
+[Fonte editável do CT101](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct101AlarmeSaidaSemNf.mmd).
+
+<a name="artefato-12-ct102"></a>
+
+##### CT102 — Navegação, violação do lacre e retorno da conexão
+
+| Campo | Descrição |
+|---|---|
+| RF / RN | RF006, RF007, RF009, RF010, RF032, RF034; RN05, RN06, RN09 |
+| Pré-condições | Perfil `bancada-3botoes-anel`, lacre fechado, dois botões de navegação, LCD I²C e buzzer. ESP32 e dashboard conectados ao broker no início. |
+| Ação | Acionar AVANÇAR e VOLTAR. Interromper o acesso do ESP32 ao broker. Abrir o anel sem autorização, fechá-lo e restaurar a conexão. |
+| Resposta esperada | Os botões percorrem as telas em sentidos opostos. Com o anel aberto, o LCD indica a violação e o buzzer toca. Ao fechar, o som cessa. Na reconexão o ESP32 publica `VIOLACAO_LACRE` e `LACRE_FECHADO` e informa lacre íntegro e fila vazia. |
+| Critério de reprovação | As telas seguem na direção errada, o aviso local falha, o buzzer continua tocando após o fechamento ou os registros da fila não são reenviados. |
+| Resultado em computador | Aprovado com GPIO, Wi-Fi e cliente MQTT substituídos por dublês. O teste verificou a navegação, o descarte de pulso curto, a retirada autorizada sem alarme, a sinalização da violação e o reenvio dos eventos ao restabelecer a conexão simulada. |
+| Resultado físico | Reteste integrado pendente. |
+
+![CT102: navegação local, aviso de violação durante a queda da conexão e reenvio dos eventos](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct102MontagemIntegrada.svg)
+
+*Figura 3.4.4-27 — Fluxo de aceitação da montagem de três botões com anel. Fonte: elaboração do grupo com base no firmware e no contrato MQTT.*
+
+[Fonte editável do CT102](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct102MontagemIntegrada.mmd) · [Teste em computador](../tests/firmware_artefato12_tests.cpp) · [Roteiro da execução física](outros/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/roteiro-ensaio-artefato12.md).
 
 <a name="artefato-12-figuras"></a>
 
 #### Fotos do protótipo e do dashboard
 
-A Figura 3.4.4-26 mostra a placa do grupo (versão 17, descrita na seção 3.3.6) na bancada, com o ESP32 encaixado e o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos aos conectores da placa. As capturas do dashboard em modo MQTT com o ESP32 físico estão junto dos casos em que foram registradas (Figuras 3.4.4-4, 3.4.4-6, 3.4.4-9, 3.4.4-17, 3.4.4-21, 3.4.4-22 e 3.4.4-24).
+A Figura 3.4.4-28 mostra a placa do grupo (versão 17, descrita na seção 3.3.6) na bancada, com o ESP32 encaixado e o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos aos conectores da placa. As capturas do dashboard em modo MQTT com o ESP32 físico estão junto dos casos em que foram registradas (Figuras 3.4.4-4, 3.4.4-6, 3.4.4-9, 3.4.4-17, 3.4.4-21, 3.4.4-22 e 3.4.4-24).
 
 ![Placa do grupo na bancada, vista de cima, com o ESP32, o LCD 16x2 com módulo I2C, o buzzer, os botões e as antenas ligados por cabos](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/placaGrupoBancada.png)
 
-*Figura 3.4.4-26 — Placa do grupo montada na bancada. Fonte: elaboração do grupo.*
+*Figura 3.4.4-28 — Placa do grupo montada na bancada. Fonte: elaboração do grupo.*
 
 #### Resultados
 
-| CT | Situação | Resultado observado | O que falta |
+| CT | Situação | Resultado observado e evidência | O que falta |
 |---|---|---|---|
 | CT71 | Aprovado | A violação por comando gera `VIOLACAO_LACRE` no `evento` e o `status` passa a mostrar o lacre violado; o fechamento gera `LACRE_FECHADO` e o `status` volta a `integro`; conferido no LCD, no buzzer e no MQTT Explorer (seção 3.4.3) | Conferir a violação no dashboard |
 | CT81 | Aprovado | Retirar o fio do anel gerou `VIOLACAO_LACRE` crítico e o `status` violado; recolocar gerou `LACRE_FECHADO` e o `status` íntegro; LCD e buzzer conferidos no ensaio | Texto do LCD legível no vídeo |
@@ -3238,16 +3269,16 @@ A Figura 3.4.4-26 mostra a placa do grupo (versão 17, descrita na seção 3.3.6
 | CT97 | Aprovado, com ressalva | AVANÇAR e VOLTAR percorreram as seis telas em ordem circular nos dois sentidos; NF, ausência de fix e de sensor de bateria, lacre, conexão e fila coerentes com o dashboard; LCD apagou após cerca de 15 s. Os dias fora foram lidos em instantes diferentes | Enviar o prazo total no `status` e mostrar no dashboard o prazo e o atraso; repetir na placa do grupo |
 | CT98 | Aprovado em 03/12/2026 | Uma nova assinatura recebeu `lacre=violado` com `RETAIN=1`. O dashboard exibiu **Violado** na primeira atualização da nova sessão, após a abertura simulada com ESP32 real. | — |
 | CT99 | Aprovado no reteste de 25/11/2026 — evidência física parcial | A gravação com ESP32 real mostra a última telemetria preservada, o selo **Último estado da placa** e a retomada das atualizações. O banner geral e a indicação de desatualização foram verificados no teste automatizado com broker simulado. | Registrar o banner geral durante um ensaio com ESP32 real. |
-| CT100 | Aprovado em simulação, sem ensaio de campo | Posições simuladas pelo painel por ruas entre a usina (Inteli) e a oficina (Poli USP): o ativo com NF seguiu para a oficina e o ativo sem NF gerou aviso de alta prioridade. O painel avaliou a cerca com posições simuladas e, quando aplicável, publica o comando `alarme` para a placa; o GNSS não se moveu de fato. | Evidência: [Vídeo da Sprint Review de 04/12/2026](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct100CercaTrajetoSimulado.mp4), a partir de cerca de 1 min 36 s: cartela, cercas no mapa, trajeto e aviso Ensaio de campo com GNSS em movimento previsto para a Sprint 5. Além dessa visualização, há também a possibilidade de acessar o link a seguir para visualizar no drive: [Link para acesso no Google Drive](https://drive.google.com/file/d/11_raxUiK-zHPFgoytmqiQf-HJCQ2PMz0/view?usp=sharing) |
-| CT101 | Aprovado em simulação, sem ensaio de campo | O painel exibiu o comando `alarme` de 10 s enviado ao dispositivo na saída sem NF. O trecho não registra o buzzer da placa tocando. | Evidência: [Vídeo da Sprint Review de 04/12/2026](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct100CercaTrajetoSimulado.mp4), a partir de cerca de 1 min 36 s: cartela, cercas no mapa, trajeto e aviso Observar o buzzer em campo na Sprint 5. Além dessa visualização, há também a possibilidade de acessar o link a seguir para visualizar no drive: [Link para acesso no Google Drive](https://drive.google.com/file/d/11_raxUiK-zHPFgoytmqiQf-HJCQ2PMz0/view?usp=sharing) |
-| CT102 | Aprovado em host nos dois perfis. Ensaio físico pendente | As saídas observadas no firmware foram coerentes com os comandos dos botões, a abertura autorizada, a violação, o fechamento, a reconexão, o ADC e o desligamento lógico | Fotografar a montagem completa e gravar os sinais físicos, os horários dos eventos no broker e a reação do dashboard |
+| CT100 | Aprovado em simulação | Com posições do trajeto simulado, o ativo com NF avançou para a oficina e o ativo sem NF gerou aviso de alta prioridade. [Vídeo da Sprint Review de 04/12/2026](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct100CercaTrajetoSimulado.mp4), a partir de 1 min 36 s. | Repetir a travessia com dados GNSS físicos e conferir a confirmação da saída. |
+| CT101 | Indicação no painel verificada em simulação | A interface exibiu o alarme de 10 s no cenário de saída sem NF. [Vídeo da Sprint Review de 04/12/2026](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct100CercaTrajetoSimulado.mp4), a partir de 1 min 36 s. | Registrar a publicação em `cmd`, a resposta da placa e a duração do buzzer em ensaio físico. |
+| CT102 | Aprovado em computador. Reteste físico pendente | Botões, LCD, lacre, buzzer e reenvio verificados com dublês em [teste automatizado](../tests/firmware_artefato12_tests.cpp). | Repetir a sequência na placa e correlacionar o aviso local com os eventos recebidos pelo painel. |
 
 
 <a name="artefato-12-conclusoes"></a>
 
 #### Conclusões preliminares
 
-A montagem física online demonstrou a detecção do lacre, a sinalização local, o alerta no dashboard e a recusa de encerramento com lacre aberto. O ensaio de navegação demonstrou os dois botões e o LCD I²C. O conjunto de dois LEDs continua comprovado em computador e aguarda demonstração na montagem física integrada.
+A montagem física online demonstrou a detecção do lacre, a sinalização local, o alerta no dashboard e a recusa de encerramento com lacre aberto. O ensaio de navegação demonstrou os dois botões e o LCD I²C.
 
 **Lacre.** A violação gera `VIOLACAO_LACRE`, atualiza o `status` retido e aciona o LCD e o buzzer; o fechamento gera `LACRE_FECHADO` e devolve o lacre a íntegro (CT71). Com o lacre físico ligado ao GPIO27, o encerramento do ciclo é recusado enquanto o lacre está aberto e aceito depois que ele é fechado (CT87), o que confirma que a regra de encerramento depende do estado real do lacre, e não apenas do comando recebido. Com o anel físico, a retirada gera a mesma violação, com o evento marcado como crítico (CT81), e, com o ciclo ativo, o dashboard abre o alerta de violação, que continua aberto até ser tratado (CT89).
 
@@ -3263,7 +3294,7 @@ A montagem física online demonstrou a detecção do lacre, a sinalização loca
 
 **Bateria.** Os testes automatizados cobrem o alerta abaixo de 20% e o rearme acima de 25%. Os CT90 e CT91 ainda precisam confirmar essas transições com o divisor e a bateria da montagem física.
 
-**Próximo ensaio integrado.** O CT102 verificou no computador a lógica do firmware nos dois perfis. A aceitação da montagem física depende de uma execução com os dois LEDs, os dois botões, o contato digital e a leitura analógica, acompanhados pelo LCD e pelo dashboard. O roteiro solicita registrar os instantes de abertura, sinalização local, recepção no broker e exibição do alerta. Esses instantes permitem separar a latência da conexão do tempo de detecção e comparar o resultado com a necessidade de aviso oportuno do parceiro durante a remessa.
+**Próximo ensaio integrado.** Repetir o CT102 na montagem física com anel, LCD e buzzer. Registrar abertura, aviso local, retorno da conexão, recebimento no broker e atualização no dashboard. A medição da bateria real segue os CT90 e CT91 após a montagem e a calibração do divisor.
 
 **Pontos de atenção.** No CT87, o ESP32 reiniciou por subtensão logo após o acionamento do buzzer ligado ao GPIO13; o contexto do ciclo foi restaurado da memória não volátil, mas a alimentação do buzzer precisa ser revista. No CT89, com o mesmo anel, a violação não reiniciou o ESP32. A precisão da posição (HDOP) ainda não foi verificada, e o comportamento do LCD e do buzzer durante a perda e a volta da conexão com o broker (CT96) ainda depende de execução na placa do grupo.
 
@@ -3277,7 +3308,7 @@ Também inclua figuras da versão final do protótipo físico e dashboards, alé
 
 A validação preliminar do GuaráTracking na Sprint 4 demonstrou que o PCM pode receber no dashboard uma violação detectada no lacre físico durante uma remessa. Na conferência do retorno, o pedido de encerramento foi recusado com o lacre aberto e aceito após o fechamento, com a NF de retorno registrada. O painel também exibiu a última telemetria disponível após a perda de conexão. [Ensaios e limites do protótipo online](#artefato-12-evidencias).
 
-Para a próxima validação com a Cerradinho, os indicadores mais diretamente ligados à operação são o intervalo entre a abertura do lacre e o alerta no painel, a recuperação dos eventos após a perda de acesso ao broker e a estabilidade elétrica com o buzzer acionado. A demonstração física integrada dos LEDs e da leitura analógica segue o CT102. A precisão da medição da bateria e a autonomia exigem ensaios específicos. [Conclusões preliminares da Sprint 4](#artefato-12-conclusoes) · [Roteiro de bancada](outros/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/roteiro-ensaio-artefato12.md).
+Para a próxima validação com a Cerradinho, os indicadores mais diretamente ligados à operação são o intervalo entre a abertura do lacre e o alerta no painel, a recuperação dos eventos após a perda de acesso ao broker e a estabilidade elétrica com o buzzer acionado. O CT102 cobre o fluxo de violação e reconexão. A comprovação da leitura analógica depende da montagem do divisor e dos CT90 e CT91. A precisão da medição da bateria e a autonomia exigem ensaios específicos. [Conclusões preliminares da Sprint 4](#artefato-12-conclusoes) · [Roteiro de bancada](outros/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/roteiro-ensaio-artefato12.md).
 
 ## <a name="c5"></a>5. Referências
 

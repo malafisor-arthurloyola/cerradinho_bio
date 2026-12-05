@@ -1,0 +1,21 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CT101 — Indicação de alarme na saída sem NF
+    accDescr: O painel indica alarme por 10 segundos no cenário simulado. O trecho de bancada com broker e buzzer fica pendente.
+    actor Geraldo as Geraldo (PCM)
+    participant Sim as Simulador de trajetos
+    participant Dash as Dashboard
+    participant Broker as Broker MQTT
+    participant ESP as ESP32
+    participant Buzzer as Buzzer
+    Geraldo->>Sim: Simula saída de ativo sem NF
+    Sim-)Dash: Leituras confirmam a saída
+    alt Demonstração observada
+        Dash-)Geraldo: Indica alarme de 10 s
+    else Fluxo físico a validar
+        Dash-)Broker: Publica cmd com alarme e segundos 10
+        Broker-)ESP: Entrega cmd
+        ESP->>Buzzer: Aciona o buzzer por 10 s
+        ESP-)Broker: Publica cmd/resposta
+        Broker-)Dash: Entrega resposta
+    end
