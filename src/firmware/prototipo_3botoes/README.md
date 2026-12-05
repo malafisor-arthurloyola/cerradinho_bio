@@ -14,7 +14,7 @@ Circuito do Wokwi com só três botões (**ON/OFF**, **AVANÇAR** e **VOLTAR**),
 | LCD I2C | SDA 21, SCL 22 | VCC no 5V |
 | GNSS (chip `gps`) | RX do ESP no 36 (VP), TX do ESP no 17 | VCC no 5V |
 
-Não há LED. O ambiente é `bancada-3botoes` (`pio run -e bancada-3botoes`); o `wokwi.toml` aponta para esse firmware. Só VOLTAR, buzzer e SCL diferem do padrão do `config.h` (por `-D` no `platformio.ini`); ON/OFF, AVANÇAR e SDA não são configuráveis por `-D`.
+Não há LED. Na placa, o ambiente é `bancada-3botoes` (`pio run -e bancada-3botoes`), que não lê a bateria porque o J5 do potenciômetro fica vazio. O `wokwi.toml` aponta para o `bancada-3botoes-pot`, igual mas lendo o potenciômetro no GPIO34, como no diagrama. Só VOLTAR, buzzer e SCL diferem do padrão do `config.h` (por `-D` no `platformio.ini`); ON/OFF, AVANÇAR e SDA não são configuráveis por `-D`.
 
 ## Posição dos pinos na placa (DevKitC de 38 pinos, USB à esquerda)
 
@@ -47,9 +47,12 @@ O firmware tem dois modos de energia, escolhidos **na hora de gravar**, pelo amb
 
 | Modo | Ambiente | Comportamento |
 |---|---|---|
-| Normal / bancada (padrão) | `bancada-3botoes` | Tudo sempre ligado, como antes. Use em testes e na demonstração. |
+| Normal / bancada (padrão) | `bancada-3botoes` | Tudo sempre ligado, como antes. Use em testes e na demonstração. Não lê a bateria (GPIO34 sem potenciômetro). |
+| Normal, com potenciômetro | `bancada-3botoes-pot` | Igual ao anterior, lendo o potenciômetro no GPIO34. Use no Wokwi e na placa só com o potenciômetro soldado no J5. |
 | Economia, teste | `economia-3botoes` | Deep sleep; janela a cada 120 s (GNSS até 45 s, rede até 45 s). |
 | Economia, produção | `economia-3botoes-diario` | Deep sleep; 1 janela por dia (GNSS até 90 s, rede até 60 s). |
+
+A [auditoria técnica de 30/11/2026](../../../document/outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/auditoria-modo-economia.md) classifica o modo como **implementado em software, mas ainda dependente de ajustes e validação física**. No início de cada janela, a Serial informa `corte_gnss` e `despertar_lacre`; esses campos devem ser conferidos antes de atribuir economia ao conjunto completo.
 
 **Como trocar (placa na COM5):**
 

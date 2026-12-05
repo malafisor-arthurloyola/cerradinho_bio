@@ -1,0 +1,43 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CT88 — retirada autorizada dentro da janela e violação depois do vencimento
+    accDescr: Com o ciclo ativo e o anel do lacre fechado, o operador autoriza a retirada pelo dashboard e o ESP32 registra a autorização por 3 dias do relógio do ciclo, 3 s no ambiente de demonstração. Aberto dentro da janela, o anel gera RETIRADA_AUTORIZADA, sem buzzer nem alerta, e ao fechar sai LACRE_REAPLICADO. Com nova autorização e a abertura depois do vencimento, a abertura vira VIOLACAO_LACRE crítico, com LCD, buzzer e alerta no dashboard.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor
+    participant ESP as ESP32
+    participant Local as LCD e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard
+
+    Note over Operador,Dash: Configuração: firmware bancada-3botoes-anel, dispositivo online no broker, ciclo ativo, anel do lacre fechado, janela de 3 dias do ciclo, que dura 3 s no ambiente de demonstração
+    Operador->>Dash: Autorizar retirada, com a confirmação marcada
+    Dash-)Broker: cmd {"acao":"autorizar"}
+    Broker-)ESP: cmd
+    ESP->>Local: LCD "Autorizacao ok" e "vale 3 dias"
+    ESP-)Broker: evento AUTORIZACAO_REGISTRADA e cmd/resposta ok:true com janela_dias e valida_ate_ms
+    Broker-)Dash: evento e cmd/resposta
+    Dash-)Operador: Executado pelo ESP32
+    alt Abertura dentro da janela (RN06)
+        Operador->>Sensor: Retira o anel antes de a janela vencer
+        Sensor->>ESP: Nível alto estável por 60 ms: lacre aberto
+        ESP->>Local: LCD "Retirada autorizada", sem buzzer
+        ESP-)Broker: evento RETIRADA_AUTORIZADA com critico:false
+        Broker-)Dash: evento
+        Dash-)Operador: "Retirada autorizada realizada", sem alerta
+        Operador->>Sensor: Recoloca o anel
+        Sensor->>ESP: Nível baixo estável: lacre fechado
+        ESP->>Local: LCD "Lacre fechado" e "reaplicado"
+        ESP-)Broker: evento LACRE_REAPLICADO
+    else Abertura depois do vencimento (RN05)
+        Note over Operador,ESP: Neste percurso, espera de 10 s após autorizar, maior que a janela
+        Operador->>Sensor: Retira o anel depois de a janela vencer
+        Sensor->>ESP: Nível alto estável por 60 ms: lacre aberto
+        ESP->>Local: LCD "VIOLACAO registrada" e buzzer intermitente
+        ESP-)Broker: evento VIOLACAO_LACRE com critico:true e status com lacre: violado
+        Broker-)Dash: evento e status
+        Dash-)Operador: Lacre "Violado" e alerta de lacre em Alertas
+        Operador->>Sensor: Recoloca o anel
+        Sensor-)ESP: GPIO27 em nível baixo estável
+        ESP->>Local: Buzzer para
+        ESP-)Broker: PUBLISH evento LACRE_FECHADO e status íntegro
+    end

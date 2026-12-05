@@ -90,6 +90,7 @@ São **restritos**: cadastros de ativos e fornecedores, notas fiscais, localiza�
 ├── skills/                         # skills para agentes de IA (ver skills/README.md e skills/SKILLS_INDEX.md)
 ├── src/
 │   ├── firmware/                   # código do dispositivo embarcado e circuito Wokwi (prototipo_wokwi/)
+│   │   └── placa_do_grupo/         # IMPORTANTE: placa do grupo (versões, 3D, prévias, materiais)
 │   └── ...                         # crie pastas conforme a arquitetura (ex.: backend/, frontend/, api/)
 └── tests/                          # testes em computador, dublês do Arduino e cenários Wokwi
 ```
@@ -119,6 +120,16 @@ São **restritos**: cadastros de ativos e fornecedores, notas fiscais, localiza�
 - Ao criar uma nova pasta em `src/`, atualize a seção "Estrutura de pastas" do `README.md`.
 - O repositório é hospedado no GitLab do Inteli (`git.inteli.edu.br`).
 - Antes de tarefas recorrentes (cards, índices de relatórios, snapshot da main, criação de skills), consulte `skills/SKILLS_INDEX.md` e siga a skill indicada.
+
+### Placa do grupo (conteúdo importante)
+
+A pasta `src/firmware/placa_do_grupo/` é a **fonte única** da placa física do grupo. Todo o grupo precisa conhecê-la antes de usinar, soldar, comprar componentes ou mudar pinos no firmware.
+
+- Ela reúne as versões (`versoes/`), as prévias (`previas/`), o modelo 3D (`visualizacao-3d.html`), a lista de materiais (`lista-de-materiais.md`) e o `README.md` com a pinagem e os cuidados. Leia o `README.md` da pasta primeiro.
+- Versões guardadas: **v17 (usinada, a da Sprint 4)**, a **v18**, adiantamento da Sprint 5 (v17 sem o conector J5 e com o divisor de tensão da bateria no GPIO34; o potenciômetro foi removido do projeto na Sprint 4 por falta de uso, e a segunda placa sai dela) e v15 (referência, sem o espaço do módulo 4G). Não recrie versões intermediárias no repositório.
+- Ao mudar a placa, atualize no mesmo commit a versão, a prévia, o modelo 3D, a lista de materiais e o `README.md` da pasta.
+- Mudou um pino no firmware (`include/config.h` ou `platformio.ini`)? Confira se a placa continua compatível e avise no card.
+- Os arquivos de usinagem já vêm espelhados. Não afirme que a placa foi usinada ou testada sem registro do teste.
 
 ### Reports (controle interno)
 
@@ -227,7 +238,7 @@ Corpo opcional explicando o porquê da mudança, não o como.
 - Antes de alterar o circuito, leia as instruções de instalação no `README.md`
   e a seção 3.4.1 de `document/documentacao.md`, com o roteiro e as capturas.
 - Preserve ESP32 DevKit v1, GPS/GNSS customizado, chave para lacre e potenciômetro
-  para bateria simulada. Não acrescente acelerômetro. IR físico e modem continuam
+  para bateria simulada (no Wokwi e na bancada; o potenciômetro saiu da placa e do projeto na Sprint 4). Não acrescente acelerômetro. IR físico e modem continuam
   pendentes de definição. Desde o protótipo V2 (cards #65 e #67), os LEDs de status
   deram lugar a um LCD 16x2 I2C, dois botões de navegação e um buzzer. O LED vermelho de
   violação (card #87) saiu na Sprint 3: o LCD e o buzzer já sinalizam a violação e o LED

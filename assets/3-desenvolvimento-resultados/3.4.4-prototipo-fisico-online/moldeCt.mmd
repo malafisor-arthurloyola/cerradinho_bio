@@ -1,0 +1,25 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CTxx — título do caso de teste
+    accDescr: Uma frase com a ação do usuário, as respostas previstas pelo sistema. Os critérios de reprovação ficam na descrição do teste.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor
+    participant ESP as ESP32
+    participant Local as LCD e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard ou MQTT Explorer
+
+    Note over Operador,Dash: Configuração: estado do dispositivo e do broker antes da ação
+    Operador->>Dash: Ação do usuário
+    Dash-)Broker: Mensagem publicada (tópico e conteúdo)
+    Broker-)ESP: Mensagem entregue ao dispositivo
+    alt Pré-condição que permite a ação
+        ESP->>Local: Sinalização local
+        ESP-)Broker: Publicação do dispositivo (tópico e conteúdo)
+        Broker-)Dash: Mensagem entregue ao painel
+        Dash-)Operador: O que o operador vê
+    else Pré-condição que causa a recusa ou o erro
+        ESP-)Broker: Resposta de erro (tópico e conteúdo)
+        Broker-)Dash: Mensagem entregue ao painel
+        Dash-)Operador: O que o operador vê
+    end

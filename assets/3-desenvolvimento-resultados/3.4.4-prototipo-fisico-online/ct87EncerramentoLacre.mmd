@@ -1,0 +1,32 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CT87 — encerramento com o lacre aberto
+    accDescr: Com o ciclo 4 ativo e a NF de retorno lançada, o operador tira o fio do anel do lacre no GPIO27 e pede o encerramento pelo dashboard. O ESP32 recusa com encerramento_recusado e motivo lacre_aberto, publica ENCERRAMENTO_RECUSADO e o LCD mostra Nao encerrado, lacre aberto. Com o fio de volta, o ESP32 publica LACRE_FECHADO; o novo pedido de encerramento gera CICLO_ENCERRADO e o LCD mostra Ciclo encerrado.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor
+    participant ESP as ESP32
+    participant Local as LCD e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard
+
+    Note over Operador,Dash: Ciclo 4 ativo, NF de retorno registrada, dispositivo online, anel no GPIO27
+    loop Primeiro pedido com o anel retirado, segundo com o anel recolocado
+        Operador->>Sensor: Retira ou recoloca o fio do anel
+        Sensor-)ESP: GPIO27 estabiliza no nível alto ou baixo
+        Operador->>Dash: Solicita Encerrar ciclo
+        Dash-)Broker: PUBLISH cmd com acao ciclo_encerrar
+        Broker-)ESP: Entrega cmd
+        alt Lacre aberto
+            ESP->>Local: LCD "Nao encerrado / lacre aberto"
+            ESP-)Broker: PUBLISH evento ENCERRAMENTO_RECUSADO, motivo lacre_aberto
+            ESP-)Broker: PUBLISH cmd/resposta com ok:false, erro encerramento_recusado
+            Broker-)Dash: Entrega evento e cmd/resposta
+            Dash-)Operador: Recusa do pedido, ciclo continua ativo
+        else Lacre fechado com demais pré-condições atendidas
+            ESP->>Local: LCD "Ciclo encerrado"
+            ESP-)Broker: PUBLISH evento CICLO_ENCERRADO
+            ESP-)Broker: PUBLISH cmd/resposta com ok:true
+            Broker-)Dash: Entrega evento e cmd/resposta
+            Dash-)Operador: Pedido executado
+        end
+    end

@@ -1,0 +1,25 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CT98 — Dashboard aberto após uma violação do lacre
+    accDescr: Com o dashboard fechado, a violação é provocada por comando e o ESP32 publica o status retido com o lacre violado. Uma nova assinatura recebe esse status com RETAIN igual a 1, e o dashboard aberto em nova sessão mostra Violado na primeira atualização, sem nova violação.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor (lacre)
+    participant ESP as ESP32
+    participant Local as LCD e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Explorer as MQTT Explorer
+    participant Dash as Dashboard
+
+    Note over Operador,Dash: Ciclo ativo, lacre fechado, sem autorização vigente e dashboard fechado
+    Operador->>Explorer: Pede a abertura simulada do lacre
+    Explorer-)Broker: PUBLISH cmd com lacre = aberto
+    Broker-)ESP: Entrega o comando
+    ESP->>Local: LCD e buzzer sinalizam a violação
+    ESP-)Broker: status retido com lacre = violado
+    Operador->>Explorer: Solicita nova assinatura de status
+    Explorer-)Broker: SUBSCRIBE status
+    Broker-)Explorer: PUBLISH status com lacre = violado e RETAIN = 1
+    Operador->>Dash: Abre o dashboard em uma nova sessão
+    Dash-)Broker: SUBSCRIBE status do dispositivo
+    Broker-)Dash: status retido com lacre = violado
+    Dash-)Operador: Lacre "Violado", sem nova violação

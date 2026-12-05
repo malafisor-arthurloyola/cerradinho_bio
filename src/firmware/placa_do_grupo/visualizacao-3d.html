@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}</style>
+
+<title>Placa em 3D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Conceito: bancada de eletrônica. Verde de PCB, cobre, serigrafia; fundo neutro esverdeado. */
+:root{
+  --bg:#EEF2EC; --surface:#FBFCFA; --ink:#14231C; --muted:#4D5F56; --line:#CBD5CC;
+  --accent:#A8531F; --accent-ink:#FFFFFF; --stage:#DCE6DF; --chip:#FBFCFA;
+  --f-head:'Space Grotesk',system-ui,sans-serif; --f-body:'Inter',system-ui,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1A13; --surface:#12261C; --ink:#E6F0E8; --muted:#9DB3A5; --line:#25402F;
+  --accent:#E2975A; --accent-ink:#1A0E05; --stage:#0F2219; --chip:#12261C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1A13; --surface:#12261C; --ink:#E6F0E8; --muted:#9DB3A5; --line:#25402F;
+  --accent:#E2975A; --accent-ink:#1A0E05; --stage:#0F2219; --chip:#12261C; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);padding-block:0 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+header{padding-block:24px 12px}
+h1{font:700 clamp(26px,5vw,38px)/1.1 var(--f-head);margin:0 0 6px}
+h3{font:600 17px/1.3 var(--f-head);margin:0 0 6px}
+p{margin:0 0 10px;max-width:66ch}
+.lede{color:var(--muted)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.btn{font:500 14px var(--f-body);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stage{position:relative;height:min(64vh,560px);min-height:380px;background:var(--stage);border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.lab{position:absolute;transform:translate(-50%,-110%);font:500 12px var(--f-mono);padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.nolabels .lab{display:none!important}
+.lab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.hint{position:absolute;left:12px;bottom:10px;font:400 12px var(--f-body);color:var(--muted);background:var(--surface);padding:3px 8px;border-radius:6px;border:1px solid var(--line)}
+.panel{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+label.s{display:flex;gap:10px;align-items:center;font:500 14px var(--f-body)}
+input[type=range]{width:min(100%,220px)}
+.mono{font-family:var(--f-mono);font-size:.9em}
+ul{margin:6px 0 0;padding-left:18px}
+.nets{font:400 13px/1.6 var(--f-mono)}
+#fallback{display:none;padding:24px}
+.conn-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.conn svg{width:100%;height:auto;max-height:230px}
+.conn p{font-size:14px;margin:0 0 6px}
+.conn .blk{fill:#26262a}.conn .blk2{stroke:#1a1a1a}.conn .gold{fill:#d8a93c}.conn .pcbs{fill:#2e7a54}
+.conn .hole{fill:#0c0c0e}.conn .grn{fill:#2f9a5a}.conn .wht{fill:#ece8dc;stroke:#a9a28e;stroke-width:1.5}
+.conn .scr{fill:#b8bcc2;stroke:#6c7076;stroke-width:2}.conn .slot{stroke:#44484e;stroke-width:3}
+.conn .wr{fill:none;stroke-width:6;stroke-linecap:round}.conn .wr.red{stroke:#d33a2c}
+.conn .movable{transform:translate(0,-38px);transition:transform .5s ease}
+.on-all .movable{transform:translate(0,0)}
+.tag-rec{font:500 11px var(--f-mono);padding:2px 8px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin-left:6px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.conn .movable{transition:none}}
+.tip{position:absolute;pointer-events:none;max-width:260px;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font:400 13px/1.4 var(--f-body);box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5}
+.tip b{display:block;font:600 14px var(--f-head);margin-bottom:2px}
+.tip span{display:block;color:var(--muted)}
+table.leg{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+table.leg th,table.leg td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+
+body.guia{padding:0;overflow:hidden}
+body.guia .wrap{max-width:none}
+body.guia header,body.guia .bar,body.guia .panel,body.guia .wrap>.card,body.guia .hint,body.guia .tip{display:none!important}
+body.guia .stage{position:fixed;inset:0 430px 0 0;height:auto;min-height:0;border:0;border-radius:0}
+body.guia .lab{font-size:17px;padding:5px 11px;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#gp{position:fixed;top:0;right:0;bottom:0;width:430px;background:var(--surface);border-left:1px solid var(--line);padding:26px 28px;overflow:auto}
+#gp .n{font:500 14px var(--f-mono);color:var(--accent);letter-spacing:.06em}
+#gp h2{font:700 29px/1.15 var(--f-head);margin:6px 0 14px}
+#gp ol{padding-left:22px;margin:0 0 16px;font-size:17px}#gp li{margin-bottom:9px}
+#gp .pins{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+#gp .pins div{display:flex;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:15px}
+#gp .pins div:last-child{border:0}
+#gp .sw{width:18px;height:18px;border-radius:4px;border:1px solid #8886;flex:none}
+#gp .pins b{font:500 14px var(--f-mono);min-width:62px}
+#gp .warn{border:2px solid var(--accent);border-radius:10px;padding:10px 13px;font-size:15px;margin-bottom:14px}
+#gp nav{display:flex;gap:8px;flex-wrap:wrap}#gp a.btn{text-decoration:none}
+#gp .dots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+#gp .dots a{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font:500 13px var(--f-mono);color:var(--ink);text-decoration:none}
+#gp .dots a[aria-current]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#gp .gira{font-size:13px;color:var(--muted);margin-top:12px}
+body.print #gp nav,body.print #gp .dots,body.print #gp .gira{display:none}
+@media (max-width:860px){body.guia .stage{inset:0 0 50% 0}#gp{top:50%;left:0;width:auto;border-left:0;border-top:1px solid var(--line);padding:16px}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Placa em 3D</h1>
+  <p class="lede">A placa-base do protótipo como ela é no arquivo do KiCad: posições, furos e trilhas reais. Arraste para girar, role para aproximar, e toque numa etiqueta para ver o que é cada peça. Para ver a ordem de ligação, use o botão Montagem passo a passo.</p>
+</header>
+
+<div class="bar" role="group" aria-label="Pontos de vista">
+  <a class="btn" href="?passo=1" style="text-decoration:none;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)">&#9654; Montagem passo a passo</a>
+  <button class="btn" data-view="persp" aria-pressed="true">Em perspectiva</button>
+  <button class="btn" data-view="top" aria-pressed="false">De cima</button>
+  <button class="btn" data-view="bottom" aria-pressed="false">Por baixo (trilhas)</button>
+  <button class="btn" id="tMods" aria-pressed="false">Mostrar módulos e fios</button>
+  <button class="btn" id="tPw" aria-pressed="true">Bateria e carregador: ligados</button>
+  <button class="btn" id="tLabels" aria-pressed="true">Etiquetas: ligadas</button>
+  <label class="s"><span>Levantar o DevKitC</span><input type="range" id="lift" min="0" max="45" value="0" aria-label="Altura do DevKitC"></label>
+</div>
+
+<div class="stage" id="stage" aria-label="Modelo 3D da placa">
+  <div id="fallback">Seu navegador não conseguiu iniciar o 3D. Veja a placa em imagem no chat.</div>
+  <div class="tip" id="tip" hidden></div>
+  <div class="hint">arrastar: girar · rolar: zoom · passe o mouse numa peça para ver o nome · toque para fixar</div>
+</div>
+
+<div class="panel">
+  <div class="card" id="info" aria-live="polite"><h3>Toque numa etiqueta</h3><p>Cada peça mostra para que serve e em quais pinos ela liga.</p></div>
+  <div class="card">
+    <h3>O que este modelo é e não é</h3>
+    <ul>
+      <li>Versão v18 (v17 sem o conector J5, com o divisor de tensão da bateria no GPIO34; o potenciômetro foi removido do projeto na Sprint 4): posições dos furos, pads (ovais nos soquetes e conectores) e trilhas de 0,8 mm vêm do arquivo da placa. No SW1 (ON/OFF) os pads têm 2,8 mm e a trilha 1,2 mm. Furos de 1,2 mm e 4 de fixação de 3,2 mm. A vista é a do lado das peças.</li>
+      <li>As peças (soquetes, DevKitC, botões, módulos) são desenhos simplificados, só para ter noção de tamanho e encaixe.</li>
+      <li>O cobre que sobra em volta das trilhas e os nomes gravados não estão desenhados.</li>
+      <li>O conector do lacre (J7), o resistor R1 e o capacitor C1 já estão na placa, e o divisor da bateria (R2, R3, C3 e o pad J12) também. A chave SW4 e os módulos de bateria são desenhos simplificados.</li>
+    </ul>
+  </div>
+</div>
+<div class="card" style="margin-top:14px">
+  <h3>Legenda: o que é cada nome e onde vai cada peça</h3>
+  <p class="lede" style="max-width:none">J = conector (J de "jack"). SW = chave, o botão (SW de "switch"). O número só separa as peças da mesma família. Pino 1 é o da ponta marcada com quadradinho na placa. "Ligação" é o que o pino faz, lido do arquivo da placa.</p>
+  <div style="overflow-x:auto"><table class="leg">
+    <thead><tr><th>Nome</th><th>O que é</th><th>Onde fica na placa</th><th>O que encaixa ou liga</th><th>Pinos (ligação)</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">J1</td><td>Soquete de 19 furos</td><td>Meio da placa, fileira da direita</td><td>Lado do 5V do DevKitC (USB para cima)</td><td class="mono">1 5V · 5 GPIO13 · 6 GND · 11 GPIO25 · 15 GPIO34 · 17 VP · 19 3V3</td></tr>
+      <tr><td class="mono">J2</td><td>Soquete de 19 furos</td><td>Meio da placa, fileira da esquerda</td><td>Lado do CLK do DevKitC (USB para cima)</td><td class="mono">7 GPIO4 · 12 GPIO19 · 13 GND · 14 GPIO21 · 17 GPIO22 · 19 GND</td></tr>
+      <tr><td class="mono">J3</td><td>Barra de 4 pinos</td><td>Borda esquerda, no meio</td><td>Display LCD 16×2 I2C</td><td class="mono">1 GND · 2 5V · 3 SDA · 4 SCL</td></tr>
+      <tr><td class="mono">J4</td><td>Barra de 4 pinos</td><td>Canto inferior direito</td><td>Módulo GNSS</td><td class="mono">1 VCC (3V3) · 2 RX (sem ligação) · 3 TX do módulo (GPIO36) · 4 GND</td></tr>
+      <tr><td class="mono">J6</td><td>Barra de 2 pinos</td><td>Borda direita, no alto</td><td>Buzzer</td><td class="mono">1 positivo (GPIO13) · 2 GND</td></tr>
+      <tr><td class="mono">SW1</td><td>Botão de 6 mm</td><td>Esquerda, o de baixo</td><td>Botão ON/OFF (segurar 3 s)</td><td class="mono">GPIO19 e GND</td></tr>
+      <tr><td class="mono">SW2</td><td>Chave push button R13-507 vermelha, 2 terminais</td><td>Direita, abaixo do buzzer</td><td>Botão AVANÇAR</td><td class="mono">GPIO25 e GND</td></tr>
+      <tr><td class="mono">SW3</td><td>Chave push button R13-507 vermelha, 2 terminais</td><td>Esquerda, o de cima</td><td>Botão VOLTAR</td><td class="mono">GPIO4 e GND</td></tr>
+      <tr><td class="mono">J7</td><td>Barra de 2 pinos</td><td>Embaixo, no meio</td><td>Fio do lacre (a fita com fio de cobre)</td><td class="mono">1 fio do lacre · 2 GND</td></tr>
+      <tr><td class="mono">R1</td><td>Resistor de 1 kΩ</td><td>Embaixo, à direita do J7</td><td>Filtro do lacre</td><td class="mono">GPIO27 e o fio do lacre</td></tr>
+      <tr><td class="mono">C1</td><td>Capacitor de 100 nF</td><td>Embaixo, abaixo do R1</td><td>Filtro do lacre</td><td class="mono">GPIO27 e GND</td></tr>
+      <tr><td class="mono">J12</td><td>1 pino (pad de solda)</td><td>Esquerda, abaixo do SW2</td><td>Entrada do divisor da bateria: fio vindo do J9 pino 1 (positivo depois da chave SW4, até 8,4 V)</td><td class="mono">fio do J9 pino 1</td></tr>
+      <tr><td class="mono">R2</td><td>Resistor de 100 kΩ, 1%</td><td>Esquerda, ao lado do J12</td><td>Parte de cima do divisor da bateria</td><td class="mono">J12 e GPIO34</td></tr>
+      <tr><td class="mono">R3</td><td>Resistor de 33 kΩ, 1%</td><td>Esquerda, abaixo do R2</td><td>Parte de baixo do divisor da bateria</td><td class="mono">GPIO34 e GND</td></tr>
+      <tr><td class="mono">C3</td><td>Capacitor de 100 nF</td><td>Esquerda, abaixo do R3</td><td>Filtro do sinal da bateria</td><td class="mono">GPIO34 e GND</td></tr>
+      <tr><td class="mono">J8</td><td>Barra de 2 pinos</td><td>Embaixo, à esquerda do meio</td><td>Saída da proteção das 2 células (BMS 2S, P+ e P−)</td><td class="mono">1 bateria + · 2 GND</td></tr>
+      <tr><td class="mono">SW4</td><td>Chave de balancim KCD11-101 (2 terminais, 5,6 mm)</td><td>Embaixo, entre o J8 e o J9</td><td>Liga e desliga a bateria de verdade</td><td class="mono">um terminal no + da bateria · o outro vai ao J9</td></tr>
+      <tr><td class="mono">J9</td><td>Barra de 2 pinos</td><td>Embaixo, ao lado da chave</td><td>Entrada do regulador LM2596 (IN+ e IN−)</td><td class="mono">1 energia da chave · 2 GND</td></tr>
+      <tr><td class="mono">J10</td><td>Barra de 2 pinos</td><td>Borda esquerda, no alto</td><td>Saída de 5,0 V do LM2596 (OUT+ e OUT−)</td><td class="mono">1 +5 V · 2 GND</td></tr>
+      <tr><td class="mono">J11</td><td>Barra de 7 pinos (opcional)</td><td>Embaixo, à direita</td><td>Módulo 4G A7670SA, quando for comprado</td><td class="mono">1 S (livre) · 2 GND · 3 +5 V · 4 K (livre) · 5 T do módulo (GPIO39) · 6 R do módulo (GPIO14) · 7 G (livre)</td></tr>
+      <tr><td class="mono">C2</td><td>Capacitor de 1000 µF / 16 V (tem lado)</td><td>Embaixo, entre os conectores de energia e o lacre</td><td>Segura os picos de corrente do módulo 4G</td><td class="mono">+ no +5 V · − no GND</td></tr>
+      <tr><td class="mono">H1 a H4</td><td>Furo de 3,2 mm</td><td>Os 4 cantos</td><td>Parafusos de fixação no case</td><td class="mono">sem ligação</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="card" style="margin-top:14px" id="conectores">
+  <h3>Conectores do lacre: pino, borne e JST</h3>
+  <p class="lede" style="max-width:none">O lacre tem só dois fios (GPIO27 e GND). Qualquer um dos três conectores serve; a diferença é o jeito de ligar e o tamanho. Aperte o botão para ver cada um encaixar e soltar.</p>
+  <div class="row" style="margin:6px 0 10px">
+    <button class="btn" id="plug" aria-pressed="false">Encaixar</button>
+  </div>
+  <div class="conn-grid">
+    <div class="card conn">
+      <h3>Barra de pinos + jumper <span class="tag-rec">a que a placa já tem</span></h3>
+      <svg viewBox="0 -44 320 214" role="img" aria-label="Barra de pinos de 2 pinos e conector fêmea de jumper com dois fios">
+        <rect x="170" y="130" width="140" height="10" class="pcbs"/>
+        <rect x="180" y="104" width="120" height="26" rx="3" class="blk"/>
+        <rect x="205" y="60" width="8" height="46" class="gold"/><rect x="265" y="60" width="8" height="46" class="gold"/>
+        <g class="movable">
+          <rect x="196" y="14" width="88" height="42" rx="4" class="blk"/>
+          <rect x="209" y="22" width="14" height="26" rx="2" class="hole"/><rect x="255" y="22" width="14" height="26" rx="2" class="hole"/>
+          <path d="M216 14 V0 C216 -16 160 -16 150 0 L100 0" class="wr red"/><path d="M262 14 V-6 C262 -24 150 -24 140 -6 L90 -6" class="wr blk2"/>
+        </g>
+      </svg>
+      <p><strong>O que é:</strong> a tirinha preta de pinos da placa, e um conectorzinho plástico fêmea na ponta do fio (o "jumper").</p>
+      <p><strong>Vantagem:</strong> o laboratório já tem, não custa nada, sem parafuso, desliga em um segundo.</p>
+      <p><strong>Cuidado:</strong> pode soltar com vibração; o fio precisa vir com o conector fêmea pronto.</p>
+    </div>
+    <div class="card conn">
+      <h3>Borne de parafuso</h3>
+      <svg viewBox="0 -44 320 214" role="img" aria-label="Borne de parafuso de 2 vias com fios presos por parafusos">
+        <rect x="170" y="150" width="140" height="10" class="pcbs"/>
+        <rect x="170" y="70" width="130" height="62" rx="4" class="grn"/>
+        <circle cx="205" cy="92" r="14" class="scr"/><line x1="195" y1="92" x2="215" y2="92" class="slot"/>
+        <circle cx="265" cy="92" r="14" class="scr"/><line x1="255" y1="85" x2="275" y2="99" class="slot"/>
+        <rect x="178" y="132" width="10" height="18" class="gold"/><rect x="238" y="132" width="10" height="18" class="gold"/>
+        <g class="movable">
+          <path d="M40 46 L206 46" class="wr red"/><path d="M40 74 L266 74" class="wr blk2"/>
+          <rect x="196" y="40" width="22" height="12" class="gold"/><rect x="256" y="68" width="22" height="12" class="gold"/>
+        </g>
+      </svg>
+      <p><strong>O que é:</strong> um bloquinho verde soldado na placa, onde o fio entra por um lado e um parafuso o prende.</p>
+      <p><strong>Vantagem:</strong> segura firme e dá para trocar o fio sem solda, só com uma chave de fenda.</p>
+      <p><strong>Cuidado:</strong> é maior, ocupa mais espaço no case e o laboratório talvez não tenha de passo 2,54 mm.</p>
+    </div>
+    <div class="card conn">
+      <h3>JST</h3>
+      <svg viewBox="0 -44 320 214" role="img" aria-label="Conector JST pequeno com trava e dois fios">
+        <rect x="170" y="140" width="140" height="10" class="pcbs"/>
+        <rect x="190" y="100" width="100" height="40" rx="3" class="wht"/><rect x="205" y="114" width="26" height="20" rx="2" class="hole"/><rect x="249" y="114" width="26" height="20" rx="2" class="hole"/>
+        <g class="movable">
+          <rect x="190" y="30" width="100" height="42" rx="4" class="wht"/><rect x="226" y="22" width="28" height="10" rx="2" class="wht"/>
+          <path d="M218 30 C218 6 160 6 150 16 L100 16" class="wr red"/><path d="M262 30 C262 0 150 0 140 8 L90 8" class="wr blk2"/>
+        </g>
+      </svg>
+      <p><strong>O que é:</strong> um conector pequeno de plástico, com formato que só encaixa de um jeito e uma trava. Vem com os fios já presos (crimpados).</p>
+      <p><strong>Vantagem:</strong> pequeno, firme e não deixa inverter os fios.</p>
+      <p><strong>Cuidado:</strong> precisa comprar o conector e o cabo certos, e o passo do plug na placa muda (2,0 ou 2,5 mm).</p>
+    </div>
+  </div>
+  <p class="fb" style="margin-top:8px"><strong>Escolha para o protótipo:</strong> barra de pinos com jumper (o que a placa já tem). Borne e JST ficam para a placa final, se o case pedir.</p>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+var DATA={"tracks":[[41.5,67.6,41.5,69.2,0.6],[42.3,68.4,40.7,68.4,0.6],[21.99,24.56,21.49,24.82,0.8],[10.69,40.8,11.2,41.2,0.8],[87.41,29.18,87.06,29.74,0.8],[10.79,64.21,10.49,63.63,0.8],[28.79,64.89,29.39,64.68,0.8],[69.6,21.6,70.4,21.6,0.8],[41.17,44.72,41.17,43.97,0.8],[41.94,65.54,41.69,65.3,0.8],[7.64,37.73,7.85,38.31,0.8],[40.64,40.61,40.3,40.31,0.8],[40.7,53.49,41.01,52.97,0.8],[9.73,49.47,10.03,49.98,0.8],[39.53,62.44,39.11,61.85,0.8],[36.43,53.65,36.93,53.96,0.8],[72.0,21.6,72.8,21.6,0.8],[77.6,21.6,78.4,21.6,0.8],[34.32,52.5,34.87,52.77,0.8],[89.45,41.71,89.86,42.06,0.8],[23.5,23.77,23.0,24.03,0.8],[32.43,63.65,33.06,63.44,0.8],[10.97,50.7,11.63,50.76,0.8],[64.8,21.6,65.6,21.6,0.8],[40.3,40.31,39.92,40.08,0.8],[17.22,34.84,17.6,35.4,0.8],[45.38,66.86,44.87,66.79,0.8],[83.2,21.6,84.0,21.6,0.8],[88.14,23.57,88.19,24.22,0.8],[86.35,30.85,86.0,31.4,0.8],[17.17,50.79,17.9,50.8,0.8],[86.71,30.29,86.35,30.85,0.8],[38.6,54.34,38.6,54.8,0.8],[38.64,56.93,38.62,56.22,0.8],[10.12,62.33,9.93,61.68,0.8],[31.6,39.93,30.83,39.92,0.8],[90.18,42.5,90.39,43.03,0.8],[32.37,39.94,31.6,39.93,0.8],[54.03,31.14,54.58,30.59,0.8],[45.92,66.91,45.38,66.86,0.8],[57.85,27.25,58.37,26.7,0.8],[40.96,40.93,40.64,40.61,0.8],[88.26,69.55,87.62,69.58,0.8],[15.38,31.99,15.7,32.59,0.8],[44.87,66.79,44.4,66.71,0.8],[38.62,56.22,38.61,55.51,0.8],[65.6,21.6,66.4,21.6,0.8],[74.56,68.4,74.7,68.1,1.2],[33.68,63.23,34.3,63.01,0.8],[7.1,30.84,7.15,31.49,0.8],[9.93,61.68,9.74,61.02,0.8],[80.0,46.0,90.45,46.16,0.8],[71.2,21.6,72.0,21.6,0.8],[38.6,39.84,38.6,39.4,0.8],[37.04,39.88,36.26,39.9,0.8],[61.77,23.01,62.27,22.56,0.8],[86.57,33.65,86.69,34.24,0.8],[76.0,21.6,76.8,21.6,0.8],[41.21,64.8,40.78,64.21,0.8],[87.2,21.6,88.0,21.6,0.8],[8.69,39.21,9.19,39.6,0.8],[9.67,60.33,9.68,59.65,0.8],[86.0,31.4,85.29,31.4,0.8],[87.62,69.58,86.97,69.56,0.8],[10.32,54.1,10.44,53.41,0.8],[88.05,22.26,88.09,22.91,0.8],[84.43,69.5,83.8,69.49,0.8],[74.4,21.6,75.2,21.6,0.8],[21.66,50.81,22.42,50.81,0.8],[22.82,39.08,22.14,38.92,0.8],[87.76,28.63,87.41,29.18,0.8],[37.46,54.19,38.02,54.34,0.8],[41.13,52.37,41.16,51.73,0.8],[38.6,54.34,39.2,54.33,0.8],[48.34,67.0,47.7,66.99,0.8],[10.09,55.48,10.2,54.79,0.8],[22.49,24.3,21.99,24.56,0.8],[51.22,33.84,51.78,33.31,0.8],[63.41,21.89,64.0,21.6,0.8],[15.77,29.41,15.39,29.98,0.8],[24.9,39.47,24.2,39.35,0.8],[9.55,44.02,9.55,44.62,0.8],[22.14,38.92,21.47,38.76,0.8],[28.45,51.03,29.17,51.11,0.8],[88.28,25.53,88.33,26.18,0.8],[25.61,39.58,24.9,39.47,0.8],[41.16,48.37,41.16,47.66,0.8],[20.5,25.34,20.0,25.6,0.8],[52.34,32.78,52.91,32.24,0.8],[33.5,65.6,33.6,65.4,1.6],[89.43,69.05,88.89,69.4,0.8],[81.02,31.4,80.31,31.4,0.8],[43.55,66.48,43.17,66.33,0.8],[41.69,65.3,41.44,65.05,0.8],[44.91,38.7,45.48,38.34,0.8],[15.24,30.64,15.24,31.33,0.8],[60.37,24.55,60.85,24.03,0.8],[79.2,21.6,80.0,21.6,0.8],[22.8,36.6,23.3,36.1,0.8],[90.24,53.63,90.23,54.42,0.8],[90.39,43.03,90.47,43.61,0.8],[28.55,39.85,27.8,39.8,0.8],[9.55,44.62,9.54,45.23,0.8],[39.95,63.03,39.53,62.44,0.8],[75.45,66.75,76.2,66.0,0.8],[17.5,35.5,17.8,35.6,0.8],[42.08,40.32,42.64,40.01,0.8],[38.68,60.53,38.67,59.8,0.8],[39.2,54.33,39.77,54.19,0.8],[83.87,31.4,83.16,31.4,0.8],[25.47,50.86,26.22,50.89,0.8],[87.82,40.38,88.0,41.0,0.8],[36.93,53.96,37.46,54.19,0.8],[80.63,67.51,80.4,67.0,0.8],[40.36,63.62,39.95,63.03,0.8],[82.44,31.4,81.73,31.4,0.8],[39.92,40.08,39.5,39.93,0.8],[39.05,39.86,38.6,39.84,0.8],[51.08,67.0,50.38,67.01,0.8],[80.86,68.02,80.63,67.51,0.8],[67.2,21.6,68.0,21.6,0.8],[42.51,65.97,42.21,65.76,0.8],[27.0,65.54,27.59,65.32,0.8],[38.69,61.26,38.68,60.53,0.8],[34.3,63.01,34.93,62.79,0.8],[50.08,34.86,50.65,34.36,0.8],[68.0,21.6,68.8,21.6,0.8],[31.2,64.05,31.82,63.85,0.8],[17.8,35.6,17.6,35.4,0.8],[50.38,67.01,49.68,67.01,0.8],[20.14,50.8,20.9,50.8,0.8],[27.71,50.97,28.45,51.03,0.8],[82.4,21.6,83.2,21.6,0.8],[83.19,69.47,82.58,69.42,0.8],[58.37,26.7,58.88,26.16,0.8],[75.2,21.6,76.0,21.6,0.8],[86.33,69.55,85.69,69.53,0.8],[57.31,27.81,57.85,27.25,0.8],[10.28,41.9,9.92,42.34,0.8],[90.46,44.22,90.46,44.84,0.8],[56.78,28.36,57.31,27.81,0.8],[89.86,42.06,90.18,42.5,0.8],[21.3,38.1,21.8,37.6,0.8],[10.19,40.4,10.69,40.8,0.8],[88.3,27.46,88.11,28.07,0.8],[84.0,21.6,84.8,21.6,0.8],[12.0,41.0,11.6,41.1,0.8],[43.95,66.6,43.55,66.48,0.8],[81.15,68.51,80.86,68.02,0.8],[38.06,61.53,38.69,61.26,0.8],[87.28,38.54,87.46,39.16,0.8],[10.2,54.79,10.32,54.1,0.8],[7.45,35.28,7.49,35.9,0.8],[86.98,36.67,87.05,37.3,0.8],[86.14,31.96,86.28,32.52,0.8],[37.82,39.86,37.04,39.88,0.8],[19.39,50.8,20.14,50.8,0.8],[68.8,21.6,69.6,21.6,0.8],[34.87,52.77,35.41,53.05,0.8],[42.4,65.31,41.79,65.08,0.8],[90.22,56.79,90.21,57.59,0.8],[24.2,39.35,23.5,39.22,0.8],[9.19,39.6,9.69,40.0,0.8],[21.8,37.6,22.3,37.1,0.8],[33.06,63.44,33.68,63.23,0.8],[90.34,49.0,90.32,49.75,0.8],[11.2,41.2,10.74,41.55,0.8],[33.6,64.35,33.6,63.3,1.6],[9.69,40.0,10.19,40.4,0.8],[84.8,21.6,85.6,21.6,0.8],[33.14,39.94,32.37,39.94,0.8],[90.39,47.55,90.37,48.27,0.8],[40.78,64.21,40.36,63.62,0.8],[10.3,62.98,10.12,62.33,0.8],[36.81,62.05,37.44,61.79,0.8],[7.15,31.49,7.2,32.14,0.8],[21.49,24.82,21.0,25.08,0.8],[16.84,34.28,17.22,34.84,0.8],[12.97,50.78,13.65,50.78,0.8],[40.96,40.93,41.52,40.63,0.8],[86.43,33.08,86.57,33.65,0.8],[20.8,38.6,20.3,38.1,0.8],[41.17,43.97,41.17,43.21,0.8],[58.88,26.16,59.39,25.61,0.8],[11.6,41.1,11.2,41.2,0.8],[33.74,52.24,34.32,52.5,0.8],[88.96,41.47,89.45,41.71,0.8],[36.18,62.31,36.81,62.05,0.8],[41.17,43.21,41.18,42.45,0.8],[41.16,51.73,41.16,51.09,0.8],[41.16,46.93,41.16,46.2,0.8],[59.39,25.61,59.88,25.08,0.8],[66.4,21.6,67.2,21.6,0.8],[90.42,46.84,90.39,47.55,0.8],[16.08,33.15,16.46,33.71,0.8],[90.25,64.5,90.26,65.22,0.8],[64.0,21.6,64.8,21.6,0.8],[90.23,62.26,90.24,63.02,0.8],[53.47,31.69,54.03,31.14,0.8],[10.57,52.73,10.7,52.05,0.8],[41.01,52.97,41.13,52.37,0.8],[29.39,64.68,29.99,64.47,0.8],[44.4,66.71,43.95,66.6,0.8],[43.0,65.54,42.4,65.31,0.8],[90.3,67.33,90.16,67.98,0.8],[76.2,66.0,77.3,66.0,0.8],[70.4,21.6,71.2,21.6,0.8],[74.7,67.5,75.45,66.75,0.8],[41.16,47.66,41.16,46.93,0.8],[90.32,49.75,90.3,50.51,0.8],[60.85,24.03,61.31,23.52,0.8],[90.26,65.22,90.28,65.94,0.8],[33.92,39.93,33.14,39.94,0.8],[90.22,55.21,90.22,56.0,0.8],[34.93,62.79,35.56,62.55,0.8],[88.48,41.23,88.96,41.47,0.8],[42.21,65.76,41.94,65.54,0.8],[7.4,34.66,7.45,35.28,0.8],[44.34,39.04,44.91,38.7,0.8],[87.06,29.74,86.71,30.29,0.8],[46.63,37.58,47.21,37.17,0.8],[59.88,25.08,60.37,24.55,0.8],[18.92,26.56,18.39,27.04,0.8],[24.71,50.84,25.47,50.86,0.8],[17.9,50.8,18.64,50.8,0.8],[33.6,65.4,33.6,64.35,1.6],[86.76,34.83,86.83,35.44,0.8],[20.9,50.8,21.66,50.81,0.8],[45.48,38.34,46.06,37.97,0.8],[10.74,41.55,10.28,41.9,0.8],[11.63,50.76,12.3,50.78,0.8],[32.53,51.8,33.15,52.01,0.8],[15.73,50.79,16.45,50.79,0.8],[89.89,68.58,89.43,69.05,0.8],[9.54,46.45,9.54,47.07,0.8],[49.01,67.0,48.34,67.0,0.8],[7.59,37.12,7.64,37.73,0.8],[35.56,62.55,36.18,62.31,0.8],[47.78,36.74,48.36,36.3,0.8],[52.91,32.24,53.47,31.69,0.8],[90.45,45.49,90.45,46.16,0.8],[40.28,53.91,40.7,53.49,0.8],[90.23,54.42,90.22,55.21,0.8],[43.2,39.7,43.77,39.38,0.8],[7.54,36.51,7.59,37.12,0.8],[7.3,33.41,7.35,34.04,0.8],[38.67,59.8,38.67,59.08,0.8],[19.5,25.18,20.0,25.6,0.8],[41.16,50.43,41.16,49.75,0.8],[12.37,65.31,11.75,65.08,0.8],[56.23,28.92,56.78,28.36,0.8],[9.55,43.43,9.55,44.02,0.8],[90.29,66.64,90.3,67.33,0.8],[8.2,38.82,8.69,39.21,0.8],[9.92,42.34,9.65,42.85,0.8],[38.65,57.64,38.64,56.93,0.8],[23.19,50.82,23.95,50.83,0.8],[33.15,52.01,33.74,52.24,0.8],[17.86,27.52,17.33,27.99,0.8],[41.79,65.08,41.21,64.8,0.8],[41.11,41.69,40.96,40.93,0.8],[42.64,40.01,43.2,39.7,0.8],[24.0,35.5,23.8,35.6,0.8],[87.46,39.16,87.64,39.77,0.8],[90.28,51.28,90.27,52.06,0.8],[9.71,58.26,9.79,57.56,0.8],[42.82,66.16,42.51,65.97,0.8],[13.0,65.54,12.37,65.31,0.8],[83.8,69.49,83.19,69.47,0.8],[15.39,29.98,15.24,30.64,0.8],[7.49,35.9,7.54,36.51,0.8],[9.79,57.56,9.89,56.86,0.8],[48.36,36.3,48.93,35.83,0.8],[41.44,65.05,41.21,64.8,0.8],[7.0,29.54,7.05,30.19,0.8],[18.5,24.34,19.0,24.76,0.8],[7.35,34.04,7.4,34.66,0.8],[74.7,68.1,74.7,67.5,1.2],[86.97,69.56,86.33,69.55,0.8],[38.6,39.84,37.82,39.86,0.8],[29.99,64.47,30.59,64.26,0.8],[17.5,23.5,18.0,23.92,0.8],[21.0,25.08,20.5,25.34,0.8],[43.17,66.33,42.82,66.16,0.8],[29.3,39.88,28.55,39.85,0.8],[12.3,50.78,12.97,50.78,0.8],[9.54,45.23,9.54,45.84,0.8],[83.16,31.4,82.44,31.4,0.8],[10.46,50.39,10.97,50.7,0.8],[9.74,61.02,9.67,60.33,0.8],[36.26,39.9,35.48,39.91,0.8],[37.44,61.79,38.06,61.53,0.8],[90.28,65.94,90.29,66.64,0.8],[35.93,53.35,36.43,53.65,0.8],[26.33,39.66,25.61,39.58,0.8],[18.3,36.1,17.8,35.6,0.8],[43.77,39.38,44.34,39.04,0.8],[86.9,36.05,86.98,36.67,0.8],[46.48,66.94,45.92,66.91,0.8],[47.21,37.17,47.78,36.74,0.8],[31.9,51.62,32.53,51.8,0.8],[61.31,23.52,61.77,23.01,0.8],[90.24,63.02,90.24,63.76,0.8],[46.06,37.97,46.63,37.58,0.8],[9.68,59.65,9.69,58.95,0.8],[87.05,37.3,87.12,37.93,0.8],[27.8,39.8,27.06,39.74,0.8],[81.52,68.95,81.15,68.51,0.8],[49.68,67.01,49.01,67.0,0.8],[90.22,56.0,90.22,56.79,0.8],[62.27,22.56,62.82,22.19,0.8],[18.8,36.6,18.3,36.1,0.8],[28.19,65.1,28.79,64.89,0.8],[88.33,26.18,88.37,26.82,0.8],[7.05,30.19,7.1,30.84,0.8],[15.24,31.33,15.38,31.99,0.8],[9.57,48.9,9.73,49.47,0.8],[86.83,35.44,86.9,36.05,0.8],[30.57,51.32,31.24,51.46,0.8],[7.2,32.14,7.25,32.78,0.8],[16.8,28.46,16.28,28.93,0.8],[11.75,65.08,11.21,64.71,0.8],[11.21,64.71,10.79,64.21,0.8],[72.8,21.6,73.6,21.6,0.8],[18.39,27.04,17.86,27.52,0.8],[86.69,34.24,86.76,34.83,0.8],[41.16,51.09,41.16,50.43,0.8],[38.67,59.08,38.66,58.36,0.8],[24.0,23.5,23.5,23.77,0.8],[30.06,39.91,29.3,39.88,0.8],[81.73,31.4,81.02,31.4,0.8],[19.46,26.08,18.92,26.56,0.8],[47.08,66.97,46.48,66.94,0.8],[10.44,53.41,10.57,52.73,0.8],[90.21,58.38,90.21,59.16,0.8],[77.3,66.0,78.4,66.0,0.8],[38.61,55.51,38.6,54.8,0.8],[86.28,32.52,86.43,33.08,0.8],[20.0,25.6,19.46,26.08,0.8],[88.0,21.6,88.05,22.26,0.8],[10.7,52.05,10.83,51.38,0.8],[10.03,49.98,10.46,50.39,0.8],[27.59,65.32,28.19,65.1,0.8],[9.99,56.17,10.09,55.48,0.8],[13.65,50.78,14.33,50.79,0.8],[85.06,69.52,84.43,69.5,0.8],[90.46,44.84,90.45,45.49,0.8],[88.23,24.87,88.28,25.53,0.8],[76.8,21.6,77.6,21.6,0.8],[85.29,31.4,84.58,31.4,0.8],[88.11,28.07,87.76,28.63,0.8],[55.14,30.03,55.69,29.47,0.8],[9.65,42.85,9.55,43.43,0.8],[41.18,42.45,41.11,41.69,0.8],[48.93,35.83,49.51,35.36,0.8],[31.24,51.46,31.9,51.62,0.8],[51.79,67.0,51.08,67.0,0.8],[62.82,22.19,63.41,21.89,0.8],[15.03,50.79,15.73,50.79,0.8],[86.4,21.6,87.2,21.6,0.8],[86.0,31.4,86.14,31.96,0.8],[82.02,69.25,81.52,68.95,0.8],[9.54,47.07,9.54,47.68,0.8],[14.33,50.79,15.03,50.79,0.8],[82.58,69.42,82.02,69.25,0.8],[9.69,58.95,9.71,58.26,0.8],[80.31,31.4,79.6,31.4,0.8],[55.69,29.47,56.23,28.92,0.8],[41.16,49.07,41.16,48.37,0.8],[52.5,67.0,51.79,67.0,0.8],[10.83,51.38,10.97,50.7,0.8],[88.0,41.0,88.48,41.23,0.8],[90.22,60.73,90.22,61.5,0.8],[30.59,64.26,31.2,64.05,0.8],[80.8,21.6,81.6,21.6,0.8],[18.64,50.8,19.39,50.8,0.8],[35.48,39.91,34.7,39.92,0.8],[9.54,48.29,9.57,48.9,0.8],[20.3,38.1,19.8,37.6,0.8],[49.51,35.36,50.08,34.86,0.8],[90.37,48.27,90.34,49.0,0.8],[23.95,50.83,24.71,50.84,0.8],[90.21,59.16,90.22,59.95,0.8],[29.87,51.2,30.57,51.32,0.8],[90.22,61.5,90.23,62.26,0.8],[79.5,66.0,80.4,66.9,0.8],[19.8,37.6,19.3,37.1,0.8],[15.7,32.59,16.08,33.15,0.8],[30.83,39.92,30.06,39.91,0.8],[16.46,33.71,16.84,34.28,0.8],[90.45,46.16,90.42,46.84,0.8],[41.17,45.46,41.17,44.72,0.8],[90.16,67.98,89.89,68.58,0.8],[9.89,56.86,9.99,56.17,0.8],[41.16,46.2,41.17,45.46,0.8],[23.5,39.22,22.82,39.08,0.8],[16.28,28.93,15.77,29.41,0.8],[41.52,40.63,42.08,40.32,0.8],[39.77,54.19,40.28,53.91,0.8],[21.47,38.76,20.8,38.6,0.8],[88.09,22.91,88.14,23.57,0.8],[23.0,24.03,22.49,24.3,0.8],[7.25,32.78,7.3,33.41,0.8],[54.58,30.59,55.14,30.03,0.8],[19.3,37.1,18.8,36.6,0.8],[90.25,52.84,90.24,53.63,0.8],[47.7,66.99,47.08,66.97,0.8],[51.78,33.31,52.34,32.78,0.8],[39.5,39.93,39.05,39.86,0.8],[84.58,31.4,83.87,31.4,0.8],[78.4,66.0,79.5,66.0,0.8],[18.0,23.92,18.5,24.34,0.8],[74.84,52.0,90.3,50.51,0.8],[41.16,49.75,41.16,49.07,0.8],[38.66,58.36,38.65,57.64,0.8],[90.22,59.95,90.22,60.73,0.8],[80.0,21.6,80.8,21.6,0.8],[31.82,63.85,32.43,63.65,0.8],[22.42,50.81,23.19,50.82,0.8],[85.69,69.53,85.06,69.52,0.8],[90.47,43.61,90.46,44.22,0.8],[87.12,37.93,87.28,38.54,0.8],[9.54,47.68,9.54,48.29,0.8],[85.6,21.6,86.4,21.6,0.8],[29.17,51.11,29.87,51.2,0.8],[81.6,21.6,82.4,21.6,0.8],[90.21,57.59,90.21,58.38,0.8],[26.97,50.92,27.71,50.97,0.8],[22.3,37.1,22.8,36.6,0.8],[27.06,39.74,26.33,39.66,0.8],[34.7,39.92,33.92,39.93,0.8],[73.6,21.6,74.4,21.6,0.8],[7.85,38.31,8.2,38.82,0.8],[50.65,34.36,51.22,33.84,0.8],[90.27,52.06,90.25,52.84,0.8],[26.22,50.89,26.97,50.92,0.8],[23.8,35.6,24.0,35.4,0.8],[88.37,26.82,88.3,27.46,0.8],[16.45,50.79,17.17,50.79,0.8],[23.3,36.1,23.8,35.6,0.8],[90.24,63.76,90.25,64.5,0.8],[88.89,69.4,88.26,69.55,0.8],[87.64,39.77,87.82,40.38,0.8],[39.11,61.85,38.69,61.26,0.8],[17.33,27.99,16.8,28.46,0.8],[35.41,53.05,35.93,53.35,0.8],[20.8,38.6,21.3,38.1,0.8],[78.4,21.6,79.2,21.6,0.8],[90.3,50.51,90.28,51.28,0.8],[10.49,63.63,10.3,62.98,0.8],[19.0,24.76,19.5,25.18,0.8],[9.54,45.84,9.54,46.45,0.8],[88.19,24.22,88.23,24.87,0.8],[38.02,54.34,38.6,54.34,0.8],[36.0,70.8,34.5,70.8,0.8],[12.51,43.39,13.02,43.18,0.8],[11.0,27.0,11.8,27.0,0.8],[50.1,6.81,50.88,6.82,0.8],[18.56,16.83,19.21,16.83,0.8],[48.0,70.8,46.5,70.8,0.8],[4.5,45.98,4.5,44.55,1.6],[9.75,65.55,8.7,64.5,1.0],[63.33,8.75,64.0,9.0,0.8],[58.45,7.35,59.17,7.49,0.8],[55.5,70.8,54.0,70.8,0.8],[45.0,70.8,43.5,70.8,0.8],[10.8,66.6,9.75,65.55,0.8],[26.71,15.71,27.35,15.38,0.8],[39.03,6.72,39.72,6.73,0.8],[64.5,70.8,63.0,70.8,0.8],[23.3,16.79,24.06,16.73,0.8],[72.02,68.4,72.0,68.7,1.4],[18.0,70.8,16.5,70.8,0.8],[43.27,6.77,44.01,6.78,0.8],[57.0,70.8,55.5,70.8,0.8],[14.33,24.85,14.38,24.14,0.8],[37.5,70.8,36.0,70.8,0.8],[29.78,13.85,30.37,13.41,0.8],[7.0,27.0,7.8,27.0,0.8],[4.5,48.85,4.5,47.41,1.6],[14.57,40.96,14.54,40.33,0.8],[4.5,51.71,4.5,50.28,1.6],[14.79,20.73,14.9,20.07,0.8],[45.5,6.79,46.26,6.79,0.8],[47.02,6.79,47.79,6.8,0.8],[13.02,43.18,13.51,42.91,0.8],[33.0,70.8,31.5,70.8,0.8],[14.38,24.14,14.44,23.44,0.8],[14.51,39.69,14.48,39.03,0.8],[42.54,6.76,43.27,6.77,0.8],[70.5,70.8,69.0,70.8,0.8],[14.51,41.55,14.57,40.96,0.8],[69.0,70.8,67.5,70.8,0.8],[25.5,70.8,24.0,70.8,0.8],[31.5,70.8,30.0,70.8,0.8],[13.95,69.75,12.9,68.7,1.6],[41.83,6.76,42.54,6.76,0.8],[67.5,70.8,66.0,70.8,0.8],[27.97,15.02,28.58,14.65,0.8],[60.59,7.84,61.28,8.04,0.8],[28.5,70.8,27.0,70.8,0.8],[34.13,9.99,34.63,9.48,0.8],[60.0,70.8,58.5,70.8,0.8],[21.21,16.85,21.9,16.85,0.8],[4.5,43.12,4.5,41.69,1.6],[4.5,54.57,4.5,53.14,1.6],[13.51,42.91,13.95,42.56,0.8],[10.2,27.0,11.0,27.0,0.8],[46.26,6.79,47.02,6.79,0.8],[4.5,60.3,4.5,58.87,1.6],[63.0,70.8,61.5,70.8,0.8],[13.73,30.13,13.85,29.35,0.8],[22.5,70.8,21.0,70.8,0.8],[49.33,6.81,50.1,6.81,0.8],[14.33,35.5,14.25,34.75,0.8],[40.5,70.8,39.0,70.8,0.8],[12.6,27.0,13.4,27.0,0.8],[61.28,8.04,61.97,8.27,0.8],[71.25,70.05,70.5,70.8,0.8],[38.4,67.2,38.4,68.4,1.6],[13.74,31.7,13.69,30.91,0.8],[13.85,29.35,13.97,28.57,0.8],[21.0,70.8,19.5,70.8,0.8],[14.45,38.36,14.42,37.67,0.8],[15.3,18.15,15.62,17.6,0.8],[66.0,70.8,64.5,70.8,0.8],[51.0,70.8,49.5,70.8,0.8],[4.5,50.28,4.5,48.85,1.6],[21.9,16.85,22.6,16.86,0.8],[15.01,19.42,15.13,18.78,0.8],[39.0,70.8,37.5,70.8,0.8],[7.65,63.45,6.6,62.4,1.6],[32.05,12.01,32.59,11.52,0.8],[12.9,68.7,11.85,67.65,0.9],[24.06,16.73,24.8,16.65,0.8],[8.7,64.5,7.65,63.45,1.6],[17.9,16.74,18.56,16.83,0.8],[38.5,65.6,38.4,66.0,1.6],[11.85,67.65,10.8,66.6,0.8],[13.4,27.0,14.2,27.0,0.8],[4.5,44.55,4.5,43.12,1.6],[36.51,7.44,37.06,7.04,0.8],[13.95,42.56,14.29,42.1,0.8],[4.5,28.8,5.4,27.9,0.8],[46.5,70.8,45.0,70.8,0.8],[13.87,32.47,13.74,31.7,0.8],[12.0,43.6,12.51,43.39,0.8],[72.0,69.3,71.25,70.05,0.8],[11.8,27.0,12.6,27.0,0.8],[14.51,22.75,14.59,22.06,0.8],[38.35,6.7,39.03,6.72,0.8],[6.6,62.4,5.55,61.35,1.6],[14.08,27.78,14.2,27.0,0.8],[14.25,34.75,14.12,34.0,0.8],[38.4,69.6,38.4,70.8,1.2],[4.5,31.66,4.5,30.23,1.0],[14.9,20.07,15.01,19.42,0.8],[27.35,15.38,27.97,15.02,0.8],[41.12,6.75,41.83,6.76,0.8],[5.55,61.35,4.5,60.3,1.6],[44.75,6.78,45.5,6.79,0.8],[35.11,8.96,35.58,8.45,0.8],[14.28,25.56,14.33,24.85,0.8],[62.65,8.5,63.33,8.75,0.8],[55.48,6.98,56.24,7.05,0.8],[30.0,70.8,28.5,70.8,0.8],[31.5,12.49,32.05,12.01,0.8],[58.5,70.8,57.0,70.8,0.8],[37.06,7.04,37.68,6.79,0.8],[27.0,70.8,25.5,70.8,0.8],[25.44,16.34,26.08,16.03,0.8],[4.5,58.87,4.5,57.44,1.6],[42.0,70.8,40.5,70.8,0.8],[37.68,6.79,38.35,6.7,0.8],[19.86,16.84,20.53,16.84,0.8],[36.05,7.94,36.51,7.44,0.8],[50.88,6.82,51.65,6.83,0.8],[16.61,16.81,17.24,16.67,0.8],[54.72,6.93,55.48,6.98,0.8],[39.72,6.73,40.41,6.74,0.8],[20.53,16.84,21.21,16.85,0.8],[48.56,6.8,49.33,6.81,0.8],[49.5,70.8,48.0,70.8,0.8],[15.62,17.6,16.06,17.13,0.8],[15.0,70.8,13.95,69.75,0.8],[14.48,39.03,14.45,38.36,0.8],[4.5,47.41,4.5,45.98,1.6],[35.58,8.45,36.05,7.94,0.8],[14.36,36.23,14.33,35.5,0.8],[47.79,6.8,48.56,6.8,0.8],[34.63,9.48,35.11,8.96,0.8],[16.5,70.8,15.0,70.8,0.8],[34.5,70.8,33.0,70.8,0.8],[59.17,7.49,59.88,7.66,0.8],[40.41,6.74,41.12,6.75,0.8],[24.8,16.65,25.44,16.34,0.8],[53.96,6.9,54.72,6.93,0.8],[44.01,6.78,44.75,6.78,0.8],[43.5,70.8,42.0,70.8,0.8],[7.8,27.0,8.6,27.0,0.8],[14.44,23.44,14.51,22.75,0.8],[9.4,27.0,10.2,27.0,0.8],[4.5,56.0,4.5,54.57,1.6],[61.97,8.27,62.65,8.5,0.8],[26.08,16.03,26.71,15.71,0.8],[14.69,21.39,14.79,20.73,0.8],[33.63,10.5,34.13,9.99,0.8],[28.58,14.65,29.19,14.26,0.8],[5.4,27.9,6.3,27.0,0.8],[14.24,26.28,14.28,25.56,0.8],[4.5,33.1,4.5,31.66,1.6],[14.42,37.67,14.39,36.96,0.8],[6.3,27.0,6.9,27.0,1.4],[59.88,7.66,60.59,7.84,0.8],[38.4,66.0,38.4,67.2,1.6],[22.6,16.86,23.3,16.79,0.8],[17.24,16.67,17.9,16.74,0.8],[19.5,70.8,18.0,70.8,0.8],[72.0,68.7,72.0,69.3,1.4],[56.24,7.05,56.98,7.13,0.8],[32.59,11.52,33.12,11.01,0.8],[16.06,17.13,16.61,16.81,0.8],[14.29,42.1,14.51,41.55,0.8],[4.5,37.39,4.5,35.96,1.6],[14.12,34.0,14.0,33.24,0.8],[24.0,70.8,22.5,70.8,0.8],[4.5,57.44,4.5,56.0,1.6],[4.5,40.25,4.5,38.82,1.6],[53.19,6.87,53.96,6.9,0.8],[52.5,70.8,51.0,70.8,0.8],[52.42,6.85,53.19,6.87,0.8],[61.5,70.8,60.0,70.8,0.8],[33.12,11.01,33.63,10.5,0.8],[8.6,27.0,9.4,27.0,0.8],[4.5,35.96,4.5,34.53,1.6],[4.5,38.82,4.5,37.39,1.6],[38.4,68.4,38.4,69.6,1.6],[14.2,27.0,14.24,26.28,0.8],[4.5,41.69,4.5,40.25,1.6],[30.37,13.41,30.94,12.96,0.8],[4.5,34.53,4.5,33.1,1.6],[29.19,14.26,29.78,13.85,0.8],[4.5,30.23,4.5,28.8,0.8],[56.98,7.13,57.72,7.23,0.8],[14.54,40.33,14.51,39.69,0.8],[13.69,30.91,13.73,30.13,0.8],[54.0,70.8,52.5,70.8,0.8],[57.72,7.23,58.45,7.35,0.8],[30.94,12.96,31.5,12.49,0.8],[14.59,22.06,14.69,21.39,0.8],[51.65,6.83,52.42,6.85,0.8],[19.21,16.83,19.86,16.84,0.8],[14.39,36.96,14.36,36.23,0.8],[15.13,18.78,15.3,18.15,0.8],[13.97,28.57,14.08,27.78,0.8],[14.0,33.24,13.87,32.47,0.8],[4.5,53.14,4.5,51.71,1.6],[36.56,42.65,37.0,42.53,0.8],[37.82,42.27,38.21,42.13,0.8],[22.91,43.79,23.61,43.75,0.8],[35.62,42.88,36.1,42.77,0.8],[30.08,43.52,30.78,43.48,0.8],[32.13,43.38,32.77,43.32,0.8],[12.59,45.78,13.19,45.57,0.8],[20.14,43.98,20.82,43.92,0.8],[38.21,42.13,38.6,42.0,0.8],[16.23,44.64,16.86,44.49,0.8],[15.61,44.8,16.23,44.64,0.8],[13.79,45.36,14.39,45.16,0.8],[31.46,43.43,32.13,43.38,0.8],[24.33,43.72,25.05,43.7,0.8],[25.77,43.67,26.49,43.65,0.8],[17.5,44.36,18.15,44.24,0.8],[35.1,42.98,35.62,42.88,0.8],[36.1,42.77,36.56,42.65,0.8],[19.47,44.06,20.14,43.98,0.8],[32.77,43.32,33.4,43.25,0.8],[33.4,43.25,33.99,43.17,0.8],[23.61,43.75,24.33,43.72,0.8],[22.2,43.82,22.91,43.79,0.8],[37.42,42.4,37.82,42.27,0.8],[13.19,45.57,13.79,45.36,0.8],[18.15,44.24,18.8,44.14,0.8],[30.78,43.48,31.46,43.43,0.8],[21.51,43.87,22.2,43.82,0.8],[26.49,43.65,27.21,43.63,0.8],[20.82,43.92,21.51,43.87,0.8],[25.05,43.7,25.77,43.67,0.8],[27.21,43.63,27.94,43.6,0.8],[27.94,43.6,28.66,43.58,0.8],[28.66,43.58,29.37,43.55,0.8],[37.0,42.53,37.42,42.4,0.8],[33.99,43.17,34.56,43.08,0.8],[15.0,44.97,15.61,44.8,0.8],[12.0,46.0,12.59,45.78,0.8],[34.56,43.08,35.1,42.98,0.8],[16.86,44.49,17.5,44.36,0.8],[14.39,45.16,15.0,44.97,0.8],[29.37,43.55,30.08,43.52,0.8],[18.8,44.14,19.47,44.06,0.8],[17.47,48.6,18.25,48.6,0.8],[15.91,48.6,16.69,48.6,0.8],[18.25,48.6,19.03,48.6,0.8],[28.35,48.63,29.1,48.64,0.8],[16.69,48.6,17.47,48.6,0.8],[13.56,48.6,14.34,48.6,0.8],[25.27,48.61,26.04,48.61,0.8],[12.0,48.6,12.78,48.6,0.8],[21.37,48.6,22.15,48.6,0.8],[31.31,48.71,32.02,48.74,0.8],[38.07,49.5,38.6,49.6,0.8],[23.71,48.6,24.49,48.6,0.8],[22.15,48.6,22.93,48.6,0.8],[30.58,48.68,31.31,48.71,0.8],[26.82,48.62,27.58,48.62,0.8],[29.85,48.66,30.58,48.68,0.8],[32.71,48.78,33.38,48.83,0.8],[24.49,48.6,25.27,48.61,0.8],[36.99,49.29,37.54,49.39,0.8],[34.03,48.89,34.66,48.95,0.8],[12.78,48.6,13.56,48.6,0.8],[14.34,48.6,15.12,48.6,0.8],[37.54,49.39,38.07,49.5,0.8],[27.58,48.62,28.35,48.63,0.8],[35.28,49.03,35.87,49.11,0.8],[26.04,48.61,26.82,48.62,0.8],[32.02,48.74,32.71,48.78,0.8],[19.03,48.6,19.81,48.6,0.8],[33.38,48.83,34.03,48.89,0.8],[20.59,48.6,21.37,48.6,0.8],[35.87,49.11,36.44,49.2,0.8],[34.66,48.95,35.28,49.03,0.8],[29.1,48.64,29.85,48.66,0.8],[15.12,48.6,15.91,48.6,0.8],[22.93,48.6,23.71,48.6,0.8],[19.81,48.6,20.59,48.6,0.8],[36.44,49.2,36.99,49.29,0.8],[67.72,31.98,67.26,32.33,0.8],[66.81,32.69,66.37,33.05,0.8],[72.57,29.48,71.98,29.69,0.8],[70.29,30.42,69.74,30.69,0.8],[65.47,33.71,64.99,33.96,0.8],[79.02,27.23,78.44,27.46,0.8],[83.16,27.0,82.44,27.0,0.8],[71.41,29.91,70.84,30.16,0.8],[69.21,30.99,68.7,31.31,0.8],[76.11,28.32,75.52,28.52,0.8],[69.74,30.69,69.21,30.99,0.8],[76.7,28.12,76.11,28.32,0.8],[67.26,32.33,66.81,32.69,0.8],[85.29,27.0,84.58,27.0,0.8],[75.52,28.52,74.93,28.71,0.8],[81.73,27.0,81.02,27.0,0.8],[71.98,29.69,71.41,29.91,0.8],[81.02,27.0,80.31,27.0,0.8],[79.6,27.0,79.02,27.23,0.8],[77.87,27.69,77.28,27.91,0.8],[82.44,27.0,81.73,27.0,0.8],[66.37,33.05,65.94,33.41,0.8],[65.94,33.41,65.47,33.71,0.8],[84.58,27.0,83.87,27.0,0.8],[70.84,30.16,70.29,30.42,0.8],[68.2,31.64,67.72,31.98,0.8],[74.34,28.9,73.75,29.09,0.8],[73.75,29.09,73.15,29.28,0.8],[64.99,33.96,64.49,34.18,0.8],[80.31,27.0,79.6,27.0,0.8],[77.28,27.91,76.7,28.12,0.8],[86.0,27.0,85.29,27.0,0.8],[68.7,31.31,68.2,31.64,0.8],[83.87,27.0,83.16,27.0,0.8],[78.44,27.46,77.87,27.69,0.8],[73.15,29.28,72.57,29.48,0.8],[74.93,28.71,74.34,28.9,0.8],[64.49,34.18,64.0,34.4,0.8],[76.0,54.8,75.2,54.8,0.8],[88.0,62.42,88.0,61.66,0.8],[67.2,54.8,66.4,54.8,0.8],[83.2,54.8,82.4,54.8,0.8],[85.6,54.8,84.8,54.8,0.8],[88.0,57.85,88.0,57.09,0.8],[65.6,54.8,64.8,54.8,0.8],[75.2,54.8,74.4,54.8,0.8],[88.0,64.71,88.0,63.95,0.8],[81.6,54.8,80.8,54.8,0.8],[77.6,54.8,76.8,54.8,0.8],[88.0,60.9,88.0,60.14,0.8],[72.8,54.8,72.0,54.8,0.8],[64.8,54.8,64.0,54.8,0.8],[88.0,57.09,88.0,56.32,0.8],[88.0,67.0,88.0,66.24,0.8],[79.2,54.8,78.4,54.8,0.8],[88.0,59.38,88.0,58.61,0.8],[72.0,54.8,71.2,54.8,0.8],[69.6,54.8,68.8,54.8,0.8],[88.0,63.19,88.0,62.42,0.8],[86.4,54.8,85.6,54.8,0.8],[82.4,54.8,81.6,54.8,0.8],[87.2,54.8,86.4,54.8,0.8],[68.0,54.8,67.2,54.8,0.8],[88.0,54.8,87.2,54.8,0.8],[88.0,63.95,88.0,63.19,0.8],[73.6,54.8,72.8,54.8,0.8],[70.4,54.8,69.6,54.8,0.8],[84.0,54.8,83.2,54.8,0.8],[88.0,61.66,88.0,60.9,0.8],[88.0,65.47,88.0,64.71,0.8],[88.0,58.61,88.0,57.85,0.8],[68.8,54.8,68.0,54.8,0.8],[84.8,54.8,84.0,54.8,0.8],[88.0,60.14,88.0,59.38,0.8],[88.0,56.32,88.0,55.56,0.8],[80.8,54.8,80.0,54.8,0.8],[71.2,54.8,70.4,54.8,0.8],[80.0,54.8,79.2,54.8,0.8],[66.4,54.8,65.6,54.8,0.8],[76.8,54.8,76.0,54.8,0.8],[88.0,66.24,88.0,65.47,0.8],[74.4,54.8,73.6,54.8,0.8],[88.0,55.56,88.0,54.8,0.8],[78.4,54.8,77.6,54.8,0.8],[71.73,63.17,71.11,62.93,0.8],[78.28,64.35,77.61,64.29,0.8],[82.7,66.42,82.39,65.83,0.8],[62.05,56.25,61.68,55.69,0.8],[61.6,51.4,61.85,50.92,0.8],[61.43,54.4,61.43,53.76,0.8],[61.44,53.14,61.44,52.53,0.8],[76.95,64.23,76.28,64.15,0.8],[61.85,50.92,62.22,50.54,0.8],[63.65,57.66,63.12,57.18,0.8],[63.1,50.02,63.55,49.81,0.8],[61.68,55.69,61.48,55.06,0.8],[75.62,64.07,74.96,63.97,0.8],[76.28,64.15,75.62,64.07,0.8],[61.47,51.94,61.6,51.4,0.8],[68.12,61.28,67.54,60.88,0.8],[67.54,60.88,66.97,60.45,0.8],[73.0,63.56,72.36,63.38,0.8],[62.22,50.54,62.64,50.24,0.8],[81.52,64.86,80.92,64.62,0.8],[64.74,58.61,64.2,58.13,0.8],[80.26,64.51,79.6,64.46,0.8],[71.11,62.93,70.5,62.66,0.8],[63.55,49.81,64.0,49.6,0.8],[72.36,63.38,71.73,63.17,0.8],[80.92,64.62,80.26,64.51,0.8],[61.44,52.53,61.47,51.94,0.8],[69.89,62.36,69.29,62.03,0.8],[78.94,64.41,78.28,64.35,0.8],[65.29,59.08,64.74,58.61,0.8],[69.29,62.03,68.7,61.67,0.8],[62.58,56.71,62.05,56.25,0.8],[77.61,64.29,76.95,64.23,0.8],[82.01,65.3,81.52,64.86,0.8],[74.96,63.97,74.3,63.86,0.8],[61.48,55.06,61.43,54.4,0.8],[66.97,60.45,66.41,60.01,0.8],[83.0,67.0,82.7,66.42,0.8],[64.2,58.13,63.65,57.66,0.8],[68.7,61.67,68.12,61.28,0.8],[63.12,57.18,62.58,56.71,0.8],[79.6,64.46,78.94,64.41,0.8],[73.65,63.72,73.0,63.56,0.8],[61.43,53.76,61.44,53.14,0.8],[82.39,65.83,82.01,65.3,0.8],[74.3,63.86,73.65,63.72,0.8],[65.85,59.55,65.29,59.08,0.8],[62.64,50.24,63.1,50.02,0.8],[70.5,62.66,69.89,62.36,0.8],[66.41,60.01,65.85,59.55,0.8],[58.19,52.13,58.16,52.89,0.8],[58.29,46.71,58.28,47.49,0.8],[58.29,45.92,58.29,46.71,0.8],[61.86,30.11,61.38,30.37,0.8],[59.29,32.79,59.08,33.35,0.8],[60.15,31.38,59.82,31.8,0.8],[57.64,61.75,57.61,62.5,0.8],[62.9,29.68,62.37,29.88,0.8],[59.82,31.8,59.54,32.27,0.8],[57.53,65.49,57.51,66.25,0.8],[57.59,63.24,57.57,63.99,0.8],[58.26,49.05,58.25,49.83,0.8],[57.61,62.5,57.59,63.24,0.8],[58.9,33.94,58.76,34.58,0.8],[58.43,37.38,58.39,38.12,0.8],[58.31,41.99,58.31,42.77,0.8],[62.37,29.88,61.86,30.11,0.8],[58.23,50.6,58.21,51.37,0.8],[58.0,55.88,57.95,56.61,0.8],[58.27,48.27,58.26,49.05,0.8],[58.28,47.49,58.27,48.27,0.8],[58.31,42.77,58.3,43.56,0.8],[57.9,57.35,57.85,58.08,0.8],[59.54,32.27,59.29,32.79,0.8],[64.0,29.32,63.45,29.5,0.8],[58.49,36.64,58.43,37.38,0.8],[58.34,39.65,58.33,40.42,0.8],[58.04,55.14,58.0,55.88,0.8],[57.95,56.61,57.9,57.35,0.8],[58.3,45.13,58.29,45.92,0.8],[58.32,41.2,58.31,41.99,0.8],[58.76,34.58,58.65,35.24,0.8],[58.25,49.83,58.23,50.6,0.8],[58.36,38.88,58.34,39.65,0.8],[61.38,30.37,60.93,30.66,0.8],[63.45,29.5,62.9,29.68,0.8],[59.08,33.35,58.9,33.94,0.8],[58.08,54.39,58.04,55.14,0.8],[58.12,53.65,58.08,54.39,0.8],[58.3,44.35,58.3,45.13,0.8],[58.65,35.24,58.56,35.93,0.8],[58.39,38.12,58.36,38.88,0.8],[58.16,52.89,58.12,53.65,0.8],[57.72,60.28,57.68,61.01,0.8],[60.52,31.0,60.15,31.38,0.8],[58.56,35.93,58.49,36.64,0.8],[58.3,43.56,58.3,44.35,0.8],[58.21,51.37,58.19,52.13,0.8],[57.51,66.25,57.5,67.0,0.8],[58.33,40.42,58.32,41.2,0.8],[57.68,61.01,57.64,61.75,0.8],[57.85,58.08,57.8,58.81,0.8],[57.57,63.99,57.55,64.74,0.8],[57.76,59.54,57.72,60.28,0.8],[60.93,30.66,60.52,31.0,0.8],[57.8,58.81,57.76,59.54,0.8],[57.55,64.74,57.53,65.49,0.8],[47.34,63.0,46.62,63.0,0.8],[45.17,63.0,44.45,63.0,0.8],[46.62,63.0,45.89,63.0,0.8],[45.89,63.0,45.17,63.0,0.8],[44.45,63.0,43.72,63.0,0.8],[43.72,63.0,43.0,63.0,0.8],[66.17,19.13,65.44,19.15,0.8],[73.75,19.01,72.97,19.01,0.8],[72.97,19.01,72.19,19.02,0.8],[69.13,19.06,68.38,19.07,0.8],[75.32,19.0,74.53,19.01,0.8],[80.86,19.0,80.07,19.0,0.8],[72.19,19.02,71.42,19.03,0.8],[87.21,19.0,86.41,19.0,0.8],[82.45,19.0,81.65,19.0,0.8],[79.27,19.0,78.48,19.0,0.8],[68.38,19.07,67.64,19.09,0.8],[70.65,19.03,69.89,19.04,0.8],[81.65,19.0,80.86,19.0,0.8],[65.44,19.15,64.72,19.18,0.8],[78.48,19.0,77.69,19.0,0.8],[77.69,19.0,76.9,19.0,0.8],[67.64,19.09,66.9,19.11,0.8],[80.07,19.0,79.27,19.0,0.8],[64.72,19.18,64.0,19.2,0.8],[88.0,19.0,87.21,19.0,0.8],[83.24,19.0,82.45,19.0,0.8],[69.89,19.04,69.13,19.06,0.8],[66.9,19.11,66.17,19.13,0.8],[76.9,19.0,76.11,19.0,0.8],[84.83,19.0,84.03,19.0,0.8],[76.11,19.0,75.32,19.0,0.8],[86.41,19.0,85.62,19.0,0.8],[71.42,19.03,70.65,19.03,0.8],[74.53,19.01,73.75,19.01,0.8],[84.03,19.0,83.24,19.0,0.8],[85.62,19.0,84.83,19.0,0.8],[26.36,31.83,26.96,32.01,0.8],[30.05,32.68,30.68,32.78,0.8],[28.8,32.46,29.42,32.58,0.8],[25.17,31.43,25.77,31.63,0.8],[33.56,33.82,34.08,34.15,0.8],[36.4,35.77,36.82,36.07,0.8],[18.31,31.0,17.6,31.0,1.2],[35.97,35.45,36.4,35.77,0.8],[19.02,31.0,18.31,31.0,1.2],[21.87,31.0,21.16,31.0,1.2],[34.57,34.48,35.05,34.81,0.8],[35.52,35.13,35.97,35.45,0.8],[33.04,33.49,33.56,33.82,0.8],[31.3,32.86,31.93,32.94,0.8],[32.51,33.16,33.04,33.49,0.8],[22.58,31.0,21.87,31.0,1.2],[34.08,34.15,34.57,34.48,0.8],[24.0,31.0,24.59,31.22,0.8],[21.16,31.0,20.44,31.0,1.2],[29.42,32.58,30.05,32.68,0.8],[31.93,32.94,32.51,33.16,0.8],[37.71,36.56,38.16,36.78,0.8],[30.68,32.78,31.3,32.86,0.8],[24.59,31.22,25.17,31.43,0.8],[26.96,32.01,27.57,32.18,0.8],[28.18,32.33,28.8,32.46,0.8],[20.44,31.0,19.73,31.0,1.2],[24.0,31.0,23.29,31.0,1.2],[37.26,36.34,37.71,36.56,0.8],[35.05,34.81,35.52,35.13,0.8],[36.82,36.07,37.26,36.34,0.8],[38.16,36.78,38.6,37.0,0.8],[25.77,31.63,26.36,31.83,0.8],[23.29,31.0,22.58,31.0,1.2],[27.57,32.18,28.18,32.33,0.8],[19.73,31.0,19.02,31.0,1.2],[13.7,63.0,13.0,63.0,0.8],[16.5,63.0,15.8,63.0,0.8],[14.4,63.0,13.7,63.0,0.8],[15.8,63.0,15.1,63.0,0.8],[17.2,63.0,16.5,63.0,0.8],[15.1,63.0,14.4,63.0,0.8],[66.9,64.5,66.9,63.3,1.2],[60.6,49.8,61.5,48.9,0.8],[65.87,62.27,64.84,61.24,1.2],[60.73,57.13,59.7,56.1,0.9],[63.81,60.21,62.79,59.19,1.2],[63.3,47.1,64.0,47.1,1.2],[59.7,56.1,59.7,54.75,1.0],[61.76,58.16,60.73,57.13,0.8],[59.7,53.4,59.7,52.05,0.8],[59.7,54.75,59.7,53.4,0.8],[62.79,59.19,61.76,58.16,1.0],[61.5,48.9,62.4,48.0,0.8],[66.9,63.3,65.87,62.27,1.2],[66.94,68.4,66.9,68.1,1.2],[62.4,48.0,63.3,47.1,0.8],[66.9,68.1,66.9,66.9,1.2],[59.7,50.7,60.6,49.8,0.8],[64.84,61.24,63.81,60.21,1.2],[66.9,65.7,66.9,64.5,1.2],[66.9,66.9,66.9,65.7,1.2],[59.7,52.05,59.7,50.7,0.8],[55.2,64.88,55.2,63.42,0.8],[55.2,67.8,55.2,66.34,0.8],[55.2,34.2,56.14,33.26,1.2],[55.2,48.81,55.2,47.35,1.2],[59.7,67.2,59.7,68.1,0.8],[61.76,27.64,62.7,26.7,1.2],[55.2,57.57,55.2,56.11,1.2],[56.14,33.26,57.08,32.32,1.2],[55.95,68.55,55.2,67.8,0.8],[55.2,40.04,55.2,38.58,1.2],[55.2,54.65,55.2,53.19,1.2],[55.2,35.66,55.2,34.2,1.2],[55.2,47.35,55.2,45.89,1.2],[55.2,61.96,55.2,60.5,1.0],[55.2,38.58,55.2,37.12,1.2],[55.2,37.12,55.2,35.66,1.2],[55.2,59.03,55.2,57.57,1.2],[59.7,68.1,59.1,68.7,0.8],[59.1,68.7,58.5,69.3,0.8],[60.3,66.6,59.7,67.2,0.8],[55.2,41.5,55.2,40.04,1.2],[62.7,66.0,61.8,66.0,0.8],[55.2,53.19,55.2,51.73,1.2],[64.4,68.4,64.5,68.1,1.2],[55.2,63.42,55.2,61.96,0.8],[58.01,31.39,58.95,30.45,0.8],[55.2,42.97,55.2,41.5,1.2],[64.5,68.1,64.5,67.8,1.2],[60.9,66.0,60.3,66.6,0.8],[63.6,26.7,64.0,26.78,1.2],[63.6,66.9,62.7,66.0,0.8],[58.5,69.3,57.6,69.3,0.8],[64.5,67.8,63.6,66.9,0.8],[56.7,69.3,55.95,68.55,0.8],[59.89,29.51,60.83,28.57,0.8],[55.2,66.34,55.2,64.88,0.8],[61.8,66.0,60.9,66.0,0.8],[55.2,45.89,55.2,44.43,1.2],[58.95,30.45,59.89,29.51,0.8],[57.08,32.32,58.01,31.39,1.2],[55.2,44.43,55.2,42.97,1.2],[57.6,69.3,56.7,69.3,0.8],[55.2,50.27,55.2,48.81,1.2],[55.2,51.73,55.2,50.27,1.2],[60.83,28.57,61.76,27.64,1.2],[55.2,60.5,55.2,59.03,1.2],[62.7,26.7,63.6,26.7,1.2],[55.2,56.11,55.2,54.65,1.2],[38.12,24.0,38.6,24.2,0.8],[28.16,20.47,28.77,20.65,0.8],[25.17,19.46,25.76,19.68,0.8],[37.64,23.81,38.12,24.0,0.8],[30.61,21.14,31.22,21.31,0.8],[24.0,19.0,23.29,19.0,0.8],[24.0,19.0,24.59,19.23,0.8],[26.36,19.89,26.95,20.09,0.8],[23.29,19.0,22.58,19.0,0.8],[27.56,20.29,28.16,20.47,0.8],[36.69,23.35,37.17,23.59,0.8],[37.17,23.59,37.64,23.81,0.8],[33.58,22.02,34.14,22.22,0.8],[22.58,19.0,21.87,19.0,0.8],[19.02,19.0,18.31,19.0,0.8],[29.39,20.82,30.0,20.98,0.8],[36.21,23.11,36.69,23.35,0.8],[33.01,21.83,33.58,22.02,0.8],[28.77,20.65,29.39,20.82,0.8],[26.95,20.09,27.56,20.29,0.8],[31.83,21.47,32.42,21.64,0.8],[19.73,19.0,19.02,19.0,0.8],[34.68,22.43,35.2,22.65,0.8],[32.42,21.64,33.01,21.83,0.8],[21.16,19.0,20.44,19.0,0.8],[25.76,19.68,26.36,19.89,0.8],[24.59,19.23,25.17,19.46,0.8],[18.31,19.0,17.6,19.0,0.8],[35.71,22.88,36.21,23.11,0.8],[34.14,22.22,34.68,22.43,0.8],[21.87,19.0,21.16,19.0,0.8],[31.22,21.31,31.83,21.47,0.8],[35.2,22.65,35.71,22.88,0.8],[20.44,19.0,19.73,19.0,0.8],[30.0,20.98,30.61,21.14,0.8],[23.5,63.0,22.8,63.0,0.8],[26.3,63.0,25.6,63.0,0.8],[24.9,63.0,24.2,63.0,0.8],[25.6,63.0,24.9,63.0,0.8],[24.2,63.0,23.5,63.0,0.8],[27.0,63.0,26.3,63.0,0.8],[69.84,40.0,69.84,46.0,0.8],[69.84,46.0,64.0,44.56,0.8],[69.84,46.0,69.84,52.0,0.8],[85.0,40.0,80.0,40.0,0.8]],"pads":{"J3":[["1",12.0,41.0,2.6,1.2,"GND",2.0],["2",12.0,43.54,2.6,1.2,"+5V",2.0],["3",12.0,46.08,2.6,1.2,"GPIO21",2.0],["4",12.0,48.62,2.6,1.2,"GPIO22",2.0]],"SW2":[["1",86.0,27.0,2.4,1.2,"GPIO25",2.4],["1",79.5,27.0,2.4,1.2,"GPIO25",2.4],["2",86.0,31.5,2.4,1.2,"GND",2.4],["2",79.5,31.5,2.4,1.2,"GND",2.4]],"J4":[["1",88.0,67.0,2.0,1.2,"+3V3",2.6],["2",85.46,67.0,2.0,1.2,"",2.6],["3",82.92,67.0,2.0,1.2,"VP36",2.6],["4",80.38,67.0,2.0,1.2,"GND",2.6]],"R1":[["1",57.5,63.0,2.4,1.2,"GPIO27",2.4],["2",47.34,63.0,2.4,1.2,"LACRE_IN",2.4]],"H3":[["",93.0,71.2,3.2,3.2,"",3.2]],"J6":[["1",88.0,19.0,2.6,1.2,"GPIO13",2.0],["2",88.0,21.54,2.6,1.2,"GND",2.0]],"H4":[["",3.0,71.0,3.2,3.2,"",3.2]],"C2":[["1",38.5,65.6,2.4,1.2,"+5V",2.4],["2",33.5,65.6,2.4,1.2,"GND",2.4]],"H2":[["",3.0,3.0,3.2,3.2,"",3.2]],"J10":[["1",7.0,27.0,2.6,1.2,"+5V",2.0],["2",7.0,29.54,2.6,1.2,"GND",2.0]],"SW1":[["1",24.0,31.0,2.8,1.2,"GPIO19",2.8],["1",17.5,31.0,2.8,1.2,"GPIO19",2.8],["2",24.0,35.5,2.8,1.2,"GND",2.8],["2",17.5,35.5,2.8,1.2,"GND",2.8]],"J9":[["1",13.0,63.0,2.6,1.2,"BAT_SW",2.0],["2",13.0,65.54,2.6,1.2,"GND",2.0]],"J11":[["1",77.1,68.4,2.0,1.2,"",2.6],["2",74.56,68.4,2.0,1.2,"GND",2.6],["3",72.02,68.4,2.0,1.2,"+5V",2.6],["4",69.48,68.4,2.0,1.2,"",2.6],["5",66.94,68.4,2.0,1.2,"M_TXD",2.6],["6",64.4,68.4,2.0,1.2,"M_RXD",2.6],["7",61.86,68.4,2.0,1.2,"",2.6]],"C1":[["1",57.5,67.0,2.4,1.2,"GPIO27",2.4],["2",52.5,67.0,2.4,1.2,"GND",2.4]],"J7":[["1",43.0,63.0,2.6,1.2,"LACRE_IN",2.0],["2",43.0,65.54,2.6,1.2,"GND",2.0]],"SW3":[["1",24.0,19.0,2.4,1.2,"GPIO4",2.4],["1",17.5,19.0,2.4,1.2,"GPIO4",2.4],["2",24.0,23.5,2.4,1.2,"GND",2.4],["2",17.5,23.5,2.4,1.2,"GND",2.4]],"J2":[["1",38.6,9.0,2.8,1.2,"",2.0],["2",38.6,11.54,2.8,1.2,"",2.0],["3",38.6,14.08,2.8,1.2,"",2.0],["4",38.6,16.62,2.8,1.2,"",2.0],["5",38.6,19.16,2.8,1.2,"",2.0],["6",38.6,21.7,2.8,1.2,"",2.0],["7",38.6,24.24,2.8,1.2,"GPIO4",2.0],["8",38.6,26.78,2.8,1.2,"",2.0],["9",38.6,29.32,2.8,1.2,"",2.0],["10",38.6,31.86,2.8,1.2,"",2.0],["11",38.6,34.4,2.8,1.2,"",2.0],["12",38.6,36.94,2.8,1.2,"GPIO19",2.0],["13",38.6,39.48,2.8,1.2,"GND",2.0],["14",38.6,42.02,2.8,1.2,"GPIO21",2.0],["15",38.6,44.56,2.8,1.2,"",2.0],["16",38.6,47.1,2.8,1.2,"",2.0],["17",38.6,49.64,2.8,1.2,"GPIO22",2.0],["18",38.6,52.18,2.8,1.2,"",2.0],["19",38.6,54.72,2.8,1.2,"GND",2.0]],"SW4":[["1",22.8,63.0,2.8,1.2,"BAT_IN",2.8],["2",17.2,63.0,2.8,1.2,"BAT_SW",2.8]],"H1":[["",93.0,3.0,3.2,3.2,"",3.2]],"J1":[["1",64.0,9.0,2.8,1.2,"+5V",2.0],["2",64.0,11.54,2.8,1.2,"",2.0],["3",64.0,14.08,2.8,1.2,"",2.0],["4",64.0,16.62,2.8,1.2,"",2.0],["5",64.0,19.16,2.8,1.2,"GPIO13",2.0],["6",64.0,21.7,2.8,1.2,"GND",2.0],["7",64.0,24.24,2.8,1.2,"",2.0],["8",64.0,26.78,2.8,1.2,"M_RXD",2.0],["9",64.0,29.32,2.8,1.2,"GPIO27",2.0],["10",64.0,31.86,2.8,1.2,"",2.0],["11",64.0,34.4,2.8,1.2,"GPIO25",2.0],["12",64.0,36.94,2.8,1.2,"",2.0],["13",64.0,39.48,2.8,1.2,"",2.0],["14",64.0,42.02,2.8,1.2,"",2.0],["15",64.0,44.56,2.8,1.2,"GPIO34",2.0],["16",64.0,47.1,2.8,1.2,"M_TXD",2.0],["17",64.0,49.64,2.8,1.2,"VP36",2.0],["18",64.0,52.18,2.8,1.2,"",2.0],["19",64.0,54.72,2.8,1.2,"+3V3",2.0]],"J8":[["1",27.0,63.0,2.6,1.2,"BAT_IN",2.0],["2",27.0,65.54,2.6,1.2,"GND",2.0]],"R2":[["1",80.0,40.0,2.4,1.2,"BAT_SENS",2.4],["2",69.84,40.0,2.4,1.2,"GPIO34",2.4]],"R3":[["1",80.0,46.0,2.4,1.2,"GND",2.4],["2",69.84,46.0,2.4,1.2,"GPIO34",2.4]],"C3":[["1",74.84,52.0,2.4,1.2,"GND",2.4],["2",69.84,52.0,2.4,1.2,"GPIO34",2.4]],"J12":[["1",85.0,40.0,2.6,1.2,"BAT_SENS",2.0]]},"board":[-0.05,-0.05,96.1,74.1]};
+(function(){
+var stage=document.getElementById('stage');
+if(!window.THREE||!THREE.OrbitControls){document.getElementById('fallback').style.display='block';return}
+var renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){document.getElementById('fallback').style.display='block';return}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+stage.insertBefore(renderer.domElement,stage.firstChild);
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(38,1,1,2000);
+var controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.maxDistance=600;controls.minDistance=30;
+scene.add(new THREE.HemisphereLight(0xffffff,0x405048,.85));
+var sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(80,160,90);scene.add(sun);
+var sun2=new THREE.DirectionalLight(0xffffff,.35);sun2.position.set(-60,-120,-40);scene.add(sun2);
+
+var M=function(c,o){o=o||{};return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.05},o))};
+var GOLD=M(0xd8a93c,{metalness:.8,roughness:.35}),BLACK=M(0x1d1d20,{roughness:.7}),SILVER=M(0xc9ced4,{metalness:.7,roughness:.35});
+function box(w,h,d,mat,x,y,z,g){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);(g||scene).add(m);return m}
+function cyl(r,h,mat,x,y,z,g,seg){var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg||24),mat);m.position.set(x,y,z);(g||scene).add(m);return m}
+function grp(){var g=new THREE.Group();scene.add(g);return g}
+
+/* placa */
+var B=DATA.board,bw=B[2],bh=B[3],bx=B[0]+bw/2,bz=B[1]+bh/2;
+var boardG=grp();
+box(bw,1.6,bh,M(0x1f6b47,{roughness:.5}),bx,-.8,bz,boardG);
+var padMat=M(0xd8a93c,{metalness:.8,roughness:.35}),holeMat=M(0x0b0b0b,{roughness:1});
+Object.keys(DATA.pads).forEach(function(ref){DATA.pads[ref].forEach(function(p){
+  var x=p[1],z=p[2],s=p[3],d=p[4],h=p[6]||s;
+  [.03,-1.63].forEach(function(py){var m=cyl(.5,.06,padMat,x,py,z,boardG);m.scale.set(s,1,h)});
+  cyl(d/2,1.8,holeMat,x,-.8,z,boardG,16);
+})});
+var trackG=new THREE.Group();boardG.add(trackG);
+DATA.tracks.forEach(function(t){
+  var dx=t[2]-t[0],dz=t[3]-t[1],L=Math.hypot(dx,dz),w=t[4];
+  if(L>0.001){var m=new THREE.Mesh(new THREE.BoxGeometry(L,.07,w),padMat);m.position.set((t[0]+t[2])/2,-1.64,(t[1]+t[3])/2);m.rotation.y=-Math.atan2(dz,dx);trackG.add(m)}
+  [[t[0],t[1]],[t[2],t[3]]].forEach(function(e){var c=new THREE.Mesh(new THREE.CylinderGeometry(w/2,w/2,.07,12),padMat);c.position.set(e[0],-1.64,e[1]);trackG.add(c)});
+});
+
+var parts={};
+function reg(id,g,anchor,title,html,off){parts[id]={g:g,anchor:anchor,title:title,html:html}}
+function nets(ref,onlyUsed){
+  var rows=DATA.pads[ref].filter(function(p){return !onlyUsed||p[5]}).map(function(p){return 'pino '+p[0]+': '+(p[5]||'sem ligação')});
+  return '<div class="nets">'+rows.join('<br>')+'</div>';
+}
+/* soquetes */
+function socket(ref,label){
+  var P=DATA.pads[ref],x=P[0][1],z0=P[0][2],z1=P[P.length-1][2],g=grp();
+  box(2.6,8.5,z1-z0+2.6,BLACK,x,4.25,(z0+z1)/2,g);
+  P.forEach(function(p){box(1.3,.1,1.3,M(0x050505),x,8.53,p[2],g)});
+  reg(ref,g,new THREE.Vector3(x,9,z0-2),label,'<p>Soquete fêmea de 19 furos, passo 2,54 mm. É uma "tomada" onde o DevKitC encaixa. Só os pinos do soquete são soldados na placa.</p><p><strong>Pinos que a placa usa:</strong></p>'+nets(ref,true));
+  return g;
+}
+socket('J1','J1 soquete');socket('J2','J2 soquete');
+/* barras de pinos */
+function header(ref,label,desc,off){
+  var P=DATA.pads[ref],g=grp(),xs=P.map(function(p){return p[1]}),zs=P.map(function(p){return p[2]});
+  var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),z0=Math.min.apply(0,zs),z1=Math.max.apply(0,zs);
+  box(x1-x0+2.54,2.5,z1-z0+2.54,BLACK,(x0+x1)/2,1.25,(z0+z1)/2,g);
+  P.forEach(function(p){box(.64,11.5,.64,GOLD,p[1],4.2,p[2],g)});
+  reg(ref,g,new THREE.Vector3((x0+x1)/2,12.5,(z0+z1)/2),label,desc+'<p><strong>Ligações (rede de cada pino):</strong></p>'+nets(ref,false));
+}
+header('J3','J3 LCD','<p>Barra de 4 pinos para o display LCD 16×2 com módulo I2C (GND, 5 V, SDA, SCL).</p>');
+header('J4','J4 GNSS','<p>Barra de 4 pinos para o módulo GNSS (VCC, RX, TX, GND). Confira no KiCad o que cada pino liga; as redes abaixo vêm do arquivo.</p>');
+header('J6','J6 buzzer','<p>Barra de 2 pinos do buzzer (positivo no GPIO13 e GND).</p>');
+/* botoes */
+function button(ref,label,desc,col){
+  var P=DATA.pads[ref],xs=P.map(function(p){return p[1]}),zs=P.map(function(p){return p[2]}),g=grp();
+  var cx=(Math.min.apply(0,xs)+Math.max.apply(0,xs))/2,cz=(Math.min.apply(0,zs)+Math.max.apply(0,zs))/2;
+  box(6,3.4,6,M(0x3a3d42),cx,1.7,cz,g);box(6.3,.25,6.3,SILVER,cx,3.5,cz,g);
+  cyl(1.7,2.2,M(col),cx,4.8,cz,g,24);
+  P.forEach(function(p){box(.6,.4,1,SILVER,p[1],.3,p[2],g)});
+  reg(ref,g,new THREE.Vector3(cx,8,cz),label,desc+'<p><strong>Ligação:</strong> '+(P[0][5]||'—')+' e GND.</p>');
+}
+button('SW1','SW1 ON/OFF','<p>Botão tátil de 6 mm: liga e desliga (segurar 3 s).</p>',0xd04a3a);
+button('SW2','SW2 AVANÇAR','<p>Chave push button R13-507 vermelha, de 2 terminais: próxima tela do LCD. Um terminal no pino 1 (GPIO25) e o outro no pino 2 (GND). Desenho simplificado.</p>',0xd33a2c);
+button('SW3','SW3 VOLTAR','<p>Chave push button R13-507 vermelha, de 2 terminais: tela anterior do LCD. Um terminal no pino 1 (GPIO4) e o outro no pino 2 (GND). Desenho simplificado.</p>',0xd33a2c);
+
+/* DevKitC */
+var kit=new THREE.Group();scene.add(kit);
+(function(){
+  var x0=DATA.pads.J1[0][1],x1=DATA.pads.J2[0][1],z0=DATA.pads.J1[0][2],cx=(x0+x1)/2,zc=z0-1.29+24.13,L=48.26;
+  var by=11; /* fundo da placa do kit */
+  box(27.94,1.6,L,M(0x1a2f7a,{roughness:.45}),cx,by+.8,zc,kit);
+  [x0,x1].forEach(function(x){
+    box(2.54,2.5,48.26,BLACK,x,by-1.25,(z0+DATA.pads.J1[18][2])/2,kit);
+    DATA.pads.J1.forEach(function(p){box(.64,12.5,.64,GOLD,x,by-6.5+1.5,p[2],kit)});
+  });
+  var zE=zc+L/2+6.04;
+  box(18,1,25.5,M(0x141a26),cx,by+2.1,zE-12.75,kit);               /* modulo */
+  box(15.6,2.8,15.4,SILVER,cx,by+3.9,zE-18.5,kit);                  /* lata */
+  box(18,.2,8,M(0x8a6b2a,{metalness:.5}),cx,by+2.7,zE-4.3,kit);     /* antena */
+  box(7.6,2.6,5.8,SILVER,cx,by+2.9,zc-L/2+.5,kit);                  /* usb */
+  box(3.5,1.4,3.5,M(0x888b90),cx-8,by+2.3,zc-L/2+9,kit);box(3.5,1.4,3.5,M(0x888b90),cx+8,by+2.3,zc-L/2+9,kit);
+  reg('KIT',kit,new THREE.Vector3(cx,by+8,zc),'ESP32 DevKitC','<p>Placa de desenvolvimento com o módulo ESP32-WROOM-32, USB e pinos nas duas laterais. Encaixa nos soquetes J1 e J2, com o <strong>USB virado para a borda de cima</strong> da placa. Desenho simplificado.</p><p>Medidas do desenho oficial da Espressif (DevKitC V4): placa de 27,94 × 48,26 mm, mais cerca de 6 mm da antena para fora, e <strong>25,40 mm entre as duas fileiras de pinos</strong>, que é o que a nossa placa usa. Confira com o seu, porque existem variações.</p>');
+})();
+
+/* modulos externos */
+var mods=new THREE.Group();scene.add(mods);mods.visible=false;
+var pw=new THREE.Group();scene.add(pw);
+function wire(a,b,col,lift,grp){
+  var pa=new THREE.Vector3(a[0],a[1],a[2]),pb=new THREE.Vector3(b[0],b[1],b[2]),m=pa.clone().add(pb).multiplyScalar(.5);m.y+=lift;
+  var c=new THREE.CatmullRomCurve3([pa,m,pb]);
+  var wm=new THREE.Mesh(new THREE.TubeGeometry(c,24,.45,6,false),M(col,{roughness:.5}));wm.userData.ends=[a,b];(grp||mods).add(wm);
+}
+(function(){
+  /* LCD */
+  var lx=-44,lz=33,g=new THREE.Group();mods.add(g);
+  box(80,1.6,36,M(0x1b4fa8),lx,.8,lz,g);box(71,3,24,M(0x101418),lx+2,3,lz,g);box(64,.3,14.5,M(0x5fae4a,{emissive:0x1f5a18,emissiveIntensity:.5}),lx+2,4.6,lz,g);
+  box(42,1.4,12,M(0x174090),lx-14,2.3,lz+25.5+0,g).visible=false;
+  var gp=[[-6,44],[-6,46.54],[-6,49.08],[-6,51.62]];
+  gp.forEach(function(p){box(.64,8,.64,GOLD,p[0],4,p[1],g)});
+  var cols=[0x111111,0xd33a2c,0x2fa84a,0xe0c030],pins=DATA.pads.J3;
+  pins.forEach(function(p,i){wire([p[1],12,p[2]],[gp[i][0],8,gp[i][1]],cols[i],14)});
+  reg('LCD',g,new THREE.Vector3(lx,8,lz),'LCD 16×2 I2C','<p>Display de 2 linhas e 16 colunas com módulo I2C (4 fios). Cores dos fios: preto GND, vermelho 5 V, verde SDA, amarelo SCL.</p>');
+  /* GNSS */
+  var gx=84.2,gz=102,gg=new THREE.Group();mods.add(gg);
+  box(25,1.4,35,M(0x1b4fa8),gx,.7,gz,gg);box(22,3.5,22,M(0xd8cdb0),gx,3.2,gz+4,gg);
+  var hp=DATA.pads.J4;hp.forEach(function(p,i){var px=p[1]+0;box(.64,8,.64,GOLD,px,4,gz-15,gg)});
+  var gc=[0xd33a2c,0xe0a030,0x2fa84a,0x111111];
+  hp.forEach(function(p,i){if(!p[5])return;wire([p[1],12,p[2]],[p[1],8,gz-15],gc[i],10)});
+  reg('GNSS',gg,new THREE.Vector3(gx,8,gz),'Módulo GNSS (desenho genérico; modelo pendente)','<p>Receptor de GPS com antena cerâmica. A antena precisa de vista para o céu; em lugar fechado o sinal costuma falhar.</p>');
+  /* buzzer */
+  var bg=new THREE.Group();mods.add(bg);var bzx=114,bzz=22;
+  cyl(6,9,M(0x151515),bzx,4.5,bzz,bg,28);cyl(1,.3,M(0x050505),bzx,9.1,bzz,bg,12);
+  DATA.pads.J6.forEach(function(p,i){wire([p[1],12,p[2]],[bzx+(i?2.5:-2.5),1,bzz+5.2],i?0x111111:0xd33a2c,8)});
+  reg('BUZ',bg,new THREE.Vector3(bzx,11,bzz),'Buzzer','<p>Avisa com som (por exemplo, violação do lacre).</p>');
+})();
+
+/* peças novas: lacre, energia, chave */
+(function(){
+  header('J7','J7 lacre','<p>Barra de 2 pinos para o fio do lacre: um lado no GPIO27 (passando pelo R1) e o outro no GND. Fecho travado = LOW (íntegro); aberto ou fita cortada = HIGH (violado).</p>');
+  header('J8','J8 bateria','<p>Entrada das 2 células já protegidas (P+ e P− do BMS 2S): + e GND.</p>');
+  header('J9','J9 → LM2596','<p>Leva a energia da chave à entrada do regulador LM2596.</p>');
+  header('J10','J10 ← LM2596','<p>Recebe os 5,0 V que saem do LM2596 e entrega à rede +5V da placa.</p>');
+  /* chave de balancim SW4 (KCD11-101): 2 terminais */
+  var P=DATA.pads.SW4,g=grp(),sx=(P[0][1]+P[1][1])/2,sz=P[0][2];
+  box(15,11,10.5,BLACK,sx,5.5,sz,g);
+  var tilt=box(13,1.6,9,M(0x2a2a2e),sx,11.3,sz,g);tilt.rotation.z=.12;
+  P.forEach(function(p){box(.8,4,.5,GOLD,p[1],-.4,p[2],g)});
+  reg('SW4',g,new THREE.Vector3(sx,15,sz),'SW4 chave de balancim (KCD11-101)','<p>Chave liga e desliga de 2 terminais, <strong>5,6 mm entre eles</strong> (medido com paquímetro). Fica no fio positivo da bateria e corta a energia de verdade. Desenho simplificado.</p>');
+  /* R1 */
+  var r1=DATA.pads.R1,rg=grp(),rx0=r1[0][1],rx1=r1[1][1],rz=r1[0][2];
+  var body=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,6.3,20),M(0xdcc9a0));body.rotation.z=Math.PI/2;body.position.set((rx0+rx1)/2,2.8,rz);rg.add(body);
+  box(rx1-rx0,.5,.5,GOLD,(rx0+rx1)/2,2.8,rz,rg);
+  box(.5,3,.5,GOLD,rx0,1.4,rz,rg);box(.5,3,.5,GOLD,rx1,1.4,rz,rg);
+  [[0xa0522d,-1.7],[0x111111,-.6],[0xd33a2c,.6]].forEach(function(c){var rr=new THREE.Mesh(new THREE.CylinderGeometry(1.28,1.28,.5,20),M(c[0]));rr.rotation.z=Math.PI/2;rr.position.set((rx0+rx1)/2+c[1],2.8,rz);rg.add(rr)});
+  reg('R1',rg,new THREE.Vector3((rx0+rx1)/2,6.5,rz),'R1 resistor de 1 kΩ','<p>Filtro do lacre, em série com o fio: ajuda contra ruído e descarga estática no fio longo.</p>');
+  /* C1 */
+  var c1=DATA.pads.C1,cg=grp(),cx=(c1[0][1]+c1[1][1])/2,cz=c1[0][2];
+  var disc=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,2.5,28),M(0xd07a2a));disc.rotation.x=Math.PI/2;disc.position.set(cx,4.2,cz);cg.add(disc);
+  box(.5,3.6,.5,GOLD,c1[0][1],1.8,cz,cg);box(.5,3.6,.5,GOLD,c1[1][1],1.8,cz,cg);
+  reg('C1',cg,new THREE.Vector3(cx,8.2,cz),'C1 capacitor de 100 nF','<p>Do pino do lacre ao GND: segura picos curtos de ruído.</p>');
+})();
+
+/* divisor da bateria: R2, R3, C3 e J12 */
+(function(){
+  header('J12','J12 sensor da bateria','<p>Pad de 1 pino onde se solda o fio vindo do J9 pino 1 (positivo depois da chave SW4, até 8,4 V). Leva a tensão ao divisor R2 e R3.</p>');
+  function resistor(id,title,html,bands){
+    var r=DATA.pads[id],g=grp(),x0=r[0][1],x1=r[1][1],z=r[0][2];
+    var body=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,6.3,20),M(0xdcc9a0));body.rotation.z=Math.PI/2;body.position.set((x0+x1)/2,2.8,z);g.add(body);
+    box(x1-x0,.5,.5,GOLD,(x0+x1)/2,2.8,z,g);box(.5,3,.5,GOLD,x0,1.4,z,g);box(.5,3,.5,GOLD,x1,1.4,z,g);
+    bands.forEach(function(c){var rr=new THREE.Mesh(new THREE.CylinderGeometry(1.28,1.28,.5,20),M(c[0]));rr.rotation.z=Math.PI/2;rr.position.set((x0+x1)/2+c[1],2.8,z);g.add(rr)});
+    reg(id,g,new THREE.Vector3((x0+x1)/2,6.5,z),title,html);
+  }
+  resistor('R2','R2 resistor de 100 kΩ (1%)','<p>Parte de cima do divisor da bateria: liga o J12 (positivo depois da SW4) ao GPIO34.</p>',[[0xa0522d,-1.7],[0x111111,-.6],[0xe0c020,.6]]);
+  resistor('R3','R3 resistor de 33 kΩ (1%)','<p>Parte de baixo do divisor da bateria: liga o GPIO34 ao GND. Com o R2, reduz 8,4 V a cerca de 2,1 V.</p>',[[0xe07a20,-1.7],[0xe07a20,-.6],[0xe07a20,.6]]);
+  var c3=DATA.pads.C3,cg=grp(),cx=(c3[0][1]+c3[1][1])/2,cz=c3[0][2];
+  var disc=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,2.5,28),M(0xd07a2a));disc.rotation.x=Math.PI/2;disc.position.set(cx,4.2,cz);cg.add(disc);
+  box(.5,3.6,.5,GOLD,c3[0][1],1.8,cz,cg);box(.5,3.6,.5,GOLD,c3[1][1],1.8,cz,cg);
+  reg('C3',cg,new THREE.Vector3(cx,8.2,cz),'C3 capacitor de 100 nF','<p>Do GPIO34 ao GND: filtra o ruído do sinal da bateria.</p>');
+  wire([DATA.pads.J9[0][1],12,DATA.pads.J9[0][2]],[DATA.pads.J12[0][1],12,DATA.pads.J12[0][2]],0xd33a2c,16);
+})();
+/* espaco do modulo 4G */
+(function(){
+  header('J11','J11 módulo 4G (opcional)','<p>Barra de 7 pinos na ordem da plaquinha A7670SA: S G V K T R G. Ligados: GND, +5 V, T (GPIO39) e R (GPIO14). Pode ficar vazia: a placa funciona pelo Wi-Fi. O firmware ainda não usa o módulo.</p>');
+  var c=DATA.pads.C2,g=grp(),x=(c[0][1]+c[1][1])/2,z=(c[0][2]+c[1][2])/2;
+  cyl(5,12,M(0x14233f),x,7,z,g,32);cyl(4.4,.3,SILVER,x,13.1,z,g,32);
+  var dx=c[1][1]-c[0][1],dz=c[1][2]-c[0][2],L=Math.hypot(dx,dz);
+  box(1.6,11.6,1.6,M(0xcfd6e6),x+dx/L*4.6,7,z+dz/L*4.6,g);
+  c.forEach(function(p){box(.5,1.6,.5,GOLD,p[1],.6,p[2],g)});
+  reg('C2',g,new THREE.Vector3(x,17,z),'C2 capacitor de 1000 µF (opcional)','<p>Só é necessário com o módulo 4G. <strong>Tem polaridade:</strong> a faixa clara marca o lado negativo.</p>');
+})();
+/* módulos de bateria (externos): 2 células em série, BMS 2S, carregador IP2326, regulador LM2596 */
+(function(){
+  function mod(id,x,z,w,d,col,title,html){
+    var g=new THREE.Group();pw.add(g);box(w,1.4,d,M(col),x,.7,z,g);
+    reg(id,g,new THREE.Vector3(x,9,z),title,html);return g;
+  }
+  /* suporte com 2 células */
+  var cg=new THREE.Group();pw.add(cg);var bx=48,z1=126,z2=148;
+  box(76,3,44,M(0x17171a),bx,1.5,(z1+z2)/2,cg);
+  [z1,z2].forEach(function(z,i){
+    var cell=new THREE.Mesh(new THREE.CylinderGeometry(9,9,65,30),M(0x4a67a8));cell.rotation.z=Math.PI/2;cell.position.set(bx,12,z);cg.add(cell);
+    var cap=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,1.5,20),SILVER);cap.rotation.z=Math.PI/2;cap.position.set(bx+(i?-33:33),12,z);cg.add(cap);
+  });
+  reg('CELL',cg,new THREE.Vector3(bx,24,(z1+z2)/2),'2 células Samsung 22P em série','<p>As células foram identificadas como Samsung 22P. O pack apresentou 7,8 V sem carga no multímetro. Essa medição não comprova capacidade, autonomia nem proteção.</p>');
+  /* BMS 2S */
+  var bm=mod('BMS',46,96,36,12,0x1f6b47,'Proteção para 2 células (BMS 2S)','<p><strong>Obrigatória nesta arquitetura.</strong> O módulo 2S 20 A já foi comprado, mas ainda não foi testado. O modelo, os limiares e o pinout precisam ser conferidos antes de alimentar J8. Não pontear o BMS.</p>');
+  box(6,2,5,BLACK,40,2.4,96,bm);box(6,2,5,BLACK,52,2.4,96,bm);
+  /* carregador IP2326 */
+  var ch=mod('CHG',92,96,26,20,0x1b4fa8,'Carregador IP2326 (2S)','<p>Responsável apenas pela recarga. Pode ficar fora do dispositivo se o pack for removido e carregado por equipamento externo 2S apropriado. Confirme seleção 2S, corrente, NTC e balanceamento; o BMS continua necessário.</p>');
+  box(7,2.4,7,BLACK,90,2.6,96,ch);box(8,3.4,9,SILVER,103,3,96,ch);
+  /* regulador LM2596 */
+  var rg=mod('REG',0,96,43,21,0x1b4fa8,'Regulador LM2596 (HW-411)','<p>Abaixa a tensão das 2 células para 5,0 V. <strong>Ajuste antes de ligar J10.</strong> O primeiro ensaio mediu 7,8 V no pack e 5,0 V na saída, ambos sem carga. Ainda requer ensaio em 8,4 V a 6,0 V, com medição de queda, corrente e temperatura. Não assumir 3 A contínuos.</p>');
+  [[-15,0x9aa0a8],[15,0x9aa0a8]].forEach(function(c){cyl(4,9,SILVER,c[0],5.9,100,rg,20)});
+  box(10,5,10,M(0x333338),3,3.9,98,rg);box(10,3,8,BLACK,-5,2.9,91,rg);box(9,5,4,M(0x2a62c8),6,3.9,88,rg);
+  /* fios */
+  var j8=DATA.pads.J8,j9=DATA.pads.J9,j10=DATA.pads.J10;
+  wire([bx+34,12,z1],[60,2,101],0xd33a2c,14,pw);          /* B+ */
+  wire([bx-34,12,(z1+z2)/2],[46,2,101],0xe0c030,16,pw);   /* BM */
+  wire([bx-34,12,z2],[32,2,101],0x111111,18,pw);          /* B- */
+  wire([36,2,91],[j8[0][1],12,j8[0][2]],0xd33a2c,14,pw);  /* P+ para J8 */
+  wire([42,2,91],[j8[1][1],12,j8[1][2]],0x111111,14,pw);  /* P- para J8 */
+  wire([80,2,91],[56,2,91],0xd33a2c,10,pw);               /* carregador para P+ */
+  wire([80,2,95],[58,2,94],0x111111,7,pw);                /* carregador para P- */
+  wire([80,2,102],[48,2,101],0xe0c030,5,pw);              /* carregador no ponto do meio */
+  wire([j9[0][1],12,j9[0][2]],[19,2,92],0xd33a2c,14,pw);wire([j9[1][1],12,j9[1][2]],[19,2,100],0x111111,14,pw);
+  wire([-19,2,92],[j10[0][1],12,j10[0][2]],0xe08a20,26,pw);wire([-19,2,96],[j10[1][1],12,j10[1][2]],0x111111,22,pw);
+})();
+
+/* rotulos */
+var SHORT={J11:'J11 4G',C2:'C2',J7:'J7 lacre',R1:'R1',C1:'C1',R2:'R2',R3:'R3',C3:'C3',J12:'J12',J8:'J8 bateria',SW4:'SW4 chave',J9:'J9 LM2596 IN',J10:'J10 LM2596 OUT',BMS:'BMS 2S',CHG:'IP2326',CELL:'2 baterias',REG:'LM2596',J1:'J1',J2:'J2',KIT:'DevKitC',J3:'J3 LCD',J4:'J4 GNSS',J6:'J6 buzzer',SW1:'ON/OFF',SW2:'AVANÇAR',SW3:'VOLTAR',LCD:'LCD',GNSS:'GNSS',BUZ:'buzzer'};
+var guide=null,labs={},sel=null,info=document.getElementById('info');
+Object.keys(parts).forEach(function(id){
+  var b=document.createElement('button');b.className='lab';b.textContent=SHORT[id]||parts[id].title;b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',function(){select(id)});stage.appendChild(b);labs[id]=b;
+});
+function setHL(k,on){parts[k].g.traverse(function(o){
+  if(!o.isMesh)return;
+  if(on){if(!o.userData.orig){o.userData.orig=o.material;var c=o.material.clone();if(c.emissive){c.emissive.setHex(0x7a4a00)}o.material=c}}
+  else if(o.userData.orig){o.material.dispose();o.material=o.userData.orig;o.userData.orig=null}
+})}
+function select(id){
+  sel=id;Object.keys(labs).forEach(function(k){labs[k].setAttribute('aria-pressed',k===id)});
+  Object.keys(parts).forEach(function(k){setHL(k,k===id)});
+  info.innerHTML='<h3>'+parts[id].title+'</h3>'+parts[id].html;
+}
+function vis(id){var g=parts[id].g;var v=true;g.traverseAncestors(function(a){if(a.visible===false)v=false});return v&&g.visible}
+
+/* vistas */
+var views={persp:[[110,165,265],[46,0,90]],top:[[48,150,38.01],[48,0,38]],bottom:[[48,-150,38.01],[48,0,38]]};
+function setView(k){
+  var v=views[k];camera.position.set.apply(camera.position,v[0]);controls.target.set.apply(controls.target,v[1]);controls.update();
+  [].forEach.call(document.querySelectorAll('[data-view]'),function(b){b.setAttribute('aria-pressed',b.dataset.view===k)});
+}
+[].forEach.call(document.querySelectorAll('[data-view]'),function(b){b.addEventListener('click',function(){setView(b.dataset.view)})});
+var tm=document.getElementById('tMods');
+var tpw=document.getElementById('tPw');
+function frame(){views.persp=mods.visible?[[100,190,270],[48,0,82]]:(pw.visible?[[110,165,265],[46,0,90]]:[[110,100,160],[48,0,42]]);setView('persp')}
+tm.addEventListener('click',function(){mods.visible=!mods.visible;tm.setAttribute('aria-pressed',mods.visible);frame()});
+tpw.addEventListener('click',function(){pw.visible=!pw.visible;tpw.setAttribute('aria-pressed',pw.visible);tpw.textContent=pw.visible?'Bateria e carregador: ligados':'Bateria e carregador: desligados';frame()});
+var tlab=document.getElementById('tLabels');
+tlab.addEventListener('click',function(){var off=!stage.classList.contains('nolabels');stage.classList.toggle('nolabels',off);tlab.setAttribute('aria-pressed',!off);tlab.textContent=off?'Etiquetas: desligadas':'Etiquetas: ligadas'});
+var plug=document.getElementById('plug'),connSec=document.getElementById('conectores');
+if(plug){plug.addEventListener('click',function(){var on=!connSec.classList.contains('on-all');connSec.classList.toggle('on-all',on);plug.setAttribute('aria-pressed',on);plug.textContent=on?'Soltar':'Encaixar'})}
+document.getElementById('lift').addEventListener('input',function(e){kit.position.y=+e.target.value});
+
+
+/* dicas ao passar o mouse */
+var TIPS={
+ J11:['J11 · módulo 4G','Espaço opcional para o A7670SA.'],C2:['C2 · 1000 µF','Só com o módulo 4G. A faixa clara é o negativo.'],
+ J1:['J1 · soquete','Meio da placa, fileira da direita. Recebe o lado do 5V do DevKitC (USB para cima).'],
+ J2:['J2 · soquete','Meio da placa, fileira da esquerda. Recebe o lado do CLK do DevKitC (USB para cima).'],
+ KIT:['ESP32 DevKitC','A placa do ESP32. Encaixa nos soquetes J1 e J2.'],
+ J3:['J3 · LCD','Borda esquerda, no meio. Pinos: GND, 5 V, SDA, SCL.'],
+ J4:['J4 · GNSS','Canto inferior direito. Pinos: VCC (3V3), RX, TX do módulo, GND.'],
+ J6:['J6 · buzzer','Borda direita, no alto. Pinos: positivo (GPIO13) e GND.'],
+ SW1:['SW1 · ON/OFF','Esquerda, o botão de baixo. Segurar 3 s. GPIO19.'],
+ SW2:['SW2 · AVANÇAR','Direita, abaixo do buzzer. Chave R13-507 vermelha. GPIO25.'],
+ SW3:['SW3 · VOLTAR','Esquerda, o de cima. Chave R13-507 vermelha. GPIO4.'],
+ LCD:['LCD 16×2','Display com módulo I2C, ligado em J3.'],
+ GNSS:['Módulo GNSS','Receptor de GPS, ligado em J4. A antena precisa ver o céu.'],
+ BUZ:['Buzzer','Ligado em J6.'],
+ J7:['J7 · lacre','Embaixo, no meio. Pino 1: fio do lacre; pino 2: GND.'],
+ R2:['R2 · 100 kΩ','Divisor da bateria: do J12 ao GPIO34.'],R3:['R3 · 33 kΩ','Divisor da bateria: do GPIO34 ao GND.'],C3:['C3 · 100 nF','Filtro do sinal da bateria.'],J12:['J12 · sensor','Pad do fio vindo do J9 pino 1.'],
+ R1:['R1 · 1 kΩ','Filtro do lacre, em série com o fio.'],C1:['C1 · 100 nF','Filtro do lacre, do pino ao GND.'],
+ J8:['J8 · bateria','Entrada da bateria já protegida: + e GND.'],SW4:['SW4 · chave','Chave de balancim KCD11-101: corta a bateria de verdade.'],
+ J9:['J9 · para o LM2596','Leva a energia da chave ao regulador.'],J10:['J10 · do LM2596','Recebe os 5 V do regulador.'],
+ BMS:['Proteção BMS 2S','Obrigatória; comprada e ainda não testada.'],CHG:['Carregador IP2326','Opcional no dispositivo; recarga 2S continua obrigatória.'],CELL:['2 baterias Samsung 22P','Pack medido em 7,8 V sem carga.'],REG:['Regulador LM2596','5,0 V sem carga; corrente e faixa completa ainda não validadas.']
+};
+var tipEl=document.getElementById('tip'),pick=[],ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),overId=null,downAt=null;
+Object.keys(parts).forEach(function(id){parts[id].g.traverse(function(o){if(o.isMesh){o.userData.part=id;pick.push(o)}})});
+function showTip(id,x,y){
+  var t=TIPS[id];if(!t){tipEl.hidden=true;return}
+  tipEl.innerHTML='';var b=document.createElement('b');b.textContent=t[0];var sp=document.createElement('span');sp.textContent=t[1];tipEl.appendChild(b);tipEl.appendChild(sp);
+  tipEl.hidden=false;var w=stage.clientWidth,tw=tipEl.offsetWidth,th=tipEl.offsetHeight;
+  tipEl.style.left=Math.max(6,Math.min(w-tw-6,x+14))+'px';tipEl.style.top=Math.max(6,y-th-10)+'px';
+}
+function hit(e){
+  var r=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse,camera);
+  var list=ray.intersectObjects(pick,false);
+  for(var i=0;i<list.length;i++){var id=list[i].object.userData.part;if(vis(id))return id}
+  return null;
+}
+renderer.domElement.addEventListener('pointermove',function(e){
+  if(e.buttons)return;var id=hit(e),r=stage.getBoundingClientRect();
+  overId=id;renderer.domElement.style.cursor=id?'pointer':'grab';
+  if(id)showTip(id,e.clientX-r.left,e.clientY-r.top);else tipEl.hidden=true;
+});
+renderer.domElement.addEventListener('pointerleave',function(){tipEl.hidden=true});
+renderer.domElement.addEventListener('pointerdown',function(e){downAt=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',function(e){
+  if(!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>5)return;
+  var id=hit(e),r=stage.getBoundingClientRect();if(id){select(id);showTip(id,e.clientX-r.left,e.clientY-r.top)}
+});
+Object.keys(labs).forEach(function(id){
+  labs[id].addEventListener('pointerenter',function(){var r=stage.getBoundingClientRect(),b=labs[id].getBoundingClientRect();showTip(id,b.left-r.left+b.width/2-14,b.top-r.top+b.height+34)});
+  labs[id].addEventListener('pointerleave',function(){tipEl.hidden=true});
+});
+function resize(){var w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+window.addEventListener('resize',resize);resize();setView('persp');
+var v3=new THREE.Vector3();
+function loop(){
+  requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);
+  var w=stage.clientWidth,h=stage.clientHeight;
+  Object.keys(parts).forEach(function(id){
+    var p=parts[id],l=labs[id];
+    if(!vis(id)||(guide&&guide.focus.indexOf(id)<0)){l.style.display='none';return}
+    v3.copy(p.anchor);if(id==='KIT'||id==='J1'||id==='J2'){}
+    if(id==='KIT')v3.y+=kit.position.y;
+    v3.project(camera);
+    if(v3.z>1){l.style.display='none';return}
+    l.style.display='block';l.style.left=((v3.x*.5+.5)*w)+'px';l.style.top=((-v3.y*.5+.5)*h)+'px';
+  });
+}
+
+/* ===== passo a passo ===== */
+(function(){
+var q=new URLSearchParams(location.search);if(!q.has('passo'))return;
+var R='#d33a2c',K='#111111',G='#2fa84a',Y='#e0c030',O='#e08a20',N='transparent';
+var STEPS=[
+{t:'Conheça a placa',focus:['J1','J2','J3','J4','J6','J7','J8','J9','J10','SW1','SW2','SW3','SW4'],cam:[48,37,150],
+ li:['Confira se os conectores e os três botões estão soldados: ON/OFF (SW1), AVANÇAR (SW2) e VOLTAR (SW3).','AVANÇAR e VOLTAR são chaves R13-507 vermelhas de 2 terminais.','Deixe a chave SW4 desligada e o ESP32 fora da placa.'],
+ warn:'O pino 1 de cada conector é o marcado com um quadrado na placa.'},
+{t:'J9: entrada do regulador',focus:['J9','REG'],cam:[8,80,105],wires:['J9'],mod:['REG'],
+ li:['Ligue o pino 1 do J9 ao IN+ do LM2596.','Ligue o pino 2 do J9 ao IN− do LM2596.','Ainda não ligue nada na saída do regulador.'],pins:[[R,'J9 · 1','IN+ (positivo, vindo da chave)'],[K,'J9 · 2','IN− (GND)']]},
+{t:'J8: bateria pela proteção',focus:['J8','BMS','CELL'],cam:[36,98,150],wires:['J8','PW'],mod:['BMS','CELL'],
+ li:['Com a chave SW4 desligada, meça entre P+ e P− da proteção (BMS 2S), antes de ligar qualquer fio ao J8: as 2 células em série dão de 6,0 a 8,4 V.','Ligue P+ da proteção ao pino 1 do J8.','Ligue P− da proteção ao pino 2 do J8.'],pins:[[R,'J8 · 1','P+ da proteção'],[K,'J8 · 2','P− (GND)']],
+ warn:'Nunca ligue as células direto na placa. Inverter os fios pode danificar a montagem.'},
+{t:'Chave SW4 e ajuste em 5,0 V',focus:['SW4','REG'],cam:[5,82,115],wires:['J8','J9','PW'],mod:['BMS','CELL','REG'],
+ li:['Confira que o J10 está vazio e o ESP32 fora da placa.','Ligue a chave SW4.','Meça a saída do LM2596 (OUT+ e OUT−) e gire o parafuso do regulador até marcar 5,0 V.','Desligue a chave SW4.'],
+ warn:'Só siga para o próximo passo com 5,0 V conferidos no multímetro.'},
+{t:'J10: saída de 5,0 V para a placa',focus:['J10','REG'],cam:[-4,62,125],wires:['J10'],mod:['BMS','CELL','REG'],
+ li:['Com a chave desligada, ligue OUT+ do regulador ao pino 1 do J10.','Ligue OUT− ao pino 2 do J10.'],pins:[[O,'J10 · 1','OUT+ (+5,0 V)'],[K,'J10 · 2','OUT− (GND)']]},
+{t:'J3: display LCD',focus:['J3','LCD'],cam:[-18,40,125],wires:['J3'],mod:['LCD'],
+ li:['Ligue os 4 fios do módulo I2C ao J3, seguindo os nomes impressos no módulo.'],pins:[[K,'J3 · 1','GND'],[R,'J3 · 2','VCC (5 V)'],[G,'J3 · 3','SDA (GPIO21)'],[Y,'J3 · 4','SCL (GPIO22)']]},
+{t:'J6: buzzer',focus:['J6','BUZ'],cam:[100,24,80],wires:['J6'],mod:['BUZ'],
+ li:['Ligue o terminal positivo do buzzer (perna longa) ao pino 1.','Ligue o outro terminal ao pino 2.'],pins:[[R,'J6 · 1','Positivo (GPIO13)'],[K,'J6 · 2','GND']]},
+{t:'J4: módulo GNSS e antena',focus:['J4','GNSS'],cam:[85,84,95],wires:['J4'],mod:['GNSS'],
+ li:['Encaixe a antena no conector u.FL do módulo.','Ligue VCC, TX e GND. Siga os nomes impressos no módulo.','O RX e o PPS do módulo ficam soltos.'],pins:[[R,'J4 · 1','VCC (3,3 V)'],[N,'J4 · 2','não usar'],[G,'J4 · 3','TX do módulo (GPIO36)'],[K,'J4 · 4','GND']],
+ warn:'O J4 fornece 3,3 V. Confirme que o módulo aceita essa tensão. Desenho genérico: modelo ainda não definido.'},
+{t:'J7: fio do lacre',focus:['J7','R1','C1','LACRE'],cam:[48,76,88],wires:['LACRE'],mod:['LACRE'],
+ li:['Ligue as duas pontas do fio do lacre ao J7.','Lacre fechado: os dois pinos ficam ligados entre si. Lacre aberto ou fio cortado: violação.'],pins:[[G,'J7 · 1','Fio do lacre (GPIO27, pelo R1)'],[K,'J7 · 2','Volta do fio (GND)']]},
+{t:'J12: fio do divisor da bateria',focus:['J12','R2','R3','C3','J9'],cam:[98,52,100],wires:['J12'],mod:[],
+ li:['Antes do fio, solde na placa o R2 (100 kΩ), o R3 (33 kΩ) e o C3 (100 nF), que fazem parte da v18 e ainda não vêm soldados.','Depois solde um fio fino isolado do J9 pino 1 (positivo depois da chave SW4) ao J12.','Sem esse fio, o GPIO34 fica em 0 V e o firmware reporta falha do sensor da bateria.'],warn:'Antes de encaixar o ESP32, confira com o multímetro que o GPIO34 fica abaixo de 3,3 V.',pins:[[R,'J12','Positivo depois da SW4, vindo do J9 pino 1']]},
+{t:'O que fica vazio',focus:['J11','C2'],cam:[62,52,105],
+ li:['J11 e C2: reservados ao módulo 4G A7670SA. Ficam vazios.','Sem o módulo 4G, a placa usa o Wi-Fi.']},
+{t:'J1 e J2: encaixe o ESP32',focus:['J1','J2','KIT'],cam:[50,26,125],mod:['KIT'],
+ li:['Com a chave SW4 desligada, alinhe o DevKitC aos dois soquetes.','O conector USB fica virado para a borda de cima.','Pressione por igual, sem entortar os pinos.'],
+ warn:'Não ligue o cabo USB junto com a bateria: a placa não tem diodo de proteção entre as duas fontes.'},
+{t:'Conferência final',focus:['SW4','SW1','SW2','SW3'],cam:[44,62,150],mod:['KIT','LCD','BUZ','GNSS','REG','BMS','CELL','LACRE'],wires:['J3','J4','J6','J8','J9','J10','J12','LACRE','PW'],
+ li:['Confira cada fio contra os passos anteriores.','Ligue a chave SW4: o dispositivo inicia ligado e o LCD acende.','Não segure ON/OFF: segurar por 3 segundos desliga o dispositivo, e segurar de novo o religa.','Use AVANÇAR e VOLTAR para trocar as telas do LCD.']}
+];
+var i=Math.max(0,Math.min(STEPS.length-1,(+q.get('passo')||1)-1));
+document.body.classList.add('guia');if(q.has('print'))document.body.classList.add('print'),document.documentElement.setAttribute('data-theme','light');
+/* fio do lacre (so aparece no guia) */
+var sg=new THREE.Group();mods.add(sg);var j7=DATA.pads.J7;
+var curve=new THREE.CatmullRomCurve3([[j7[0][1],12,j7[0][2]],[34,9,80],[33,2,96],[47,2,108],[61,2,96],[56,9,80],[j7[1][1],12,j7[1][2]]].map(function(a){return new THREE.Vector3(a[0],a[1],a[2])}));
+sg.add(new THREE.Mesh(new THREE.TubeGeometry(curve,80,.6,8,false),M(0x2fa84a)));
+reg('LACRE',sg,new THREE.Vector3(47,4,108),'Fio do lacre','');
+labs.LACRE=document.createElement('button');labs.LACRE.className='lab';labs.LACRE.textContent='fio do lacre';stage.appendChild(labs.LACRE);
+labs.REG.textContent='LM2596';
+/* etiqueta cada fio pelo conector onde encosta */
+function tag(w){var e=w.userData.ends;if(DATA.pads.J12.some(function(p){return e.some(function(a){return Math.abs(a[0]-p[1])<.1&&Math.abs(a[2]-p[2])<.1})}))return 'J12';for(var k in DATA.pads){if(k.charAt(0)!=='J')continue;if(DATA.pads[k].some(function(p){return e.some(function(a){return Math.abs(a[0]-p[1])<.1&&Math.abs(a[2]-p[2])<.1})}))return k}return 'PW'}
+var S=STEPS[i],fim=i===STEPS.length-1,has=function(l,v){return (l||[]).indexOf(v)>=0};
+guide={focus:S.focus};
+mods.visible=true;pw.visible=true;
+['LCD','GNSS','BUZ','CELL','BMS','CHG','REG','LACRE','KIT'].forEach(function(m){parts[m].g.visible=has(S.mod,m)});
+[mods,pw].forEach(function(g){g.children.forEach(function(w){var e=w.userData.ends;if(!e)return;var k=tag(w),v=has(S.wires,k);
+ if(k==='PW')v=v&&has(S.mod,'BMS')&&!e.some(function(a){return a[0]===80});w.visible=v})});
+sg.visible=has(S.mod,'LACRE');
+/* o que fica vazio na montagem: J11 e C2 sem pecas */
+['J11','C2'].forEach(function(id){parts[id].g.children.forEach(function(o){o.visible=false})});
+/* apaga o que nao e do passo */
+if(!fim&&i)['J3','J4','J6','J7','J8','J9','J10','SW1','SW2','SW3','SW4','R1','C1','R2','R3','C3','J12'].forEach(function(id){if(has(S.focus,id))return;
+ parts[id].g.traverse(function(o){if(!o.isMesh)return;o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.28})});
+/* destaque: anel laranja no chao de cada conector em foco */
+S.focus.forEach(function(id){var P=DATA.pads[id];if(!P||id==='J1'||id==='J2')return;
+ var xs=P.map(function(p){return p[1]}),zs=P.map(function(p){return p[2]}),
+ x0=Math.min.apply(0,xs)-3.4,x1=Math.max.apply(0,xs)+3.4,z0=Math.min.apply(0,zs)-3.4,z1=Math.max.apply(0,zs)+3.4,m=M(0xff7a00,{emissive:0xff6a00,emissiveIntensity:.9});
+ box(x1-x0,.5,.8,m,(x0+x1)/2,.35,z0);box(x1-x0,.5,.8,m,(x0+x1)/2,.35,z1);box(.8,.5,z1-z0,m,x0,.35,(z0+z1)/2);box(.8,.5,z1-z0,m,x1,.35,(z0+z1)/2);
+ if(id.charAt(0)==='J'&&id!=='J11'&&!fim&&i){P.forEach(function(p){var b=document.createElement('canvas');b.width=b.height=64;var c=b.getContext('2d');c.fillStyle='#ff7a00';c.beginPath();c.arc(32,32,30,0,7);c.fill();c.fillStyle='#111';c.font='bold 40px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(p[0],32,35);
+  if(p[0]!=='1')return;var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(b),depthTest:false}));sp.scale.set(3.2,3.2,1);var hz=P.length>1&&P[1][2]===P[0][2];sp.position.set(p[1]+(hz?6:-5),2,p[2]+(hz?0:-1));scene.add(sp)})}
+});
+var el=document.createElement('aside');el.id='gp';
+el.innerHTML='<div class="n">PASSO '+(i+1)+' DE '+STEPS.length+'</div><h2>'+S.t+'</h2><ol><li>'+S.li.join('</li><li>')+'</li></ol>'+
+ (S.pins?'<p style="font-size:13px;margin:0 0 6px;color:var(--muted)">Pinos do conector (cores usadas no desenho):</p><div class="pins">'+S.pins.map(function(p){return '<div><span class="sw" style="background:'+p[0]+'"></span><b>'+p[1]+'</b><span>'+p[2]+'</span></div>'}).join('')+'</div>':'')+
+ (S.warn?'<div class="warn"><strong>Atenção.</strong> '+S.warn+'</div>':'')+
+ '<div class="dots">'+STEPS.map(function(p,k){return '<a href="?passo='+(k+1)+'" title="'+p.t+'"'+(k===i?' aria-current="step"':'')+'>'+(k+1)+'</a>'}).join('')+'</div><nav>'+(i?'<a class="btn" href="?passo='+i+'">← Anterior</a>':'')+(i<STEPS.length-1?'<a class="btn" href="?passo='+(i+2)+'">Próximo →</a>':'')+'<a class="btn" href="?">Modelo livre</a></nav><p class="gira">Arraste a placa para girar e role para aproximar. As setas do teclado trocam de passo.</p>';
+document.addEventListener('keydown',function(e){var k=e.key==='ArrowRight'?i+2:e.key==='ArrowLeft'?i:0;if(k>=1&&k<=STEPS.length){e.preventDefault();location.search='?passo='+k}});
+document.body.appendChild(el);
+var bb=new THREE.Box3();
+S.focus.forEach(function(id){(DATA.pads[id]||[]).forEach(function(p){bb.expandByPoint(new THREE.Vector3(p[1],0,p[2]))})});
+(S.mod||[]).forEach(function(m){scene.updateMatrixWorld(true);bb.union(new THREE.Box3().setFromObject(parts[m].g))});
+if(i===0||fim||has(S.focus,'J11'))bb.expandByPoint(new THREE.Vector3(0,0,0)).expandByPoint(new THREE.Vector3(96,0,74));
+resize();
+var ct=bb.getCenter(new THREE.Vector3()),dir=new THREE.Vector3(0,.85,.53).normalize(),tn=Math.tan(camera.fov*Math.PI/360),d=45;
+controls.minDistance=10;
+for(var k=0;k<200;k++){camera.position.copy(ct).addScaledVector(dir,d);camera.lookAt(ct);camera.updateMatrixWorld();
+ var ok=[0,1,2,3,4,5,6,7].every(function(n){var v=new THREE.Vector3(n&1?bb.max.x:bb.min.x,n&2?bb.max.y:bb.min.y,n&4?bb.max.z:bb.min.z).project(camera);return Math.abs(v.x)<.78&&Math.abs(v.y)<.74});
+ if(ok&&d>=70)break;d+=3}
+controls.target.copy(ct);controls.update();
+S.focus.forEach(function(id){if(parts[id])parts[id].anchor.y+=5});
+})();
+loop();
+})();
+</script>

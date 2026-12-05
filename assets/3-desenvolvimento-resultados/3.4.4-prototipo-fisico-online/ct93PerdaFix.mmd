@@ -1,0 +1,29 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CT93 — perda do fix
+    accDescr: Ao perder o sinal, o ESP32 registra GNSS_SEM_FIX uma vez e publica a última posição com idade crescente e o dashboard avisa que ela é antiga. Quando o sinal volta, registra GNSS_RECUPERADO e atualiza a posição.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor (GNSS)
+    participant ESP as ESP32
+    participant Local as LCD e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard ou MQTT Explorer
+
+    Note over Operador,Dash: Configuração: CT92 aprovado, posição já mostrada no dashboard
+    Operador->>Sensor: Bloquear o sinal do GNSS
+    Sensor->>ESP: Sem posição válida
+    ESP-)Broker: evento GNSS_SEM_FIX (motivo)
+    ESP-)Broker: status retido: gnss_fix false, mesma lat e lon, idade maior
+    Broker-)Dash: evento e status
+    Dash-)Operador: GNSS sem fix, posição antiga com a idade
+    Operador->>Sensor: Restaurar o sinal
+    alt Fix recuperado
+        Sensor->>ESP: Posição válida
+        ESP-)Broker: evento GNSS_RECUPERADO e status com a posição nova
+        Broker-)Dash: evento e status
+        Dash-)Operador: Fix informado e idade pequena
+    else Fix ainda indisponível
+        ESP-)Broker: status periódico: gnss_fix false, idade maior
+        Broker-)Dash: status
+        Dash-)Operador: Continua a posição antiga, sem novo GNSS_SEM_FIX
+    end

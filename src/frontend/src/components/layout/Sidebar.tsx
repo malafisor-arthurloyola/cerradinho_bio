@@ -20,16 +20,19 @@ const byPersona: Record<Persona, Item[]> = {
     { to: '/ativos', label: 'Trajetórias', icon: Route, end: true },
     { to: '/prazos', label: 'Calendário de prazos', icon: CalendarDays, short: 'Prazos' },
     { to: '/onde-estao', label: 'Onde estão', icon: MapIcon, short: 'Mapa' },
+    { to: '/avisos', label: 'Avisos', icon: Bell },
   ],
   fiscal: [
     { to: '/fiscal', label: 'Pendências', icon: Inbox, end: true },
     { to: '/fiscal/prazos', label: 'Prazos fiscais', icon: CalendarClock, short: 'Prazos' },
     { to: '/fiscal/consulta', label: 'Consultar ativo', icon: Search, short: 'Consultar' },
+    { to: '/avisos', label: 'Avisos', icon: Bell },
   ],
   logistica: [
     { to: '/logistica', label: 'Gargalos', icon: Hourglass, end: true },
     { to: '/logistica/transporte', label: 'Transporte', icon: Truck },
     { to: '/logistica/oficinas', label: 'Oficinas', icon: Building2 },
+    { to: '/avisos', label: 'Avisos', icon: Bell },
   ],
 };
 

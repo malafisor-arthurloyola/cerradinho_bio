@@ -1,0 +1,126 @@
+// No modo MQTT a carteira vem do status do dispositivo, sem a base fictícia (seed.ts).
+import type { Asset, Event, Snapshot } from '@/services/types';
+import type { HistoryEntry, PortfolioAsset, PortfolioState, SealState, Stage } from './types';
+
+const SEAL: Record<Asset['seal'], SealState> = {
+  intact: 'integro',
+  violated: 'violado',
+  authorized: 'autorizado',
+  reapply: 'integro',
+  unknown: 'sem_lacre',
+};
+const TONE: Record<Event['kind'], HistoryEntry['tone']> = { critical: 'critical', warning: 'warning', success: 'success', info: 'info' };
+
+// O dispositivo não sabe onde está (oficina, estrada): a etapa de partida vem da NF que ele informa e, dali em diante,
+// quem muda a etapa é a cerca. Com NF o ativo espera a coleta; sem NF, espera a NF (e sair da usina assim gera alarme).
+function stageOf(a: Asset): Stage {
+  if (a.closedAt) return 'encerrado';
+  if (a.returnedAt) return 'na_usina';
+  return a.nf ? 'aguardando_coleta' : 'aguardando_nf';
+}
+
+function toPortfolioAsset(a: Asset, events: Event[]): PortfolioAsset {
+  return {
+    id: a.id,
+    name: a.name,
+    om: a.cycleId ?? '—',
+    area: '—',
+    owner: a.owner || '—',
+    criticality: 'media',
+    photo: null,
+    tag: a.tag || null,
+    sealApplied: a.seal !== 'unknown',
+    stage: stageOf(a),
+    supplierId: null,
+    quote: null,
+    agreedDays: null,
+    problem: a.description ?? '',
+    createdAt: a.monitoringStartedAt ?? a.departedAt ?? '',
+    nfRequestedAt: null,
+    remittance: a.nf ? { number: a.nf, series: '1', issuedAt: a.monitoringStartedAt ?? a.departedAt ?? '', cfop: '', value: 0 } : null,
+    pickupRequestedAt: null,
+    departedAt: a.departedAt || null,
+    arrivedSupplierAt: null,
+    dueAt: a.dueAt || null,
+    returnStartedAt: null,
+    arrivedPlantAt: a.returnedAt,
+    returnInvoice: null,
+    closedAt: a.closedAt,
+    seal: SEAL[a.seal],
+    battery: a.battery,
+    lastSignalAt: a.lastContact,
+    // Sem idade informada (referência antiga da NVS) a posição continua valendo, com `at` vazio: o mapa a mostra como antiga.
+    position: a.position ? { lat: a.position.lat, lng: a.position.lng, label: a.position.label, at: a.position.at ?? '' } : null,
+    lastFollowUpAt: null,
+    history: events
+      .filter(e => e.assetId === a.id)
+      .map(e => ({ at: e.occurredAt, who: 'Dispositivo', text: e.title, tone: TONE[e.kind] })),
+  };
+}
+
+export function portfolioFromSnapshot(s: Snapshot | undefined): PortfolioState {
+  return {
+    now: s?.asOf ?? new Date().toISOString(),
+    assets: (s?.assets ?? []).map(a => toPortfolioAsset(a, s?.events ?? [])),
+    suppliers: [],
+    notices: [],
+    freeTags: [],
+  };
+}
+
+/**
+ * Junta o estado local com o que o broker acabou de informar: os campos do dispositivo vêm do broker, e o que a
+ * automação da cerca decidiu (etapa, posição, datas, histórico e alertas) fica. Assim o modo MQTT não perde a cerca.
+ */
+export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState): PortfolioState {
+  const assets = incoming.assets.map(s => {
+    const e = state.assets.find(x => x.id === s.id);
+    if (!e) return s;
+    // Novo ciclo depois de um ciclo encerrado: recomeça do que o broker informa, sem o que a cerca decidiu antes.
+    if (e.stage === 'encerrado' && s.stage !== 'encerrado') return s;
+    // Entradas do histórico que o broker não conhece: as da automação da cerca, dos prazos e do sinal do dispositivo.
+    const mine = e.history.filter(h => h.who === 'Sistema (cerca)' || h.who === 'Sistema (prazo)' || (h.who === 'Dispositivo' && h.text.includes('sinal do dispositivo')));
+    const history = [...mine, ...s.history].sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
+    // A cerca só assume o ativo quando existe cerca de fato (estado de cerca com alguma entrada); sem cerca desenhada o
+    // estado fica vazio e a etapa continua sendo a do broker.
+    const withFence = !!e.fenceState && Object.keys(e.fenceState).length > 0;
+    // O ciclo encerrado e a volta à usina informados pelo broker sempre valem, mesmo depois de a cerca ter mudado a etapa.
+    const brokerFinal = s.stage === 'encerrado' || s.stage === 'na_usina';
+    const auto = withFence && !brokerFinal
+      ? { stage: e.stage, position: e.position, departedAt: e.departedAt ?? s.departedAt, arrivedSupplierAt: e.arrivedSupplierAt, dueAt: e.dueAt ?? s.dueAt, returnStartedAt: e.returnStartedAt, arrivedPlantAt: e.arrivedPlantAt ?? s.arrivedPlantAt }
+      : {};
+    return { ...s, ...auto, history, fenceState: e.fenceState, geoAlerts: e.geoAlerts };
+  });
+  return { ...state, now: incoming.now, assets };
+}
+
+/**
+ * Lacre violado no status do dispositivo: avisa PCM, Logística e Fiscal e registra no histórico do ativo, como o
+ * `device_update` faz fora do modo MQTT. Vale quando o lacre passa a violado e também quando o painel abre (ou
+ * recarrega) com o lacre já violado, para a central de avisos nunca ficar vazia com o lacre rompido. Um aviso por
+ * ativo e persona, sem repetir.
+ */
+export function sealNotices(before: PortfolioState, after: PortfolioState): PortfolioState {
+  const at = new Date().toISOString();
+  let notices = after.notices;
+  const personas = ['pcm', 'logistica', 'fiscal'] as const;
+  const assets = after.assets.map(a => {
+    const was = before.assets.find(x => x.id === a.id);
+    // Lacre fechado de novo depois de violado: registra no histórico e avisa que voltou ao normal.
+    if (was?.seal === 'violado' && a.seal !== 'violado') {
+      const text = `${a.name} (${a.id}): lacre íntegro de novo.`;
+      notices = [...personas.map(to => ({ id: `NT-lacre-ok-${a.id}-${to}-${Date.parse(at)}`, to, at, assetId: a.id, text, read: false })), ...notices];
+      return { ...a, history: [{ at, who: 'Dispositivo', text: 'Lacre íntegro de novo (sinal do dispositivo).', tone: 'success' as const }, ...a.history] };
+    }
+    if (was?.seal === 'violado' || a.seal !== 'violado') return a;
+    const text = `ALTA PRIORIDADE: ${a.name} (${a.id}) está com o lacre violado.`;
+    const when = was ? at : (a.lastSignalAt ?? at);
+    // Painel aberto com o lacre já violado: um aviso por persona, sem repetir o que ainda não foi lido.
+    const fresh = personas
+      .filter(to => was || !notices.some(n => n.assetId === a.id && n.to === to && n.text === text && !n.read))
+      .map(to => ({ id: `NT-lacre-${a.id}-${to}-${Date.parse(when) || Date.now()}`, to, at: when, assetId: a.id, text, read: false }));
+    notices = [...fresh, ...notices];
+    return { ...a, history: [{ at: when, who: 'Dispositivo', text: 'Lacre violado (sinal do dispositivo).', tone: 'critical' as const }, ...a.history] };
+  });
+  return { ...after, assets, notices };
+}

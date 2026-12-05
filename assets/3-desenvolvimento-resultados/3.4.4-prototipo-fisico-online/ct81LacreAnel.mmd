@@ -1,0 +1,24 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CT81 — lacre como anel no GPIO27
+    accDescr: Com o anel do lacre fechado, o fio liga o GPIO27 ao GND e o pino fica em nível baixo. O operador retira o fio: o pull-up leva o pino a nível alto e, depois de 60 ms estáveis, o ESP32 registra a abertura, mostra VIOLACAO registrada no LCD, toca o buzzer e publica VIOLACAO_LACRE e o status com o lacre violado. Com o fio de volta, o pino volta a nível baixo, o buzzer para e sai LACRE_FECHADO com o status íntegro.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor (anel no GPIO27)
+    participant ESP as ESP32
+    participant Local as LCD e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as MQTT Explorer
+
+    Note over Operador,Dash: Configuração: firmware bancada-3botoes-anel, fio do anel entre o GPIO27 e o GND (nível baixo = lacre fechado), dispositivo online no broker, sem autorização de retirada vigente
+    Operador->>Sensor: Retira o fio do anel
+    Sensor->>ESP: Pull-up leva o GPIO27 a nível alto, estável por 60 ms
+    ESP->>Local: LCD "VIOLACAO registrada" e buzzer intermitente
+    ESP-)Broker: evento VIOLACAO_LACRE com critico:true
+    ESP-)Broker: status retido com lacre: violado
+    Broker-)Dash: evento e status
+    Operador->>Sensor: Recoloca o fio do anel
+    Sensor->>ESP: GPIO27 em nível baixo, estável por 60 ms
+    ESP->>Local: Buzzer para e LCD "Lacre fechado apos violacao"
+    ESP-)Broker: evento LACRE_FECHADO e status com lacre: integro
+    Broker-)Dash: evento e status
+    Dash-)Operador: VIOLACAO_LACRE seguido de LACRE_FECHADO

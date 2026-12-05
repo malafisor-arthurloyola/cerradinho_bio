@@ -1,0 +1,38 @@
+%%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
+sequenceDiagram
+    accTitle: CT97 — Navegação do LCD conferida com o dashboard
+    accDescr: Com o dispositivo conectado ao broker e um ciclo ativo com NF registrada, o operador percorre as seis telas do LCD com AVANÇAR e volta com VOLTAR. Cada tela é comparada com o campo correspondente do dashboard: NF, dias fora, posição, bateria, lacre, conexão e fila. A navegação é circular nos dois sentidos e o LCD apaga após 15 s sem uso.
+    actor Operador as Operador (PCM)
+    participant Sensor as Sensor (botões)
+    participant ESP as ESP32
+    participant Local as LCD e buzzer
+    participant Broker as Broker EMQX Cloud
+    participant Dash as Dashboard
+
+    Note over Operador,Dash: Configuração: firmware bancada-3botoes, alimentação só pelo USB, dashboard em modo Dispositivo real com o mesmo device_id, ciclo ativo com NF de remessa registrada pelo dashboard, lacre fechado, fila vazia, LCD apagado
+    Note over ESP: Modo demonstração: 1 dia do ciclo dura 1 s
+    ESP-)Broker: status com nf, dias_fora, gnss_fix, bateria, lacre e fila
+    Broker-)Dash: status
+    Dash-)Operador: Ciclo de manutenção, Lacre, Bateria, Comunicação, Fila local e Última posição válida
+
+    Operador->>Sensor: Primeiro toque em AVANÇAR
+    Sensor->>ESP: Botão pressionado
+    ESP->>Local: Acende o LCD sem trocar de tela
+
+    loop Seis toques em AVANÇAR: NF, Prazo, Posição, Bateria, Lacre, Conexão e de novo NF
+        Operador->>Sensor: Toque em AVANÇAR
+        Sensor->>ESP: Botão pressionado
+        ESP->>Local: Próxima tela, em ordem circular
+        Local-)Operador: Valor da tela
+        Dash-)Operador: Campo correspondente para conferência
+    end
+
+    loop Toques em VOLTAR: de NF para Conexão e depois até NF
+        Operador->>Sensor: Toque em VOLTAR
+        Sensor->>ESP: Botão pressionado
+        ESP->>Local: Tela anterior, em ordem circular
+        Local-)Operador: Mesma sequência no sentido inverso
+    end
+
+    Note over Operador,Local: Operador para de tocar nos botões
+    ESP->>Local: Após 15 s sem uso, apaga o LCD e a luz de fundo

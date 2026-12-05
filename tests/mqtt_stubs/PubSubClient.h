@@ -18,6 +18,7 @@ class PubSubClient {
   size_t sharedBufferLength = 0;
   int loopCalls = 0;
   std::vector<std::string> published;
+  std::vector<std::string> streamed;
   Callback callback = nullptr;
 
   void setServer(const char *, int) {}
@@ -44,8 +45,20 @@ class PubSubClient {
     published.emplace_back(std::string(topic ? topic : "") + " " + (payload ? payload : ""));
     return true;
   }
-  bool beginPublish(const char *, unsigned int, bool) { return true; }
-  size_t write(const uint8_t *, size_t length) { return length; }
-  bool endPublish() { return true; }
+  bool beginPublish(const char *topic, unsigned int, bool) {
+    currentStream = std::string(topic) + " ";
+    return true;
+  }
+  size_t write(const uint8_t *bytes, size_t length) {
+    currentStream.append(reinterpret_cast<const char *>(bytes), length);
+    return length;
+  }
+  bool endPublish() {
+    streamed.push_back(currentStream);
+    return true;
+  }
+
+ private:
+  std::string currentStream;
 };
 
