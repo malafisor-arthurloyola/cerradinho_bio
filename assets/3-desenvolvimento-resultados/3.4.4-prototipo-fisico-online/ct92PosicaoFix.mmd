@@ -5,21 +5,21 @@ sequenceDiagram
     actor Operador as Operador (PCM)
     participant Sensor as Sensor (GNSS)
     participant ESP as ESP32
-    participant Local as LCD, LEDs e buzzer
+    participant Local as LCD e buzzer
     participant Broker as Broker EMQX Cloud
     participant Dash as Dashboard ou MQTT Explorer
 
     Note over Operador,Dash: Configuração: dispositivo online no broker, GNSS ligado pela UART, antena voltada para o céu
-    alt Sucesso: o receptor obtém o fix
+    alt Fix obtido
         Sensor->>ESP: Mensagens NMEA com posição válida
         ESP->>Local: LCD "Ultima posicao" com a idade
-        ESP->>Broker: status retido: gnss_fix true, latitude, longitude, gnss_idade_s
-        Broker->>Dash: status
-        Dash-->>Operador: Última posição válida, fix informado e idade
-    else Falha: ainda sem fix e sem ponto salvo
+        ESP-)Broker: status retido: gnss_fix true, latitude, longitude, gnss_idade_s
+        Broker-)Dash: status
+        Dash-)Operador: Última posição válida, fix informado e idade
+    else Sem fix e sem posição anterior
         Sensor->>ESP: Mensagens NMEA sem posição válida
         ESP->>Local: LCD "sem fix ainda"
-        ESP->>Broker: status retido: gnss_fix false, latitude, longitude e gnss_idade_s null
-        Broker->>Dash: status
-        Dash-->>Operador: GNSS sem fix, sem coordenada
+        ESP-)Broker: status retido: gnss_fix false, latitude, longitude e gnss_idade_s null
+        Broker-)Dash: status
+        Dash-)Operador: GNSS sem fix, sem coordenada
     end

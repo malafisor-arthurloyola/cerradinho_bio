@@ -5,33 +5,33 @@ sequenceDiagram
     actor Operador as Operador (PCM)
     participant Sensor as Sensor
     participant ESP as ESP32
-    participant Local as LCD, LEDs e buzzer
+    participant Local as LCD e buzzer
     participant Broker as Broker EMQX Cloud
-    participant Dash as Dashboard ou MQTT Explorer
+    participant Dash as MQTT Explorer
 
-    Note over Operador,Dash: Configuração: firmware bancada-3botoes, CT70 aprovado, dispositivo online no broker, lacre fechado, sem autorização de retirada vigente
+    Note over Operador,Dash: Configuração: firmware bancada-3botoes, CT70 aprovado, dispositivo online no broker, sem autorização de retirada vigente
     Note over Sensor: Contato do lacre não acionado: a abertura é simulada pelo comando lacre
     Operador->>Dash: Abrir o lacre por comando
-    Dash->>Broker: cmd {"acao":"lacre","valor":"aberto"}
-    Broker->>ESP: cmd
-    alt Sucesso: lacre fechado, abertura sem autorização
-        ESP->>Broker: evento VIOLACAO_LACRE
+    Dash-)Broker: cmd {"acao":"lacre","valor":"aberto"}
+    Broker-)ESP: cmd
+    alt Lacre fechado e sem autorização
+        ESP-)Broker: evento VIOLACAO_LACRE
         ESP->>Local: LCD "VIOLACAO registrada" e buzzer por até 30 s
-        ESP->>Broker: cmd/resposta ok:true
-        ESP->>Broker: status retido com o lacre violado
-        Broker->>Dash: evento, cmd/resposta e status
-        Dash-->>Operador: Violação registrada e lacre violado
+        ESP-)Broker: cmd/resposta ok:true
+        ESP-)Broker: status retido com o lacre violado
+        Broker-)Dash: evento, cmd/resposta e status
+        Dash-)Operador: Violação registrada e lacre violado
         Operador->>Dash: Fechar o lacre por comando
-        Dash->>Broker: cmd {"acao":"lacre","valor":"fechado"}
-        Broker->>ESP: cmd
-        ESP->>Broker: evento LACRE_FECHADO
+        Dash-)Broker: cmd {"acao":"lacre","valor":"fechado"}
+        Broker-)ESP: cmd
+        ESP-)Broker: evento LACRE_FECHADO
         ESP->>Local: LCD "Lacre fechado apos violacao" e buzzer desligado
-        ESP->>Broker: cmd/resposta ok:true
-        ESP->>Broker: status retido com o lacre íntegro
-        Broker->>Dash: evento, cmd/resposta e status
-        Dash-->>Operador: Lacre fechado depois da violação
-    else Falha: lacre já aberto
-        ESP->>Broker: cmd/resposta ok:false, erro lacre_ja_aberto
-        Broker->>Dash: cmd/resposta
-        Dash-->>Operador: Comando recusado, sem novo evento
+        ESP-)Broker: cmd/resposta ok:true
+        ESP-)Broker: status retido com o lacre íntegro
+        Broker-)Dash: evento, cmd/resposta e status
+        Dash-)Operador: Lacre fechado depois da violação
+    else Lacre já aberto
+        ESP-)Broker: cmd/resposta ok:false, erro lacre_ja_aberto
+        Broker-)Dash: cmd/resposta
+        Dash-)Operador: Comando recusado, sem novo evento
     end
