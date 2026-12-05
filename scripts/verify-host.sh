@@ -40,6 +40,13 @@ for mode in 1 0; do
     -o "build/firmware_link_command_${mode}_host"
   "./build/firmware_link_command_${mode}_host"
 done
+# CT102: os dois perfis da bancada, com GPIOs e cliente MQTT dublados.
+for source in 0 1; do
+  "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -DBATTERY_SOURCE_REAL_DIVIDER="$source" \
+    -Itests/mqtt_stubs -Iinclude -Itests/firmware_stubs tests/firmware_artefato12_tests.cpp \
+    -o "build/firmware_artefato12_${source}_host"
+  "./build/firmware_artefato12_${source}_host"
+done
 python3 -m unittest discover -s tests/audit -p "test_*.py" -v
 python3 -m py_compile scripts/export-wokwi.py scripts/audit-docs.py scripts/sprint1_evidence.py scripts/validate-project.py
 python3 scripts/export-wokwi.py

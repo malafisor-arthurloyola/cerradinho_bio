@@ -192,6 +192,7 @@ bool freshFix() {
          validCoordinates(gps.location.lat(), gps.location.lng());
 }
 
+#if !BATTERY_SOURCE_REAL_DIVIDER
 // Le uma unica amostra consolidada do potenciometro (ADC1, GPIO34). O mesmo par
 // bruto/percentual alimenta as regras, o LCD, os eventos e o status MQTT.
 bool readSimulatedBattery(int &rawAdc, int &percent) {
@@ -210,7 +211,7 @@ bool readSimulatedBattery(int &rawAdc, int &percent) {
   return batteryPercentFromAdc(rawAdc, &percent);
 }
 
-#if BATTERY_SOURCE_REAL_DIVIDER
+#else
 // Le a tensao calibrada pelo core Arduino, desfaz o divisor e aplica os pontos
 // provisorios de 0/100%. A conferencia eletrica com multimetro continua obrigatoria.
 bool readRealBattery(int &gpioMilliVolts, int &percent) {
@@ -1104,6 +1105,13 @@ void updateBuzzer(uint32_t now) {
   ledcWrite(Config::BuzzerChannel, on ? 128 : 0);  // 50% de 8 bits: onda quadrada
 }
 
+// Verde indica dispositivo ligado; vermelho indica violacao logica do lacre.
+// A sinalizacao e opcional e nao altera a regra nem a duracao do buzzer.
+void updateIndicatorLeds() {
+  if (Config::StatusLedPin >= 0) digitalWrite(Config::StatusLedPin, poweredOn ? HIGH : LOW);
+  if (Config::AlertLedPin >= 0) digitalWrite(Config::AlertLedPin, poweredOn && seal.violated ? HIGH : LOW);
+}
+
 // Ao fim de cada coleta: registra o inicio e o fim de cada falha do GNSS, uma vez cada.
 void updateGnssHealth(bool valid, uint32_t now, uint64_t clock) {
   const bool receiving = now - lastGpsCharsAt < Config::GpsNoDataMs;
@@ -1794,6 +1802,14 @@ void setup() {
   pinMode(Config::PowerSwitchPin, INPUT_PULLUP);
   pinMode(Config::NextButtonPin, INPUT_PULLUP);
   pinMode(Config::PreviousButtonPin, INPUT_PULLUP);
+  if (Config::StatusLedPin >= 0) {
+    pinMode(Config::StatusLedPin, OUTPUT);
+    digitalWrite(Config::StatusLedPin, LOW);
+  }
+  if (Config::AlertLedPin >= 0) {
+    pinMode(Config::AlertLedPin, OUTPUT);
+    digitalWrite(Config::AlertLedPin, LOW);
+  }
   ledcSetup(Config::BuzzerChannel, Config::BuzzerFrequencyHz, 8);
   ledcAttachPin(Config::BuzzerPin, Config::BuzzerChannel);
   ledcWrite(Config::BuzzerChannel, 0);
@@ -1940,6 +1956,7 @@ void loop() {
   }
   updateDisplay(now, clock);
   updateBuzzer(now);
+  updateIndicatorLeds();
   if (!poweredOn) {
 #if MQTT_ENABLED
     updateMqtt(now);  // desligado ainda escuta o `cmd`, para o dashboard poder ligar de novo

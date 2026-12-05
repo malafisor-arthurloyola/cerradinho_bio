@@ -1,29 +1,26 @@
 %%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
 sequenceDiagram
     accTitle: CT96 — LCD e buzzer acompanham o estado do dashboard
-    accDescr: Ao conectar, o LCD mostra MQTT conectado e o dashboard mostra Conectado ao broker. Sem o ponto de acesso, usado só pelo ESP32, o LCD mostra Sem sinal e, reaceso por um toque, MQTT sem sinal; o broker publica offline pelo Last Will, observado primeiro no MQTT Explorer e depois no dashboard, que continuam conectados por outra rede. Só depois da reconexão o operador abre o lacre pelo MQTT Explorer: o LCD mostra VIOLACAO registrada, o buzzer toca e o dashboard mostra o lacre violado; o comando repetido é recusado com lacre_ja_aberto; ao fechar, os dois voltam ao lacre íntegro. Os caminhos de falha são a conexão recusada, o Last Will que não chega, a reconexão que não acontece e a violação que não chega ao dashboard.
+    accDescr: Ao conectar, o LCD mostra MQTT conectado e o dashboard mostra Conectado ao broker. Sem o ponto de acesso, usado só pelo ESP32, o LCD mostra Sem sinal e, reaceso por um toque, MQTT sem sinal; o broker publica offline pelo Last Will, observado no MQTT Explorer e no dashboard, que continuam conectados por outra rede. Só depois da reconexão o operador abre o lacre pelo MQTT Explorer: o LCD mostra VIOLACAO registrada, o buzzer toca e o dashboard mostra o lacre violado; o comando repetido é recusado com lacre_ja_aberto; ao fechar, os dois voltam ao lacre íntegro.
     actor Operador as Operador (PCM)
     participant Sensor as Sensor
     participant ESP as ESP32
-    participant Local as LCD, LEDs e buzzer
+    participant Local as LCD e buzzer
     participant Broker as Broker EMQX Cloud
-    participant Dash as Dashboard ou MQTT Explorer
+    participant Explorer as MQTT Explorer
+    participant Dash as Dashboard
 
     Note over Operador,Dash: Configuração: firmware bancada-3botoes na placa do grupo, ponto de acesso Wi-Fi usado só pelo ESP32, computador em outra rede, dashboard em modo MQTT, MQTT Explorer no mesmo broker inscrito em online, LCD na tela Conexão, lacre fechado, sem autorização vigente, fila vazia
     Note over Sensor: Contato do lacre não acionado: a abertura é simulada pelo comando lacre
     Note over Local: Sem LEDs externos: só o LCD e o buzzer sinalizam
 
     Operador->>ESP: Ligar o dispositivo
-    alt Conectado: Wi-Fi e broker disponíveis
-        ESP->>Broker: Conexão MQTT com TLS e Last Will offline
-        ESP->>Local: LCD "MQTT ok" e, na tela Conexão, "MQTT: conectado", "Fila: 0 eventos"
-        ESP->>Broker: online e status retidos
-        Broker->>Dash: Dashboard: online e status
-        Dash-->>Operador: Dashboard: Conectado ao broker
-    else Falha: broker recusa a conexão
-        ESP->>Local: LCD "MQTT: sem sinal"
-        Dash-->>Operador: Dashboard: Sem conexão do dispositivo, o caso para aqui
-    end
+    ESP-)Broker: CONNECT via TLS com Last Will offline
+    Broker-->>ESP: CONNACK aceito
+    ESP->>Local: LCD "MQTT ok" e, na tela Conexão, "MQTT: conectado", "Fila: 0 eventos"
+    ESP-)Broker: online e status retidos
+    Broker-)Dash: Dashboard: online e status
+    Dash-)Operador: Dashboard: Conectado ao broker
 
     Note over Operador,ESP: Operador desliga o ponto de acesso, usado só pelo ESP32, e dispara o cronômetro
     Note over Dash: Computador em outra rede: o MQTT Explorer e o dashboard continuam conectados ao broker
@@ -32,56 +29,41 @@ sequenceDiagram
     Operador->>Sensor: Um toque em AVANÇAR ou VOLTAR
     Sensor->>ESP: Botão pressionado
     ESP->>Local: Acende o LCD sem trocar de tela: "MQTT: sem sinal"
-    alt Last Will entregue: keep-alive de 30 s vencido
-        Note over ESP,Broker: Sem rede, o ESP32 não publica: o offline só pode vir do broker
-        Broker->>Dash: MQTT Explorer: online = offline (Last Will, referência de até 45 s)
-        Dash-->>Operador: MQTT Explorer: offline no tópico online, primeiro tempo anotado
-        Broker->>Dash: Dashboard: online = offline
-        Dash-->>Operador: Dashboard: Conexão perdida (LWT), segundo tempo anotado
-    else Falha: offline não chega em 45 s
-        Dash-->>Operador: MQTT Explorer: Tópico online continua online
-        Dash-->>Operador: Dashboard: Continua "Conectado ao broker": divergência registrada
-    end
+    Note over ESP,Broker: Sem rede, o ESP32 não publica: o offline só pode vir do broker
+    Broker-)Explorer: online = offline (Last Will, após o prazo de keep-alive observado pelo broker)
+    Explorer-)Operador: offline no tópico online, tempo de chegada ao cliente
+    Broker-)Dash: Dashboard: online = offline
+    Dash-)Operador: Dashboard: Conexão perdida (LWT), tempo de atualização do painel
 
     Note over Operador,ESP: Operador religa o ponto de acesso
-    alt Reconectado
-        ESP->>Broker: Reconexão, online, fila e status
-        ESP->>Local: LCD "MQTT ok" e "MQTT: conectado"
-        Broker->>Dash: Dashboard: online e status
-        Dash-->>Operador: Dashboard: Conectado ao broker
-    else Falha: a placa não reconecta
-        ESP->>Local: LCD "MQTT: sem sinal"
-        Dash-->>Operador: Dashboard: Sem conexão do dispositivo, o caso para aqui
-    end
+    ESP-)Broker: Reconexão, online, fila e status
+    ESP->>Local: LCD "MQTT ok" e "MQTT: conectado"
+    Broker-)Dash: Dashboard: online e status
+    Dash-)Operador: Dashboard: Conectado ao broker
 
     Note over Operador,Dash: A etapa do lacre só começa depois que o LCD e o dashboard mostram a reconexão
-    Operador->>Dash: MQTT Explorer: Publicar o comando de abertura
-    Dash->>Broker: MQTT Explorer: cmd {"acao":"lacre","valor":"aberto"}
-    Broker->>ESP: cmd
-    alt Violação: lacre fechado, sem autorização
-        ESP->>Broker: cmd/resposta ok:true e evento VIOLACAO_LACRE
-        ESP->>Local: LCD "VIOLACAO registrada" e buzzer por até 30 s
-        ESP->>Broker: status retido com o lacre violado
-        Broker->>Dash: MQTT Explorer: cmd/resposta
-        Broker->>Dash: Dashboard: evento e status
-        Dash-->>Operador: Dashboard: Lacre violado
-        Operador->>Dash: MQTT Explorer: Repetir o comando de abertura
-        Dash->>Broker: MQTT Explorer: cmd {"acao":"lacre","valor":"aberto"}
-        Broker->>ESP: cmd
-        ESP->>Broker: cmd/resposta ok:false, erro lacre_ja_aberto
-        Broker->>Dash: MQTT Explorer: cmd/resposta
-        Dash-->>Operador: MQTT Explorer: Comando recusado, sem novo evento
-        Dash-->>Operador: Dashboard: Continua "Violado"
-        Operador->>Dash: MQTT Explorer: Publicar o comando de fechamento
-        Dash->>Broker: MQTT Explorer: cmd {"acao":"lacre","valor":"fechado"}
-        Broker->>ESP: cmd
-        ESP->>Broker: cmd/resposta ok:true e evento LACRE_FECHADO
-        ESP->>Local: LCD "Lacre fechado apos violacao" e buzzer desligado
-        ESP->>Broker: status retido com o lacre íntegro
-        Broker->>Dash: MQTT Explorer: cmd/resposta
-        Broker->>Dash: Dashboard: evento e status
-        Dash-->>Operador: Dashboard: Lacre íntegro
-    else Falha: a violação não chega ao dashboard
-        ESP->>Local: LCD "VIOLACAO registrada" e buzzer por até 30 s
-        Dash-->>Operador: Dashboard: Continua "Íntegro": divergência registrada
-    end
+    Operador->>Explorer: Publicar o comando de abertura
+    Explorer-)Broker: cmd {"acao":"lacre","valor":"aberto"}
+    Broker-)ESP: cmd
+    ESP-)Broker: cmd/resposta ok:true e evento VIOLACAO_LACRE
+    ESP->>Local: LCD "VIOLACAO registrada" e buzzer por até 30 s
+    ESP-)Broker: status retido com o lacre violado
+    Broker-)Explorer: cmd/resposta
+    Broker-)Dash: Dashboard: evento e status
+    Dash-)Operador: Dashboard: Lacre violado
+    Operador->>Explorer: Repetir o comando de abertura
+    Explorer-)Broker: cmd {"acao":"lacre","valor":"aberto"}
+    Broker-)ESP: cmd
+    ESP-)Broker: cmd/resposta ok:false, erro lacre_ja_aberto
+    Broker-)Explorer: cmd/resposta
+    Explorer-)Operador: Comando recusado, sem novo evento
+    Dash-)Operador: Dashboard: Continua "Violado"
+    Operador->>Explorer: Publicar o comando de fechamento
+    Explorer-)Broker: cmd {"acao":"lacre","valor":"fechado"}
+    Broker-)ESP: cmd
+    ESP-)Broker: cmd/resposta ok:true e evento LACRE_FECHADO
+    ESP->>Local: LCD "Lacre fechado apos violacao" e buzzer desligado
+    ESP-)Broker: status retido com o lacre íntegro
+    Broker-)Explorer: cmd/resposta
+    Broker-)Dash: Dashboard: evento e status
+    Dash-)Operador: Dashboard: Lacre íntegro

@@ -1,12 +1,17 @@
 import { Radio } from 'lucide-react';
-import { isMqttMode } from '@/services/runtime';
+import { isMqttMode, isPhysicalEsp32 } from '@/services/runtime';
 
-/** Faixa fixa do modo MQTT: a carteira é só o que os dispositivos do broker informam, sem nenhum dado fictício. */
+/** Identifica se a telemetria recebida pelo broker vem da placa ou do simulador. */
 export function RealDataBanner() {
   if (!isMqttMode) return null;
   return (
     <p className="real-banner" role="status">
-      <Radio size={18} aria-hidden /> <b>Modo: dados reais do dispositivo.</b> Sem dados fictícios: cada ativo aqui vem do status do ESP32 no broker.
+      <Radio size={18} aria-hidden />
+      {isPhysicalEsp32 ? (
+        <b>Modo MQTT com ESP32 físico.</b>
+      ) : (
+        <b>Modo MQTT com dispositivo simulado.</b>
+      )}
     </p>
   );
 }

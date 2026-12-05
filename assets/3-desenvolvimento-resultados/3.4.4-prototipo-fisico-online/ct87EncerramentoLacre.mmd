@@ -5,37 +5,28 @@ sequenceDiagram
     actor Operador as Operador (PCM)
     participant Sensor as Sensor
     participant ESP as ESP32
-    participant Local as LCD, LEDs e buzzer
+    participant Local as LCD e buzzer
     participant Broker as Broker EMQX Cloud
-    participant Dash as Dashboard ou MQTT Explorer
+    participant Dash as Dashboard
 
-    Note over Operador,Dash: Configuração: firmware bancada-3botoes-anel (MR !116), dispositivo online no broker, ciclo 4 ativo, NF de retorno lançada, anel do lacre ligado ao GND
-    Operador->>Sensor: Tira o fio do anel (GPIO27)
-    Sensor->>ESP: Nível alto estável por 60 ms: lacre aberto
-    ESP->>Broker: evento VIOLACAO_LACRE e status com o lacre violado
-    ESP->>Local: LCD com a violação e buzzer
-    Operador->>Dash: Encerrar ciclo
-    Dash->>Broker: cmd {"acao":"ciclo_encerrar"}
-    Broker->>ESP: cmd
-    alt Sucesso: o encerramento depende do lacre fechado
-        ESP->>Broker: evento ENCERRAMENTO_RECUSADO, motivo lacre_aberto
-        ESP->>Local: LCD "Nao encerrado" e "lacre aberto"
-        ESP->>Broker: cmd/resposta ok:false, erro encerramento_recusado, motivo lacre_aberto
-        Broker->>Dash: evento e cmd/resposta
-        Dash-->>Operador: Recusado pelo ESP32: encerramento_recusado
-        Operador->>Sensor: Recoloca o fio no GND
-        Sensor->>ESP: Nível baixo estável: lacre fechado
-        ESP->>Broker: evento LACRE_FECHADO e status com o lacre íntegro
-        Operador->>Dash: Encerrar ciclo
-        Dash->>Broker: cmd {"acao":"ciclo_encerrar"}
-        Broker->>ESP: cmd
-        ESP->>Broker: evento CICLO_ENCERRADO
-        ESP->>Local: LCD "Ciclo encerrado"
-        ESP->>Broker: cmd/resposta ok:true
-        Broker->>Dash: evento e cmd/resposta
-        Dash-->>Operador: Executado pelo ESP32
-    else Falha: o ciclo é encerrado com o lacre aberto
-        ESP->>Broker: evento CICLO_ENCERRADO com o lacre violado
-        Broker->>Dash: evento e cmd/resposta ok:true
-        Dash-->>Operador: Ciclo encerrado sem o lacre fechado
+    Note over Operador,Dash: Ciclo 4 ativo, NF de retorno registrada, dispositivo online, anel no GPIO27
+    loop Primeiro pedido com o anel retirado, segundo com o anel recolocado
+        Operador->>Sensor: Retira ou recoloca o fio do anel
+        Sensor-)ESP: GPIO27 estabiliza no nível alto ou baixo
+        Operador->>Dash: Solicita Encerrar ciclo
+        Dash-)Broker: PUBLISH cmd com acao ciclo_encerrar
+        Broker-)ESP: Entrega cmd
+        alt Lacre aberto
+            ESP->>Local: LCD "Nao encerrado / lacre aberto"
+            ESP-)Broker: PUBLISH evento ENCERRAMENTO_RECUSADO, motivo lacre_aberto
+            ESP-)Broker: PUBLISH cmd/resposta com ok:false, erro encerramento_recusado
+            Broker-)Dash: Entrega evento e cmd/resposta
+            Dash-)Operador: Recusa do pedido, ciclo continua ativo
+        else Lacre fechado com demais pré-condições atendidas
+            ESP->>Local: LCD "Ciclo encerrado"
+            ESP-)Broker: PUBLISH evento CICLO_ENCERRADO
+            ESP-)Broker: PUBLISH cmd/resposta com ok:true
+            Broker-)Dash: Entrega evento e cmd/resposta
+            Dash-)Operador: Pedido executado
+        end
     end

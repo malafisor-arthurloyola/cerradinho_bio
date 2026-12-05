@@ -4,8 +4,9 @@ test.skip(process.env.MQTT_E2E!=='1','Requer EMQX, simulador e Vite em modo MQTT
 
 test('integra status, posição proposta, violação e resposta do simulador MQTT',async({page})=>{
   await page.goto('/');
-  await expect(page.getByText('Modo MQTT com dispositivo simulado.',{exact:true})).toBeVisible();
-  await expect(page.getByText('1 equipamento com violação de lacre')).toBeVisible({timeout:10000});
+  await expect(page.getByRole('button', {name: 'Simulador MQTT', pressed: true})).toBeVisible();
+  await expect(page.getByText('Modo MQTT com dispositivo simulado.', {exact: true})).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Lacre rompido 1'})).toBeVisible({timeout: 10000});
 
   await page.goto('/dispositivos');
   const battery=page.locator('.card').filter({has:page.getByRole('heading',{name:'Bateria',exact:true})});

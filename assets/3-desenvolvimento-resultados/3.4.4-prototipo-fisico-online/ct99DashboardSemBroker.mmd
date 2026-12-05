@@ -5,25 +5,21 @@ sequenceDiagram
     actor Operador as Operador (PCM)
     participant Sensor as Sensor
     participant ESP as ESP32
-    participant Local as LCD, LEDs e buzzer
+    participant Local as LCD e buzzer
     participant Broker as Broker EMQX Cloud
-    participant Dash as Dashboard ou MQTT Explorer
+    participant Dash as Dashboard
 
     Note over Operador,Dash: Placa online no broker e telemetria já visível no dashboard
-    ESP->>Broker: status do dispositivo
-    Broker->>Dash: status por WebSocket seguro
-    Dash-->>Operador: Telemetria e horário do último contato
-    Operador->>Dash: Interrompe a rede do computador sem recarregar o painel
+    ESP-)Broker: status do dispositivo
+    Broker-)Dash: status por WebSocket seguro
+    Dash-)Operador: Telemetria e horário do último contato
+    Note over Operador,Dash: Operador interrompe a rede do computador com o painel aberto
     Note over ESP,Broker: A placa continua conectada ao broker
-    alt Sucesso: o painel sinaliza a perda de acesso ao broker
-        Dash-->>Operador: Aviso de desconexão e últimos dados marcados como desatualizados
-        Operador->>Dash: Restabelece a rede do computador
-        Dash->>Broker: Reconecta e assina os tópicos do dispositivo
-        Broker->>Dash: status retido
-        Dash-->>Operador: Estado retido, com o aviso mantido
-        ESP->>Broker: Novo status
-        Broker->>Dash: Novo status
-        Dash-->>Operador: Telemetria atualizada e aviso removido
-    else Falha: o painel mantém a conexão anterior
-        Dash-->>Operador: Valores antigos sem aviso de desconexão nem de desatualização
-    end
+    Dash-)Operador: Aviso de desconexão e últimos dados marcados como desatualizados
+    Note over Operador,Dash: Operador restabelece a rede do computador
+    Dash-)Broker: Reconecta e assina os tópicos do dispositivo
+    Broker-)Dash: status retido
+    Dash-)Operador: Estado retido, com o aviso mantido
+    ESP-)Broker: Novo status
+    Broker-)Dash: Novo status
+    Dash-)Operador: Telemetria atualizada e aviso removido

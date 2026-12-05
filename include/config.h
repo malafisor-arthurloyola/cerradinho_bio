@@ -139,6 +139,13 @@
 #ifndef BUZZER_PIN
 #define BUZZER_PIN 12
 #endif
+// Saidas opcionais para ensaio de bancada; -1 mantem as montagens existentes.
+#ifndef STATUS_LED_PIN
+#define STATUS_LED_PIN -1
+#endif
+#ifndef ALERT_LED_PIN
+#define ALERT_LED_PIN -1
+#endif
 #ifndef AUTHORIZE_BUTTON_PIN
 #define AUTHORIZE_BUTTON_PIN 15
 #endif
@@ -169,6 +176,15 @@ constexpr uint32_t LcdI2cHz = 50000;
 constexpr int NextButtonPin = 25;
 constexpr int PreviousButtonPin = PREVIOUS_BUTTON_PIN;
 constexpr int BuzzerPin = BUZZER_PIN;  // GPIO27 permanece reservado ao lacre.
+constexpr int StatusLedPin = STATUS_LED_PIN;
+constexpr int AlertLedPin = ALERT_LED_PIN;
+static_assert((StatusLedPin < 0 && AlertLedPin < 0) ||
+              (StatusLedPin == 18 && AlertLedPin == 26 && PREVIOUS_BUTTON_PIN == 4 &&
+               BUZZER_PIN == 13 && LCD_SDA_PIN == 21 && LCD_SCL_PIN == 22 && NETWORK_SWITCH_PIN == 16 &&
+               GPS_RX_PIN == 36 && AUTHORIZE_BUTTON_PIN != 18 && AUTHORIZE_BUTTON_PIN != 26 &&
+               CYCLE_BUTTON_PIN != 18 && CYCLE_BUTTON_PIN != 26 &&
+               GNSS_POWER_PIN != 18 && GNSS_POWER_PIN != 26),
+              "LEDs: confira a pinagem proposta para o ensaio de tres botoes");
 constexpr int AuthorizeButtonPin = AUTHORIZE_BUTTON_PIN;
 constexpr int CycleButtonPin = CYCLE_BUTTON_PIN;
 constexpr int NetworkSwitchPin = NETWORK_SWITCH_PIN;

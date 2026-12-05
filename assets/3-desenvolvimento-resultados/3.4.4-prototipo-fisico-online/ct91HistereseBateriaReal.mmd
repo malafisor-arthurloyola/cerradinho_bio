@@ -5,30 +5,24 @@ sequenceDiagram
     actor Operador as Operador (PCM)
     participant Sensor as Sensor (bateria no GPIO34)
     participant ESP as ESP32
-    participant Local as LCD, LEDs e buzzer
+    participant Local as LCD e buzzer
     participant Broker as Broker EMQX Cloud
-    participant Dash as Dashboard ou MQTT Explorer
+    participant Dash as Dashboard
 
     Note over Operador,Dash: Pack protegido, divisor 100 kΩ / 33 kΩ medido, firmware de bateria real e dashboard no mesmo broker
     Operador->>Sensor: Partir de 26% e descer a 19%
     Sensor->>ESP: Tensão reduzida no ADC1/GPIO34
     ESP->>Local: LCD "Bateria: 19%" e "BAIXA"
-    ESP->>Broker: status 19% e evento BATERIA_BAIXA
-    Broker->>Dash: status e evento
-    Dash-->>Operador: Primeiro alerta "Bateria baixa"
+    ESP-)Broker: status 19% e evento BATERIA_BAIXA
+    Broker-)Dash: status e evento
+    Dash-)Operador: Primeiro alerta "Bateria baixa"
     Operador->>Sensor: Passar por 20% e 25% e voltar a 19%
     Sensor->>ESP: Leituras dentro da faixa de rearme
-    alt Sucesso: a regra só rearma acima de 25%
-        ESP->>Broker: status com a porcentagem, sem novo evento
-        Broker->>Dash: status
-        Dash-->>Operador: Porcentagem atualizada e um único alerta
-        Operador->>Sensor: Subir a 26% e cair de novo a 19%
-        Sensor->>ESP: Leitura acima de 25% e nova queda
-        ESP->>Broker: Segundo evento BATERIA_BAIXA
-        Broker->>Dash: evento
-        Dash-->>Operador: Segundo alerta, depois do rearme
-    else Falha: alerta repetido dentro da faixa
-        ESP->>Broker: Novo BATERIA_BAIXA sem passar de 25%
-        Broker->>Dash: evento
-        Dash-->>Operador: Alerta duplicado
-    end
+    ESP-)Broker: status com a porcentagem, sem novo evento
+    Broker-)Dash: status
+    Dash-)Operador: Porcentagem atualizada e um único alerta
+    Operador->>Sensor: Subir a 26% e cair de novo a 19%
+    Sensor->>ESP: Leitura acima de 25% e nova queda
+    ESP-)Broker: Segundo evento BATERIA_BAIXA
+    Broker-)Dash: evento
+    Dash-)Operador: Segundo alerta, depois do rearme
