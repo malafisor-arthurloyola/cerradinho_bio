@@ -9,39 +9,26 @@
 #define GUARA_HOST_INTEGRATION 1
 #define DEMO_MODE 1
 #define SWITCH_BUTTONS 1
-#define BATTERY_INPUT_ENABLED 1
+#define BATTERY_INPUT_ENABLED 0
 #define SEAL_INPUT_ENABLED 1
 #define SEAL_INPUT_BUTTON 0
 #define PREVIOUS_BUTTON_PIN 4
 #define BUZZER_PIN 13
 #define LCD_SCL_PIN 22
-#define STATUS_LED_PIN 18
-#define ALERT_LED_PIN 26
-#if BATTERY_SOURCE_REAL_DIVIDER
-#define BATTERY_EMPTY_MV 7000
-#define BATTERY_FULL_MV 8400
-#endif
 #include "../src/firmware/main.cpp"
 
 FakeSerial Serial, Serial2;
 FakeWiFi WiFi;
 static uint32_t fakeMs = 1000;
 static std::array<int, 40> inputs;
-static std::array<int, 40> outputs;
-static std::array<int, 40> modes;
-// Cada par representa 26% ou 19%, usando escala bruta ou o divisor 100 kΩ / 33 kΩ.
-static int rawAdc = 1065;
-static int gpioMilliVolts = 1827;
-
 int esp_reset_reason() { return 1; }
 int gpio_get_level(gpio_num_t pin) { return digitalRead(static_cast<int>(pin)); }
 unsigned long millis() { return fakeMs; }
 void delay(unsigned long value) { fakeMs += static_cast<uint32_t>(value); }
-void pinMode(int pin, int mode) { modes.at(pin) = mode; }
-void digitalWrite(int pin, int value) { outputs.at(pin) = value; }
+void pinMode(int, int) {}
+void digitalWrite(int, int) {}
 int digitalRead(int pin) { return inputs.at(pin); }
-int analogRead(int pin) { assert(pin == Config::BatteryPin); return rawAdc; }
-int analogReadMilliVolts(int pin) { assert(pin == Config::BatteryPin); return gpioMilliVolts; }
+int analogRead(int) { assert(false); return 0; }
 void analogReadResolution(int) {}
 void analogSetPinAttenuation(int, int) {}
 void noInterrupts() {}
@@ -84,9 +71,8 @@ int main() {
   WiFi.statusValue = WL_CONNECTED;
   setup();
   run(100);
-  assert(modes.at(18) == OUTPUT && modes.at(26) == OUTPUT);
-  assert(outputs.at(18) == HIGH && outputs.at(26) == LOW);
-  assert(batteryPct == 26);
+  static_assert(!Config::BatteryInputEnabled, "ADC desabilitado na montagem com anel");
+  assert(!batteryReadingValid);
 
   const Screen initial = screens.current();
   const auto next = static_cast<Screen>((static_cast<unsigned>(initial) + 1) % ScreenCount);
@@ -95,12 +81,12 @@ int main() {
   press(Config::PreviousButtonPin, 120);
   assert(screens.current() == initial);
 
-  // Um pulso menor que o debounce e uma abertura autorizada preservam o LED vermelho apagado.
+  // Pulso curto e retirada autorizada preservam o alarme desligado.
   inputs.at(Config::SealPin) = HIGH;
   run(20);
   inputs.at(Config::SealPin) = LOW;
   run(100);
-  assert(!stableSeal && outputs.at(26) == LOW && sentEvents("VIOLACAO_LACRE") == 0);
+  assert(!stableSeal && sentEvents("VIOLACAO_LACRE") == 0);
 
   const char *authorization = "{\"id\":\"ct102\",\"acao\":\"autorizar\"}";
   assert(mqtt.callback);
@@ -108,7 +94,7 @@ int main() {
   mqtt.callback(const_cast<char *>(TopicCmd), reinterpret_cast<uint8_t *>(buffer.data()), buffer.size());
   inputs.at(Config::SealPin) = HIGH;
   run(130);
-  assert(stableSeal && outputs.at(26) == LOW && !buzzerOn);
+  assert(stableSeal && !buzzerOn);
   assert(sentEvents("RETIRADA_AUTORIZADA") == 1);
   inputs.at(Config::SealPin) = LOW;
   run(130);
@@ -116,15 +102,15 @@ int main() {
   // Violação e fechamento físicos durante a queda, com reenvio ao reconectar.
   WiFi.statusValue = 0;
   run(100);
-  assert(!mqtt.connected() && outputs.at(18) == HIGH);
+  assert(!mqtt.connected() && poweredOn);
   inputs.at(Config::SealPin) = HIGH;
   run(130);
-  assert(outputs.at(26) == HIGH && alarmActive && buzzerOn);
+  assert(alarmActive && buzzerOn);
   assert(std::strcmp(shownTop, "VIOLACAO") == 0);
   assert(hasPending() && sentEvents("VIOLACAO_LACRE") == 0);
   inputs.at(Config::SealPin) = LOW;
   run(130);
-  assert(outputs.at(26) == LOW && !buzzerOn);
+  assert(!buzzerOn);
   WiFi.statusValue = WL_CONNECTED;
   run(MqttRetryMs + 100);
   assert(mqtt.connected() && !hasPending());
@@ -132,20 +118,10 @@ int main() {
   assert(lastStatus().find("\"lacre\":\"integro\"") != std::string::npos);
   assert(lastStatus().find("\"fila\":0") != std::string::npos);
 
-  // Ambos os modos de ADC alimentam a mesma indicação do LCD e o mesmo status MQTT.
-  rawAdc = 778;
-  gpioMilliVolts = 1803;
-  run(MqttStatusMinMs + Config::BatteryCheckMs);
-  for (unsigned turns = 0; screens.current() != Screen::Battery && turns < ScreenCount; ++turns) {
-    press(Config::NextButtonPin, 120);
-  }
-  run(100);
-  assert(screens.current() == Screen::Battery && std::strcmp(shownTop, "Bateria: 19%") == 0);
-  assert(sentEvents("BATERIA_BAIXA") == 1);
-  assert(lastStatus().find("\"bateria_pct\":19") != std::string::npos);
+  assert(lastStatus().find("\"bateria_pct\":null") != std::string::npos);
+  assert(sentEvents("BATERIA_BAIXA") == 0);
 
   press(Config::PowerSwitchPin, Config::LongPressMs + 100);
-  assert(!poweredOn && outputs.at(18) == LOW && outputs.at(26) == LOW);
-  std::printf("PASS: CT102 host, ADC %s, dois LEDs, dois botões, LCD, lacre e reenvio MQTT\n",
-              Config::BatterySourceRealDivider ? "divisor" : "potenciômetro");
+  assert(!poweredOn && !buzzerOn);
+  std::puts("PASS: CT102 host, botoes, LCD, lacre, buzzer e reenvio MQTT com ADC desabilitado");
 }
