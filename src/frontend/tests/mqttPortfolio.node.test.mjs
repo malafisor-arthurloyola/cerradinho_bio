@@ -135,3 +135,10 @@ test('antes da coleta, "dias fora" do dispositivo não vira data de planejamento
   const voltou = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1', returnedAt: '2026-12-03T10:00:00Z', departedAt: '2026-12-01T10:00:00Z' })] }).assets[0];
   assert.equal(voltou.departedAt, '2026-12-01T10:00:00Z');
 });
+
+test('refLabel: cada placa aparece com a sua identificação, não só "Protótipo"', async () => {
+  const { refLabel } = await import('../src/portfolio/assetCard.ts');
+  assert.equal(refLabel({ id: 'DEVICE-PROTOTIPO-001-ARTHUR', tag: 'prototipo-001-arthur' }, 'sem NF'), 'Placa prototipo-001-arthur · sem NF');
+  assert.equal(refLabel({ id: 'DEVICE-PROTOTIPO-001-P6', tag: null }, 'sem NF'), 'Placa prototipo-001-p6 · sem NF');
+  assert.equal(refLabel({ id: 'AT-1001', tag: 'TAG-9' }, 'Oficina X'), 'AT-1001 · Oficina X');
+});

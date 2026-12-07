@@ -1,4 +1,4 @@
-import { stageLabel } from './logic';
+import { stageLabel } from './logic.ts';
 import type { PortfolioAsset } from './types';
 
 const SEAL: Record<string, string> = { integro: 'íntegro', violado: 'violado', autorizado: 'aberto com autorização', sem_lacre: 'sem lacre' };
@@ -46,5 +46,6 @@ export function buildAssetCard(a: PortfolioAsset, onOpen: (id: string) => void):
 
 /** Ativo que vem da placa: o código interno (`DEVICE-…`) não diz nada para quem lê a lista. */
 export const isBoardAsset = (a: Pick<PortfolioAsset, 'id'>) => a.id.startsWith('DEVICE-');
-/** Linha de apoio das listas: o código do ativo, ou "Protótipo da placa" no ativo que vem da placa. */
-export const refLabel = (a: Pick<PortfolioAsset, 'id'>, extra: string) => `${isBoardAsset(a) ? 'Protótipo da placa' : a.id} · ${extra}`;
+/** Linha de apoio das listas: o código do ativo, ou "Placa <identificação>" no ativo que vem da placa (cada placa tem a sua). */
+export const refLabel = (a: Pick<PortfolioAsset, 'id' | 'tag'>, extra: string) =>
+  `${isBoardAsset(a) ? `Placa ${a.tag || a.id.replace(/^DEVICE-/, '').toLowerCase()}` : a.id} · ${extra}`;
