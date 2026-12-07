@@ -70,8 +70,13 @@ function baseReducer(state: PortfolioState, action: Action): PortfolioState {
     if (action.type === 'remote_load') action.assets.forEach(a => { envios[a.id] = a; });
     else if (action.type === 'remote_asset') envios[action.asset.id] = action.asset;
     else delete envios[action.id];
+    // Envio apagado no banco: o ativo volta a ser só o que a placa informa (sem etapa, pedido de coleta ou estado de cerca
+    // locais). Sem isso, a etapa local ainda "na estrada" fazia este painel gravar o envio de novo logo depois de apagado.
+    const base = action.type === 'remote_asset_delete'
+      ? { ...state, assets: state.assets.map(a => (a.id === action.id ? (state.brokerAssets?.find(b => b.id === a.id) ?? a) : a)) }
+      : state;
     const next: PortfolioState = {
-      ...state, envios,
+      ...base, envios,
       ...(action.type === 'remote_load' ? { remoteNotices: action.notices, ...(action.suppliers ? { suppliers: action.suppliers } : {}) } : {}),
     };
     return next.brokerAssets ? mergeFromBroker(next, { ...next, assets: next.brokerAssets }) : next;
