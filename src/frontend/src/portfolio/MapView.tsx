@@ -16,6 +16,24 @@ import { TrajetoPanel, TrajetoTimeline } from './TrajetoTest';
 import { DeviceLayer, isDeviceAsset } from './DeviceLayer';
 import { buildAssetCard } from './assetCard';
 
+const VIEW_KEY = 'guaratracking.mapa.vista';
+type SavedView = { lng: number; lat: number; zoom: number };
+const loadView = (): SavedView | null => {
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? 'null');
+    return v && [v.lng, v.lat, v.zoom].every(Number.isFinite) ? v : null;
+  } catch {
+    return null;
+  }
+};
+const saveView = (v: SavedView) => {
+  try {
+    localStorage.setItem(VIEW_KEY, JSON.stringify(v));
+  } catch {
+    /* sem armazenamento: o mapa só não lembra */
+  }
+};
+
 /**
  * Mapa real (OpenStreetMap) da região da usina em Goiás e das oficinas.
  * Os tiles vêm da internet; sem rede ou sem WebGL, a tela mostra um aviso e a lista continua valendo.
@@ -45,6 +63,7 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
   useEffect(() => {
     if (!el.current) return;
     try {
+      const saved = loadView();
       const m = new maplibregl.Map({
         container: el.current,
         style: {
@@ -60,11 +79,13 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
             { id: 'sat', type: 'raster', source: 'sat', layout: { visibility: 'none' } },
           ],
         },
-        center: [PLANT.lng + 2.5, PLANT.lat - 1],
-        zoom: 5.6,
+        center: saved ? [saved.lng, saved.lat] : [PLANT.lng + 2.5, PLANT.lat - 1],
+        zoom: saved ? saved.zoom : 5.6,
         attributionControl: { compact: true },
         cooperativeGestures: true,
       });
+      if (saved) fitted.current = true; // abre onde você parou: não reenquadra nas oficinas
+      m.on('moveend', () => { const c = m.getCenter(); saveView({ lng: c.lng, lat: c.lat, zoom: m.getZoom() }); });
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       m.on('error', () => setError('Não foi possível carregar o mapa base. Confira a conexão com a internet.'));
       map.current = m;
