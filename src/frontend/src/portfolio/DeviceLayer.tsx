@@ -30,7 +30,9 @@ function whenReady(map: maplibregl.Map, fn: () => void): () => void {
  * Camada dos dispositivos no mapa: um marcador pulsante por ativo com posição (a placa), com o último sinal, posição antiga em cinza,
  * trilha dos últimos pontos e o botão "Seguir o dispositivo", que centraliza o mapa quando a posição muda.
  */
-export function DeviceLayer({ map, assets, onOpen }: { map: maplibregl.Map | null; assets: PortfolioAsset[]; onOpen?: (id: string) => void }) {
+export function DeviceLayer({ map, assets, onOpen, onNew, unlinked }: { map: maplibregl.Map | null; assets: PortfolioAsset[]; onOpen?: (id: string) => void; onNew?: (id: string) => void; unlinked?: Set<string> }) {
+  const newRef = useRef(onNew);
+  newRef.current = onNew;
   const openRef = useRef(onOpen);
   openRef.current = onOpen;
   const devices = assets.filter(a => isDeviceAsset(a) && a.position && Number.isFinite(a.position.lat) && Number.isFinite(a.position.lng));
@@ -85,7 +87,9 @@ export function DeviceLayer({ map, assets, onOpen }: { map: maplibregl.Map | nul
         m = { marker, dot, label, popup };
         marks.current.set(a.id, m);
       } else m.marker.setLngLat([p.lng, p.lat]);
-      m.popup.setDOMContent(buildAssetCard(a, id => openRef.current?.(id)));
+      const idle = !!unlinked?.has(a.id); // placa ligada que ainda não está ligada a um envio: amarela
+      m.dot.classList.toggle('idle', idle);
+      m.popup.setDOMContent(buildAssetCard(a, id => openRef.current?.(id), idle ? id => newRef.current?.(id) : undefined));
       const t = trail.current.get(a.id) ?? [];
       const last = t[t.length - 1];
       if (!last || last[0] !== p.lng || last[1] !== p.lat) trail.current.set(a.id, [...t, [p.lng, p.lat] as [number, number]].slice(-TRAIL));
@@ -109,7 +113,7 @@ export function DeviceLayer({ map, assets, onOpen }: { map: maplibregl.Map | nul
       }
     }
     return stop;
-  }, [map, devices.map(d => `${d.id}|${d.position!.lat},${d.position!.lng},${d.position!.at}`).join(';'), follow]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [map, devices.map(d => `${d.id}|${d.position!.lat},${d.position!.lng},${d.position!.at}|${d.stage}|${unlinked?.has(d.id) ? 1 : 0}`).join(';'), follow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const t = setInterval(refreshLabels, 1000);

@@ -11,14 +11,20 @@ const ago = (iso: string | null | undefined, now = Date.now()) => {
 };
 
 /** Cartão do ativo para o mapa: resumo (etapa, lacre, NF, bateria, último sinal, posição) e o botão que abre a ficha. */
-export function buildAssetCard(a: PortfolioAsset, onOpen: (id: string) => void): HTMLElement {
+export function buildAssetCard(a: PortfolioAsset, onOpen: (id: string) => void, onNew?: (id: string) => void): HTMLElement {
   const box = document.createElement('div');
   box.className = 'map-pop';
   const title = document.createElement('strong');
   title.textContent = a.name;
   box.append(title);
+  if (onNew) {
+    const tag = document.createElement('div');
+    tag.className = 'map-pop-idle';
+    tag.textContent = 'Placa ligada, ainda sem envio';
+    box.append(tag);
+  }
   const rows: [string, string][] = [
-    ['Etapa', stageLabel(a.stage)],
+    ['Etapa', onNew ? 'sem envio' : stageLabel(a.stage)],
     ['Lacre', SEAL[a.seal] ?? String(a.seal)],
     ['NF de remessa', a.remittance?.number ?? 'sem NF'],
     ['Bateria', a.battery === null || a.battery === undefined ? '—' : `${Math.round(a.battery)}%`],
@@ -40,6 +46,18 @@ export function buildAssetCard(a: PortfolioAsset, onOpen: (id: string) => void):
   btn.className = 'btn btn-primary';
   btn.textContent = 'Ver etapa do ativo';
   btn.onclick = () => onOpen(a.id);
+  if (onNew) {
+    // Placa sem envio: o passo seguinte é cadastrar o envio dela; a ficha continua acessível.
+    btn.textContent = 'Criar envio com esta placa';
+    btn.onclick = () => onNew(a.id);
+    const see = document.createElement('button');
+    see.type = 'button';
+    see.className = 'btn btn-ghost';
+    see.textContent = 'Ver ficha da placa';
+    see.onclick = () => onOpen(a.id);
+    box.append(btn, see);
+    return box;
+  }
   box.append(btn);
   return box;
 }

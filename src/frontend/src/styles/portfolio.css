@@ -933,6 +933,8 @@ span.thumb.thumb-empty svg { display: block; }
 /* Dispositivo no mapa */
 .mk-device { width: 34px; height: 34px; }
 .mk-device-dot { position: relative; width: 34px; height: 34px; border-radius: 50%; background: var(--gt-primary); color: white; display: grid; place-items: center; border: 3px solid white; box-shadow: 0 0 0 0 rgb(200 35 44 / 55%); animation: dev-pulse 1.6s ease-out infinite; cursor: default; }
+.mk-device-dot.idle { background: #e0a100; color: #1d1a16; }
+.map-pop-idle { margin-top: 6px; display: inline-block; padding: 2px 8px; border-radius: 999px; background: #fff1c2; color: #6b4e00; font-weight: 700; font-size: 0.85rem; }
 .mk-device-dot.old { background: #8a8580; animation: none; box-shadow: 0 1px 4px rgb(0 0 0 / 35%); }
 .mk-device-label { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 14px var(--gt-font-body); color: var(--gt-semente); background: rgb(255 255 255 / 92%); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--gt-border); }
 @keyframes dev-pulse { 70% { box-shadow: 0 0 0 14px rgb(200 35 44 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(200 35 44 / 0%); } }

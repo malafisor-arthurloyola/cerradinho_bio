@@ -5,6 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { PLANT } from './seed';
 import { statusOf } from './ui';
 import { usePortfolio } from './store';
+import { isMqttMode } from '@/services/runtime';
 import { stageLabel, supplierOf } from './logic';
 import { ago, assetsInFence } from './whereIs';
 import { WhereList } from './WhereList';
@@ -58,6 +59,9 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
     }
     return out;
   }, [fences, state.assets, state.suppliers, state.now]);
+  // Dados reais: toda placa ligada aparece no mapa, também a que não tem envio (ou cujo ciclo acabou); essas ficam amarelas.
+  const unlinked = useMemo(() => new Set(isMqttMode ? state.assets.filter(a => isDeviceAsset(a) && !state.envios?.[a.id]).map(a => a.id) : []), [state.assets, state.envios]);
+  const deviceAssets = useMemo(() => (isMqttMode ? [...assets, ...state.assets.filter(a => isDeviceAsset(a) && !assets.some(x => x.id === a.id))] : assets), [assets, state.assets]);
   const assetsIn = useMemo(() => (id: string) => inFence.get(id) ?? [], [inFence]);
 
   useEffect(() => {
@@ -181,7 +185,7 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       <div ref={el} className="map-el" role="region" aria-label="Mapa da usina, das oficinas e dos ativos em trânsito" />
       {error && <p className="map-error">{error}</p>}
       <MapControls map={mapObj} assets={assets} />
-      <DeviceLayer map={mapObj} assets={assets} onOpen={id => navRef.current(`/ativos/${id}`)} />
+      <DeviceLayer map={mapObj} assets={deviceAssets} unlinked={unlinked} onOpen={id => navRef.current(`/ativos/${id}`)} onNew={() => navRef.current('/ativos/novo')} />
       <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} assetsIn={assetsIn} onOpenAsset={id => navRef.current(`/ativos/${id}`)} onNewSupplier={supplier => dispatch({ type: 'add_supplier', supplier })} />
       <TrajetoPanel map={mapObj} />
       <ScenarioPanel />
