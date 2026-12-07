@@ -151,3 +151,13 @@ test('mergeFromBroker: o pedido de coleta feito no painel não é apagado pela p
   assert.equal(merged.pickupRequestedAt, '2026-12-07T20:00:00Z');
   assert.equal(merged.nfRequestedAt, '2026-12-07T19:00:00Z');
 });
+
+test('mergeFromBroker: depois do pedido de coleta, a etapa avançada no painel não volta para a do broker', async () => {
+  const { mergeFromBroker } = await import('../src/portfolio/mqttPortfolio.ts');
+  const next = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1' })] });
+  const local = { ...next, assets: [{ ...next.assets[0], stage: 'ida', pickupRequestedAt: '2026-12-07T20:00:00Z', departedAt: '2026-12-07T20:00:00Z' }] };
+  assert.equal(mergeFromBroker(local, next).assets[0].stage, 'ida');
+  // sem pedido de coleta nem cerca, a etapa continua sendo a do broker
+  const semPedido = { ...next, assets: [{ ...next.assets[0], stage: 'ida' }] };
+  assert.equal(mergeFromBroker(semPedido, next).assets[0].stage, 'aguardando_coleta');
+});

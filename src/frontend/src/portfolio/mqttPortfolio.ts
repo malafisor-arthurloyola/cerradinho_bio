@@ -87,7 +87,8 @@ export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState)
     const history = [...mine, ...s.history].sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
     // A cerca só assume o ativo quando existe cerca de fato (estado de cerca com alguma entrada); sem cerca desenhada o
     // estado fica vazio e a etapa continua sendo a do broker.
-    const withFence = !!e.fenceState && Object.keys(e.fenceState).length > 0;
+    // Um pedido de coleta feito no painel também conta como decisão local: sem isso o broker desfazia o "Só avançar" e as simulações.
+    const withFence = (!!e.fenceState && Object.keys(e.fenceState).length > 0) || !!e.pickupRequestedAt;
     // O ciclo encerrado e a volta à usina informados pelo broker sempre valem, mesmo depois de a cerca ter mudado a etapa.
     const brokerFinal = s.stage === 'encerrado' || s.stage === 'na_usina';
     // Antes da coleta a cerca ainda não moveu o ativo: a etapa segue a NF que o broker informa (sem NF, "aguardando NF").
