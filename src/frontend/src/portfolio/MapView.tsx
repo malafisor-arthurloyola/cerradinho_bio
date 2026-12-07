@@ -14,6 +14,7 @@ import { MapControls } from './MapControls';
 import { ScenarioPanel } from './ScenarioPanel';
 import { TrajetoPanel, TrajetoTimeline } from './TrajetoTest';
 import { DeviceLayer, isDeviceAsset } from './DeviceLayer';
+import { buildAssetCard } from './assetCard';
 
 /**
  * Mapa real (OpenStreetMap) da região da usina em Goiás e das oficinas.
@@ -84,9 +85,9 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
     if (!m) return;
     markers.current.forEach(x => x.remove());
     markers.current = [];
-    const add = (node: HTMLElement, lng: number, lat: number, popup?: string) => {
+    const add = (node: HTMLElement, lng: number, lat: number, popup?: string | HTMLElement) => {
       const mk = new maplibregl.Marker({ element: node }).setLngLat([lng, lat]);
-      if (popup) mk.setPopup(new maplibregl.Popup({ offset: 14, closeButton: false }).setHTML(popup));
+      if (popup) { const pp = new maplibregl.Popup({ offset: 14, closeButton: false, maxWidth: '320px' }); mk.setPopup(typeof popup === 'string' ? pp.setHTML(popup) : pp.setDOMContent(popup)); }
       mk.addTo(m);
       markers.current.push(mk);
     };
@@ -137,8 +138,8 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       node.className = `mk-truck ${tone === 'alert' ? 'alert' : ''}`;
       node.setAttribute('aria-label', `${a.name}, ${a.stage === 'ida' ? 'indo para' : 'voltando de'} ${supplierOf(a, state.suppliers)?.city ?? ''}`);
       node.innerHTML = a.stage === 'ida' ? '→' : '←';
-      node.onclick = () => navRef.current(`/ativos/${a.id}`);
-      add(node, a.position!.lng, a.position!.lat);
+      node.title = a.name; // passar o mouse mostra o nome; clicar abre o cartão
+      add(node, a.position!.lng, a.position!.lat, buildAssetCard(a, id => navRef.current(`/ativos/${id}`)));
     }
     // Usina: a origem e o destino final.
     const plant = document.createElement('div');
@@ -159,7 +160,7 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       <div ref={el} className="map-el" role="region" aria-label="Mapa da usina, das oficinas e dos ativos em trânsito" />
       {error && <p className="map-error">{error}</p>}
       <MapControls map={mapObj} assets={assets} />
-      <DeviceLayer map={mapObj} assets={assets} />
+      <DeviceLayer map={mapObj} assets={assets} onOpen={id => navRef.current(`/ativos/${id}`)} />
       <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} assetsIn={assetsIn} onOpenAsset={id => navRef.current(`/ativos/${id}`)} onNewSupplier={supplier => dispatch({ type: 'add_supplier', supplier })} />
       <TrajetoPanel map={mapObj} />
       <ScenarioPanel />

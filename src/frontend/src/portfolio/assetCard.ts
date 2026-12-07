@@ -1,0 +1,45 @@
+import { stageLabel } from './logic';
+import type { PortfolioAsset } from './types';
+
+const SEAL: Record<string, string> = { integro: 'íntegro', violado: 'violado', autorizado: 'aberto com autorização', sem_lacre: 'sem lacre' };
+
+const ago = (iso: string | null | undefined, now = Date.now()) => {
+  const t = iso ? Date.parse(iso) : NaN;
+  if (!Number.isFinite(t)) return '—';
+  const s = Math.max(0, Math.round((now - t) / 1000));
+  return s < 90 ? `há ${s} s` : s < 5400 ? `há ${Math.round(s / 60)} min` : `há ${Math.round(s / 3600)} h`;
+};
+
+/** Cartão do ativo para o mapa: resumo (etapa, lacre, NF, bateria, último sinal, posição) e o botão que abre a ficha. */
+export function buildAssetCard(a: PortfolioAsset, onOpen: (id: string) => void): HTMLElement {
+  const box = document.createElement('div');
+  box.className = 'map-pop';
+  const title = document.createElement('strong');
+  title.textContent = a.name;
+  box.append(title);
+  const rows: [string, string][] = [
+    ['Etapa', stageLabel(a.stage)],
+    ['Lacre', SEAL[a.seal] ?? String(a.seal)],
+    ['NF de remessa', a.remittance?.number ?? 'sem NF'],
+    ['Bateria', a.battery === null || a.battery === undefined ? '—' : `${Math.round(a.battery)}%`],
+    ['Último sinal', ago(a.lastSignalAt)],
+    ['Posição', a.position ? `${a.position.lat.toFixed(5)}, ${a.position.lng.toFixed(5)} (${ago(a.position.at)})` : 'sem posição'],
+  ];
+  const dl = document.createElement('dl');
+  dl.className = 'map-pop-card';
+  for (const [k, v] of rows) {
+    const dt = document.createElement('dt');
+    dt.textContent = k;
+    const dd = document.createElement('dd');
+    dd.textContent = v;
+    dl.append(dt, dd);
+  }
+  box.append(dl);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn btn-primary';
+  btn.textContent = 'Ver etapa do ativo';
+  btn.onclick = () => onOpen(a.id);
+  box.append(btn);
+  return box;
+}
