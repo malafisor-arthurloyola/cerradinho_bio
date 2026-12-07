@@ -10,6 +10,7 @@ import {
   STAGES, isNoSignal, isOpen, isOverdue, legalLimitDays, legalRemaining, needsCall, nextAction, ownerOf, personaLabel, personaName, sortByAttention, stageCounts, stageIndex, supplierOf,
 } from '@/portfolio/logic';
 import type { PortfolioAsset, Stage } from '@/portfolio/types';
+import { refLabel } from '@/portfolio/assetCard';
 
 type RiskId = 'lacre' | 'atrasado' | 'fiscal' | 'sem_sinal';
 type Pick = { kind: 'stage'; stage: Stage } | { kind: 'risk'; id: RiskId } | null;
@@ -101,7 +102,7 @@ export function PcmHome() {
                 <AssetThumb asset={a} size={48} />
                 <span className="grow">
                   <b>{a.name}</b>
-                  <span className="muted mono">{a.id} · {supplierOf(a, suppliers)?.name ?? 'oficina a definir'}</span>
+                  <span className="muted mono">{refLabel(a, supplierOf(a, suppliers)?.name ?? 'oficina a definir')}</span>
                 </span>
                 <StatusText asset={a} />
                 <span className="desk-next">{deskAction(a, now)} <ArrowRight size={16} /></span>
@@ -275,7 +276,7 @@ export function AssetRows({ assets, journey = false }: { assets: PortfolioAsset[
                 <td>
                   <Link to={`/ativos/${a.id}`} className="asset-cell">
                     <AssetThumb asset={a} size={44} />
-                    <span><b>{a.name}</b><span className="muted mono">{a.id} · {a.tag ?? 'sem TAG'}</span></span>
+                    <span><b>{a.name}</b><span className="muted mono">{refLabel(a, a.tag ?? 'sem TAG')}</span></span>
                   </Link>
                 </td>
                 <td>{journey ? <><MiniJourney stage={a.stage} /><span className="muted block">{STAGES[stageIndex(a.stage)].label}</span></> : <StageLabel stage={a.stage} />}</td>

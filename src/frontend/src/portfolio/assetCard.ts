@@ -43,3 +43,8 @@ export function buildAssetCard(a: PortfolioAsset, onOpen: (id: string) => void):
   box.append(btn);
   return box;
 }
+
+/** Ativo que vem da placa: o código interno (`DEVICE-…`) não diz nada para quem lê a lista. */
+export const isBoardAsset = (a: Pick<PortfolioAsset, 'id'>) => a.id.startsWith('DEVICE-');
+/** Linha de apoio das listas: o código do ativo, ou "Protótipo da placa" no ativo que vem da placa. */
+export const refLabel = (a: Pick<PortfolioAsset, 'id'>, extra: string) => `${isBoardAsset(a) ? 'Protótipo da placa' : a.id} · ${extra}`;

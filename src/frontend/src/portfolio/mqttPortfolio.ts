@@ -86,7 +86,9 @@ export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState)
     const withFence = !!e.fenceState && Object.keys(e.fenceState).length > 0;
     // O ciclo encerrado e a volta à usina informados pelo broker sempre valem, mesmo depois de a cerca ter mudado a etapa.
     const brokerFinal = s.stage === 'encerrado' || s.stage === 'na_usina';
-    const auto = withFence && !brokerFinal
+    // Antes da coleta a cerca ainda não moveu o ativo: a etapa segue a NF que o broker informa (sem NF, "aguardando NF").
+    const beforePickup = ['planejamento', 'aguardando_nf', 'aguardando_coleta'].includes(e.stage);
+    const auto = withFence && !brokerFinal && !beforePickup
       ? { stage: e.stage, position: e.position, departedAt: e.departedAt ?? s.departedAt, arrivedSupplierAt: e.arrivedSupplierAt, dueAt: e.dueAt ?? s.dueAt, returnStartedAt: e.returnStartedAt, arrivedPlantAt: e.arrivedPlantAt ?? s.arrivedPlantAt }
       : {};
     return { ...s, ...auto, history, fenceState: e.fenceState, geoAlerts: e.geoAlerts };

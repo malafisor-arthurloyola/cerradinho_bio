@@ -8,6 +8,7 @@ import { ago, cfopFor, dateBr, icmsAtRisk, isOpen, legalLimitDays, legalRemainin
 import { NfForm } from './NfForm';
 import { DeadlineCalendar } from '@/portfolio/Calendar';
 import type { PortfolioAsset } from '@/portfolio/types';
+import { refLabel, isBoardAsset } from '@/portfolio/assetCard';
 
 function useFiscal() {
   const { state } = usePortfolio();
@@ -64,7 +65,7 @@ export function FiscalHome() {
                   <AssetThumb asset={a} size={44} />
                   <span className="grow">
                     <b>{a.name}</b>
-                    <span className="muted mono">{a.id} · {tab === 'emitir' ? a.om : a.remittance?.number}</span>
+                    <span className="muted mono">{refLabel(a, tab === 'emitir' ? (isBoardAsset(a) ? 'sem NF de remessa' : a.om) : (a.remittance?.number ?? ''))}</span>
                   </span>
                   {tab === 'emitir' ? (
                     <span className="fiscal-meta"><span>{s?.name} · {s?.uf}</span><span className="muted">CFOP {cfopFor('remessa', s)} · pedido {ago(a.nfRequestedAt, now)}</span></span>
@@ -115,7 +116,7 @@ export function FiscalPrazos() {
             return (
               <li key={a.id}>
                 <Link to={`/ativos/${a.id}`}>
-                  <span className="legal-name"><b>{a.name}</b><span className="muted mono">{a.id} · {money(icmsAtRisk(a))}</span></span>
+                  <span className="legal-name"><b>{a.name}</b><span className="muted mono">{refLabel(a, money(icmsAtRisk(a)))}</span></span>
                   <span className="legal-bar"><span className={r <= 30 ? 'late' : r <= 90 ? 'soon' : ''} style={{ width: `${Math.min(100, ((lim - r) / lim) * 100)}%` }} /></span>
                   <span className={`mono ${r <= 30 ? 't-alert' : ''}`}>{r} d</span>
                 </Link>
@@ -164,7 +165,7 @@ export function FiscalConsulta() {
                   {back ? <CircleCheck className="ok" size={28} /> : <CircleAlert className="warn" size={28} />}
                   <span className="grow">
                     <b>{back ? 'Sim, está na usina' : 'Não, ainda está fora'}</b>
-                    <span className="muted">{a.name} · {a.id} · {a.remittance?.number ?? 'sem NF'}</span>
+                    <span className="muted">{isBoardAsset(a) ? a.name : `${a.name} · ${a.id}`} · {a.remittance?.number ?? 'sem NF'}</span>
                   </span>
                   <span>{back ? (a.stage === 'na_usina' ? <span className="t-warn">Falta a NF de retorno</span> : <span className="t-ok">Ciclo encerrado</span>) : <StageLabel stage={a.stage} />}</span>
                 </Link>

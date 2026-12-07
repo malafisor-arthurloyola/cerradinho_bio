@@ -105,3 +105,20 @@ test('NF sem data de emissão (placa informa só o número) não gera prazo lega
   const a = { remittance: { number: 'NF-1', series: '1', issuedAt: '', cfop: '', value: 0 }, returnInvoice: null };
   assert.equal(daysSinceNf(a, '2026-12-03T20:00:00.000Z'), null);
 });
+
+test('mergeFromBroker: antes da coleta a etapa segue a NF do broker, mesmo com cerca no estado', async () => {
+  const { mergeFromBroker } = await import('../src/portfolio/mqttPortfolio.ts');
+  const semNf = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001')] });
+  const comNf = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: '123' })] });
+  const fence = { u: { confirmed: 'dentro' } };
+  // etapa local presa em "aguardando coleta", mas o broker agora diz que não há NF
+  const preso = { ...semNf, assets: [{ ...comNf.assets[0], fenceState: fence }] };
+  assert.equal(preso.assets[0].stage, 'aguardando_coleta');
+  assert.equal(mergeFromBroker(preso, semNf).assets[0].stage, 'aguardando_nf');
+  // NF informada depois: a etapa deixa de ficar presa em "aguardando NF"
+  const esperando = { ...comNf, assets: [{ ...semNf.assets[0], fenceState: fence }] };
+  assert.equal(mergeFromBroker(esperando, comNf).assets[0].stage, 'aguardando_coleta');
+  // depois da coleta a cerca continua mandando
+  const naEstrada = { ...comNf, assets: [{ ...comNf.assets[0], stage: 'ida', fenceState: fence }] };
+  assert.equal(mergeFromBroker(naEstrada, comNf).assets[0].stage, 'ida');
+});
