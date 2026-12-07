@@ -142,3 +142,12 @@ test('refLabel: cada placa aparece com a sua identificação, não só "Protóti
   assert.equal(refLabel({ id: 'DEVICE-PROTOTIPO-001-P6', tag: null }, 'sem NF'), 'Placa prototipo-001-p6 · sem NF');
   assert.equal(refLabel({ id: 'AT-1001', tag: 'TAG-9' }, 'Oficina X'), 'AT-1001 · Oficina X');
 });
+
+test('mergeFromBroker: o pedido de coleta feito no painel não é apagado pela próxima leitura do broker', async () => {
+  const { mergeFromBroker } = await import('../src/portfolio/mqttPortfolio.ts');
+  const next = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1' })] });
+  const local = { ...next, assets: [{ ...next.assets[0], pickupRequestedAt: '2026-12-07T20:00:00Z', nfRequestedAt: '2026-12-07T19:00:00Z' }] };
+  const merged = mergeFromBroker(local, next).assets[0];
+  assert.equal(merged.pickupRequestedAt, '2026-12-07T20:00:00Z');
+  assert.equal(merged.nfRequestedAt, '2026-12-07T19:00:00Z');
+});

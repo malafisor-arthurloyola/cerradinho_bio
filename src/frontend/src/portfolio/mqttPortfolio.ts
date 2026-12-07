@@ -95,7 +95,8 @@ export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState)
     const auto = withFence && !brokerFinal && !beforePickup
       ? { stage: e.stage, position: e.position, departedAt: e.departedAt ?? s.departedAt, arrivedSupplierAt: e.arrivedSupplierAt, dueAt: e.dueAt ?? s.dueAt, returnStartedAt: e.returnStartedAt, arrivedPlantAt: e.arrivedPlantAt ?? s.arrivedPlantAt }
       : {};
-    return { ...s, ...auto, history, fenceState: e.fenceState, geoAlerts: e.geoAlerts };
+    // O broker não conhece os pedidos feitos no painel (acionar a logística, pedir NF): sem isso, cada leitura apagava o clique.
+    return { ...s, ...auto, history, fenceState: e.fenceState, geoAlerts: e.geoAlerts, pickupRequestedAt: e.pickupRequestedAt ?? s.pickupRequestedAt, nfRequestedAt: e.nfRequestedAt ?? s.nfRequestedAt };
   });
   return { ...state, now: incoming.now, assets };
 }

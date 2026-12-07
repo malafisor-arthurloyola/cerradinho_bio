@@ -227,7 +227,8 @@ function NextActionCard({ asset }: { asset: PortfolioAsset }) {
       {n.key === 'pickup' && (
         <div className="row-gap">
           <button className="btn btn-primary" type="button" onClick={() => dispatch({ type: 'pickup', id: asset.id })}>Acionar logística para a coleta</button>
-          <span className="small muted">O ativo passa para a mesa do Izidio (Logística), com a NF e o endereço da oficina.</span>
+          <button className="btn btn-ghost" type="button" onClick={() => dispatch({ type: 'pickup', id: asset.id, informal: true })}>Só avançar (já combinei por fora)</button>
+          <span className="small muted">O ativo passa para a mesa do Izidio (Logística), com a NF e o endereço da oficina. "Só avançar" muda a etapa sem avisar a Logística.</span>
         </div>
       )}
 

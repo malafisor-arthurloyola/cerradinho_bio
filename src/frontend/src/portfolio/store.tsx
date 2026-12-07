@@ -20,7 +20,7 @@ type Action =
   | { type: 'plan'; id: string; supplierId: string; quote: number; agreedDays: number }
   | { type: 'request_nf'; id: string }
   | { type: 'issue_nf'; id: string; invoice: Invoice }
-  | { type: 'pickup'; id: string }
+  | { type: 'pickup'; id: string; informal?: boolean }
   | { type: 'advance'; id: string }
   | { type: 'follow_up'; id: string; note: string }
   | { type: 'return_nf'; id: string; invoice: Invoice }
@@ -105,6 +105,11 @@ function reducer(state: PortfolioState, action: Action): PortfolioState {
       next = notice(next, 'pcm', a, `NF de remessa de ${a.name} (${a.id}) emitida. Pode acionar a logística.`);
       break;
     case 'pickup':
+      if (action.informal) {
+        // Contato informal: o PCM combinou por fora e só avança a etapa, sem aviso à Logística.
+        a = log({ ...a, pickupRequestedAt: now }, 'Geraldo (PCM)', 'Coleta combinada por contato informal (sem aviso à Logística pelo painel).');
+        break;
+      }
       a = log({ ...a, pickupRequestedAt: now }, 'Geraldo (PCM)', 'Logística acionada para a coleta.');
       next = notice(next, 'logistica', a, `Coleta de ${a.name} (${a.id}) para ${supplier?.city ?? 'a oficina'}.`);
       break;
