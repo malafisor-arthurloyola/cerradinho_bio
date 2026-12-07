@@ -20,6 +20,10 @@ function stageOf(a: Asset): Stage {
 }
 
 function toPortfolioAsset(a: Asset, events: Event[]): PortfolioAsset {
+  // Antes da coleta o ativo ainda não saiu da usina: "dias fora" do dispositivo não vale (já veio com datas de anos atrás,
+  // que aparecem como data de planejamento e acendem o prazo fiscal sem ter saído).
+  const stage = stageOf(a);
+  const left = ['planejamento', 'aguardando_nf', 'aguardando_coleta'].includes(stage) ? '' : a.departedAt;
   return {
     id: a.id,
     name: a.name,
@@ -30,16 +34,16 @@ function toPortfolioAsset(a: Asset, events: Event[]): PortfolioAsset {
     photo: null,
     tag: a.tag || null,
     sealApplied: a.seal !== 'unknown',
-    stage: stageOf(a),
+    stage,
     supplierId: null,
     quote: null,
     agreedDays: null,
     problem: a.description ?? '',
-    createdAt: a.monitoringStartedAt ?? a.departedAt ?? '',
+    createdAt: a.monitoringStartedAt ?? left ?? '',
     nfRequestedAt: null,
-    remittance: a.nf ? { number: a.nf, series: '1', issuedAt: a.monitoringStartedAt ?? a.departedAt ?? '', cfop: '', value: 0 } : null,
+    remittance: a.nf ? { number: a.nf, series: '1', issuedAt: a.monitoringStartedAt ?? left ?? '', cfop: '', value: 0 } : null,
     pickupRequestedAt: null,
-    departedAt: a.departedAt || null,
+    departedAt: left || null,
     arrivedSupplierAt: null,
     dueAt: a.dueAt || null,
     returnStartedAt: null,

@@ -122,3 +122,16 @@ test('mergeFromBroker: antes da coleta a etapa segue a NF do broker, mesmo com c
   const naEstrada = { ...comNf, assets: [{ ...comNf.assets[0], stage: 'ida', fenceState: fence }] };
   assert.equal(mergeFromBroker(naEstrada, comNf).assets[0].stage, 'ida');
 });
+
+test('antes da coleta, "dias fora" do dispositivo não vira data de planejamento nem prazo fiscal', () => {
+  const antigo = '1999-11-15T00:00:00Z';
+  const semNf = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { departedAt: antigo })] }).assets[0];
+  assert.equal(semNf.stage, 'aguardando_nf');
+  assert.equal(semNf.departedAt, null);
+  assert.equal(semNf.createdAt, '');
+  const comNf = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1', departedAt: antigo })] }).assets[0];
+  assert.equal(comNf.departedAt, null);
+  // depois de sair da usina (ativo recomeçando o ciclo com retorno), a data do dispositivo continua valendo
+  const voltou = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1', returnedAt: '2026-12-03T10:00:00Z', departedAt: '2026-12-01T10:00:00Z' })] }).assets[0];
+  assert.equal(voltou.departedAt, '2026-12-01T10:00:00Z');
+});
