@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { portfolioFromSnapshot } from '../src/portfolio/mqttPortfolio.ts';
+import { daysSinceNf } from '../src/portfolio/logic.ts';
+import { mergeFromBroker } from '../src/portfolio/mqttPortfolio.ts';
 
 // Dois dispositivos no broker, como o snapshot do gateway MQTT os entrega (um ativo por dispositivo).
 const device = (id, over = {}) => ({
@@ -100,7 +102,6 @@ test('mergeFromBroker: sem cerca de fato a etapa é a do broker; encerramento e 
   assert.equal(next.fenceState, undefined);
 });
 
-import { daysSinceNf } from '../src/portfolio/logic.ts';
 test('NF sem data de emissão (placa informa só o número) não gera prazo legal', () => {
   const a = { remittance: { number: 'NF-1', series: '1', issuedAt: '', cfop: '', value: 0 }, returnInvoice: null };
   assert.equal(daysSinceNf(a, '2026-12-03T20:00:00.000Z'), null);
@@ -160,8 +161,9 @@ test('mergeFromBroker: depois do pedido de coleta, a etapa avançada no painel n
   // sem pedido de coleta nem cerca, a etapa continua sendo a do broker
   const semPedido = { ...next, assets: [{ ...next.assets[0], stage: 'ida' }] };
   assert.equal(mergeFromBroker(semPedido, next).assets[0].stage, 'aguardando_coleta');
+});
+
 // ---- Envio cadastrado no painel (dados reais) ----
-import { mergeFromBroker } from '../src/portfolio/mqttPortfolio.ts';
 
 const envio = (over = {}) => ({
   id: 'DEVICE-PROTOTIPO-001', name: 'Protótipo ESP32', om: 'OM-1', area: 'Extração', owner: 'Geraldo (PCM)', criticality: 'alta', photo: null, tag: 'prototipo-001', sealApplied: true,
