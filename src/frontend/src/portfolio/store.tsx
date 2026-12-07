@@ -107,7 +107,8 @@ function reducer(state: PortfolioState, action: Action): PortfolioState {
     case 'pickup':
       if (action.informal) {
         // Contato informal: o PCM combinou por fora e só avança a etapa, sem aviso à Logística.
-        a = log({ ...a, pickupRequestedAt: now }, 'Geraldo (PCM)', 'Coleta combinada por contato informal (sem aviso à Logística pelo painel).');
+        // Já vai direto para "Indo para a oficina" (a mudança precisa ser visível) e a data de saída passa a correr.
+        a = log({ ...a, stage: 'ida', pickupRequestedAt: now, departedAt: a.departedAt ?? now, lastSignalAt: a.lastSignalAt ?? now }, 'Geraldo (PCM)', 'Coleta combinada por contato informal (sem aviso à Logística pelo painel). Indo para a oficina.');
         break;
       }
       a = log({ ...a, pickupRequestedAt: now }, 'Geraldo (PCM)', 'Logística acionada para a coleta.');
