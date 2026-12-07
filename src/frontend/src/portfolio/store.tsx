@@ -393,7 +393,10 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     const k = known.current;
     if (!writeEnabled || !k.ready) return;
     // Dados reais: só grava o ativo que tem envio e cujo envio mudou (bateria, posição e lacre do dispositivo não vão ao banco a cada leitura).
-    const changedA = isMqttMode ? state.assets.filter(a => state.envios?.[a.id] && k.keys.get(a.id) !== envioKey(a)) : state.assets.filter(a => k.assets.get(a.id) !== a);
+    // Dados reais: grava o ativo que tem envio e também a placa que o painel ou a cerca já moveram (coleta pedida ou na estrada),
+    // senão a etapa só existia neste navegador e voltava ao recarregar.
+    const moved = (a: PortfolioAsset) => !!state.envios?.[a.id] || !!a.pickupRequestedAt || ['ida', 'oficina', 'retorno', 'na_usina'].includes(a.stage);
+    const changedA = isMqttMode ? state.assets.filter(a => moved(a) && k.keys.get(a.id) !== envioKey(a)) : state.assets.filter(a => k.assets.get(a.id) !== a);
     const changedN = state.notices.filter(n => k.notices.get(n.id) !== n);
     const ids = new Set(state.assets.map(a => a.id));
     const nIds = new Set(state.notices.map(n => n.id));

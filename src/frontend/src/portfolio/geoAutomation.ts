@@ -144,6 +144,16 @@ export function applyPosition(asset: PortfolioAsset, pos: LatLng, drawn: Fence[]
     }
   }
 
+  // Mesmo caso na volta: em "Voltando" e já dentro de uma cerca de usina (por exemplo, cerca desenhada onde a placa está).
+  if (a.stage === 'retorno') {
+    const plant = fences.find(f => f.kind === 'usina' && r.trackers[f.id]?.confirmed === 'dentro' && zoneOf(pos, f.shape) === 'dentro');
+    if (plant) {
+      a = { ...a, stage: 'na_usina', arrivedPlantAt: now };
+      log(`Chegou na usina (${plant.name}): a posição já estava dentro da cerca. Aguardando NF de retorno.`, 'warning');
+      notices.push({ to: 'fiscal', text: `${a.name} (${a.id}) chegou na usina sem NF de retorno.` });
+    }
+  }
+
   // Lacre violado fora de qualquer área autorizada.
   const auth = authorized(a, fences);
   // Fora só vale com o lado confirmado e a leitura atual também fora (o estado presumido não basta).
