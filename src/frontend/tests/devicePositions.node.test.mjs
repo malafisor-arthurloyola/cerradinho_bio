@@ -19,9 +19,10 @@ test('a mesma posição não é aplicada duas vezes; uma leitura nova é', () =>
   assert.equal(positionsToApply([dev('prototipo-001-luiz', -23.56, '2026-12-07T21:00:15Z')], assets, seen, null).length, 1);
 });
 
-test('placa sem contato, sem posição ou sem ativo fica de fora', () => {
+test('placa sem posição ou sem ativo fica de fora; sem lastContact mas com posição entra (caso real do Luiz em 07/12)', () => {
   const seen = new Map();
-  const semContato = { tag: 'prototipo-001-luiz', lastContact: null, position: { lat: -23.5, lng: -46.7, at: null } };
   const semPos = { tag: 'prototipo-001-luiz', lastContact: '2026-12-07T21:00:00Z', position: null };
-  assert.equal(positionsToApply([semContato, semPos, dev('outra-placa', -23.5)], assets, seen, null).length, 0);
+  assert.equal(positionsToApply([semPos, dev('outra-placa', -23.5)], assets, seen, null).length, 0);
+  const semContato = { tag: 'prototipo-001-luiz', lastContact: null, position: { lat: -23.555431, lng: -46.734268, at: '2026-12-07T21:05:33.149Z' } };
+  assert.deepEqual(positionsToApply([semContato], assets, seen, null).map(x => x.id), ['DEVICE-PROTOTIPO-001-LUIZ']);
 });

@@ -5,14 +5,14 @@ export type DeviceReading = { tag?: string | null; lastContact?: string | null; 
 export type PositionToApply = { id: string; lat: number; lng: number; at: string | null; stamp: string };
 
 /**
- * Todas as placas que já falaram e têm ativo na carteira (mesma TAG), menos a acompanhada (`skipTag`, tratada à parte com
+ * Todas as placas com posição e ativo na carteira (o status pode chegar sem `lastContact`, então ele não é exigido) (mesma TAG), menos a acompanhada (`skipTag`, tratada à parte com
  * a leitura rápida). Só entra a posição que mudou desde a última aplicada (`seen`, por ativo).
  */
 export function positionsToApply(devices: DeviceReading[], assets: Pick<PortfolioAsset, 'id' | 'tag'>[], seen: Map<string, string>, skipTag?: string | null): PositionToApply[] {
   const out: PositionToApply[] = [];
   for (const d of devices) {
     const p = d.position;
-    if (!d.tag || d.tag === skipTag || !d.lastContact || !p || !Number.isFinite(p.lat) || !Number.isFinite(p.lng)) continue;
+    if (!d.tag || d.tag === skipTag || !p || !Number.isFinite(p.lat) || !Number.isFinite(p.lng)) continue;
     const asset = assets.find(a => a.tag === d.tag);
     if (!asset) continue;
     const stamp = `${asset.id}|${p.lat},${p.lng},${p.at ?? ''}`;

@@ -91,7 +91,16 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
         const { mqttApi } = await import('@/services/mqtt');
         const snap = await mqttApi.snapshot();
         const dev = pickDevice(snap.assets);
-        if (!alive || !dev) return;
+        if (!alive) return;
+        // As demais placas do broker também passam pelo motor da cerca (só no modo dados reais, em que cada placa é um ativo):
+        // a cerca vale para todas, sem configurar o .env.local. Pedido de posição e lacre/bateria seguem só para a acompanhada.
+        if (isMqttMode) {
+          for (const o of positionsToApply(snap.assets, latest.current.assets, others.current, dev?.tag)) {
+            others.current.set(o.id, o.stamp);
+            dispatch(isObserver ? { type: 'observe_position', id: o.id, lat: o.lat, lng: o.lng, at: o.at } : { type: 'position', id: o.id, lat: o.lat, lng: o.lng, fences: latest.current.fences, source: 'dispositivo', at: o.at });
+          }
+        }
+        if (!dev) return;
         const id = linkedAssetId(latest.current.assets, dev.tag);
         if (!id) return;
         const s = seen.current;
@@ -120,14 +129,6 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
             s.pos = stamp;
             if (pos.at) lastReadingAt = Math.max(lastReadingAt, Date.parse(pos.at));
             dispatch(isObserver ? { type: 'observe_position', id, lat: pos.lat, lng: pos.lng, at: pos.at } : { type: 'position', id, lat: pos.lat, lng: pos.lng, fences: latest.current.fences, source: 'dispositivo', at: pos.at });
-          }
-        }
-        // As demais placas do broker também passam pelo motor da cerca (só no modo dados reais, em que cada placa é um ativo):
-        // a cerca vale para todas, sem configurar o .env.local. Pedido de posição e lacre/bateria seguem só para a acompanhada.
-        if (isMqttMode) {
-          for (const o of positionsToApply(snap.assets, latest.current.assets, others.current, dev.tag)) {
-            others.current.set(o.id, o.stamp);
-            dispatch(isObserver ? { type: 'observe_position', id: o.id, lat: o.lat, lng: o.lng, at: o.at } : { type: 'position', id: o.id, lat: o.lat, lng: o.lng, fences: latest.current.fences, source: 'dispositivo', at: o.at });
           }
         }
         // Lacre, bateria e último contato: só se mudaram desde a última leitura aplicada a este ativo.
