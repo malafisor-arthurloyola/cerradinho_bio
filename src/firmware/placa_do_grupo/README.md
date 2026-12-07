@@ -10,6 +10,7 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 |---|---|
 | [`versoes/v17/`](versoes/v17/) | **Versão usinada.** Zip para usinagem (Gerber, furação e instruções) e projeto no KiCad 10 |
 | [`versoes/v18/`](versoes/v18/) | **Versão para a segunda placa (adiantamento da Sprint 5; a Sprint 4 segue a v17).** A v17 sem o J5 e com o divisor da bateria no GPIO34. Zip espelhado pronto para usinagem |
+| [`versoes/v19/`](versoes/v19/) | **Versão a usinar (proposta, adiantamento da Sprint 5).** A v18 com os furos do lacre (J7) afastados, para soldar o anel. Zip espelhado pronto; ainda não usinada. Ver a seção "Versão v19" |
 | [`versoes/v15/`](versoes/v15/) | Versão anterior, sem o espaço do módulo 4G, guardada como referência |
 | [`previas/`](previas/) | Imagem do cobre de cada versão |
 | [`visualizacao-3d.html`](visualizacao-3d.html) | Modelo 3D interativo da v18 (baixar e abrir no navegador, com internet) |
@@ -18,6 +19,26 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 ## Prévia da v17 (vista do lado do cobre)
 
 ![Prévia do cobre da placa v17](previas/placa-v17.png)
+
+## Versão v19
+
+> Adiantamento da Sprint 5, ainda não usinada. Se for usinada, substitui a v18 (não precisa usinar as duas). A v17 e a v18 não foram alteradas.
+
+Igual à v18, com uma única mudança: os dois furos do lacre (J7) ficaram mais distantes. O lacre é um anel de fio (GPIO27 até o GND) e as duas pontas são soldadas direto nos furos; com o passo de 2,54 mm sobravam só 0,54 mm de cobre entre eles.
+
+| J7 | v18 | v19 |
+|---|---|---|
+| Pad 1 (LACRE_IN, GPIO27) | (53,0; 63,0), 2,6 × 2,0 mm | (53,0; 60,4), redondo de 3,0 mm |
+| Pad 2 (GND) | (53,0; 65,54), 2,6 × 2,0 mm | (53,0; 65,54), redondo de 3,0 mm |
+| Distância entre os centros | 2,54 mm | 5,14 mm |
+| Cobre entre os furos | 0,54 mm | 2,14 mm |
+| Furo | 1,2 mm | 1,2 mm |
+
+A trilha do LACRE_IN (0,8 mm) sai do R1, segue em y = 63 até x = 50,4 e sobe até o pad 1; a do GND não mudou. O texto "J7" foi para (53; 56,2) e a marca "+" do C2 andou 0,3 mm para a direita, para manter a folga. A checagem de regras (isolamento de 0,4 mm) dá 0 erro e 0 ligação faltando. Com a regra de 0,8 mm, nenhuma violação aparece na área do J7 (pads, trilha, marca "+"): essa é a menor folga medida ali. Os avisos que já existiam na v18 continuam, e o menor isolamento da placa (0,46 mm, no SW1) não foi mexido. A marca "+" fica com 0,9 mm até a trilha de +5 V.
+
+**Não foi feito:** a v19 não foi usinada, soldada nem testada (nem o anel no J7). O modelo 3D (`visualizacao-3d.html`) e o esquemático ainda são os da v18/v17, sem a nova posição do J7; a lista de materiais não mudou. O ERC não foi rodado, porque a v18 não tem esquemático próprio.
+
+![Prévia do cobre da v19](previas/placa-v19.png)
 
 ## Versão v18
 
