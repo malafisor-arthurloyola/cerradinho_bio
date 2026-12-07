@@ -173,3 +173,12 @@ test('já dentro da cerca da usina quando está "Voltando": passa para "Na usina
   assert.equal(r.asset.stage, 'na_usina');
   assert.ok(r.notices.some(n => n.to === 'fiscal' && n.text.includes('sem NF de retorno')));
 });
+
+test('a chegada à usina registra qual usina recebeu o ativo', () => {
+  let a = { ...base('retorno'), supplierId: sup1.id, fenceState: undefined, geoAlerts: [] };
+  a = feed(a, at(1500)).asset; // fora de tudo, a caminho
+  const r = feed(a, at(0)); // cruza a borda da Usina
+  assert.equal(r.asset.stage, 'na_usina');
+  assert.ok(r.asset.history.some(h => h.text.includes('Chegou na usina (Usina)')));
+  assert.ok(r.notices.some(n => n.to === 'fiscal' && n.text.includes('chegou na usina Usina')));
+});

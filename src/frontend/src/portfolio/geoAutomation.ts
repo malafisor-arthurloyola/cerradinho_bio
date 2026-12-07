@@ -128,8 +128,8 @@ export function applyPosition(asset: PortfolioAsset, pos: LatLng, drawn: Fence[]
       log('Saiu da oficina a caminho da usina.');
     } else if (to === 'na_usina') {
       a = { ...a, arrivedPlantAt: now };
-      log('Chegou na usina. Aguardando NF de retorno.', 'warning');
-      notices.push({ to: 'fiscal', text: `${a.name} (${a.id}) chegou na usina sem NF de retorno.` });
+      log(`Chegou na usina${fence ? ` (${fence.name})` : ''}. Aguardando NF de retorno.`, 'warning');
+      notices.push({ to: 'fiscal', text: `${a.name} (${a.id}) chegou na usina${fence ? ` ${fence.name}` : ''} sem NF de retorno.` });
     }
   }
 
