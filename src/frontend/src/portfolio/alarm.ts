@@ -27,7 +27,9 @@ export async function sendAlarm(req: AlarmRequest): Promise<'enviado' | 'registr
     const { mqttApi } = await import('@/services/mqtt');
     const { pickDevice } = await import('./devicePosition');
     const snap = await mqttApi.snapshot();
-    const deviceId = getHybridDevice() ?? pickDevice(snap.assets)?.tag ?? undefined;
+    // A placa do próprio ativo (dados reais: o ativo DEVICE-… é a placa); sem isso o alarme de um ativo tocaria na placa acompanhada.
+    const own = snap.assets.find(a => a.id === req.assetId)?.tag || undefined;
+    const deviceId = getHybridDevice() ?? own ?? pickDevice(snap.assets)?.tag ?? undefined;
     const raw = JSON.stringify({ id: req.id.slice(0, 32), acao: 'alarme', segundos: req.seconds });
     await mqttApi.command({ deviceId, assetId: req.assetId, type: 'raw', payload: { raw }, scenario: 'normal' });
     return 'enviado';
