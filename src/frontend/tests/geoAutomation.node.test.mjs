@@ -140,3 +140,13 @@ test('saída sem NF: aviso e alarme uma vez por saída, rearmados ao voltar para
   r = feed(a, at(1000));
   assert.equal(r.alarms.length, 1, 'nova saída, novo alarme');
 });
+
+test('lacre aberto na oficina: com NF de remessa é permitido; sem NF gera alta prioridade', () => {
+  const comNf = { ...base('oficina'), supplierId: sup1.id, seal: 'violado', remittance: s.assets.find(a => a.remittance)?.remittance ?? { number: '1' }, fenceState: undefined, geoAlerts: [] };
+  const semNf = { ...comNf, remittance: null, geoAlerts: [] };
+  const ok = feed(comNf, at(3000));
+  assert.ok(!ok.alarms.length && !ok.notices.some(n => n.text.includes('lacre violado')));
+  const bad = feed(semNf, at(3000));
+  assert.ok(bad.notices.some(n => n.text.startsWith('ALTA PRIORIDADE') && n.text.includes('lacre violado')));
+  assert.equal(bad.alarms.length, 1);
+});

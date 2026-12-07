@@ -68,9 +68,10 @@ export type GeoResult = { asset: PortfolioAsset; notices: GeoNotice[]; alarms: s
 const PRE_SHIPMENT: Stage[] = ['planejamento', 'aguardando_nf', 'aguardando_coleta'];
 const ALARM_FENCES: FenceKind[] = ['usina', 'autorizada'];
 
-/** Cercas em que o lacre pode estar aberto: usina, áreas autorizadas e a oficina do ativo. */
+/** Cercas em que o lacre pode estar aberto: usina, áreas autorizadas e, só com a NF de remessa emitida, a oficina do ativo.
+ *  Sem NF de remessa, o lacre não pode abrir nem na oficina: abrir lá conta como fora de área autorizada. */
 const authorized = (a: PortfolioAsset, fences: Fence[]) =>
-  fences.filter(f => ALARM_FENCES.includes(f.kind) || (f.kind === 'oficina' && (!f.supplierId || f.supplierId === a.supplierId)));
+  fences.filter(f => ALARM_FENCES.includes(f.kind) || (f.kind === 'oficina' && !!a.remittance && (!f.supplierId || f.supplierId === a.supplierId)));
 
 export function applyPosition(asset: PortfolioAsset, pos: LatLng, drawn: Fence[], suppliers: Supplier[], now: string, label = 'Posição do dispositivo', capturedAt?: string | null): GeoResult {
   const fences = effectiveFences(asset, drawn, suppliers);
