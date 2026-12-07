@@ -150,3 +150,17 @@ test('lacre aberto na oficina: com NF de remessa é permitido; sem NF gera alta 
   assert.ok(bad.notices.some(n => n.text.startsWith('ALTA PRIORIDADE') && n.text.includes('lacre violado')));
   assert.equal(bad.alarms.length, 1);
 });
+
+test('já dentro da cerca da oficina quando vira "ida": passa para "Em reparo" sem precisar cruzar a borda', () => {
+  // parado na oficina antes de liberar a coleta: a cerca confirma "dentro", mas a etapa não muda
+  const parado = feed({ ...base('aguardando_nf'), supplierId: sup1.id, fenceState: undefined, geoAlerts: [] }, at(3000));
+  assert.equal(parado.asset.stage, 'aguardando_nf');
+  assert.equal(parado.asset.fenceState.o1.confirmed, 'dentro');
+  // "Só avançar" lá dentro: a próxima leitura, ainda dentro, registra a chegada
+  const r = feed({ ...parado.asset, stage: 'ida' }, at(3000), 1);
+  assert.equal(r.asset.stage, 'oficina');
+  assert.ok(r.asset.history.some(h => h.text.includes('já estava dentro da cerca')));
+  // em ida, fora da oficina, nada muda
+  const longe = feed({ ...base('ida'), supplierId: sup1.id, fenceState: undefined, geoAlerts: [] }, at(1500));
+  assert.equal(longe.asset.stage, 'ida');
+});

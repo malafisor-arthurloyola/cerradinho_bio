@@ -133,6 +133,17 @@ export function applyPosition(asset: PortfolioAsset, pos: LatLng, drawn: Fence[]
     }
   }
 
+  // Já dentro da oficina quando a etapa virou "Indo para a oficina" (por exemplo, "Só avançar" feito lá dentro): sem cruzar
+  // a borda não há evento, então a posição confirmada dentro de uma cerca de oficina do envio basta para registrar a chegada.
+  if (a.stage === 'ida') {
+    const here = fences.find(f => f.kind === 'oficina' && !(f.supplierId && a.supplierId && f.supplierId !== a.supplierId)
+      && r.trackers[f.id]?.confirmed === 'dentro' && zoneOf(pos, f.shape) === 'dentro');
+    if (here) {
+      a = { ...a, stage: 'oficina', arrivedSupplierAt: now, dueAt: new Date(Date.parse(now) + (a.agreedDays ?? 30) * 86400000).toISOString() };
+      log(`Entrou na oficina (${here.name}): a posição já estava dentro da cerca.`);
+    }
+  }
+
   // Lacre violado fora de qualquer área autorizada.
   const auth = authorized(a, fences);
   // Fora só vale com o lado confirmado e a leitura atual também fora (o estado presumido não basta).
