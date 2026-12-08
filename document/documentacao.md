@@ -1259,13 +1259,223 @@ O que já foi verificado e o que ainda está planejado aparecem separados abaixo
 
 O modo de economia é uma configuração adicional do firmware. O ESP32 acorda por temporizador, abre uma janela de aquisição e rede, tenta publicar estado e eventos e volta ao deep sleep. Há um perfil de teste com intervalo de 120 s e um perfil diário. A configuração atual mantém o receptor GNSS alimentado durante o sono do ESP32. A validação física e a medição de autonomia seguem pendentes. [Configuração do modo de economia](../platformio.ini) · [Montagem de três botões](../src/firmware/prototipo_3botoes/README.md).
 
-### 3.3.7. Arquitetura Refinada da Solução (sprint 5)	
+### 3.3.7. Arquitetura Refinada da Solução (sprint 5)
 
-_Descreva a revisão da arquitetura técnica da solução de forma detalhada (visão de arquitetura). <br>
+#### Visão geral
 
-Justifique como a arquitetura suporta os requisitos funcionais e não funcionais. <br>
+A arquitetura refinada parte da arquitetura do protótipo da seção 3.3.6, que segue a **placa v17** (a usinada e montada na Sprint 4), e acrescenta o que a Sprint 5 trouxe ao painel e ao backend. O dispositivo continua como na 3.3.6: ESP32 com GNSS ATGM336H-5N, três botões, LCD, buzzer, NVS, anel de fio do lacre no J7 e bateria 18650 2S com BMS e LM2596. O dispositivo fala com o EMQX Cloud por Wi-Fi e MQTT sobre TLS. As mudanças estão na camada de aplicação:
 
-A revisão deverá incluir comentários sobre cada ponto levantado, mostrando como os ajustes foram realizados, além da descrição da arquitetura revisada._
+- **Cerca virtual no painel.** O painel compara a posição que chega no `status` com as cercas cadastradas (polígono ou círculo) e decide a etapa do ativo: na usina, a caminho, na oficina e de volta (RF036 e RN23). A mudança só vale além de 20 m da borda e com 3 leituras seguidas do mesmo lado. O motor roda para todas as placas que publicam no broker, não só para a do `VITE_MQTT_DEVICE_ID`.
+- **Central de avisos.** Cada mudança de etapa, violação ou retorno do lacre vira um aviso por persona (PCM, Fiscal e Logística). A regra do lacre aberto na oficina sem NF de remessa gera um aviso de alta prioridade; o número dessa regra na seção 3.3.2 está em definição.
+- **Alarme remoto.** Quando a cerca indica alerta, o painel publica o comando `alarme` em `guaratracking/<device_id>/cmd` da placa do próprio ativo, e o ESP32 aciona o buzzer por 1 a 30 s (RF037). O envio automático tem intervalo mínimo de 2 min entre alarmes.
+- **Banco compartilhado.** O painel grava ativos, cercas, avisos e oficinas no Supabase (PostgreSQL com Realtime), de modo que a mudança feita num computador aparece nos outros. No modo de dados reais, o envio de cada placa é gravado na tabela `ativos` e se junta ao `status` vindo do broker. Uma placa ligada sem envio aparece em amarelo no mapa, com atalho para criar o envio.
+- **Placas v18 e v19, adições da Sprint 5.** A v18 passa o divisor da bateria para a placa (R2, R3, C3 e J12) e não tem o J5. A v19 parte da v18 e afasta os furos do J7 (5,14 mm) para soldar o anel do lacre. Nenhuma das duas foi usinada, soldada ou ensaiada, e por isso não fazem parte da arquitetura verificada da Sprint 4.
+
+A Figura 3.3.7-1 mostra o conjunto. Blocos e ligações tracejados em âmbar são provisórios, simulados ou previstos: o serviço de aplicação com login e as placas v18 e v19. A numeração de 01 a 15 é a da Tabela 3.3.6-1; os blocos 16 a 21 são novos.
+
+```mermaid
+%%{init: {"theme":"base","htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"linear","nodeSpacing":20,"rankSpacing":38,"padding":10,"wrappingWidth":280,"subGraphTitleMargin":{"top":6,"bottom":10}},"themeCSS":"text, .label, .nodeLabel, .edgeLabel { font-family: Arial, sans-serif !important; } .edgeLabel rect { opacity: 1 !important; } .cluster-label text { font-weight: bold; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"16px","primaryTextColor":"#183729","lineColor":"#536478","edgeLabelBackground":"#ffffff","background":"#ffffff","clusterBkg":"#fbfcfd","clusterBorder":"#8a99a8"}}}%%
+flowchart TB
+    accTitle: GuaráTracking — arquitetura refinada da solução (Sprint 5)
+    accDescr: Os blocos estão agrupados em usuário, front end, backend e módulo IoT. O módulo IoT é o da placa v17 (Sprint 4): GPS ATGM336H-5N por UART, três botões, LCD por I2C, buzzer por PWM, NVS, anel do lacre no GPIO27 e bateria 18650 2S com divisor. O ESP32 fala com o EMQX Cloud por Wi-Fi e MQTT sobre TLS. No front end, o painel recebe posição, lacre e bateria do broker, aplica a cerca virtual para decidir a etapa do ativo, registra avisos na central de avisos e envia o comando alarme ao dispositivo. No backend, o banco Supabase guarda ativos, cercas, avisos e oficinas, com Realtime entre computadores. Em tracejado âmbar aparecem os acréscimos da Sprint 5 que ainda não foram montados ou ensaiados: as placas v18 e v19 e o serviço de aplicação com login. Uma legenda explica os tipos de conexão e de bloco.
+
+    subgraph USUARIO["Usuário"]
+        direction LR
+        OPER["Operador<br/>Navegador web"]
+        PESSOA["Pessoa na bancada<br/>Usa botões e LCD, sem computador"]
+    end
+
+    subgraph FRONT["Front end"]
+        direction LR
+        WEB["12 · Painel GuaráTracking<br/>React / TypeScript · MQTT.js<br/>Estado, posição, eventos e comandos"]
+        CERCA["16 · Cerca virtual no painel<br/>Todas as placas do broker · margem de 20 m<br/>3 leituras seguidas decidem a etapa"]
+        AVISOS["17 · Central de avisos<br/>Por persona: PCM, Fiscal e Logística<br/>Lacre, etapa, oficina sem NF e posição"]
+        EXP["13 · MQTT Explorer<br/>Inspeção de tópicos<br/>Simulação do lacre no CT71"]
+    end
+
+    subgraph BACK["Backend"]
+        direction TB
+        BROKER["11 · EMQX Cloud Serverless<br/>Distribui mensagens por tópico"]
+        DB["18 · Supabase · PostgreSQL com Realtime<br/>Ativos (com o envio de cada placa), cercas, avisos e oficinas<br/>Protótipo com RLS aberta e dados fictícios"]
+        SERV["19 · Serviço de aplicação e login (previsto)<br/>Perfis por persona e auditoria<br/>Ainda não implementado"]
+        WIFI["10 · Ponto de acesso Wi-Fi<br/>Rede de bancada · 2,4 GHz"]
+    end
+
+    subgraph IOT["Módulo IoT"]
+        ANT["01 · Antena GPS cerâmica<br/>Recepção sem fio · L1"]
+        GNSS["02 · ATGM336H-5N<br/>Latitude, longitude e fix"]
+        BTN["03 · Três botões<br/>Avançar, voltar e ON/OFF"]
+        USB["08 · Placa do grupo v17 (KiCad)<br/>Conectores J3 a J7 · 18650 2S,<br/>BMS e LM2596 5 V"]
+        ANEL["14 · Anel de fio do lacre<br/>GPIO27 ao GND · usado no CT87"]
+        BAT["15 · Bateria 18650 2S e divisor<br/>Pack 7,0 a 8,4 V → BMS 2S → SW4<br/>Divisor 100 kΩ / 33 kΩ · % e alerta abaixo de 20%"]
+        ESP["04 · ESP32 DevKitC V4<br/>Firmware Arduino<br/>Posição, ciclo, alertas e comandos<br/>Coleta GNSS a cada 30 s na bancada"]
+        NVS["05 · Flash NVS / Preferences<br/>Contexto, posição e fila"]
+        LCD["06 · LCD 16×2 / I²C 0x27<br/>NF, prazo, idade da posição,<br/>bateria, lacre e MQTT/fila"]
+        BUZ["07 · Buzzer<br/>Alarme de violação"]
+        V18["20 · Placa v18 (Sprint 5)<br/>Divisor da bateria na placa: R2, R3, C3 e J12<br/>Sem o J5 · ainda não usinada"]
+        V19["21 · Placa v19 (Sprint 5, proposta)<br/>J7 com furos a 5,14 mm para soldar o anel<br/>Não usinada nem testada"]
+        SERIAL["09 · Monitor Serial<br/>JSON e diagnóstico"]
+    end
+
+    subgraph LEGENDA["Legenda"]
+        direction TB
+        subgraph LEGCON["Conexões"]
+            direction LR
+            LA1[" "] -->|"Cabeada, memória interna ou rede IP"| LA2[" "]
+            LB1[" "] -.->|"Enlace Wi-Fi sem fio"| LB2[" "]
+            LC1[" "] -.->|"Lacre: comando simulado ou anel no J7"| LC2[" "]
+            LD1[" "] ==>|"Interação da pessoa com a interface"| LD2[" "]
+        end
+        subgraph LEGBLO["Blocos"]
+            direction LR
+            LN1["Componente do dispositivo"]
+            LN2["Montagem e diagnóstico"]
+            LN3["Rede e serviço online"]
+            LN4["Provisório, simulado ou previsto"]
+            LN5["Pessoa usuária"]
+        end
+    end
+
+    %% Conexões (a ordem define os índices do linkStyle; 0-3 são da legenda)
+    OPER <==>|"Lê o painel e envia ações"| WEB
+    PESSOA ==>|"Pressiona os botões e lê o LCD"| BTN
+    WEB <-->|"MQTT sobre WSS · 8084<br/>Telemetria e comandos"| BROKER
+    EXP <-.->|"MQTT/TLS · 8883<br/>Comando lacre e resposta"| BROKER
+    BROKER <-->|"Internet · TCP/IP<br/>MQTT/TLS · 8883"| WIFI
+    WIFI <-.->|"Wi-Fi sem fio<br/>Telemetria e comandos"| ESP
+    ANT -->|"RF · ligação física"| GNSS
+    GNSS <-->|"UART2 / NMEA<br/>9.600 bit/s · RX36 / TX17"| ESP
+    BTN -->|"GPIO25, 4 e 19<br/>Pull-up · contato ao GND"| ESP
+    USB -->|"5 V regulados ou USB<br/>J3 a J7 · GND comum"| ESP
+    ANEL -.->|"J7 · GPIO27<br/>Pull-up · 1 kΩ e 100 nF"| ESP
+    ESP <-->|"Leitura e gravação<br/>Flash interna"| NVS
+    ESP -->|"I²C · 50 kHz<br/>SDA21 / SCL22"| LCD
+    ESP -->|"PWM · GPIO13<br/>2.700 Hz"| BUZ
+    ESP -->|"UART0 via USB<br/>115.200 bit/s"| SERIAL
+    BAT -->|"J8 · BMS 2S → SW4 → LM2596<br/>Alimentação"| USB
+    BAT -->|"ADC1 · GPIO34 · 12 bits, 11 dB<br/>Tensão do pack ÷ 4,03"| ESP
+
+    WEB -->|"Posição do status"| CERCA
+    CERCA -->|"Etapa do ativo e avisos"| AVISOS
+    CERCA ==>|"Comando alarme · 1 a 30 s<br/>cmd da placa do próprio ativo · WSS 8084"| BROKER
+    WEB <-->|"HTTPS e WebSocket (Realtime)<br/>Carteira, cercas e avisos"| DB
+    WEB -.->|"Previsto: login e perfis"| SERV
+    V18 -.->|"Sprint 5: substitui a v17"| USB
+    V19 -.->|"Sprint 5: variante da v18"| V18
+
+    classDef dispositivo fill:#edf5ee,color:#183729,stroke:#39734d,stroke-width:1.6px
+    classDef apoio fill:#f0f3f7,color:#293e54,stroke:#64778a,stroke-width:1.4px
+    classDef online fill:#eaf3fc,color:#173957,stroke:#3f6792,stroke-width:1.6px
+    classDef simulado fill:#fff4de,color:#593d12,stroke:#986825,stroke-width:1.6px,stroke-dasharray:6 4
+    classDef pessoa fill:#f6eefa,color:#432556,stroke:#7a4d96,stroke-width:1.6px
+    classDef ponto fill:#ffffff,stroke:#ffffff,stroke-width:0px
+    class ANT,GNSS,BTN,ESP,NVS,LCD,BUZ,BAT,LN1 dispositivo
+    class USB,SERIAL,LN2 apoio
+    class WIFI,BROKER,WEB,CERCA,AVISOS,DB,LN3 online
+    class EXP,ANEL,SERV,V18,V19,LN4 simulado
+    class OPER,PESSOA,LN5 pessoa
+    class LA1,LA2,LB1,LB2,LC1,LC2,LD1,LD2 ponto
+    style USUARIO fill:#fcf9fd,stroke:#7a4d96,stroke-width:1.4px
+    style FRONT fill:#f7fafd,stroke:#3f6792,stroke-width:1.4px
+    style BACK fill:#f7fafd,stroke:#3f6792,stroke-width:1.4px
+    style IOT fill:#f8fbf8,stroke:#39734d,stroke-width:1.4px
+    style LEGENDA fill:#ffffff,stroke:#8a99a8,stroke-width:1.2px,stroke-dasharray:4 3
+    style LEGCON fill:#ffffff,stroke:#ffffff
+    style LEGBLO fill:#ffffff,stroke:#ffffff
+    linkStyle 1,9 stroke:#3f6792,stroke-width:2px
+    linkStyle 2,7,14 stroke:#986825,stroke-width:2px
+    linkStyle 3,4,5 stroke:#7a4d96,stroke-width:2.4px
+```
+
+*Figura 3.3.7-1 — Arquitetura refinada da solução. Parte da Figura 3.3.6-1 (placa v17) e acrescenta a cerca virtual, a central de avisos, o banco Supabase e o comando de alarme. As placas v18 e v19 e o serviço de aplicação aparecem tracejados por não estarem montados ou implementados. Fonte: [arquiteturaSprint5.mmd](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaSprint5.mmd).*
+
+#### Blocos acrescentados
+
+**Tabela 3.3.7-1 — Blocos novos em relação à Tabela 3.3.6-1.**
+
+| Bloco | Componente | Função | Ligação e situação |
+|---|---|---|---|
+| 16 | Cerca virtual no painel | Funções puras em `geofence.ts` decidem se a posição está dentro ou fora de cada cerca, com folga de 20 m e confirmação em 3 leituras (RN23). | Recebe a posição do bloco 12. Em fase de testes de campo; CT100 (simulação de trajeto no painel) aprovado em simulação, sem ensaio de campo. |
+| 17 | Central de avisos | Reúne avisos de etapa, lacre e oficina sem NF, separados por persona. | Alimentada pelo bloco 16 e pelo `evento` do dispositivo. Gravada no bloco 18. |
+| 18 | Supabase, PostgreSQL com Realtime | Guarda `ativos`, `cercas`, `avisos` e `oficinas` e propaga mudanças entre computadores. | HTTPS e WebSocket a partir do painel. Protótipo com acesso aberto ao anon e dados fictícios; não tem login nem perfis. |
+| 19 | Serviço de aplicação e login | Autenticação, perfis por persona e auditoria, hoje previstos. | Não implementado. Não há autenticação de usuário nem permissões. |
+| 20 | Placa v18 | Divisor da bateria na própria placa; sem o J5. | Adição da Sprint 5, ainda não usinada. O CT91 depende dela. |
+| 21 | Placa v19 | v18 com o J7 de furos afastados. | Adição da Sprint 5, proposta, não usinada nem testada. |
+
+#### Fluxo da cerca e do alarme
+
+```mermaid
+sequenceDiagram
+    participant E as ESP32 (placa do ativo)
+    participant B as EMQX Cloud
+    participant P as Painel (cerca virtual)
+    participant D as Supabase
+    E->>B: status com posição, lacre e bateria (MQTT/TLS)
+    B->>P: status (WSS 8084)
+    P->>D: grava o envio do ativo (tabela ativos)
+    P->>P: compara com as cercas: 20 m e 3 leituras seguidas
+    P->>D: atualiza a etapa e grava o aviso (tabela avisos)
+    P->>B: comando alarme em cmd da placa do ativo
+    B->>E: alarme de 1 a 30 s
+    E->>B: cmd/resposta com o mesmo id
+```
+
+*Figura 3.3.7-2 — Caminho da posição até a etapa do ativo e o alarme remoto. A confirmação em `cmd/resposta` mostra que o ESP32 respondeu ao comando; não prova que o alarme foi ouvido por alguém.*
+
+#### Suporte aos requisitos
+
+As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte** significa que há um componente responsável; a situação de atendimento continua sendo a da RTM (seção 3.3.4).
+
+**Tabela 3.3.7-2 — Requisitos funcionais e mecanismos da arquitetura refinada.**
+
+| Requisitos funcionais | Mecanismo | Limite atual |
+|---|---|---|
+| RF001–RF004, RF016–RF017, RF020, RF029 (cadastro, vínculo e histórico) | O banco (bloco 18) guarda ativos e oficinas compartilhados entre as personas; o ESP32 mantém contexto e recusas locais. | Sem login, perfil nem restrição de vínculo no servidor. Banco de protótipo com dados fictícios. |
+| RF005, RF031 (posição e perda de fix) | GNSS ATGM336H-5N, validação local e referência na NVS; o painel mostra a última posição válida e a idade. | Precisão em campo não medida; ensaios CT92 e CT93 com evidência parcial. |
+| RF006, RF007, RF032 (lacre e sinalização local) | Anel de fio no J7, LCD e buzzer sinalizam a violação sem LED externo. | Anel ensaiado na bancada (CT81, CT87, CT89); sensor definitivo não existe. A v19 só afasta os furos do J7 e não foi testada. |
+| RF008–RF010 (comunicação e fila) | Wi-Fi, MQTT/TLS e fila na NVS separam conexão, transporte e armazenamento. | Publicação com QoS 0 não confirma gravação remota. |
+| RF011–RF014, RF019, RF027 (periodicidade, prazo e bateria) | Temporizadores e regras de prazo no firmware; divisor da bateria no GPIO34 (v18). | Leitura real da bateria depende da v18 e do CT91, ainda não executado. |
+| RF015, RF021–RF023, RF033–RF035 (interface e comandos) | Painel em MQTT por WebSocket e interface local com LCD e botões. | Evidência do painel em dados reais é parcial. |
+| RF036 (etapa pela cerca) | Blocos 16 e 17 decidem a etapa pela posição e registram o aviso. | Em teste de campo; apenas CT100 em simulação. Cerca, margem e confirmação são decisão de produto, pendente de validação. |
+| RF037 (alarme remoto) | O painel publica `alarme` para a placa do ativo; o firmware limita o buzzer a 30 s. | CT101 mostrou o comando enviado; o buzzer da placa não foi registrado nesse ensaio. |
+| RF018, RF024–RF026, RF028, RF030 (API para BI, notificações e escalonamento) | Previstos no serviço de aplicação (bloco 19). | Não implementados. |
+
+**Tabela 3.3.7-3 — Requisitos não funcionais (ISO/IEC 25010) e mecanismos.**
+
+| Requisito | Mecanismo | Limite atual |
+|---|---|---|
+| RNF01 — Adequação funcional | Regras de lacre e ciclo no firmware; cerca e avisos no painel com margem e confirmação, para não tratar uma leitura isolada como mudança de etapa. | Cerca sem ensaio de campo; precisão do GNSS pendente. |
+| RNF02 — Eficiência de desempenho | Alerta por evento, sem esperar o ciclo semanal; temporizadores limitam a espera por fix. | Latência até o painel e consumo não medidos. |
+| RNF03 — Compatibilidade | Tópicos MQTT desacoplam dispositivo e painel; o banco expõe as tabelas por API. | API documentada para BI ainda não existe. |
+| RNF04 — Usabilidade | LCD com seis telas; painel por persona, central de avisos e mapa com a etapa e o envio. | Sem ensaio com usuários. |
+| RNF05 — Confiabilidade | NVS e fila no dispositivo; no painel, cache local das cercas para abrir sem rede e Realtime para sincronizar. | Falha real de rede e corte na gravação não ensaiados. |
+| RNF06 — Segurança | MQTT/TLS com usuário e senha; chave `service_role` fora do frontend. | O banco do protótipo tem acesso aberto ao anon e o painel não autentica usuário; o comando `alarme` e os botões não comprovam identidade. Não usar dados reais antes de login e perfis (bloco 19). |
+| RNF07 — Manutenibilidade | Regras do firmware em cabeçalhos testáveis no computador; regras da cerca em funções puras com testes. | Testes isolados não substituem a integração. |
+| RNF08 — Portabilidade | Troca de módulo GNSS ou de transporte concentrada nos adaptadores. | Não verificada; NEO-6M e ATGM336H-5N não foram comparados. |
+
+#### Pontos levantados nas revisões e ajustes feitos
+
+**Pontos dos professores.** Não há registro, no repositório nem nos cards, de ponto de revisão da arquitetura apontado pelos professores nas Sprints 3 e 4. O grupo ainda vai confirmar isso com o professor; se surgir algum, ele entra nesta tabela. Há duas orientações dos professores que alcançam a arquitetura, e as demais linhas vieram da revisão entre colegas do grupo nos MRs.
+
+**Tabela 3.3.7-4 — Pontos levantados, ajuste feito e onde está.**
+
+| Origem | Ponto levantado | Ajuste feito | Onde está |
+|---|---|---|---|
+| Professor | Dispensar os LEDs externos de sinalização. | Removidos do dispositivo; o LCD informa conexão, bateria e lacre e o buzzer sinaliza a violação. | RF032 (3.3.1); 3.3.6, interface local |
+| Professor (Ovidio) | Usar as oito características da ISO/IEC 25010 no lugar do FURPS+ e ter coluna de RNF na RTM. | RNFs organizados pelas oito características; Tabela 3.3.7-3 segue o mesmo critério. | 3.3.3 e 3.3.4 |
+| Revisão (Luiz, #137) | A 3.3.5 ainda trazia LED e buzzer no pino errado. | LED retirado e buzzer corrigido. | 3.3.5 |
+| Revisão (Guilherme, !101) | A 3.3.5 tratava o painel como MSW sem ligação com o ESP32. | Painel passou ao caminho WebSocket até o EMQX; serviço, banco e autenticação ficaram como previstos. | 3.3.5, Figura 1 |
+| Revisão (Rachel, !109) | Separar a mensagem do LCD (2 s) do buzzer (até 30 s). | Os dois comportamentos foram descritos separadamente. | 3.3.6, interface local |
+| Revisão (Guilherme, !117) | Duas figuras com o mesmo número; ligações sem protocolo, porta e segurança. | Figuras renumeradas; tabela de ligações sem fio com protocolo, porta e proteção. | 3.3.6 |
+| Revisão (Heloisa, !121) | Módulo GNSS era o NEO-6M; campos do `status` e lacre no J7. | Troca para o ATGM336H-5N, campos `latitude`, `longitude` e `gnss_idade_s`, e lacre no J7 descritos. | 3.3.6, bloco GNSS |
+| Revisão (Pablo, !150 e !158) | Bloco 15 contradizia o escopo da v17; `gnss_idade_s` e `idade_s` confundidos. | Divisor marcado como projetado e não montado; v18 separada da v17; nomes dos campos esclarecidos. | 3.3.6, escopo da versão da placa |
+| Revisão (Guilherme, !168) | Legenda do divisor, seta do GNSS e alarme remoto. | Legenda e bloco 07 corrigidos. Pendente: a figura não foi reexportada. | 3.3.6, legenda |
+| Revisão (Bruno, !131) | Conferir comandos, eventos e recusas com o firmware. | Tabela de comandos conferida e aprovada. | 3.3.6, Tabela 3.3.6-3 |
+| Sprint 5 | Cerca, alarme, banco e v18/v19 não estavam na figura. | Figura 3.3.7-1 e Tabela 3.3.7-1. | Esta seção |
+
+#### Limitações
+
+Esta seção não declara validação física que não existe. A cerca virtual e o alarme foram verificados só em simulação no painel (CT100 e CT101); falta o ensaio de campo. As placas v18 e v19 não foram usinadas, o divisor da bateria não foi calibrado (CT91) e o anel do lacre na v19 não foi testado. O banco do protótipo não tem autenticação, e o serviço de aplicação continua previsto. A Figura 3.3.6-1 não foi reexportada e segue representando a placa v17.
 
 
 ## 3.4. Resultados	
