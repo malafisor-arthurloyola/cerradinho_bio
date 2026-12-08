@@ -129,6 +129,10 @@ bool buzzerOn = false;
 bool manualAlarmActive = false;  // comando `alarme` do dashboard: bipe por tempo limitado
 uint32_t manualAlarmStartedAt = 0;
 uint32_t manualAlarmDurationMs = 0;
+constexpr int AlarmKeySlots = 4;  // chaves dos ultimos alarmes executados (deduplicacao entre paineis)
+char alarmKeys[AlarmKeySlots][DashboardCmd::MaxText + 1] = {};
+uint32_t alarmKeyAt[AlarmKeySlots] = {};
+constexpr uint32_t AlarmDedupMs = 120000;  // mesma janela do intervalo minimo de alarmes do painel
 GnssState gnssHealth;
 uint32_t lastGpsCharsAt = 0;  // ultimo byte NMEA recebido, para separar sem dados de sem fix
 
@@ -1320,11 +1324,32 @@ String positionExtra() {
     if (!DashboardCmd::intValue(payload, length, "segundos", 1, ManualAlarmMaxSeconds, &seconds)) {
       return fail("segundos_invalido");
     }
-    manualAlarmActive = true;
-    manualAlarmStartedAt = now;
-    manualAlarmDurationMs = static_cast<uint32_t>(seconds) * 1000UL;
-    responseExtra = ",\"segundos\":";
-    responseExtra += seconds;
+    // Varios paineis podem mandar o mesmo alarme (mesma `chave`: ativo + motivo). A placa recebe os
+    // comandos um de cada vez, entao a deduplicacao aqui e atomica: o repetido dentro da janela responde
+    // ok com "duplicado" e nao reinicia o buzzer. Comando sem chave segue tocando sempre.
+    char key[DashboardCmd::MaxText + 1] = "";
+    DashboardCmd::textValue(payload, length, "chave", key, sizeof(key));
+    // Guarda as ultimas chaves (nao so a ultima): alarmes diferentes intercalados tambem nao se repetem.
+    int seen = -1;
+    for (int i = 0; i < AlarmKeySlots && key[0] != 0; ++i) {
+      if (std::strcmp(key, alarmKeys[i]) == 0 && now - alarmKeyAt[i] < AlarmDedupMs) seen = i;
+    }
+    if (seen >= 0) {
+      responseExtra = ",\"duplicado\":true";
+    } else {
+      if (key[0] != 0) {
+        int slot = 0;  // a mais antiga (ou a mesma chave ja vencida)
+        for (int i = 1; i < AlarmKeySlots; ++i) if (alarmKeyAt[i] < alarmKeyAt[slot]) slot = i;
+        for (int i = 0; i < AlarmKeySlots; ++i) if (std::strcmp(key, alarmKeys[i]) == 0) slot = i;
+        std::memcpy(alarmKeys[slot], key, sizeof(key));  // mesmo tamanho, ja terminado em nulo
+        alarmKeyAt[slot] = now;
+      }
+      manualAlarmActive = true;
+      manualAlarmStartedAt = now;
+      manualAlarmDurationMs = static_cast<uint32_t>(seconds) * 1000UL;
+      responseExtra = ",\"segundos\":";
+      responseExtra += seconds;
+    }
   } else if (is("rede")) {
     if (!Config::SwitchButtons) return fail("somente_modo_botoes");
     if (std::strcmp(value, "ligada") == 0) {

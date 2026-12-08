@@ -14,14 +14,16 @@ export function pastStartupGrace(now: number, startedAt: number, grace = ALARM_S
   return now - startedAt >= grace;
 }
 
-/** Registro compartilhado do último alarme enviado a uma placa por qualquer painel (mensagem retida no broker). */
-export type AlarmClaim = { key: string; at: number; painel: string };
-
 /**
- * Pura: este painel pode enviar o alarme `key`? Não, se outro painel já registrou o mesmo alarme (mesmo ativo e mesmo
- * motivo) para esta placa dentro do intervalo mínimo. Assim, com vários painéis abertos, a placa recebe um alarme só.
+ * Chave do alarme (ativo + motivo), igual em todos os painéis: a placa descarta o comando com a mesma chave dentro de
+ * 2 min. A deduplicação fica na placa porque é o único ponto que recebe os comandos um de cada vez (atômico) e só conta
+ * o que de fato chegou: se o comando de um painel se perde, o de outro ainda toca. FNV-1a de 32 bits, 8 caracteres hex.
  */
-export function canSendShared(claim: AlarmClaim | null | undefined, key: string, now: number, gap = ALARM_MIN_GAP_MS): boolean {
-  if (!claim) return true;
-  return !(claim.key === key && now - claim.at >= 0 && now - claim.at < gap);
+export function alarmKey(assetId: string, reason: string): string {
+  let h = 0x811c9dc5;
+  for (const ch of `${assetId}|${reason}`) {
+    h ^= ch.codePointAt(0)!;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
 }
