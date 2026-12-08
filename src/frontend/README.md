@@ -91,6 +91,41 @@ npm run preview           # serve o build estático
 
 Para uma publicação estática de demonstração no Vercel, use o diretório raiz `src/frontend`, framework Vite, instalação `npm ci`, build `npm run build` e saída `dist`.
 
+### Paridade do dashboard sem hardware
+
+O roteiro Playwright cobre o modo Demonstração e o MQTT com dados fictícios. Use um broker local isolado, sem mensagens retidas da TAG de teste. Consulte [o guia do EMQX local](../../docker/emqx/README.md) para subir o broker.
+
+Em `src/frontend`, instale as dependências e o Chromium do Playwright. Configure o WebSocket do broker e a TAG fictícia antes de compilar. As variáveis abaixo são exemplos em PowerShell para o broker local nas portas padrão.
+
+```powershell
+npm ci
+npx playwright install chromium
+$env:VITE_DATA_SOURCE = 'demo'
+$env:VITE_MQTT_SOURCE = 'simulator'
+$env:VITE_MQTT_URL = 'ws://127.0.0.1:8083/mqtt'
+$env:VITE_MQTT_DEVICE_ID = 'prototipo-paridade'
+npm run build
+$env:PARIDADE_CENARIO = 'demo'
+npx playwright test --config playwright.paridade.config.ts
+$env:PARIDADE_CENARIO = 'mqtt-vazio'
+npx playwright test --config playwright.paridade.config.ts
+```
+
+Depois do cenário vazio, inicie o simulador em outro terminal, no mesmo diretório, com a mesma TAG e o endereço TCP do broker.
+
+```powershell
+$env:MQTT_URL = 'mqtt://127.0.0.1:1883'
+$env:MQTT_DEVICE_ID = 'prototipo-paridade'
+npm run simulate:mqtt
+```
+
+No terminal de testes, execute o cenário com telemetria. Se a porta 5173 estiver ocupada, defina `PARIDADE_PORTA` com uma porta livre. Para repetir o cenário vazio, recomece com um broker isolado sem mensagens retidas dessa TAG.
+
+```powershell
+$env:PARIDADE_CENARIO = 'mqtt-normal'
+npx playwright test --config playwright.paridade.config.ts
+```
+
 ## Telas
 
 | Rota | Conteúdo |
