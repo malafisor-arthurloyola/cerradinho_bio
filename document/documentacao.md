@@ -496,6 +496,7 @@ As regras abaixo restringem o comportamento descrito nos RFs da seção 3.3.1 e 
 | RN21 | O dispositivo liga sem ciclo ativo (`ciclo_ativo=false`, `dias_fora=0`) e só abre o ciclo quando o responsável mantém o botão de ciclo pressionado por 3 s (vínculo); sem ciclo ativo, os dias fora não são contados. Gesto de 3 s: `PENDENTE DE VALIDAÇÃO` | TAPI MVP 3; firmware V2 | RF002, RF003 |
 | RN22 | A perda da posição GNSS gera um único `GNSS_SEM_FIX` na primeira coleta sem posição válida, com o motivo (`sem_fix`, `sem_dados` ou `sinal_fraco`), sem repetir nas coletas seguintes; o retorno gera um único `GNSS_RECUPERADO`. Os dois são não críticos e entram na fila da RN09. Critérios dos motivos (5 s sem dados NMEA; até 3 satélites visíveis é sinal fraco): `PENDENTE DE VALIDAÇÃO` | TAPI MVP 2; firmware V2 (`include/gnss_rules.h`) | RF031, RF005, RF010 |
 | RN23 | A cerca virtual só muda a etapa do ativo quando a posição fica além de 20 m da borda (folga do GNSS) e se repete em 3 leituras seguidas do mesmo lado. Posição ausente ou sem fix não muda a etapa. Valores padrão do painel, `PENDENTE DE VALIDAÇÃO` em campo. | Decisão de produto, hipótese pendente de validação; painel (`geofence.ts`) | RF036, RF037, RF005 |
+| RN24 | Na oficina, o lacre só pode ficar aberto sem alerta se o ativo tiver NF de remessa. Sem NF de remessa, a oficina não conta como área autorizada: abrir o lacre lá gera aviso de alta prioridade (PCM, Logística e Fiscal) e o comando `alarme` para o dispositivo do próprio ativo. A usina e as áreas autorizadas continuam liberadas com ou sem NF. | Decisão de produto (07/12/2026), hipótese pendente de validação; painel (`geoAutomation.ts`) | RF037, RF006 |
 
 **Compatibilidade entre as regras de negócio e o protótipo atual.** A tabela abaixo mostra como o firmware da seção 3.4.1 trata as regras que ele já cobre; as diferenças indicadas não representam requisitos já atendidos.
 
@@ -698,7 +699,7 @@ A Matriz de Rastreabilidade (RTM) relaciona os requisitos funcionais (RF), as re
 
 **Resumo de cobertura — conferido em 04/12/2026.** Dos 37 RFs da seção 3.3.1, 12 estão classificados como **Simulado no Wokwi**, 9 como **Parcialmente simulado** e 16 como **Planejado** (os dois últimos, RF036 e RF037, da cerca virtual, estão implementados no painel e em fase de testes) (RF008 e RF009 passaram a Parcialmente simulado com a evidência física do MQTT). Essa contagem descreve o status de simulação, não aceitação integral nem validação física. A seção 3.4.2 registra 22 cenários físicos executados e 2 planejados; a seção 3.4.3 acrescenta 12 cenários MQTT executados (CT70–CT78, CT83, CT84 e CT85). Os casos do protótipo físico online (CT81 e os casos definidos de CT86 a CT99) e os CT100 e CT101, em simulação no painel, têm o resultado na seção 3.4.4 e não entram nessas contagens; a situação de cada um está nas tabelas abaixo. Os limites estão na [cobertura física](#rtm-cobertura-fisica).
 
-**Cobertura das regras.** Há asserções diretas sobre partes de 12 RNs (RN01, RN03–RN11, RN21 e RN22). As outras 11 — **RN02, RN12–RN20 e RN23** — não têm cenário executado que teste diretamente sua regra principal: RN02 tem apoio de cadastro da NF, mas falta abertura com todos os campos; RN20 tem apoio de recusas de encerramento, mas falta distinguir retorno físico de baixa fiscal. RN12/RN13 dependem de cálculo e parametrização fiscal; RN14, de monitor de silêncio na plataforma, ainda não implementado; RN15–RN18, de autenticação, cadastro e tratamento; RN19, de antecedência preventiva; RN23, da cerca virtual, que tem apenas os CT100 e CT101, em simulação no painel, com ensaio de campo previsto para a Sprint 5. Os cenários CT-F02, CT-F12, CT-F17, CT-F18, CT-F20, CT-F21, CT-F23–CT-F26, CT-F28 e CT-F29 permanecem [planejados](outros/3-desenvolvimento-resultados/validacao-e-limites-sprint1.md#cenarios-planejados). RN08 tem cobertura parcial de retenção/validade: o limite de HDOP ≤2,0 e a data/hora absoluta não são aplicados pelo firmware atual.
+**Cobertura das regras.** Há asserções diretas sobre partes de 12 RNs (RN01, RN03–RN11, RN21 e RN22). As outras 12 — **RN02, RN12–RN20, RN23 e RN24** — não têm cenário executado que teste diretamente sua regra principal: RN02 tem apoio de cadastro da NF, mas falta abertura com todos os campos; RN20 tem apoio de recusas de encerramento, mas falta distinguir retorno físico de baixa fiscal. RN12/RN13 dependem de cálculo e parametrização fiscal; RN14, de monitor de silêncio na plataforma, ainda não implementado; RN15–RN18, de autenticação, cadastro e tratamento; RN19, de antecedência preventiva; RN23, da cerca virtual, que tem apenas os CT100 e CT101, em simulação no painel, com o ensaio de campo CT103 previsto para a Sprint 5; RN24, do lacre aberto na oficina sem NF, implementada no painel e também coberta só pelo CT103, ainda planejado. Os cenários CT-F02, CT-F12, CT-F17, CT-F18, CT-F20, CT-F21, CT-F23–CT-F26, CT-F28 e CT-F29 permanecem [planejados](outros/3-desenvolvimento-resultados/validacao-e-limites-sprint1.md#cenarios-planejados). RN08 tem cobertura parcial de retenção/validade: o limite de HDOP ≤2,0 e a data/hora absoluta não são aplicados pelo firmware atual.
 
 **Critério de agregação.** Uma associação CT→RF/RN indica alcance, não aprovação automática. Só se considera um critério integralmente aprovado quando todas as suas asserções obrigatórias passam no ambiente e na versão declarados; falha mantém o caso reprovado, e asserção não executada mantém a cobertura parcial ou planejada. Resultados históricos permanecem vinculados à rodada original; um reteste aprova apenas as asserções reexecutadas. Evidência de Serial ou retenção local não comprova painel, transporte ou entrega ao servidor.
 
@@ -743,8 +744,8 @@ A Matriz de Rastreabilidade (RTM) relaciona os requisitos funcionais (RF), as re
 | P1 Geraldo — P1-C1 Saída com TAG e lacre | RF033 | RN02 | CT39; CT59 (físico); CT83 (físico, MQTT) | [CT39](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct39NfRegistrada.png) — APROVADO no simulador: NF registrada e exibida, 15 caracteres aceitos, recusas por caractere inválido, comprimento e falta de ciclo ([6 capturas](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct39SemCiclo.png)); ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. [CT83](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct83Nf3Botoes.mp4) — APROVADO: NF da remessa por comando exibida no LCD e número inválido recusado (seção 3.4.3). |
 | P1 Geraldo — P1-C2 Acompanhamento | RF034 | Não se aplica — comportamento de interface definido no RF; metas de usabilidade nos RNFs | CT36, CT37, CT40; CT46 (físico), CT52 (físico), CT54 (físico), CT55 (físico); CT97 (físico online); CT90 (não executado no físico); CT74, CT78 (físico, MQTT) | [CT36](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct36Nf.png), [CT37](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct37AntesPrazo.png) e [CT40](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40Apagado.png) — APROVADOS no simulador: navegação circular, prazo no LCD e apagamento com despertar; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. CT40 repetido e aprovado em 05/11/2026: [apagado](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40ApagadoReteste.png), [primeiro avançar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40PrimeiroAvancarReteste.png), [segundo avançar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40SegundoAvancarReteste.png), [primeiro voltar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40PrimeiroVoltarReteste.png), [segundo voltar](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct40SegundoVoltarReteste.png). CT97 — APROVADO, com ressalva, em 03/12/2026: [vídeo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct97NavegacaoLcd.mp4) com as telas do LCD comparadas ao dashboard. Protótipo físico online: CT90 — NÃO EXECUTADO no protótipo físico (seção 3.4.4). [CT74](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct74Comandos3Botoes.mp4) e [CT78](../assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/ct78Desligado3Botoes.mp4) — APROVADOS: troca de telas por comando e recusa com o dispositivo desligado (seção 3.4.3). |
 | P1 Geraldo — P1-C3 Lacre aberto | RF035 | RN21 (início) e RN11 (encerramento); feedback e duração das mensagens definidos no RF | CT41, CT42; CT47 (físico), CT48 (físico), CT49 (físico), CT50 (físico), CT53 (físico), CT56 (físico), CT57 (físico), CT58 (físico), CT69 (físico); CT87 (físico online) | [CT41](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct41ContagemAutorizar.png) e [CT42](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct42AposViolacao.png) — APROVADOS no simulador: contagem dos 3 s, soltura antecipada e mensagens temporárias; ver [evidências físicas e limites](#rtm-cobertura-fisica) abaixo. Protótipo físico online: CT87 — APROVADO, com adaptação, em 30/11/2026: encerramento pelo dashboard recusado com `lacre_aberto` e aceito com o anel fechado (seção 3.4.4). |
-| P1 Geraldo — P1-C2 Acompanhamento | RF036 | RN23 | CT100 (simulação em painel); ensaio de campo planejado, Sprint 5 | Simulação de trajeto no painel, sem ensaio de campo (CT100). Há também testes automatizados do painel no repositório (`geofence.node.test.mjs`, `geoAutomation.node.test.mjs`); resultado não registrado aqui. |
-| P1 Geraldo — P1-C3 Lacre aberto | RF037 | RN23; apoio RN05 | CT101 (simulação em painel); ensaio físico planejado, Sprint 5 | O painel mostrou o comando `alarme` enviado (CT101); o buzzer da placa não foi registrado nesse trecho. O comando existe no firmware e no painel. |
+| P1 Geraldo — P1-C2 Acompanhamento | RF036 | RN23 | CT100 (simulação em painel); CT103 (ensaio de campo, planejado, Sprint 5) | Simulação de trajeto no painel, sem ensaio de campo (CT100). Há também testes automatizados do painel no repositório (`geofence.node.test.mjs`, `geoAutomation.node.test.mjs`); resultado não registrado aqui. |
+| P1 Geraldo — P1-C3 Lacre aberto | RF037 | RN23, RN24; apoio RN05 | CT101 (simulação em painel); CT103 (ensaio de campo, planejado, Sprint 5) | O painel mostrou o comando `alarme` enviado (CT101); o buzzer da placa não foi registrado nesse trecho. O comando existe no firmware e no painel. |
 
 
 **Casos de teste transversais:** [CT17](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct17.png) (APROVADO no simulador, [log](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/CT17-CT23.serial.txt)) e CT35 ([desligado](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct35Desligado.png), [religado](../assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/ct35.png)) verificam aspectos transversais e, por isso, não são atribuídos a um RF ou a uma RN específicos nesta matriz.
@@ -860,6 +861,14 @@ Os casos abaixo são os da seção 3.4.4 e cobrem o protótipo físico ligado ao
 | CT100 | RF036 | RN23 | — | APROVADO EM SIMULAÇÃO (sem ensaio de campo) | Cerca virtual: dois ativos saem juntos da usina (Inteli) rumo à oficina (Poli USP), um com NF e outro sem NF, em trajeto simulado pelo painel; o ativo sem NF gera aviso de alta prioridade |
 | CT101 | RF037 | RN23 | — | APROVADO EM SIMULAÇÃO (sem ensaio de campo) | Saída sem NF: o painel envia o comando `alarme` e mostra "ALARME tocando no dispositivo (10 s)"; o buzzer da placa não foi observado nesse trecho |
 | CT102 | RF006, RF007, RF009, RF010, RF019, RF027, RF032, RF034 | RN05, RN06, RN09, RN10 | Apoio RNF01 e RNF02.1 | APROVADO EM HOST. ENSAIO FÍSICO PENDENTE | Montagem integrada com dois LEDs, dois botões, lacre, ADC, LCD e reenvio por MQTT. |
+
+#### Protótipo final (CT103)
+
+O caso abaixo é da seção 3.4.5 e leva a cerca virtual para o campo, com o dispositivo real e o GNSS em movimento.
+
+| CT | RF relacionado | RN relacionada | RNF / alcance | Situação | Cenário previsto |
+|---|---|---|---|---|---|
+| CT103 | RF036, RF037 | RN23, RN24 | — | PLANEJADO (Sprint 5) | Ensaio de campo da cerca no campus, com cercas de teste de usina e de oficina: o dispositivo sai da usina, entra na oficina, sai e volta à usina a pé, e o painel troca a etapa sozinho; com a placa sem NF de remessa, o lacre aberto na oficina gera alerta e `alarme` (seção 3.4.5) |
 
 <a name="rtm-cobertura-fisica"></a>
 
@@ -3272,6 +3281,42 @@ A montagem física online demonstrou a detecção do lacre, a sinalização loca
 
 _Registre as situações de uso do sistema revisadas utilizando a modelagem UML para descrever os fluxos de teste. <br>
 Também inclua figuras da versão final do protótipo físico e dashboards, além de descrições dos testes realizados para ilustrar o funcionamento do protótipo._
+
+<a name="ct103"></a>
+
+#### CT103 — Ensaio de campo da cerca virtual (planejado)
+
+**Objetivo.** Verificar, com o dispositivo real e o GNSS em movimento, que o painel troca a etapa do ativo sozinho ao cruzar as cercas (RF036, RN23) e que o lacre aberto na oficina sem NF de remessa gera alerta e `alarme` (RF037, RN24). Os CT100 e CT101 cobriram o mesmo fluxo só em simulação no painel.
+
+**Preparação.**
+
+| Item | Como fica no ensaio |
+|---|---|
+| Dispositivo | Protótipo com GNSS (protoboard ou placa do grupo), alimentado por bateria, levado a pé |
+| Painel | Modo dados reais (MQTT), aberto num computador fixo; registrar a hora de cada troca de etapa |
+| Cercas | Uma cerca de usina e uma de oficina, desenhadas no campus, separadas entre si e com cerca de 40 × 40 m cada. Em cerca pequena o painel reduz a folga de 20 m da borda para ainda existir "dentro" |
+| Leituras | O dispositivo manda a posição cerca de uma vez por minuto. No modo dados reais o painel confirma o lado da cerca com 2 leituras seguidas por padrão; a RN23 prevê 3. Registrar o valor em uso no dia |
+| Ativo | Uma rodada com NF de remessa vinculada e outra sem NF |
+| Lacre | Anel do lacre (J7 na placa do grupo) com a entrada do lacre habilitada no firmware (hoje desligada nos ambientes de demonstração); sem isso, abertura simulada por comando MQTT, registrada como tal |
+
+**Roteiro.**
+
+| Passo | Ação | Resultado esperado no painel |
+|---|---|---|
+| 1 | Ativo com NF e coleta acionada, dispositivo no meio da cerca de usina | "Aguardando coleta" |
+| 2 | Sair a pé da usina, até 25 a 30 m além da borda | "Indo para a oficina" |
+| 3 | Entrar e ficar no meio da cerca de oficina | "Em reparo"; histórico "Entrou na oficina" |
+| 4 | Abrir o lacre na oficina (rodada com NF) | Sem alerta: a oficina é área autorizada com NF (RN24) |
+| 5 | Sair da oficina, até 25 a 30 m além da borda | "Voltando" |
+| 6 | Entrar e ficar no meio da cerca de usina | "Na usina sem baixa", com o nome da usina no histórico e aviso ao Fiscal |
+| 7 | Rodada sem NF: ativo sem NF de remessa, dispositivo sai a pé da usina | A etapa não muda (sem NF não há coleta); aviso "saiu da usina sem NF de remessa" e `alarme` no dispositivo, como no CT101, agora no campo |
+| 8 | Ainda sem NF, entrar na cerca de oficina e abrir o lacre | Aviso de alta prioridade de lacre violado fora de área autorizada e `alarme` no dispositivo do ativo; buzzer tocando (RN24) |
+
+**Critério de aprovação.** Todas as trocas de etapa acontecem sem clique no painel, na ordem do roteiro e no máximo cerca de 3 minutos depois de o dispositivo cruzar a borda; nenhuma troca acontece com o dispositivo parado perto da borda; o passo 4 não gera alerta, e os passos 7 e 8 geram o aviso e o buzzer. Evidência: vídeo ou capturas do painel e do dispositivo, com horário.
+
+**Limites declarados.** As cercas são de teste, desenhadas no campus, e não o trajeto real usina → oficina. As distâncias são curtas, então o ensaio não valida o GNSS em deslocamentos longos nem a margem de 20 m em cercas grandes. Mover cercas no painel com o dispositivo parado só prova a lógica e, se usado em algum trecho, deve ser registrado como tal.
+
+**Registro preliminar de 07/12/2026 (não é a evidência do CT103).** Com o protótipo em protoboard `prototipo-001-luiz` e cercas de teste no campus, o painel levou o ativo de "Indo para a oficina" a "Em reparo" cerca de 30 s depois de o protótipo estar dentro da cerca de oficina (18h08); o protótipo levado para a cerca "usina teste" passou a "Na usina sem baixa" (18h14), e o ciclo foi encerrado com a NF de retorno. A saída da oficina ("Voltando") desse dia coincidiu com um clique em "Registrar saída da oficina" no painel e por isso não conta como troca automática. O lacre na oficina sem NF e o buzzer não foram observados. A execução do CT103 depende de bateria para o protótipo.
 
 ## <a name="c4"></a>4. Conclusões e Recomendações
 
