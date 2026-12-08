@@ -1422,6 +1422,21 @@ sequenceDiagram
 
 *Figura 3.3.7-2 — Caminho da posição até a etapa do ativo e o alarme remoto. A confirmação em `cmd/resposta` mostra que o ESP32 respondeu ao comando; não prova que o alarme foi ouvido por alguém.*
 
+#### Configurações do dispositivo e fluxos de comunicação
+
+O firmware tem ambientes de compilação (PlatformIO) que mudam a pinagem, o sensor do lacre, a leitura da bateria e o ciclo de energia. O quadro abaixo separa as configurações que importam para a arquitetura. O fluxo de comunicação é o mesmo em todas as que usam rede: ESP32, Wi-Fi, EMQX Cloud (MQTT/TLS, porta 8883) e painel (MQTT sobre WSS, porta 8084). O que muda é a origem do lacre, da bateria e do tempo.
+
+**Tabela 3.3.7-0 — Configurações do dispositivo, o que cada uma muda e a situação.**
+
+| Configuração (ambiente) | Lacre | Bateria | Ciclo de energia e coleta GNSS | Situação |
+|---|---|---|---|---|
+| `demo` e `weekly` | Simulado | Simulada | Acelerado (1 s = 1 dia) no `demo`; real, com GNSS a cada 7 dias, no `weekly` | Simulador Wokwi e bancada da Sprint 2 |
+| `bancada` e `bancada-alternada` | Entrada física com debounce | Potenciômetro | Contínuo; GNSS a cada 30 s | Montagem em protoboard (CT46–CT69) |
+| `bancada-3botoes` (padrão) | Comando MQTT `lacre`, sem contato físico | Não lida (`bateria_pct` nulo) | Contínuo; GNSS a cada 30 s | Montagem de três botões; base do painel online (CT70–CT95) |
+| `bancada-3botoes-anel` | Anel de fio no GPIO27 (J7); o comando `lacre` é recusado | Não lida | Igual ao padrão | CT81, CT87 e CT89 |
+| `bancada-3botoes-bateria-real` | Como o padrão | Divisor 100 kΩ / 33 kΩ no GPIO34 | Igual ao padrão | Divisor só projetado na v17; montagem na v18, CT91 pendente |
+| `economia-3botoes` e `economia-3botoes-diario` | Simulado pelo painel; contato no GPIO27 previsto | Como o padrão | Deep sleep entre janelas (120 s no teste, uma por dia no diário) | Sem validação física nem consumo medido |
+
 #### Suporte aos requisitos
 
 As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte** significa que há um componente responsável; a situação de atendimento continua sendo a da RTM (seção 3.3.4).
@@ -1455,12 +1470,13 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 
 #### Pontos levantados nas revisões e ajustes feitos
 
-**Pontos dos professores.** Não há registro de pedido de mudança da arquitetura feito pelos professores nas Sprints 3 e 4; nesse sentido, não houve mudanças solicitadas. Os registros que existem são da Sprint 2 (validação da arquitetura do V2 pelo professor Ovídio e a orientação sobre o LED, depois substituída pela dispensa) e uma resposta sobre a ISO 25010. As demais linhas vieram da revisão entre colegas do grupo nos MRs. O grupo vai confirmar com o professor; se surgir outro ponto, ele entra nesta tabela.
+**Pontos dos professores.** Não há registro de pedido de mudança da arquitetura feito pelos professores nas Sprints 3 e 4; nesse sentido, não houve mudanças solicitadas. Os registros que existem são da Sprint 2 (validação da arquitetura do V2 pelo professor Ovídio e a orientação sobre o LED, depois substituída pela dispensa) e uma resposta sobre a ISO 25010. As demais linhas vieram da revisão entre colegas do grupo nos MRs. A única devolutiva sobre a arquitetura que o grupo recebeu é o comentário sobre a 3.3.5, registrado na tabela abaixo; o feedback formal desta entrega ainda não foi lançado. O grupo vai confirmar com o professor; se surgir outro ponto, ele entra nesta tabela.
 
 **Tabela 3.3.7-4 — Pontos levantados, ajuste feito e onde está.**
 
 | Origem | Ponto levantado | Ajuste feito | Onde está |
 |---|---|---|---|
+| Orientação sobre a 3.3.5 (feedback ao grupo) | Elogio à fundamentação do RM-ODP, ao detalhamento e à ligação entre componentes e requisitos; demérito na objetividade da apresentação das diferentes configurações do dispositivo e dos fluxos de comunicação de cada uma. Elogio à distinção entre o implementado e o planejado. | Quadro único das configurações (Tabela 3.3.7-0), com lacre, bateria, ciclo de energia e situação, e fluxo de comunicação comum descrito uma vez. A distinção entre implementado e previsto foi mantida, com blocos tracejados. | 3.3.7, Tabela 3.3.7-0 e Figura 3.3.7-1 |
 | Professor (Sprint 2) | Manter pelo menos um LED no protótipo físico, além do LCD e do buzzer. | Foi acrescentado um LED vermelho de violação no V2 (GPIO13, 220 Ω), com LCD e buzzer. | Protótipo V2 (3.4.1 e 3.4.2) |
 | Professor (Sprint 4) | Dispensar os LEDs externos de sinalização, o que substituiu a orientação anterior. | Removidos do dispositivo; o LCD informa conexão, bateria e lacre e o buzzer sinaliza a violação. | RF032 (3.3.1); 3.3.6, interface local |
 | Professor (Ovídio, Sprint 2) | Validação da arquitetura do V2 (ESP32, LCD, botões, GNSS, lacre, buzzer e bateria). | A arquitetura do V2 foi validada, sem pedido de mudança. Nas sprints seguintes ela evoluiu sem ser contestada (3.3.5 e 3.3.6). | Registro no card #65; 3.3.5 |
