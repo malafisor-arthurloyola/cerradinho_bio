@@ -13,3 +13,15 @@ export const ALARM_STARTUP_GRACE_MS = 60_000;
 export function pastStartupGrace(now: number, startedAt: number, grace = ALARM_STARTUP_GRACE_MS): boolean {
   return now - startedAt >= grace;
 }
+
+/** Registro compartilhado do último alarme enviado a uma placa por qualquer painel (mensagem retida no broker). */
+export type AlarmClaim = { key: string; at: number; painel: string };
+
+/**
+ * Pura: este painel pode enviar o alarme `key`? Não, se outro painel já registrou o mesmo alarme (mesmo ativo e mesmo
+ * motivo) para esta placa dentro do intervalo mínimo. Assim, com vários painéis abertos, a placa recebe um alarme só.
+ */
+export function canSendShared(claim: AlarmClaim | null | undefined, key: string, now: number, gap = ALARM_MIN_GAP_MS): boolean {
+  if (!claim) return true;
+  return !(claim.key === key && now - claim.at >= 0 && now - claim.at < gap);
+}

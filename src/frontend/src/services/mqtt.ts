@@ -280,6 +280,9 @@ const actionByType: Partial<Record<CommandInput['type'], string>> = {
   close: 'ciclo_encerrar',
 };
 
+const alarmClaims = new Map<string, { key: string; at: number; painel: string }>();
+const PANEL_ID = crypto.randomUUID().slice(0, 8);
+
 class MqttGateway {
   private client: MqttClient | null = null;
   private connecting: Promise<void> | null = null;
@@ -289,6 +292,16 @@ class MqttGateway {
   private awaitingFreshStatus = false;
   private lastUpdateAt: string | null = null;
   private timeoutHandles = new Map<string, ReturnType<typeof setTimeout>>();
+
+  /** Registra, retido no broker, que este painel vai enviar o alarme `key` à placa. Os outros painéis leem e não repetem. */
+  async claimAlarm(deviceId: string, key: string) {
+    await this.connect();
+    if (!this.client?.connected) return false;
+    const claim = { key, at: Date.now(), painel: PANEL_ID };
+    await this.client.publishAsync(`guaratracking/${deviceId}/alarme/painel`, JSON.stringify(claim), { qos: 1, retain: true });
+    alarmClaims.set(deviceId, claim);
+    return true;
+  }
 
   /** Pede a posição ao dispositivo na hora (comando `posicao`): a resposta chega em cmd/resposta. */
   async requestPosition(deviceId?: string) {
@@ -342,7 +355,7 @@ class MqttGateway {
     const client = mqtt.connect(mqttRuntime.url, options);
     this.client = client;
     const prefix = 'guaratracking/+/';
-    const topics = [`${prefix}status`, `${prefix}evento`, `${prefix}online`, `${prefix}cmd/resposta`];
+    const topics = [`${prefix}status`, `${prefix}evento`, `${prefix}online`, `${prefix}cmd/resposta`, `${prefix}alarme/painel`];
     client.on('connect', () => {
       const subscription = client.subscribeAsync(topics, {qos: 0}).then(grants => {
         if (this.subscription !== subscription || !client.connected) return;
@@ -363,6 +376,12 @@ class MqttGateway {
       const suffix = rest.join('/');
       if (suffix === 'online') {
         receiveOnline(payload, packet, receivedAt);
+        return;
+      }
+      if (suffix === 'alarme/painel') {
+        // Último alarme enviado a esta placa por algum painel (retido): base da deduplicação entre painéis.
+        const claim = parseJson(payload) as { key?: unknown; at?: unknown; painel?: unknown } | null;
+        if (claim && typeof claim.key === 'string' && typeof claim.at === 'number') alarmClaims.set(deviceId, { key: claim.key, at: claim.at, painel: String(claim.painel ?? '') });
         return;
       }
       const message = parseJson(payload);
@@ -496,6 +515,9 @@ export const mqttApi = {
   snapshot: () => gateway.getSnapshot(),
   isConnected: () => gateway.isConnected(),
   requestPosition: (deviceId?: string) => gateway.requestPosition(deviceId),
+  alarmClaim: (deviceId: string) => alarmClaims.get(deviceId) ?? null,
+  claimAlarm: (deviceId: string, key: string) => gateway.claimAlarm(deviceId, key),
+  panelId: () => PANEL_ID,
   takePositionReplies: () => positionReplies.splice(0),
   updateAlert: async (id: string, status: AlertStatus, reason: string) => gateway.updateAlert(id, status, reason),
   registerAsset: async (_input: Record<string, string>) => { throw new Error('Cadastro de ativos depende do backend e não é enviado ao ESP32.'); },
