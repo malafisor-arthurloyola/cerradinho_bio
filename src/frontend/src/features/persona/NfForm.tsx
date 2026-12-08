@@ -4,6 +4,7 @@ import { makeInvoice, usePortfolio } from '@/portfolio/store';
 import type { PortfolioAsset } from '@/portfolio/types';
 import { isMqttMode } from '@/services/runtime';
 import { CmdStatus, useDeviceCommand } from '@/portfolio/DeviceCommandBox';
+import { runNfFlow } from '@/portfolio/deviceCommand';
 
 /**
  * Registro da NF emitida no sistema fiscal (SAP/Gama Soft). O GuaráTracking não emite NF-e:
@@ -17,6 +18,7 @@ export function NfForm({ asset, kind, onDone }: { asset: PortfolioAsset; kind: '
   const [key, setKey] = useState('');
   const [danfe, setDanfe] = useState(false);
   const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
   const cmd = useDeviceCommand();
   const cfop = cfopFor(kind, supplier);
 
@@ -27,13 +29,19 @@ export function NfForm({ asset, kind, onDone }: { asset: PortfolioAsset; kind: '
     if (!Number.isFinite(v) || v <= 0) return setError('Informe o valor do bem que consta na NF.');
     if (key && !/^\d{44}$/.test(key)) return setError('A chave de acesso tem 44 dígitos.');
     if (kind === 'remessa' && !danfe) return setError('Confirme que a DANFE foi impressa para acompanhar o ativo.');
-    if (isMqttMode) { // dados reais: o ativo avança na hora; a placa recebe a NF (e o encerramento) em paralelo e, se responder depois, nada muda
+    if (isMqttMode) {
+      // Dados reais: o ativo só avança depois que a placa confirmar. Recusa, placa desligada ou sem resposta deixam o
+      // ativo como está, com a mensagem na tela; enviar de novo é a nova tentativa. Se a placa confirmar depois, o
+      // status dela (com a NF) reconcilia a etapa sozinho.
       setError('');
-      const invoice = makeInvoice(kind, asset, state, number, v, key ? { accessKey: key } : {});
-      dispatch(kind === 'remessa' ? { type: 'issue_nf', id: asset.id, invoice } : { type: 'return_nf', id: asset.id, invoice });
-      if (kind === 'remessa') void cmd.run('remittance', asset, number);
-      else void cmd.run('return_nf', asset, number).then(r => (r.state === 'ok' ? cmd.run('close', asset) : r));
-      onDone?.();
+      setPending(true);
+      void runNfFlow(kind, number, (type, nf) => cmd.run(type, asset, nf)).then(r => {
+        setPending(false);
+        if (!r.ok) return setError(`${r.outcome.message} Nada foi alterado no ativo${r.partial ? ' além da NF de retorno na placa' : ''}. Confira a placa e envie de novo.`);
+        const invoice = makeInvoice(kind, asset, state, number, v, key ? { accessKey: key } : {});
+        dispatch(kind === 'remessa' ? { type: 'issue_nf', id: asset.id, invoice } : { type: 'return_nf', id: asset.id, invoice });
+        onDone?.();
+      });
       return;
     }
     const invoice = makeInvoice(kind, asset, state, number, v, key ? { accessKey: key } : {});
@@ -81,8 +89,8 @@ export function NfForm({ asset, kind, onDone }: { asset: PortfolioAsset; kind: '
       {error && <p role="alert" className="form-error">{error}</p>}
       <CmdStatus out={cmd.out} />
       <div className="row-gap">
-        <button className="btn btn-primary" type="submit">
-          {kind === 'remessa' ? 'Vincular NF de remessa ao ativo' : 'Lançar NF de retorno e encerrar'}
+        <button className="btn btn-primary" type="submit" disabled={pending}>
+          {pending ? 'Aguardando a placa confirmar…' : error && isMqttMode ? 'Enviar de novo' : kind === 'remessa' ? 'Vincular NF de remessa ao ativo' : 'Lançar NF de retorno e encerrar'}
         </button>
         <span className="small muted">A NF-e é emitida e assinada no sistema fiscal; aqui só fica o vínculo com o ativo.</span>
       </div>

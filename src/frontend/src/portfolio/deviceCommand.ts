@@ -59,3 +59,26 @@ export async function sendDeviceCommand(type: DeviceCmdType, asset: { id: string
     return out;
   }
 }
+
+/** Resultado de um fluxo com a placa: só `ok` autoriza o painel a avançar o ativo. */
+export type FlowResult = { ok: boolean; outcome: CmdOutcome; partial?: 'nf_retorno_registrada' };
+type Send = (type: DeviceCmdType, nf?: string) => Promise<CmdOutcome>;
+
+/**
+ * NF de remessa: a placa precisa confirmar. NF de retorno: a placa confirma a NF e depois o encerramento; se a NF entrou mas
+ * o encerramento falhou, o fluxo não conclui (o ativo não fecha no painel) e diz o que ficou feito. Pura: `send` é injetado.
+ */
+export async function runNfFlow(kind: 'remessa' | 'retorno', nf: string, send: Send): Promise<FlowResult> {
+  const first = await send(kind === 'remessa' ? 'remittance' : 'return_nf', nf);
+  if (first.state !== 'ok') return { ok: false, outcome: first };
+  if (kind === 'remessa') return { ok: true, outcome: first };
+  const close = await send('close');
+  if (close.state === 'ok') return { ok: true, outcome: close };
+  return { ok: false, outcome: { ...close, message: `NF de retorno registrada na placa, mas o encerramento não foi confirmado: ${close.message}` }, partial: 'nf_retorno_registrada' };
+}
+
+/** Abrir o ciclo na placa para um envio novo. "Já existe um ciclo ativo" também serve: a placa já está em ciclo. */
+export async function runOpenFlow(send: Send): Promise<FlowResult> {
+  const r = await send('open');
+  return { ok: r.state === 'ok' || (r.state === 'recusado' && r.message.includes('já existe um ciclo ativo')), outcome: r };
+}

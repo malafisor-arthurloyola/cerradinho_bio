@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Camera, Check, Tag, Search, Plus, Repeat, Package, TriangleAlert, Building2, Handshake, Send, RotateCcw, RotateCw, MapPin, PenTool } from 'lucide-react';
 import { isMqttMode } from '@/services/runtime';
-import { sendDeviceCommand } from '@/portfolio/deviceCommand';
+import { runOpenFlow, sendDeviceCommand } from '@/portfolio/deviceCommand';
+import type { CmdOutcome } from '@/portfolio/deviceCommand';
+import { CmdStatus } from '@/portfolio/DeviceCommandBox';
 import { usePortfolio } from '@/portfolio/store';
 import { legalLimitDays, money, supplierStats, dateBr } from '@/portfolio/logic';
 import { AssetThumb, Avatar } from '@/portfolio/ui';
@@ -153,6 +155,8 @@ function NewAssetWizard() {
   const doneCount = STEPS.filter((_, i) => i < STEPS.length - 1 && i <= visited && !errorFor(i)).length;
   const back = () => { setError(''); setStep(Math.max(0, step - 1)); };
 
+  const [opening, setOpening] = useState(false);
+  const [openOut, setOpenOut] = useState<CmdOutcome | null>(null);
   const finish = (requestNf: boolean) => {
     const now = new Date().toISOString();
     const id = real && f.sourceId ? f.sourceId : f.code.trim().toUpperCase() || `AT-${String(Date.now()).slice(-4)}`;
@@ -168,10 +172,21 @@ function NewAssetWizard() {
         { at: now, who: 'Geraldo (PCM)', text: `Envio cadastrado: ${supplier?.name}, ${money(Number(f.quote))}, ${f.days} dias. ${f.tag} vinculada e lacre aplicado.` },
       ],
     };
-    dispatch({ type: 'create', asset, requestNf });
-    // Dados reais: o ativo já aparece em "Aguardando NF"; abrir o ciclo na placa segue em paralelo, sem esperar a resposta.
-    if (real) void sendDeviceCommand('open', { id, tag: f.tag || null });
-    nav(`/ativos/${id}`);
+    if (!real) {
+      dispatch({ type: 'create', asset, requestNf });
+      nav(`/ativos/${id}`);
+      return;
+    }
+    // Dados reais: o envio só é criado depois que a placa confirmar o ciclo aberto (ou disser que já tem um ativo).
+    // Recusa, placa desligada ou sem resposta: nada é criado, a mensagem fica na tela e o mesmo botão tenta de novo.
+    setOpening(true);
+    void runOpenFlow(type => sendDeviceCommand(type, { id, tag: f.tag || null }, undefined, setOpenOut)).then(r => {
+      setOpening(false);
+      setOpenOut(r.outcome);
+      if (!r.ok) return;
+      dispatch({ type: 'create', asset, requestNf });
+      nav(`/ativos/${id}`);
+    });
   };
 
   const s = STEPS[step];
@@ -409,8 +424,9 @@ function NewAssetWizard() {
             {s.id !== 'revisar' && <button type="button" className="btn btn-primary btn-lg" onClick={next}>{s.id === 'foto' && !f.photo ? 'Pular por agora' : 'Continuar'} <ArrowRight size={18} /></button>}
             {s.id === 'revisar' && (
               <>
-                <button type="button" className="btn btn-primary btn-lg" onClick={() => finish(true)}>Enviar para a Clarice emitir a NF</button>
-                <button type="button" className="btn btn-ghost" onClick={() => finish(false)}>Salvar sem pedir NF</button>
+                <button type="button" className="btn btn-primary btn-lg" disabled={opening} onClick={() => finish(true)}>{opening ? 'Aguardando a placa abrir o ciclo…' : 'Enviar para a Clarice emitir a NF'}</button>
+                <button type="button" className="btn btn-ghost" disabled={opening} onClick={() => finish(false)}>Salvar sem pedir NF</button>
+                {real && <CmdStatus out={openOut} />}
               </>
             )}
           </div>
