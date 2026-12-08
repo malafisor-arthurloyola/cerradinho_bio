@@ -1455,13 +1455,15 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 
 #### Pontos levantados nas revisões e ajustes feitos
 
-**Pontos dos professores.** Não há registro, no repositório nem nos cards, de ponto de revisão da arquitetura apontado pelos professores nas Sprints 3 e 4. O grupo ainda vai confirmar isso com o professor; se surgir algum, ele entra nesta tabela. Há duas orientações dos professores que alcançam a arquitetura, e as demais linhas vieram da revisão entre colegas do grupo nos MRs.
+**Pontos dos professores.** Não há registro de pedido de mudança da arquitetura feito pelos professores nas Sprints 3 e 4; nesse sentido, não houve mudanças solicitadas. Os registros que existem são da Sprint 2 (validação da arquitetura do V2 pelo professor Ovídio e a orientação sobre o LED, depois substituída pela dispensa) e uma resposta sobre a ISO 25010. As demais linhas vieram da revisão entre colegas do grupo nos MRs. O grupo vai confirmar com o professor; se surgir outro ponto, ele entra nesta tabela.
 
 **Tabela 3.3.7-4 — Pontos levantados, ajuste feito e onde está.**
 
 | Origem | Ponto levantado | Ajuste feito | Onde está |
 |---|---|---|---|
-| Professor | Dispensar os LEDs externos de sinalização. | Removidos do dispositivo; o LCD informa conexão, bateria e lacre e o buzzer sinaliza a violação. | RF032 (3.3.1); 3.3.6, interface local |
+| Professor (Sprint 2) | Manter pelo menos um LED no protótipo físico, além do LCD e do buzzer. | Foi acrescentado um LED vermelho de violação no V2 (GPIO13, 220 Ω), com LCD e buzzer. | Protótipo V2 (3.4.1 e 3.4.2) |
+| Professor (Sprint 4) | Dispensar os LEDs externos de sinalização, o que substituiu a orientação anterior. | Removidos do dispositivo; o LCD informa conexão, bateria e lacre e o buzzer sinaliza a violação. | RF032 (3.3.1); 3.3.6, interface local |
+| Professor (Ovídio, Sprint 2) | Validação da arquitetura do V2 (ESP32, LCD, botões, GNSS, lacre, buzzer e bateria). | A arquitetura do V2 foi validada, sem pedido de mudança. Nas sprints seguintes ela evoluiu sem ser contestada (3.3.5 e 3.3.6). | Registro no card #65; 3.3.5 |
 | Professor (Ovidio) | Usar as oito características da ISO/IEC 25010 no lugar do FURPS+ e ter coluna de RNF na RTM. | RNFs organizados pelas oito características; Tabela 3.3.7-3 segue o mesmo critério. | 3.3.3 e 3.3.4 |
 | Revisão (Luiz, #137) | A 3.3.5 ainda trazia LED e buzzer no pino errado. | LED retirado e buzzer corrigido. | 3.3.5 |
 | Revisão (Guilherme, !101) | A 3.3.5 tratava o painel como MSW sem ligação com o ESP32. | Painel passou ao caminho WebSocket até o EMQX; serviço, banco e autenticação ficaram como previstos. | 3.3.5, Figura 1 |
