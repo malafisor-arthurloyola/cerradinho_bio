@@ -14,6 +14,9 @@ import type { SealState } from './types';
 import { useFences } from './fenceStore';
 import type { Fence } from './geofence';
 import { deleteAssets, deleteNotices, deleteSuppliers, fetchPortfolio, remoteEnabled, subscribePortfolio, upsertAssets, upsertNotices, upsertSuppliers } from './remote';
+import { makeCommandId } from '@/services/cmdContract';
+
+let alarmSeq = 0; // contador do id dos pedidos de alarme (únicos entre ativos no mesmo milissegundo)
 
 type Action =
   | { type: 'create'; asset: PortfolioAsset; requestNf: boolean }
@@ -158,7 +161,7 @@ function baseReducer(state: PortfolioState, action: Action): PortfolioState {
       a = r.asset;
       for (const n of r.notices) next = notice(next, n.to, a, n.text);
       if (r.alarms.length) {
-        const reqs = r.alarms.map((reason, i) => ({ id: `AL-${Date.now().toString(36)}${i}`, assetId: a.id, reason, seconds: 10, at: now }));
+        const reqs = r.alarms.map(reason => ({ id: makeCommandId('AL', Date.now(), ++alarmSeq), assetId: a.id, reason, seconds: 10, at: now }));
         next = { ...next, alarms: [...(next.alarms ?? []), ...reqs] };
       }
       break;

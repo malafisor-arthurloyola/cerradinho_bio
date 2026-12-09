@@ -11,7 +11,7 @@ import type {
   Snapshot,
 } from './types';
 import {mqttRuntime} from './runtime';
-import {expectedResponseId, findCommand, MAX_PAYLOAD_BYTES, payloadBytes} from './cmdContract';
+import {expectedResponseId, findCommand, makeCommandId, MAX_PAYLOAD_BYTES, payloadBytes} from './cmdContract';
 import {reportedPosition} from './domain';
 import {applyBatteryTelemetry} from './batteryContract';
 import { isObserver } from '@/portfolio/observer';
@@ -253,14 +253,16 @@ function commandStep(command: CommandRecord, status: CommandStatus, at: string) 
 type PositionReply = { deviceId: string; at: string; id: string; message: Json };
 const positionReplies: PositionReply[] = [];
 
-function receiveResponse(message: Json, receivedAt: string) {
+let commandSeq = 0; // contador do navegador para o id dos comandos (ver makeCommandId)
+
+function receiveResponse(message: Json, receivedAt: string, deviceId?: string) {
   const id = asText(message.id) || asText(message.command_id) || '';
   if (id.startsWith('pos-')) {
     positionReplies.push({ deviceId: activeDevice, at: receivedAt, id, message });
     if (positionReplies.length > 20) positionReplies.shift();
     return;
   }
-  const command = findCommand(snapshot.commands ?? [], id);
+  const command = findCommand(snapshot.commands ?? [], id, deviceId);
   if (!command) return;
   command.responseText = JSON.stringify(message);
   const accepted = asBoolean(message.ok) ?? (asText(message.status) === 'aceito');
@@ -380,7 +382,7 @@ class MqttGateway {
         receiveEvent(message, receivedAt);
         this.lastUpdateAt = receivedAt;
       }
-      if (suffix === 'cmd/resposta') receiveResponse(message, receivedAt);
+      if (suffix === 'cmd/resposta') receiveResponse(message, receivedAt, deviceId);
     });
     const markStale = () => { if (this.hasSnapshot) this.awaitingFreshStatus = true; };
     client.on('close', () => {
@@ -414,10 +416,11 @@ class MqttGateway {
     if (raw && payloadBytes(rawText) > MAX_PAYLOAD_BYTES) throw new Error(`O JSON passa de ${MAX_PAYLOAD_BYTES} bytes, o limite do ESP32.`);
     if (!this.isConnected()) throw new Error('Dashboard desconectado do broker MQTT.');
     activeDevice = mqttRuntime.deviceId; // comandos vão para o dispositivo configurado
-    const id = `web-${Date.now().toString(36)}`;
+    const id = makeCommandId('web', Date.now(), ++commandSeq);
     const issuedAt = now();
     const record: CommandRecord = {
       ...input,
+      deviceId: input.deviceId || mqttRuntime.deviceId,
       id,
       tag: asset().tag,
       cycleId: String(asset().cycleId || 'Desconhecido'),

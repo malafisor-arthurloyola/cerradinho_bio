@@ -3,9 +3,11 @@ import { getHybridDevice } from './hybrid';
 import type { AlarmRequest } from './types';
 import { isObserver } from './observer';
 import { alarmKey, deliverAlarm, pastStartupGrace } from './alarmGap';
+import { makeCommandId } from '@/services/cmdContract';
 
 // Último alarme confirmado por placa (deviceId): o intervalo mínimo vale para cada placa, não para o painel todo.
 const lastByDevice = new Map<string, number>();
+let attemptSeq = 0;
 const startedAt = Date.now();
 
 // Pedidos já publicados neste navegador: o mesmo pedido nunca sai duas vezes.
@@ -31,11 +33,12 @@ export async function sendAlarm(req: AlarmRequest): Promise<'enviado' | 'registr
     const deviceId = getHybridDevice() ?? own ?? pickDevice(snap.assets)?.tag ?? undefined;
     if (!deviceId) return 'registrado';
     // `chave`: a placa descarta o mesmo alarme vindo de outro painel (ver alarmKey).
-    const raw = JSON.stringify({ id: req.id.slice(0, 32), acao: 'alarme', segundos: req.seconds, chave: alarmKey(req.assetId, req.reason) });
     // Uma tentativa: publica e espera a resposta da placa (executado, inclusive "duplicado"). Falha de publicação,
     // recusa ou sem resposta em 12 s contam como falha, e o deliverAlarm tenta de novo.
     const send = async () => {
       try {
+        // Id novo a cada tentativa (único mesmo no mesmo milissegundo): a resposta da placa volta com ele.
+        const raw = JSON.stringify({ id: makeCommandId('al', Date.now(), ++attemptSeq), acao: 'alarme', segundos: req.seconds, chave: alarmKey(req.assetId, req.reason) });
         const rec = await mqttApi.command({ deviceId, assetId: req.assetId, type: 'raw', payload: { raw }, scenario: 'normal' });
         const until = Date.now() + 12000;
         while (Date.now() < until) {

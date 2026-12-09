@@ -123,16 +123,27 @@ export function expectedResponseId(text: string): string {
   return readValue(text, 'id', MAX_ID).buffer;
 }
 
-type Correlated = {id: string; responseId?: string; status: string};
+type Correlated = {id: string; responseId?: string; status: string; deviceId?: string};
 const pendingStatuses = ['created', 'published', 'received'];
 
 // Cada comando espera o id que o ESP32 vai devolver: o do dashboard nos comandos normais e, no JSON
 // livre, o de expectedResponseId. Uma resposta sem id só vai para um JSON livre pendente que também
 // espera id vazio; uma resposta atrasada, depois do tempo-limite, vai para o comando mais recente com aquele id.
-export function findCommand<T extends Correlated>(commands: T[], id: string): T | undefined {
-  const expected = (item: T) => (item.responseId ?? item.id) === id;
+export function findCommand<T extends Correlated>(commands: T[], id: string, deviceId?: string): T | undefined {
+  // A resposta chega no tópico de uma placa: só vale para comando enviado a essa placa (ou sem placa definida).
+  const sameDevice = (item: T) => !deviceId || !item.deviceId || item.deviceId === deviceId;
+  const expected = (item: T) => (item.responseId ?? item.id) === id && sameDevice(item);
   const pending = commands.find(item => pendingStatuses.includes(item.status) && expected(item));
   if (pending || !id) return pending;
   for (let i = commands.length - 1; i >= 0; i--) if (expected(commands[i])) return commands[i];
   return undefined;
+}
+
+/**
+ * Identificador único de comando, também para dois envios no mesmo milissegundo: relógio + contador do navegador +
+ * sufixo aleatório. Cabe nos 32 caracteres de `id` que o firmware devolve em cmd/resposta.
+ */
+export function makeCommandId(prefix: string, nowMs: number, seq: number, random: () => number = Math.random): string {
+  const tail = Math.floor(random() * 36 ** 4).toString(36).padStart(4, '0');
+  return `${prefix}-${nowMs.toString(36)}-${seq.toString(36)}${tail}`.slice(0, MAX_ID);
 }
