@@ -27,3 +27,24 @@ export function alarmKey(assetId: string, reason: string): string {
   }
   return h.toString(16).padStart(8, '0');
 }
+
+/** Resultado de uma tentativa de envio à placa: `ok` só quando a placa respondeu (executado ou "duplicado"). */
+export type AlarmAttempt = 'ok' | 'falhou';
+export type AlarmDeps = { now: () => number; wait: (ms: number) => Promise<void>; send: () => Promise<AlarmAttempt> };
+
+/**
+ * Envia um alarme a uma placa respeitando o intervalo mínimo **daquela placa** (`lastByDevice`, por `deviceId`): um alarme
+ * da placa A não segura o da placa B. O intervalo só começa a contar depois de um envio confirmado; se a tentativa falhar,
+ * tenta de novo nos tempos de `retries` e, se todas falharem, não marca a placa, para o próximo alarme poder sair.
+ */
+export async function deliverAlarm(deviceId: string, lastByDevice: Map<string, number>, deps: AlarmDeps, retries = [5000, 15000]): Promise<'enviado' | 'registrado' | 'falhou'> {
+  for (let attempt = 0; ; attempt++) {
+    if (!canSendAlarm(deps.now(), lastByDevice.get(deviceId) ?? 0)) return 'registrado'; // alarme recente nesta placa
+    if ((await deps.send()) === 'ok') {
+      lastByDevice.set(deviceId, deps.now());
+      return 'enviado';
+    }
+    if (attempt >= retries.length) return 'falhou';
+    await deps.wait(retries[attempt]);
+  }
+}
