@@ -605,7 +605,7 @@ O dispositivo avisa a abertura do lacre no próprio equipamento, pelo LCD e pelo
 
 | Situação | No equipamento | No painel |
 | :--- | :--- | :--- |
-| **Violação:** lacre aberto sem autorização ou com a autorização vencida | O LCD mostra "VIOLACAO registrada", e a tela **Lacre** passa a "VIOLADO". O buzzer toca em bipes intermitentes até o lacre ser fechado, por no máximo 30 s. | O cartão **Lacre** mostra "Violado". O alerta de lacre aparece primeiro em **Alertas**, e uma faixa de alerta aparece em **Visão da TAG**. |
+| **Violação:** lacre aberto sem autorização ou com a autorização vencida | O LCD mostra "VIOLACAO registrada", e a tela **Lacre** passa a "VIOLADO". O buzzer toca em bipes intermitentes até o lacre ser fechado, por no máximo 30 s. | O cartão **Lacre** mostra "Violado". O alerta de lacre aparece primeiro em **AVISOS** → **Alertas das TAGs**. |
 | **Retirada autorizada:** lacre aberto dentro da janela de autorização | O LCD mostra "Retirada autorizada". O buzzer não toca. | O evento "Retirada autorizada realizada" aparece, sem alerta. |
 | **Lacre fechado de novo** | O LCD mostra "Lacre fechado apos violacao" ou "Lacre fechado reaplicado". O buzzer para. | O cartão **Lacre** volta a "Íntegro". O alerta da violação continua em **Alertas** até ser tratado. |
 
@@ -647,7 +647,7 @@ Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo
    - **Comunicação:** "Conectado ao broker" quando o dispositivo está ligado ao servidor de mensagens (o broker, seção 4.2). "Conexão perdida (LWT)" indica que o dispositivo parou de responder sem avisar, por exemplo por falta de energia ou de rede; LWT é o aviso que o próprio broker publica nesse caso. O **Último contato** mostra quando chegou a última mensagem.
    - **Fila local:** quantos eventos o dispositivo guardou na memória porque ainda não conseguiu enviá-los, de um máximo de 8. Eles são enviados quando a conexão volta.
    - **Última posição válida:** a última coordenada recebida e a idade dela. Ela não representa a localização em tempo real. Sem sinal do GNSS, o cartão mostra "GNSS sem fix" e avisa que a posição é antiga (seção 5.5).
-4. Para ver as ocorrências, clique em **AVISOS**, na barra superior, e depois em **Alertas das TAGs**. A violação do lacre aparece primeiro. Também aparece uma faixa de alerta em **Visão da TAG** enquanto houver lacre violado.
+4. Para ver as ocorrências, clique em **AVISOS**, na barra superior, e depois em **Alertas das TAGs**. A violação do lacre aparece primeiro.
 
 **Enviar um comando**
 
