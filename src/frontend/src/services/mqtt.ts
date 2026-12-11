@@ -140,8 +140,9 @@ function updateCommonState(message: Json, receivedAt: string, acceptBatteryTelem
     current.cycleId = cycleActive ? String(cycleId ?? 'Ativo') : 'Sem ciclo';
   } else if (cycleId !== null) current.cycleId = String(cycleId);
 
-  const invoice = asText(message.nf);
-  if (invoice) current.nf = invoice;
+  // A placa manda "nf" em todo status, vazio quando o ciclo não tem NF de remessa: o vazio também vale, senão a NF
+  // do ciclo anterior fica no painel e a saída sem NF do ciclo seguinte não gera aviso.
+  if (typeof message.nf === 'string') current.nf = message.nf.trim();
   const daysOutside = asNumber(message.dias_fora);
   if (daysOutside !== null) current.departedAt = new Date(Date.parse(receivedAt) - daysOutside * 86400000).toISOString();
 
