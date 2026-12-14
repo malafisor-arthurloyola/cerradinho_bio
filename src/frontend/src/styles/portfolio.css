@@ -949,3 +949,15 @@ span.thumb.thumb-empty svg { display: block; }
 .observer-toast { position: relative; display: flex; flex-direction: column; gap: 4px; background: #fff; border: 2px solid #b3261e; border-left-width: 8px; border-radius: 8px; padding: 12px 40px 12px 14px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.18); font-size: 15px; }
 .observer-toast b { color: #b3261e; }
 .observer-toast button { position: absolute; top: 8px; right: 8px; background: none; border: 0; cursor: pointer; padding: 4px; }
+
+/* Novo envio: campo com rótulo e "?" lado a lado */
+.form-grid .field { display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 700; }
+.field-head { display: flex; align-items: center; gap: 8px; }
+.form-grid .field-head label { display: inline; }
+.tip { position: relative; display: inline-flex; vertical-align: middle; }
+.tip-btn { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1.5px solid var(--gt-pedra); background: white; color: var(--gt-pedra); font-size: 13px; font-weight: 700; line-height: 1; cursor: help; }
+.tip-box { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 20; width: max-content; max-width: min(260px, 70vw); padding: 10px 12px; border-radius: 10px; background: var(--gt-semente); color: white; font-size: 14px; font-weight: 400; line-height: 1.4; text-align: left; text-transform: none; letter-spacing: normal; visibility: hidden; opacity: 0; }
+.tip:hover .tip-box, .tip-btn:focus + .tip-box { visibility: visible; opacity: 1; }
+.ticket .tip-box { left: -12px; transform: none; }
+.fence-embed { display: flex; flex-direction: column; gap: 10px; font-size: 16px; }
+.fence-embed label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; max-width: 240px; }

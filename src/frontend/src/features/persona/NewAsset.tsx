@@ -6,11 +6,15 @@ import { runOpenFlow, sendDeviceCommand } from '@/portfolio/deviceCommand';
 import type { CmdOutcome } from '@/portfolio/deviceCommand';
 import { CmdStatus } from '@/portfolio/DeviceCommandBox';
 import { usePortfolio } from '@/portfolio/store';
-import { legalLimitDays, money, supplierStats, dateBr } from '@/portfolio/logic';
+import { ago, awaitingShipment, legalLimitDays, money, supplierStats, dateBr } from '@/portfolio/logic';
+import { InfoTip, TIPS } from '@/portfolio/InfoTip';
 import { AssetThumb, Avatar } from '@/portfolio/ui';
 import type { Criticality, PortfolioAsset } from '@/portfolio/types';
 import { CONTACTS } from '@/portfolio/ShareDialog';
 import { LocationPicker } from '@/portfolio/LocationPicker';
+import { FenceTools } from '@/portfolio/FenceTools';
+import { centerOf, type FenceShape } from '@/portfolio/geofence';
+import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { Point } from '@/portfolio/LocationPicker';
 import { PENDING_FENCE_KEY } from '@/portfolio/ExpectationNote';
 import type { FenceRequest } from '@/portfolio/ExpectationNote';
@@ -106,7 +110,8 @@ function NewAssetWizard() {
   const [error, setError] = useState('');
   const [visited, setVisited] = useState(draft?.visited ?? 0);
   const [stamp, setStamp] = useState<number | null>(null);
-  const [newSup, setNewSup] = useState<null | { name: string; city: string; uf: string; contact: string; email: string; phone: string; loc: Point | null; fence: boolean; radius: string }>(null);
+  const [newSup, setNewSup] = useState<null | { name: string; city: string; uf: string; contact: string; email: string; phone: string; loc: Point | null; fence: FenceShape | null }>(null);
+  const [supMap, setSupMap] = useState<MapLibreMap | null>(null);
   const hasFence = (supplierId: string) => fences.some(x => x.kind === 'oficina' && x.supplierId === supplierId);
   // Opcional: leva ao mapa para desenhar a cerca desta oficina e volta ao cadastro com o que já foi preenchido.
   const drawFence = (sup: { id: string; name: string; lat: number; lng: number }) => {
@@ -123,12 +128,15 @@ function NewAssetWizard() {
   const supplier = state.suppliers.find(s => s.id === f.supplierId) ?? null;
   const stats = useMemo(() => supplierStats(state), [state]);
   const promised = f.days ? new Date(Date.now() + (Number(f.days) + 2) * 86400000).toISOString() : null;
-  const closedAssets = state.assets.filter(a => a.stage === 'encerrado' && (!real || a.tag) && [a.name, a.id, a.om].some(v => v.toLowerCase().includes(q.toLowerCase())));
+  const available = state.assets.filter(a => (real ? awaitingShipment(a) : a.stage === 'encerrado'));
+  const pickList = available.filter(a => [a.name, a.id, a.om, a.tag ?? ''].some(v => v.toLowerCase().includes(q.toLowerCase())));
+  const listLimit = real ? pickList.length : 6;
   const tagOptions = real ? (f.tag ? [f.tag] : []) : state.freeTags;
 
   const errorFor = (i: number) => {
     const s = STEPS[i].id;
     if (s === 'origem' && (!mode || (mode === 'existente' && !f.sourceId) || (mode === 'novo' && (!f.name.trim() || !f.om.trim())))) return mode === 'existente' ? 'Escolha o ativo na lista.' : 'Informe o nome do ativo e a OM do SAP.';
+    if (s === 'origem' && !f.name.trim()) return 'Dê um nome ao ativo que vai com este protótipo.';
     if (s === 'foto' && !f.photo) return 'Sem foto. Dá para seguir e adicionar depois.';
     if (s === 'defeito' && (!f.problem.trim() || !f.criticality)) return 'Descreva o defeito e escolha a criticidade.';
     if (s === 'oficina' && !f.supplierId) return 'Escolha a oficina.';
@@ -161,7 +169,7 @@ function NewAssetWizard() {
     const now = new Date().toISOString();
     const id = real && f.sourceId ? f.sourceId : f.code.trim().toUpperCase() || `AT-${String(Date.now()).slice(-4)}`;
     const asset: PortfolioAsset = {
-      id, name: f.name.trim(), om: f.om.trim().toUpperCase(), area: f.area, owner: 'Geraldo (PCM)', criticality: f.criticality || 'media', photo: f.photo, tag: f.tag, sealApplied: true,
+      id, name: f.name.trim(), om: f.om.trim().toUpperCase() || '—', area: f.area, owner: 'Geraldo (PCM)', criticality: f.criticality || 'media', photo: f.photo, tag: f.tag, sealApplied: true,
       stage: requestNf ? 'aguardando_nf' : 'planejamento', supplierId: f.supplierId, quote: Number(f.quote), agreedDays: Number(f.days), problem: f.problem.trim(),
       createdAt: now, nfRequestedAt: requestNf ? now : null, remittance: null, pickupRequestedAt: null, departedAt: null, arrivedSupplierAt: null, dueAt: null, returnStartedAt: null,
       arrivedPlantAt: null, returnInvoice: null, closedAt: null, seal: 'integro', battery: 100, lastSignalAt: now, position: null, lastFollowUpAt: null,
@@ -228,38 +236,49 @@ function NewAssetWizard() {
 
           {s.id === 'origem' && (
             <div className="wz-body">
-              <div className="choice-row">
-                {!real && <button type="button" className={`choice ${mode === 'novo' ? 'on' : ''}`} onClick={() => setMode('novo')}>
-                  <Plus size={26} /><b>Ativo novo</b><span>Primeira vez que ele sai para manutenção.</span>
-                </button>}
-                <button type="button" className={`choice ${mode === 'existente' ? 'on' : ''}`} onClick={() => setMode('existente')}>
-                  <Repeat size={26} /><b>{real ? 'Placa sem ciclo ativo' : 'Já foi cadastrado'}</b><span>{real ? 'O ativo é a placa ligada ao broker. Os dados dela vêm prontos.' : 'Ele já teve um ciclo encerrado. Os dados vêm prontos.'}</span>
-                </button>
-              </div>
+              {!real && (
+                <div className="choice-row">
+                  <button type="button" className={`choice ${mode === 'novo' ? 'on' : ''}`} onClick={() => setMode('novo')}>
+                    <Plus size={26} /><b>Ativo novo</b><span>Primeira vez que ele sai para manutenção.</span>
+                  </button>
+                  <button type="button" className={`choice ${mode === 'existente' ? 'on' : ''}`} onClick={() => setMode('existente')}>
+                    <Repeat size={26} /><b>Já foi cadastrado</b><span>Ele já teve um ciclo encerrado. Os dados vêm prontos.</span>
+                  </button>
+                </div>
+              )}
               {mode === 'novo' && (
                 <div className="form-grid">
                   <label>Nome do ativo<input className="input" autoFocus value={f.name} onChange={e => set('name', e.target.value)} placeholder="Ex.: Bomba centrífuga da moenda" /></label>
-                  <label>OM no SAP<input className="input mono" value={f.om} onChange={e => set('om', e.target.value.toUpperCase())} placeholder="OM-0000000" /></label>
-                  <label>Patrimônio ou código (opcional)<input className="input mono" value={f.code} onChange={e => set('code', e.target.value.toUpperCase())} placeholder="AT-0000" /></label>
+                  <div className="field"><span className="field-head"><label htmlFor="na-om">OM no SAP</label><InfoTip about="OM">{TIPS.om}</InfoTip></span><input id="na-om" className="input mono" value={f.om} onChange={e => set('om', e.target.value.toUpperCase())} placeholder="OM-0000000" /></div>
+                  <div className="field"><span className="field-head"><label htmlFor="na-code">Patrimônio ou código (opcional)</label><InfoTip about="patrimônio">{TIPS.patrimonio}</InfoTip></span><input id="na-code" className="input mono" value={f.code} onChange={e => set('code', e.target.value.toUpperCase())} placeholder="AT-0000" /></div>
                   <label>Área requisitante<select className="input" value={f.area} onChange={e => set('area', e.target.value)}>{AREAS.map(x => <option key={x}>{x}</option>)}</select></label>
                 </div>
               )}
               {mode === 'existente' && (
                 <div className="pick-existing">
-                  <label className="search-line"><Search size={18} /><input className="input" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar por nome, código ou OM" aria-label="Buscar ativo cadastrado" /></label>
+                  {real && <p className="lead">Escolha o protótipo que vai junto com o ativo. A lista mostra só os que ainda não saíram para a oficina.</p>}
+                  {(!real || available.length > 6) && <label className="search-line"><Search size={18} /><input className="input" value={q} onChange={e => setQ(e.target.value)} placeholder={real ? 'Buscar pelo nome ou pela TAG' : 'Buscar por nome, código ou OM'} aria-label="Buscar ativo cadastrado" /></label>}
                   <ul>
-                    {closedAssets.slice(0, 6).map(a => (
+                    {pickList.slice(0, listLimit).map(a => (
                       <li key={a.id}>
-                        <button type="button" className={f.sourceId === a.id ? 'on' : ''} onClick={() => setF(x => ({ ...x, sourceId: a.id, name: a.name, om: a.om === '—' || a.om === 'Sem ciclo' || a.om === 'Aguardando status' ? '' : a.om, area: a.area === '—' ? x.area : a.area, code: '', photo: a.photo, ...(real ? { tag: a.tag ?? '' } : {}) }))}>
+                        <button type="button" className={f.sourceId === a.id ? 'on' : ''} aria-pressed={f.sourceId === a.id} onClick={() => setF(x => ({ ...x, sourceId: a.id, name: a.name, om: a.om === '—' || a.om === 'Sem ciclo' || a.om === 'Aguardando status' || (real && /^\d+$/.test(a.om)) ? '' : a.om, area: a.area === '—' ? x.area : a.area, code: '', photo: a.photo, ...(real ? { tag: a.tag ?? '' } : {}) }))}>
                           <AssetThumb asset={a} size={40} />
-                          <span className="grow"><b>{a.name}</b><span className="muted mono">{real ? `${a.id} · TAG ${a.tag} · sem ciclo ativo` : `${a.id} · ${a.area} · último retorno ${dateBr(a.closedAt)}`}</span></span>
+                          {real
+                            ? <span className="grow"><b className="mono">{a.tag}</b><span className="muted">{a.name} · {a.lastSignalAt ? `último sinal ${ago(a.lastSignalAt, state.now)}` : 'sem sinal ainda'}{a.battery === null ? '' : ` · bateria ${a.battery}%`}</span></span>
+                            : <span className="grow"><b>{a.name}</b><span className="muted mono">{`${a.id} · ${a.area} · último retorno ${dateBr(a.closedAt)}`}</span></span>}
                           {f.sourceId === a.id && <Check size={20} />}
                         </button>
                       </li>
                     ))}
                   </ul>
-                  {real && !closedAssets.length && <p className="muted">Nenhuma placa sem ciclo ativo. Ligue a placa e espere o primeiro sinal, ou encerre o ciclo atual.</p>}
-                  {f.sourceId && <label>Nova OM no SAP<input className="input mono" value={f.om} onChange={e => set('om', e.target.value.toUpperCase())} /></label>}
+                  {real && !available.length && <p className="muted">Nenhum protótipo disponível. Ligue a placa e espere o primeiro sinal.</p>}
+                  {f.sourceId && (
+                    <div className="form-grid">
+                      {real && <label>Nome do ativo<input className="input" value={f.name} onChange={e => set('name', e.target.value)} placeholder="Ex.: Bomba centrífuga da moenda" /></label>}
+                      <div className="field"><span className="field-head"><label htmlFor="na-om">{real ? 'OM no SAP (opcional)' : 'Nova OM no SAP'}</label><InfoTip about="OM">{TIPS.om}</InfoTip></span><input id="na-om" className="input mono" value={f.om} onChange={e => set('om', e.target.value.toUpperCase())} placeholder="OM-0000000" /></div>
+                      {real && <label>Área requisitante<select className="input" value={f.area} onChange={e => set('area', e.target.value)}>{AREAS.map(x => <option key={x}>{x}</option>)}</select></label>}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -302,7 +321,7 @@ function NewAssetWizard() {
             <div className="wz-body">
               <div className="row-between">
                 <p className="lead">Compare o histórico de cada oficina antes de escolher.</p>
-                {!newSup && <button type="button" className="btn btn-secondary" onClick={() => setNewSup({ name: '', city: '', uf: 'GO', contact: '', email: '', phone: '', loc: null, fence: false, radius: '300' })}><Plus size={16} /> Cadastrar nova oficina</button>}
+                {!newSup && <button type="button" className="btn btn-secondary" onClick={() => setNewSup({ name: '', city: '', uf: 'GO', contact: '', email: '', phone: '', loc: null, fence: null })}><Plus size={16} /> Cadastrar nova oficina</button>}
               </div>
               {newSup && (
                 <form
@@ -311,13 +330,15 @@ function NewAssetWizard() {
                     e.preventDefault();
                     if (!newSup.name.trim() || !newSup.city.trim()) return setError('Informe pelo menos o nome e a cidade da oficina.');
                     const [ufLat, ufLng] = UF_CENTER[newSup.uf] ?? UF_CENTER.GO;
-                    const lat = newSup.loc?.lat ?? ufLat;
-                    const lng = newSup.loc?.lng ?? ufLng;
+                    // Sem pino marcado, o centro da cerca desenhada vale como local da oficina.
+                    const spot = newSup.loc ?? (newSup.fence ? centerOf(newSup.fence) : null);
+                    const lat = spot?.lat ?? ufLat;
+                    const lng = spot?.lng ?? ufLng;
                     const id = `SUP-${Date.now().toString(36)}`;
-                    const { loc, fence, radius, ...data } = newSup;
+                    const { loc: _loc, fence, ...data } = newSup;
                     dispatch({ type: 'add_supplier', supplier: { id, ...data, name: newSup.name.trim(), city: newSup.city.trim(), lat, lng } });
-                    // Cerca opcional em volta do local marcado, já ligada à oficina nova.
-                    if (fence && loc) setFences([...fences, { id: `cerca-${Date.now().toString(36)}`, name: `Oficina ${newSup.name.trim()}`, kind: 'oficina', supplierId: id, shape: { type: 'circle', center: loc, radiusM: Math.max(50, Number(radius) || 300) } }]);
+                    // Cerca opcional desenhada no mapa, já ligada à oficina nova.
+                    if (fence) setFences([...fences, { id: `cerca-${Date.now().toString(36)}`, name: `Oficina ${newSup.name.trim()}`.slice(0, 40), kind: 'oficina', supplierId: id, shape: fence }]);
                     set('supplierId', id);
                     setNewSup(null);
                     setError('');
@@ -332,12 +353,13 @@ function NewAssetWizard() {
                     <label>E-mail<input className="input" type="email" value={newSup.email} onChange={e => setNewSup({ ...newSup, email: e.target.value })} /></label>
                     <label>Telefone<input className="input" inputMode="tel" value={newSup.phone} onChange={e => setNewSup({ ...newSup, phone: e.target.value })} /></label>
                   </div>
-                  <p className="muted">Prazo fiscal: {newSup.uf === 'GO' ? '270 dias (dentro de GO)' : '360 dias (fora de GO)'}.</p>
+                  <p className="muted">Prazo fiscal: {newSup.uf === 'GO' ? '270 dias (dentro de GO)' : '360 dias (fora de GO)'}. <InfoTip about="prazo fiscal">{TIPS.prazoFiscal}</InfoTip></p>
                   <h4>Onde fica a oficina?</h4>
-                  <LocationPicker value={newSup.loc} onChange={loc => setNewSup(x => (x ? { ...x, loc } : x))} center={{ lat: (UF_CENTER[newSup.uf] ?? UF_CENTER.GO)[0], lng: (UF_CENTER[newSup.uf] ?? UF_CENTER.GO)[1] }} />
+                  <LocationPicker value={newSup.loc} onChange={loc => setNewSup(x => (x ? { ...x, loc } : x))} center={{ lat: (UF_CENTER[newSup.uf] ?? UF_CENTER.GO)[0], lng: (UF_CENTER[newSup.uf] ?? UF_CENTER.GO)[1] }} onMap={setSupMap} />
                   {!newSup.loc && <p className="muted">Sem local marcado, a oficina fica no centro de {newSup.uf} no mapa. Dá para marcar depois.</p>}
-                  <label className="check-field"><input type="checkbox" checked={newSup.fence} disabled={!newSup.loc} onChange={e => setNewSup({ ...newSup, fence: e.target.checked })} /> Criar também a cerca virtual em volta da oficina (opcional)</label>
-                  {newSup.fence && newSup.loc && <label>Raio da cerca (metros)<input className="input" type="number" min={50} max={5000} value={newSup.radius} onChange={e => setNewSup({ ...newSup, radius: e.target.value })} /></label>}
+                  <h4>Cerca virtual (opcional) <InfoTip about="cerca virtual">{TIPS.cerca}</InfoTip></h4>
+                  <p className="muted">Antes, busque o endereço ou aproxime o mapa. Depois escolha uma ferramenta e desenhe nele. Sem cerca, vale um raio de 300 m em volta do local marcado.</p>
+                  <FenceTools map={supMap} fences={[]} onChange={() => undefined} onShape={shape => setNewSup(x => (x ? { ...x, fence: shape } : x))} />
                   <div className="row-gap">
                     <button type="submit" className="btn btn-primary">Salvar e escolher esta oficina</button>
                     <button type="button" className="btn btn-ghost" onClick={() => setNewSup(null)}>Cancelar</button>
@@ -384,7 +406,7 @@ function NewAssetWizard() {
 
           {s.id === 'tag' && (
             <div className="wz-body">
-              <p className="lead">Escolha uma TAG livre, prenda no ativo e feche o lacre. A TAG passa a contar o tempo fora e avisa se o lacre abrir.</p>
+              <p className="lead">Escolha uma TAG livre, prenda no ativo e feche o lacre. A TAG passa a contar o tempo fora e avisa se o lacre abrir. <InfoTip about="TAG e lacre">{TIPS.tag}</InfoTip></p>
               <div className="tag-grid">
                 {tagOptions.map(t => (
                   <button key={t} type="button" className={`tag-option ${f.tag === t ? 'on' : ''}`} onClick={() => set('tag', t)} aria-pressed={f.tag === t}>
@@ -438,12 +460,12 @@ function NewAssetWizard() {
             {f.photo ? <img src={f.photo} alt="" className="ticket-photo" /> : <div className="ticket-photo empty"><Camera size={28} /></div>}
             <dl>
               <div><dt>Ativo</dt><dd>{f.name || '—'}</dd></div>
-              <div><dt>OM</dt><dd className="mono">{f.om || '—'}</dd></div>
+              <div><dt>OM <InfoTip about="OM">{TIPS.om}</InfoTip></dt><dd className="mono">{f.om || '—'}</dd></div>
               <div><dt>Criticidade</dt><dd>{f.criticality ? { alta: 'Alta', media: 'Média', baixa: 'Baixa' }[f.criticality] : '—'}</dd></div>
               <div><dt>Oficina</dt><dd>{supplier ? `${supplier.name}, ${supplier.city}/${supplier.uf}` : '—'}</dd></div>
               <div><dt>Combinado</dt><dd>{f.quote ? `${money(Number(f.quote))} · ${f.days} dias` : '—'}</dd></div>
               <div><dt>TAG</dt><dd className="mono">{f.tag ? `${f.tag}${f.seal ? ' · lacrada' : ''}` : '—'}</dd></div>
-              <div><dt>NF de remessa</dt><dd>Será emitida pelo Fiscal</dd></div>
+              <div><dt>NF de remessa <InfoTip about="NF de remessa">{TIPS.nfRemessa}</InfoTip></dt><dd>Será emitida pelo Fiscal</dd></div>
               <div><dt>Acompanham</dt><dd>{notify.length ? notify.join(', ') : '—'}</dd></div>
             </dl>
           </div>

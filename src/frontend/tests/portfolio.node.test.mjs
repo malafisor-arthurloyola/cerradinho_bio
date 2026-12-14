@@ -76,3 +76,15 @@ test('Cada etapa coloca o ativo na mesa de uma pessoa', async () => {
   const open = s.assets.filter(isOpen).length;
   assert.equal(deskCount(s.assets, 'pcm') + deskCount(s.assets, 'fiscal') + deskCount(s.assets, 'logistica'), open);
 });
+
+test('Novo envio em dados reais lista só as placas que ainda não saíram', async () => {
+  const { awaitingShipment } = await import('../src/portfolio/logic.ts');
+  const board = over => ({ tag: 'celular-a', stage: 'encerrado', supplierId: null, pickupRequestedAt: null, om: 'Sem ciclo', lastSignalAt: null, ...over });
+  assert.equal(awaitingShipment(board()), true);
+  assert.equal(awaitingShipment(board({ stage: 'aguardando_nf', om: 'Ativo' })), true); // ciclo aberto na placa, sem envio no painel
+  assert.equal(awaitingShipment(board({ stage: 'aguardando_nf', supplierId: 'S1' })), false);
+  assert.equal(awaitingShipment(board({ stage: 'oficina' })), false);
+  assert.equal(awaitingShipment(board({ om: 'Aguardando status' })), false); // só o espaço reservado do .env.local
+  assert.equal(awaitingShipment(board({ tag: null })), false);
+});
+

@@ -11,7 +11,7 @@ export type Point = { lat: number; lng: number };
  * Escolhe a localização de uma oficina: busca por lugar (cidade, rua, fazenda) ou clique no mapa.
  * O ponto vira um pino arrastável. Sem rede, o mapa e a busca ficam indisponíveis, mas o cadastro segue.
  */
-export function LocationPicker({ value, onChange, center = { lat: -16, lng: -49.6 }, height = 300 }: { value: Point | null; onChange: (p: Point) => void; center?: Point; height?: number }) {
+export function LocationPicker({ value, onChange, center = { lat: -16, lng: -49.6 }, height = 300, onMap }: { value: Point | null; onChange: (p: Point) => void; center?: Point; height?: number; onMap?: (m: maplibregl.Map | null) => void }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const pin = useRef<maplibregl.Marker | null>(null);
@@ -46,10 +46,11 @@ export function LocationPicker({ value, onChange, center = { lat: -16, lng: -49.
         attributionControl: { compact: true },
       });
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-      m.on('click', e => { const p = { lat: e.lngLat.lat, lng: e.lngLat.lng }; place(p); cb.current(p); });
+      m.on('click', e => { if (m.getCanvas().dataset.drawing === '1') return; const p = { lat: e.lngLat.lat, lng: e.lngLat.lng }; place(p); cb.current(p); });
       map.current = m;
       if (value) place(value);
-      return () => { ctl.current?.abort(); m.remove(); map.current = null; pin.current = null; };
+      onMap?.(m);
+      return () => { onMap?.(null); ctl.current?.abort(); m.remove(); map.current = null; pin.current = null; };
     } catch {
       setFailed(true);
     }
