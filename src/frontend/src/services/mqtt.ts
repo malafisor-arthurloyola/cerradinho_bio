@@ -298,7 +298,7 @@ class MqttGateway {
     if (isObserver) return; // modo observador: só escuta, nunca pede a posição
     await this.connect();
     if (!this.client?.connected) return;
-    this.client.publish(`guaratracking/${deviceId || mqttRuntime.deviceId}/cmd`, JSON.stringify({ id: `pos-${Date.now().toString(36)}`, acao: 'posicao' }), { qos: 0, retain: false });
+    this.client.publish(`guaratracking/${deviceId || mqttRuntime.deviceId}/cmd`, JSON.stringify({ id: makeCommandId('pos', Date.now(), ++commandSeq), acao: 'posicao' }), { qos: 0, retain: false });
   }
 
   isConnected() {
