@@ -13,6 +13,9 @@ import { ExpectationNote } from '@/portfolio/ExpectationNote';
 import { RepairSimulator } from '@/portfolio/RepairSimulator';
 import { whereIs } from '@/portfolio/whereIs';
 import { ShareDialog } from '@/portfolio/ShareDialog';
+import { sendForcedClose } from '@/portfolio/deviceCommand';
+import type { CmdOutcome } from '@/portfolio/deviceCommand';
+import { CmdStatus } from '@/portfolio/DeviceCommandBox';
 import type { PortfolioAsset } from '@/portfolio/types';
 
 const sealText = { integro: 'Íntegro', violado: 'Violado', autorizado: 'Aberto com autorização', sem_lacre: 'Sem lacre' } as const;
@@ -21,6 +24,7 @@ export function AssetDetail() {
   const { id } = useParams();
   const { state, fences, dispatch } = usePortfolio();
   const [sharing, setSharing] = useState(false);
+  const [closing, setClosing] = useState<CmdOutcome | null>(null);
   const a = state.assets.find(x => x.id === id);
   if (!a) return (
     <div className="pp">
@@ -48,7 +52,13 @@ export function AssetDetail() {
                 const reason = window.prompt(`Encerrar à força o ciclo de ${a.name}? Ele fecha sem NF de retorno e sem a confirmação da placa. Escreva o motivo:`)?.trim();
                 if (!reason) return;
                 if (!window.confirm(`Confirmar o encerramento forçado de ${a.name}? O motivo fica no histórico e o Fiscal é avisado.`)) return;
-                dispatch({ type: 'force_close', id: a.id, reason });
+                if (!isMqttMode || !a.tag) return dispatch({ type: 'force_close', id: a.id, reason });
+                // Dados reais: encerra também na placa e só fecha no painel depois da confirmação dela.
+                setClosing({ state: 'enviando', message: 'Encerrar ciclo: enviando à placa…' });
+                void sendForcedClose({ id: a.id, tag: a.tag }, setClosing).then(r => {
+                  if (r.state === 'ok') return dispatch({ type: 'force_close', id: a.id, reason: `${reason} (a placa também encerrou)` });
+                  if (window.confirm(`${r.message} Encerrar só no painel? A placa continua com o ciclo aberto.`)) dispatch({ type: 'force_close', id: a.id, reason: `${reason} (só no painel; a placa não confirmou)` });
+                });
               }}
             >
               <XOctagon size={16} /> <span className="lbl-full">Encerrar ciclo à força</span><span className="lbl-short">Encerrar</span>
@@ -57,6 +67,7 @@ export function AssetDetail() {
         </div>
       </div>
       {sharing && <ShareDialog asset={a} onClose={() => setSharing(false)} />}
+      <CmdStatus out={closing} />
       <header className="asset-hero">
         <AssetThumb asset={a} size={112} />
         <div className="asset-hero-main">

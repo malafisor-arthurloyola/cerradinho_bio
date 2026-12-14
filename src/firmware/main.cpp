@@ -789,7 +789,20 @@ void showMessage(const char *top, const char *bottom) {
 }
 
 // Encerrar exige lacre fechado e NF de retorno; o historico e preservado (RF016; RN11).
-void requestClose() {
+// forced = encerramento forcado pelo painel (acao ciclo_encerrar com valor "forcado"): fecha o ciclo mesmo com
+// lacre aberto ou sem NF de retorno, para o painel e a placa nao ficarem com ciclos diferentes. Fica marcado no evento.
+void requestClose(bool forced = false) {
+  if (forced && cycleActive) {
+    ++closedCycles;
+    cycleActive = false;
+    cycle.daysOut = 0;
+    contextDirty = true;
+    String extra = ",\"forcado\":true,\"ciclos_encerrados\":";
+    extra += closedCycles;
+    publishEvent("CICLO_ENCERRADO", false, extra);
+    showMessage("Ciclo encerrado", "forcado: painel");
+    return;
+  }
   if (!cycleActive) {
     publishEvent("ENCERRAMENTO_RECUSADO", false, ",\"motivo\":\"sem_ciclo_ativo\"");
     showMessage("Nao encerrado", "sem ciclo ativo");
@@ -1281,6 +1294,11 @@ String positionExtra() {
     if (cycleActive) return fail("ciclo_ativo");
     requestLink(clock);
     requiresContextPersistence = true;
+  } else if (is("ciclo_encerrar") && std::strcmp(value, "forcado") == 0) {
+    if (!cycleActive) return fail("sem_ciclo_ativo");
+    requestClose(true);
+    requiresContextPersistence = true;
+    responseExtra = ",\"forcado\":true";
   } else if (is("ciclo_encerrar")) {
     const bool wasActive = cycleActive;
     const char *refusalReason = !wasActive ? "sem_ciclo_ativo"
