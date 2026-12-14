@@ -1,0 +1,159 @@
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { dateBr, isOverdue, sortByAttention } from '@/portfolio/logic';
+import { usePortfolio } from '@/portfolio/store';
+import { DataState } from '@/components/domain/DataState';
+import { formatDate } from '@/services/domain';
+import { isMqttMode } from '@/services/runtime';
+import { useSnapshot } from '@/services/useSnapshot';
+
+const DAY = 86_400_000;
+const PERIOD = 90;
+
+export function PcmOficinas() {
+  const { state } = usePortfolio();
+  const [params, setParams] = useSearchParams();
+  const [query, setQuery] = useState('');
+  const [ranking, setRanking] = useState(false);
+  const selected = state.suppliers.find(s => s.id === params.get('oficina'));
+  const end = Date.parse(state.now);
+  const start = end - PERIOD * DAY;
+  const rows = state.suppliers.map(supplier => {
+    const assets = state.assets.filter(a => a.supplierId === supplier.id);
+    const inRepair = sortByAttention(assets.filter(a => a.stage === 'oficina'), state.now, state.suppliers);
+    const due = inRepair.filter(a => a.dueAt && Number.isFinite(Date.parse(a.dueAt)));
+    const overdue = inRepair.filter(a => isOverdue(a, state.now)).length;
+    const next = due.map(a => a.dueAt!).filter(at => Date.parse(at) >= end)
+      .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+    const returned = assets.filter(a => {
+      const actual = Date.parse(a.arrivedPlantAt ?? '');
+      return actual >= start && actual <= end;
+    }).sort((a, b) => Date.parse(b.arrivedPlantAt!) - Date.parse(a.arrivedPlantAt!));
+    const measurable = returned.filter(a => Number.isFinite(Date.parse(a.dueAt ?? '')));
+    const onTime = measurable.filter(a => Date.parse(a.arrivedPlantAt!) <= Date.parse(a.dueAt!)).length;
+    return { supplier, inRepair, overdue, next, returned, measured: measurable.length, onTime };
+  });
+  const filtered = rows.filter(({ supplier }) =>
+    `${supplier.name} ${supplier.city} ${supplier.uf}`.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR')),
+  ).sort((a, b) => {
+    if (ranking) {
+      const rateA = a.measured ? a.onTime / a.measured : -1;
+      const rateB = b.measured ? b.onTime / b.measured : -1;
+      if (rateA !== rateB) return rateB - rateA;
+      if (a.measured !== b.measured) return b.measured - a.measured;
+    }
+    return a.supplier.name.localeCompare(b.supplier.name, 'pt-BR');
+  });
+  const detail = rows.find(row => row.supplier.id === selected?.id);
+
+  return (
+    <div className="pp">
+      {detail ? (
+        <>
+          <header className="pp-hero">
+            <div>
+              <p className="eyebrow">Consulta · Oficinas</p>
+              <h1>{detail.supplier.name}</h1>
+              <p className="lead muted">{[detail.supplier.city, detail.supplier.uf].filter(Boolean).join(' · ') || 'Localidade não cadastrada'}</p>
+            </div>
+            <button type="button" className="btn btn-secondary" onClick={() => setParams({})}>Voltar às oficinas</button>
+          </header>
+          <section className="pp-section" aria-labelledby="oficina-contato">
+            <h2 id="oficina-contato">Contato e prazos</h2>
+            <dl className="facts">
+              <div><dt>Contato</dt><dd>{detail.supplier.contact || 'Não cadastrado'}</dd></div>
+              <div><dt>E-mail</dt><dd>{detail.supplier.email ? <a className="asset-link" href={`mailto:${detail.supplier.email}`}>{detail.supplier.email}</a> : 'Não cadastrado'}</dd></div>
+              <div><dt>Telefone</dt><dd>{detail.supplier.phone ? <a className="asset-link" href={`tel:${detail.supplier.phone.replace(/[^\d+]/g, '')}`}>{detail.supplier.phone}</a> : 'Não cadastrado'}</dd></div>
+              <div><dt>Próximo retorno previsto</dt><dd>{dateBr(detail.next)}</dd></div>
+              <div><dt>Retornos no prazo · últimos {PERIOD} dias</dt><dd>{detail.measured
+                ? `${Math.round(100 * detail.onTime / detail.measured)}% · ${detail.onTime} de ${detail.measured} retornos`
+                : 'Sem histórico comparável no período'}</dd></div>
+            </dl>
+          </section>
+          <section className="pp-section" aria-labelledby="oficina-ativos">
+            <div className="pp-head row-between">
+              <h2 id="oficina-ativos">Ativos em reparo</h2>
+              <span className="muted">{detail.inRepair.length} em reparo · {detail.overdue} em atraso</span>
+            </div>
+            {detail.inRepair.length ? (
+              <div className="rows-wrap"><table className="rows">
+                <thead><tr><th>Ativo</th><th>Chegada à oficina</th><th>Retorno previsto</th><th>Prazo</th></tr></thead>
+                <tbody>{detail.inRepair.map(asset => {
+                  const late = isOverdue(asset, state.now);
+                  const hasDue = Number.isFinite(Date.parse(asset.dueAt ?? ''));
+                  return <tr key={asset.id} className="clickable-row">
+                    <td><Link className="asset-link row-link" to={`/ativos/${encodeURIComponent(asset.id)}`}>{asset.name}</Link><br /><span className="mono small muted">{asset.id}{asset.tag ? ` · ${asset.tag}` : ''}</span></td>
+                    <td data-label="Chegada à oficina">{dateBr(asset.arrivedSupplierAt)}</td>
+                    <td data-label="Retorno previsto">{hasDue ? dateBr(asset.dueAt) : 'A definir'}</td>
+                    <td data-label="Prazo" className={late ? 'text-danger' : undefined}>{late ? 'Em atraso' : hasDue ? 'No prazo' : 'Sem prazo registrado'}</td>
+                  </tr>;
+                })}</tbody>
+              </table></div>
+            ) : <p className="muted">Nenhum ativo em reparo nesta oficina.</p>}
+          </section>
+          <section className="pp-section" aria-labelledby="oficina-retornos">
+            <h2 id="oficina-retornos">Retornos nos últimos {PERIOD} dias</h2>
+            {detail.returned.length ? <div className="rows-wrap"><table className="rows">
+              <thead><tr><th>Ativo</th><th>Retorno à usina</th></tr></thead>
+              <tbody>{detail.returned.map(asset => (
+                <tr key={asset.id} className="clickable-row"><td><Link className="asset-link row-link" to={`/ativos/${encodeURIComponent(asset.id)}`}>{asset.name}</Link></td><td data-label="Retorno à usina">{dateBr(asset.arrivedPlantAt)}</td></tr>
+              ))}</tbody>
+            </table></div> : <p className="muted">Sem retornos registrados no período.</p>}
+          </section>
+        </>
+      ) : <>
+        <header className="pp-hero"><div>
+          <p className="eyebrow">Consulta</p>
+          <h1>Oficinas</h1>
+          <p className="lead muted">Consulte os ativos em reparo e compare o cumprimento dos prazos.</p>
+        </div></header>
+        <section className="pp-section">
+          <div className="filters">
+            <div className="seg-tabs" role="group" aria-label="Visão das oficinas">
+              <button type="button" className={!ranking ? 'on' : ''} aria-pressed={!ranking} onClick={() => setRanking(false)}>Todas as oficinas</button>
+              <button type="button" className={ranking ? 'on' : ''} aria-pressed={ranking} onClick={() => setRanking(true)}>Desempenho</button>
+            </div>
+            <input className="input grow" value={query} onChange={event => setQuery(event.target.value)} aria-label="Buscar oficina ou cidade" placeholder="Buscar oficina ou cidade" />
+          </div>
+          {ranking && <p className="muted">Últimos {PERIOD} dias · retornos à usina com data prometida registrada.</p>}
+          {!filtered.length ? <p className="muted">Nenhuma oficina encontrada.</p> : (
+            <div className="rows-wrap"><table className="rows">
+              <thead><tr><th>Oficina</th><th>Em reparo</th><th>Em atraso</th><th>{ranking ? 'Retornos no prazo' : 'Próximo retorno previsto'}</th></tr></thead>
+              <tbody>{filtered.map(row => (
+                <tr key={row.supplier.id} className="clickable-row">
+                  <td><Link className="asset-link row-link" to={`?oficina=${encodeURIComponent(row.supplier.id)}`}>{row.supplier.name}</Link><br /><span className="small muted">{row.supplier.city}/{row.supplier.uf}</span></td>
+                  <td data-label="Em reparo">{row.inRepair.length}</td>
+                  <td data-label="Em atraso">{row.overdue}</td>
+                  <td data-label={ranking ? 'Retornos no prazo' : 'Próximo retorno previsto'}>{ranking
+                    ? row.measured ? `${Math.round(100 * row.onTime / row.measured)}% · ${row.onTime} de ${row.measured}` : 'Sem histórico comparável no período'
+                    : dateBr(row.next)}</td>
+                </tr>
+              ))}</tbody>
+            </table></div>
+          )}
+        </section>
+      </>}
+    </div>
+  );
+}
+
+export function PcmAuditoria() {
+  const snapshot = useSnapshot();
+  if (!snapshot.data) return <DataState loading={snapshot.isPending} error={snapshot.error} retry={() => void snapshot.refetch()} />;
+  const { assets, events } = snapshot.data;
+  const source = isMqttMode ? 'Sessão MQTT' : 'Demonstração';
+  return (
+    <div className="pp">
+      <header className="pp-hero"><div><p className="eyebrow">Consulta</p><h1>Auditoria</h1><p className="lead muted">Eventos disponíveis na sessão · {source}</p></div></header>
+      <section className="pp-section">
+        {!events.length && <p className="muted">Nenhum evento registrado nesta sessão.</p>}
+        <ul className="desk">{[...events].sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt)).map(event => {
+          const asset = assets.find(a => a.id === event.assetId);
+          return <li key={event.id} className={asset ? 'clickable-row' : undefined}><div><b>{event.title}</b><p className="small muted">{formatDate(event.occurredAt)} · {event.cycleId ?? 'Ciclo não informado'} · {event.id}</p>
+            {asset && <Link className="asset-link row-link" to={`/equipamentos/${encodeURIComponent(asset.id)}`}>{asset.name}</Link>}
+          </div></li>;
+        })}</ul>
+      </section>
+    </div>
+  );
+}

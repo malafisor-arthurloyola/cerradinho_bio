@@ -1,9 +1,11 @@
 import { isMqttMode } from '@/services/runtime';
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, Mail, Phone, MapPin, BatteryMedium, ShieldCheck, ShieldAlert, Radio, Building2, Receipt, CalendarClock, PlayCircle, Share2, Users } from 'lucide-react';
 import { usePortfolio } from '@/portfolio/store';
-import { AssetThumb, Avatar, DeskOwner, DueBar, StatusText, Journey, StageLabel } from '@/portfolio/ui';
+import { useSnapshot } from '@/services/useSnapshot';
+import { formatDate } from '@/services/domain';
+import { AssetThumb, Avatar, DeskOwner, DueBar, StatusText, Journey, StageLabel, useCurrentPersona } from '@/portfolio/ui';
 import {
   ago, criticalityLabel, dateBr, daysSinceNf, dueRemaining, icmsAtRisk, legalLimitDays, legalRemaining, money, nextAction, personaLabel, personaName, supplierOf,
 } from '@/portfolio/logic';
@@ -19,22 +21,32 @@ const sealText = { integro: 'Íntegro', violado: 'Violado', autorizado: 'Aberto 
 
 export function AssetDetail() {
   const { id } = useParams();
+  const { hash } = useLocation();
+  const persona = useCurrentPersona();
+  const home = persona === 'pcm' ? '/' : `/${persona}`;
   const { state, fences } = usePortfolio();
+  const { data: snapshot } = useSnapshot();
   const [sharing, setSharing] = useState(false);
   const a = state.assets.find(x => x.id === id);
+  const hasAsset = !!a;
+  useEffect(() => {
+    if (hasAsset && hash === '#lacre') document.getElementById('lacre')?.scrollIntoView();
+  }, [hasAsset, id, hash]);
   if (!a) return (
     <div className="pp">
       <h1>Ativo não encontrado</h1>
-      <Link to="/">Voltar ao painel</Link>
+      <Link to={home}>Voltar ao painel</Link>
     </div>
   );
   const s = supplierOf(a, state.suppliers);
+  const tagId = a.tag?.trim().toLowerCase();
+  const telemetry = tagId && snapshot?.assets.find(device => device.tag.trim().toLowerCase() === tagId && (!a.remittance?.number || !device.nf || device.nf === a.remittance.number));
   const legal = legalRemaining(a, state.now, state.suppliers);
   const since = daysSinceNf(a, state.now);
   return (
     <div className="pp">
       <div className="row-between detail-top">
-        <Link to="/" className="back"><ArrowLeft size={16} /> Painel</Link>
+        <Link to={home} className="back"><ArrowLeft size={16} /> {persona === 'fiscal' ? 'Pendências' : 'Painel'}</Link>
         <div className="row-gap">
           <button type="button" className="btn btn-secondary" onClick={() => setSharing(true)}><Share2 size={16} /> <span className="lbl-full">Compartilhar acompanhamento</span><span className="lbl-short">Compartilhar</span></button>
           {s && <a className="btn btn-secondary" href={mailto(a, s.email, state.now)}><Mail size={16} /> <span className="lbl-full">E-mail para a oficina</span><span className="lbl-short">E-mail</span></a>}
@@ -69,7 +81,7 @@ export function AssetDetail() {
           <h2><Building2 size={18} /> Oficina e combinado</h2>
           {s ? (
             <dl className="facts">
-              <div><dt>Oficina</dt><dd>{s.name}</dd></div>
+              <div><dt>Oficina</dt><dd><Link className="asset-link" to={`/consulta/oficinas?oficina=${encodeURIComponent(s.id)}`}>{s.name}</Link></dd></div>
               <div><dt>Cidade</dt><dd>{s.city}/{s.uf}</dd></div>
               <div><dt>Contato</dt><dd>{s.contact}</dd></div>
               <div><dt>Orçamento</dt><dd className="mono">{money(a.quote)}</dd></div>
@@ -110,15 +122,14 @@ export function AssetDetail() {
         <RepairSimulator asset={a} />
 
         <section className="pp-section" aria-labelledby="onde-agora">
-          <h2 id="onde-agora"><MapPin size={18} /> Onde está agora</h2>
+          <h2 id="onde-agora"><MapPin size={18} /> Última posição válida</h2>
           {(() => {
             const w = whereIs(a, fences, state.suppliers, state.now);
             return (
               <>
                 <p className="where-now"><strong>{w.text}</strong></p>
                 <dl className="facts">
-                  <div><dt>Última leitura</dt><dd>{a.position?.at ? dateBr(a.position.at) : a.lastSignalAt ? dateBr(a.lastSignalAt) : '—'}</dd></div>
-                  <div><dt>Último sinal</dt><dd>{ago(a.lastSignalAt, state.now)}</dd></div>
+                  <div><dt>Horário da posição</dt><dd>{formatDate(a.position?.at ?? null)}</dd></div>
                   <div><dt>Coordenadas</dt><dd className="mono">{a.position ? `${a.position.lat.toFixed(5)}, ${a.position.lng.toFixed(5)}` : '—'}</dd></div>
                 </dl>
                 {a.stage !== 'encerrado' && <ExpectationNote asset={a} />}
@@ -128,19 +139,18 @@ export function AssetDetail() {
           })()}
         </section>
 
-        <section className="pp-section">
-          <h2><Radio size={18} /> TAG e lacre</h2>
+        <section className="pp-section" id="lacre" aria-labelledby="titulo-lacre">
+          <h2 id="titulo-lacre"><Radio size={18} /> TAG e lacre</h2>
           {a.tag ? (
             <dl className="facts">
               <div><dt>TAG</dt><dd className="mono">{a.tag}</dd></div>
               <div><dt>Lacre</dt><dd className={a.seal === 'violado' ? 'text-danger' : ''}>{a.seal === 'violado' ? <ShieldAlert size={14} /> : <ShieldCheck size={14} />} {sealText[a.seal]}</dd></div>
               <div><dt>Bateria</dt><dd><BatteryMedium size={14} /> {a.battery === null ? '—' : `${a.battery}%`}</dd></div>
               <div><dt>Último sinal</dt><dd>{ago(a.lastSignalAt, state.now)}</dd></div>
-              <div><dt>Última posição</dt><dd><MapPin size={14} /> {a.position?.label ?? 'Sem posição válida'}</dd></div>
-              <div><dt>Posição de</dt><dd>{a.position?.at ? dateBr(a.position.at) : '—'}</dd></div>
             </dl>
           ) : <p className="muted">Sem TAG vinculada{a.stage === 'encerrado' ? ': liberada no encerramento.' : '.'}</p>}
-          <Link className="small link" to="/dispositivos">Ver telemetria e comandos da TAG</Link>
+          {telemetry && <Link className="small link" to={`/equipamentos/${encodeURIComponent(telemetry.id)}`}>Ver telemetria e comandos de {a.tag}</Link>}
+          {a.tag && isMqttMode && !telemetry && <p className="small muted">Telemetria deste vínculo indisponível.</p>}
         </section>
 
         <section className="pp-section">

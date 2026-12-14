@@ -98,6 +98,12 @@ button.fig:hover { background: rgb(255 255 255 / 60%); }
 .rows th { text-align: left; font-family: var(--gt-font-data); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--gt-pedra); font-weight: 500; padding: 0 12px 12px; border-bottom: 1px solid var(--gt-semente); }
 .rows td { padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .rows tbody tr:hover { background: rgb(255 255 255 / 70%); }
+.clickable-row { position: relative; isolation: isolate; }
+/* Estende o link nativo até os limites da linha sem criar outra parada de teclado. */
+.clickable-row .row-link::after { content: ''; position: absolute; inset: 0; z-index: 1; cursor: pointer; }
+.clickable-row .row-link:focus-visible::after { outline: 2px solid var(--gt-focus-ring); outline-offset: -2px; }
+.clickable-row:hover .row-link { text-decoration: underline; text-underline-offset: 3px; }
+.clickable-row :where(a:not(.row-link), button, input, select, textarea, summary, label) { position: relative; z-index: 2; }
 .rows tr.row-alert td:first-child { box-shadow: inset 3px 0 0 var(--t-alert); }
 .asset-cell { display: flex; align-items: center; gap: 12px; }
 .asset-cell > span { display: flex; flex-direction: column; }
@@ -570,11 +576,14 @@ span.thumb.thumb-empty svg { display: block; }
 .source-toggle button.on { background: var(--gt-semente); color: var(--gt-polpa); }
 .source-toggle button:disabled { opacity: .45; cursor: not-allowed; }
 @media (max-width: 1280px) { .source-toggle button { font-size: 0; gap: 0; padding: 8px 10px; } .source-toggle button svg { width: 18px; height: 18px; } }
-/* Topo: a busca não some quando a barra fica cheia */
-.topbar .top-search { flex: 1 1 200px; min-width: 200px; }
-.topbar .persona-switch { flex: none; }
-@media (max-width: 1600px) { .led-status span { display: none; } .persona-tab small { display: none; } }
-@media (max-width: 1000px) { .topbar .top-search { min-width: 0; flex-basis: 40px; } }
+/* Permite quebrar a linha quando a área útil do cabeçalho é estreita. */
+.topbar { height: auto; min-height: 64px; flex-wrap: wrap; padding-block: 6px; gap: 6px 12px; }
+.topbar .top-search { flex: 1 1 175px; min-width: 0; }
+.topbar .top-search svg, .topbar .led-status svg { flex: none; }
+.topbar .persona-switch { flex: 0 1 auto; flex-wrap: wrap; max-width: 100%; }
+.topbar .persona-tab { gap: 6px; padding-inline: 8px; }
+.topbar .top-meta { margin-left: 0; }
+@media (max-width: 1600px) { .topbar .persona-tab small { display: none; } }
 
 /* Painel do PCM v4: mesa primeiro, riscos e semana lado a lado, etapas compactas no fim */
 .pp-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
@@ -612,21 +621,19 @@ span.thumb.thumb-empty svg { display: block; }
 @media (max-width: 760px) {
   /* Topo limpo: menu, guará-LED e perfil */
   .topbar { gap: 10px; padding: 0 12px; }
-  .topbar .top-search, .topbar > .persona-switch, .topbar .source-toggle { display: none !important; }
+  .topbar .top-search, .topbar .source-toggle { display: none !important; }
+  .topbar > .persona-switch { order: 1; flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+  .topbar .persona-tab { min-height: 44px; min-width: 0; justify-content: center; padding-inline: 4px; font-size: 14px; }
+  .topbar .persona-tab > span:not(.avatar-p) { display: block; }
+  .topbar .persona-tab .avatar-p { display: none; }
   .topbar .led-status { margin-right: auto; }
   .topbar .led-status span { display: inline; font-size: 12px; }
   .sidebar-source { display: block; padding: 12px 8px; border-top: 1px solid var(--gt-areia); }
   .sidebar-source .source-toggle button { font-size: 14px; gap: 6px; padding: 10px 12px; }
   .sidebar-source .source-toggle button svg { width: 16px; height: 16px; }
 
-  /* Barra de pessoas embaixo, ao alcance do polegar */
+  /* Atalhos ao alcance do polegar */
   .bottom-bar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: white; border-top: 1px solid var(--gt-areia); padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); box-shadow: 0 -6px 20px rgb(22 20 20 / 8%); }
-  .bottom-bar .persona-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0; }
-  .bottom-bar .persona-tab { flex-direction: column; gap: 2px; padding: 6px 4px; border-radius: 12px; border-bottom: 0; position: relative; justify-content: center; }
-  .bottom-bar .persona-tab span:not(.avatar-p) { display: block; text-align: center; font-size: 13px; }
-  .bottom-bar .persona-tab small { display: none; }
-  .bottom-bar .persona-tab.on { background: var(--gt-polpa); color: var(--gt-semente); font-weight: 700; }
-  .bottom-bar .desk-count { position: absolute; top: 2px; right: calc(50% - 30px); min-width: 22px; height: 20px; font-size: 11px; background: var(--gt-semente); color: var(--gt-polpa); border: 0; }
   .content { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
   .pp { gap: 28px; font-size: 17px; }
 
@@ -706,13 +713,6 @@ span.thumb.thumb-empty svg { display: block; }
   .photo-drop.big { max-width: 100%; }
 }
 @media (max-width: 760px) {
-  .bottom-bar .persona-tab .avatar-p { display: inline-grid !important; width: 30px; height: 30px; font-size: 14px; }
-  .bottom-bar .persona-tab > span:not(.avatar-p) { display: block !important; line-height: 1.1; }
-  .bottom-bar .persona-tab small { display: none !important; }
-  .bottom-bar .desk-count { top: 2px; left: calc(50% + 6px); right: auto; }
-}
-
-@media (max-width: 760px) {
   .wz, .wz > * { min-width: 0; }
   .wz.top { grid-template-columns: minmax(0, 1fr) !important; }
   .choice-row { grid-template-columns: 1fr; }
@@ -732,24 +732,14 @@ span.thumb.thumb-empty svg { display: block; }
   .filters .input { width: 100% !important; }
 }
 
-/* Celular: barra de baixo com os botões principais da pessoa; troca de pessoa no menu */
-.sidebar-persona { display: none; }
+/* Celular: barra de baixo com os botões principais da pessoa. */
 @media (max-width: 760px) {
   .bottom-bar { display: flex !important; justify-content: space-around; align-items: stretch; gap: 2px; }
   .bottom-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 2px; border-radius: 12px; font-size: 12px; font-weight: 700; color: var(--gt-pedra); min-height: 54px; }
   .bottom-item.on { color: var(--gt-semente); background: var(--gt-polpa); }
   .bottom-item.primary svg { background: var(--gt-guara); color: white; border-radius: 50%; padding: 6px; width: 34px; height: 34px; box-sizing: border-box; }
   .bottom-item.primary { color: var(--gt-guara); }
-  .sidebar-persona { display: block; padding: 12px 8px; border-top: 1px solid var(--gt-areia); }
-  .sidebar-persona p { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--gt-pedra); margin: 0 0 8px; }
-  .sidebar-persona .persona-switch { display: grid !important; grid-template-columns: 1fr; gap: 4px; margin: 0; }
-  .sidebar-persona .persona-tab { padding: 8px 10px; border-radius: 10px; border-bottom: 0; }
-  .sidebar-persona .persona-tab span { display: inline !important; }
-  .sidebar-persona .persona-tab small { display: inline !important; margin-left: 6px; }
-  .sidebar-persona .persona-tab.on { background: var(--gt-polpa); }
-  .sidebar-persona .desk-count { margin-left: auto; }
 }
-@media (max-width: 760px) { .sidebar-persona .persona-tab .avatar-p { display: inline-grid !important; place-items: center; } }
 
 /* Cercas virtuais: painel de desenho sobre o mapa */
 .fence-panel { position: absolute; top: 12px; left: 12px; z-index: 5; width: min(340px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; background: white; border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 2px 10px rgb(0 0 0 / 18%); font-size: 16px; }
@@ -926,6 +916,9 @@ span.thumb.thumb-empty svg { display: block; }
 .device-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--gt-primary); background: white; white-space: nowrap; }
 .device-chip.ok { border-color: var(--gt-folha); color: var(--gt-folha); }
 .device-chip.off { color: var(--gt-primary); }
+.connection-summary:empty { display: none; }
+.connection-summary .device-chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.connection-summary .device-chip svg { flex: none; }
 @media (max-width: 760px) { .device-chip { display: none; } }
 
 .real-banner { display: flex; align-items: center; gap: 8px; background: #e9f3ec; color: #245a33; border: 1px solid var(--gt-folha); border-radius: 8px; padding: 8px 12px; font-size: 16px; margin: 0; }

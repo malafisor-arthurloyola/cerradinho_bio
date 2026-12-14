@@ -98,7 +98,7 @@ export function PcmHome() {
         <ol className="desk">
           {mine.slice(0, 7).map(a => (
             <li key={a.id}>
-              <Link to={`/ativos/${a.id}`}>
+              <Link to={`/ativos/${a.id}${a.seal === 'violado' ? '#lacre' : ''}`}>
                 <AssetThumb asset={a} size={48} />
                 <span className="grow">
                   <b>{a.name}</b>
@@ -110,7 +110,7 @@ export function PcmHome() {
             </li>
           ))}
         </ol>
-        {mine.length > 7 && <Link to="/ativos" className="btn btn-secondary more">Ver os outros {mine.length - 7} em Trajetórias</Link>}
+        <Link to="/ativos" className="btn btn-secondary more">Ver todos os ativos</Link>
       </section>
 
       <div className="pp-two">
@@ -252,7 +252,7 @@ function PickPanel({ title, help, assets, onClose }: { title: string; help: stri
   );
 }
 
-export function AssetRows({ assets, journey = false }: { assets: PortfolioAsset[]; journey?: boolean }) {
+export function AssetRows({ assets, journey = false, showOwner = true }: { assets: PortfolioAsset[]; journey?: boolean; showOwner?: boolean }) {
   const { state } = usePortfolio();
   return (
     <div className="rows-wrap">
@@ -261,7 +261,7 @@ export function AssetRows({ assets, journey = false }: { assets: PortfolioAsset[
           <tr>
             <th>Ativo</th>
             <th>{journey ? 'Trajetória' : 'Etapa'}</th>
-            <th>Com quem</th>
+            {showOwner && <th>Com quem</th>}
             <th>Oficina</th>
             <th>Prazo</th>
             <th>Situação</th>
@@ -272,15 +272,15 @@ export function AssetRows({ assets, journey = false }: { assets: PortfolioAsset[
             const s = supplierOf(a, state.suppliers);
             const o = ownerOf(a);
             return (
-              <tr key={a.id} className={statusOf(a, state.now, state.suppliers).tone === 'alert' ? 'row-alert' : ''}>
+              <tr key={a.id} className={statusOf(a, state.now, state.suppliers).tone === 'alert' ? 'clickable-row row-alert' : 'clickable-row'}>
                 <td>
-                  <Link to={`/ativos/${a.id}`} className="asset-cell">
+                  <Link to={`/ativos/${a.id}`} className="asset-cell row-link">
                     <AssetThumb asset={a} size={44} />
                     <span><b>{a.name}</b><span className="muted mono">{refLabel(a, a.tag ?? 'sem TAG')}</span></span>
                   </Link>
                 </td>
                 <td>{journey ? <><MiniJourney stage={a.stage} /><span className="muted block">{STAGES[stageIndex(a.stage)].label}</span></> : <StageLabel stage={a.stage} />}</td>
-                <td>{o ? <span className="who"><Avatar p={o} size="sm" /> {personaName[o]}</span> : <span className="muted">—</span>}</td>
+                {showOwner && <td>{o ? <span className="who"><Avatar p={o} size="sm" /> {personaName[o]}</span> : <span className="muted">—</span>}</td>}
                 <td>{s ? <>{s.name}<span className="muted block">{s.city}/{s.uf}</span></> : <span className="muted">A definir</span>}</td>
                 <td><DueBar asset={a} now={state.now} /></td>
                 <td><StatusText asset={a} /></td>

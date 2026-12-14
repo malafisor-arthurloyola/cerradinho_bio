@@ -36,7 +36,7 @@ export function FiscalHome() {
         <div>
           <p className="eyebrow">Pendências do Fiscal</p>
           <h1>{toIssue.length + noReturn.length} notas esperando por você</h1>
-          <p className="lead muted">Os ativos que voltam para a usina entram aqui assim que a TAG passa pela portaria, sem depender de aviso do PCM.</p>
+          <p className="lead muted">Acompanhe os pedidos de NF de remessa e os ativos que já voltaram e precisam de baixa fiscal.</p>
         </div>
       </header>
 
