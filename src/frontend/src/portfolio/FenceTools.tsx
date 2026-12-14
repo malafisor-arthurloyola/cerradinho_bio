@@ -41,11 +41,12 @@ const empty = { type: 'FeatureCollection' as const, features: [] as unknown[] };
 /** Desenho, edição e exibição das cercas virtuais sobre um mapa MapLibre. */
 export type FenceAsset = { id: string; name: string; stageLabel: string; since: string };
 
-export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, onOpenAsset, onNewSupplier, canEdit = true, onShape }: { map: maplibregl.Map | null; fences: Fence[]; onChange: (f: Fence[]) => void; suppliers?: { id: string; name: string; lat: number; lng: number }[]; assetsIn?: (fenceId: string) => FenceAsset[]; onOpenAsset?: (id: string) => void; onNewSupplier?: (s: Supplier) => void; canEdit?: boolean; onShape?: (s: FenceShape | null) => void }) {
+export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, onOpenAsset, onNewSupplier, canEdit = true, onShape, initialShape }: { map: maplibregl.Map | null; fences: Fence[]; onChange: (f: Fence[]) => void; suppliers?: { id: string; name: string; lat: number; lng: number }[]; assetsIn?: (fenceId: string) => FenceAsset[]; onOpenAsset?: (id: string) => void; onNewSupplier?: (s: Supplier) => void; canEdit?: boolean; onShape?: (s: FenceShape | null) => void; initialShape?: FenceShape | null }) {
   // Embutido (cadastro de oficina): desenha e devolve a forma por `onShape`, sem painel flutuante nem gravar.
   const embedded = !!onShape;
   const [tool, setTool] = useState<Tool | null>(null);
-  const [edit, setEdit] = useState<Edit | null>(null);
+  // Rascunho do cadastro: a cerca já desenhada volta para o mapa.
+  const [edit, setEdit] = useState<Edit | null>(() => (initialShape ? { id: null, name: 'Rascunho', kind: 'oficina', shape: initialShape } : null));
   const [pts, setPts] = useState<LatLng[]>([]); // desenho em andamento (polígono ou mão livre)
   const [cursor, setCursor] = useState<LatLng | null>(null);
   const [circle, setCircle] = useState<{ center: LatLng; radiusM: number } | null>(null);

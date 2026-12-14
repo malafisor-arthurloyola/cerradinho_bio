@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Camera, Check, Tag, Search, Plus, Repeat, Package, TriangleAlert, Building2, Handshake, Send, RotateCcw, RotateCw, MapPin, PenTool } from 'lucide-react';
 import { isMqttMode } from '@/services/runtime';
@@ -19,16 +19,26 @@ import type { Point } from '@/portfolio/LocationPicker';
 import { PENDING_FENCE_KEY } from '@/portfolio/ExpectationNote';
 import type { FenceRequest } from '@/portfolio/ExpectationNote';
 
-const DRAFT_KEY = 'guaratracking.novo-envio.rascunho';
-/** Recupera o cadastro em andamento, guardado ao sair para desenhar a cerca da oficina no mapa. */
-function takeDraft(): { step: number; visited: number; mode: 'novo' | 'existente' | null; f: Record<string, unknown> } | null {
+type NewSupplier = { name: string; city: string; uf: string; contact: string; email: string; phone: string; loc: Point | null; fence: FenceShape | null };
+type Draft = { step: number; visited: number; mode: 'novo' | 'existente' | null; f: Record<string, unknown>; notify?: string[]; newSup?: NewSupplier | null };
+
+// Um rascunho para a demonstração e outro para os dados reais: os ativos de um não existem no outro.
+const DRAFT_KEY = `guaratracking.novo-envio.rascunho.${isMqttMode ? 'real' : 'demo'}`;
+/** Cadastro que ficou pela metade, neste navegador. */
+function readDraft(): Draft | null {
   try {
-    const raw = sessionStorage.getItem(DRAFT_KEY);
-    if (!raw) return null;
-    sessionStorage.removeItem(DRAFT_KEY);
-    return JSON.parse(raw);
+    const raw = localStorage.getItem(DRAFT_KEY);
+    return raw ? (JSON.parse(raw) as Draft) : null;
   } catch {
     return null;
+  }
+}
+function writeDraft(draft: Draft | null) {
+  try {
+    if (draft) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    else localStorage.removeItem(DRAFT_KEY);
+  } catch {
+    /* sem armazenamento ou sem espaço: o cadastro segue, só não fica guardado */
   }
 }
 
@@ -89,13 +99,14 @@ const STEPS = [
  * Termina com o pedido de NF de remessa, que passa o ativo para a mesa da Clarice (Fiscal).
  */
 export function NewAsset() {
-  return <NewAssetWizard />;
+  const [round, setRound] = useState(0); // "Começar do zero" remonta o assistente vazio
+  return <NewAssetWizard key={round} onDiscard={() => { writeDraft(null); setRound(n => n + 1); }} />;
 }
 
-function NewAssetWizard() {
+function NewAssetWizard({ onDiscard }: { onDiscard: () => void }) {
   const { state, dispatch, fences, setFences } = usePortfolio();
   const nav = useNavigate();
-  const [draft] = useState(takeDraft);
+  const [draft] = useState(readDraft);
   const [step, setStep] = useState(draft?.step ?? 0);
   // Dados reais: o ativo é a placa que o broker informa, então só existe a escolha "já cadastrado" e a TAG é a da placa.
   const real = isMqttMode;
@@ -106,17 +117,16 @@ function NewAssetWizard() {
     ...(draft?.f ?? {}),
   });
   const [q, setQ] = useState('');
-  const [notify, setNotify] = useState<string[]>([]);
+  const [notify, setNotify] = useState<string[]>(draft?.notify ?? []);
   const [error, setError] = useState('');
   const [visited, setVisited] = useState(draft?.visited ?? 0);
   const [stamp, setStamp] = useState<number | null>(null);
-  const [newSup, setNewSup] = useState<null | { name: string; city: string; uf: string; contact: string; email: string; phone: string; loc: Point | null; fence: FenceShape | null }>(null);
+  const [newSup, setNewSup] = useState<NewSupplier | null>(draft?.newSup ?? null);
   const [supMap, setSupMap] = useState<MapLibreMap | null>(null);
   const hasFence = (supplierId: string) => fences.some(x => x.kind === 'oficina' && x.supplierId === supplierId);
   // Opcional: leva ao mapa para desenhar a cerca desta oficina e volta ao cadastro com o que já foi preenchido.
   const drawFence = (sup: { id: string; name: string; lat: number; lng: number }) => {
     try {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ step, visited, mode, f }));
       const req: FenceRequest = { kind: 'oficina', supplierId: sup.id, supplierName: sup.name, lat: sup.lat, lng: sup.lng, lockKind: true, returnTo: '/ativos/novo' };
       sessionStorage.setItem(PENDING_FENCE_KEY, JSON.stringify(req));
     } catch {
@@ -125,6 +135,10 @@ function NewAssetWizard() {
     nav('/onde-estao');
   };
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF(x => ({ ...x, [k]: v }));
+  const started = step > 0 || !!(f.sourceId || f.name || f.om || f.code || f.problem || f.photo || f.supplierId || newSup);
+  useEffect(() => {
+    writeDraft(started ? { step, visited, mode, f, notify, newSup } : null);
+  }, [started, step, visited, mode, f, notify, newSup]);
   const supplier = state.suppliers.find(s => s.id === f.supplierId) ?? null;
   const stats = useMemo(() => supplierStats(state), [state]);
   const promised = f.days ? new Date(Date.now() + (Number(f.days) + 2) * 86400000).toISOString() : null;
@@ -135,13 +149,13 @@ function NewAssetWizard() {
 
   const errorFor = (i: number) => {
     const s = STEPS[i].id;
-    if (s === 'origem' && (!mode || (mode === 'existente' && !f.sourceId) || (mode === 'novo' && (!f.name.trim() || !f.om.trim())))) return mode === 'existente' ? 'Escolha o ativo na lista.' : 'Informe o nome do ativo e a OM do SAP.';
+    if (s === 'origem' && (!mode || (mode === 'existente' && !available.some(a => a.id === f.sourceId)) || (mode === 'novo' && (!f.name.trim() || !f.om.trim())))) return mode === 'existente' ? 'Escolha o ativo na lista.' : 'Informe o nome do ativo e a OM do SAP.';
     if (s === 'origem' && !f.name.trim()) return 'Dê um nome ao ativo que vai com este protótipo.';
     if (s === 'foto' && !f.photo) return 'Sem foto. Dá para seguir e adicionar depois.';
     if (s === 'defeito' && (!f.problem.trim() || !f.criticality)) return 'Descreva o defeito e escolha a criticidade.';
-    if (s === 'oficina' && !f.supplierId) return 'Escolha a oficina.';
+    if (s === 'oficina' && !supplier) return 'Escolha a oficina.';
     if (s === 'combinado' && (!(Number(f.quote) > 0) || !(Number(f.days) > 0))) return 'Informe o valor e o prazo de reparo combinados.';
-    if (s === 'tag' && (!f.tag || !f.seal)) return 'Escolha a TAG e confirme o lacre.';
+    if (s === 'tag' && (!tagOptions.includes(f.tag) || !f.seal)) return 'Escolha a TAG e confirme o lacre.';
     return '';
   };
   const optional = (i: number) => STEPS[i].id === 'foto';
@@ -166,6 +180,12 @@ function NewAssetWizard() {
   const [opening, setOpening] = useState(false);
   const [openOut, setOpenOut] = useState<CmdOutcome | null>(null);
   const finish = (requestNf: boolean) => {
+    const pending = STEPS.findIndex((_, i) => !optional(i) && errorFor(i));
+    if (pending >= 0) {
+      setError(errorFor(pending));
+      setStep(pending);
+      return;
+    }
     const now = new Date().toISOString();
     const id = real && f.sourceId ? f.sourceId : f.code.trim().toUpperCase() || `AT-${String(Date.now()).slice(-4)}`;
     const asset: PortfolioAsset = {
@@ -182,6 +202,7 @@ function NewAssetWizard() {
     };
     if (!real) {
       dispatch({ type: 'create', asset, requestNf });
+      writeDraft(null);
       nav(`/ativos/${id}`);
       return;
     }
@@ -193,6 +214,7 @@ function NewAssetWizard() {
       setOpenOut(r.outcome);
       if (!r.ok) return;
       dispatch({ type: 'create', asset, requestNf });
+      writeDraft(null);
       nav(`/ativos/${id}`);
     });
   };
@@ -202,6 +224,12 @@ function NewAssetWizard() {
     <div className="pp wizard">
       <div className="row-between">
         <Link to="/" className="back"><ArrowLeft size={18} /> Painel</Link>
+        {started && (
+          <p className="muted draft-note">
+            {draft ? 'Continuando o seu rascunho.' : 'Rascunho salvo neste navegador.'}{' '}
+            <button type="button" className="btn btn-ghost" disabled={opening} onClick={onDiscard}>Começar do zero</button>
+          </p>
+        )}
       </div>
       <div className="wz-progress" aria-label={`${doneCount} de ${STEPS.length - 1} passos preenchidos`}><span style={{ width: `${(doneCount / (STEPS.length - 1)) * 100}%` }} /></div>
       <div className="wz top">
@@ -359,7 +387,7 @@ function NewAssetWizard() {
                   {!newSup.loc && <p className="muted">Sem local marcado, a oficina fica no centro de {newSup.uf} no mapa. Dá para marcar depois.</p>}
                   <h4>Cerca virtual (opcional) <InfoTip about="cerca virtual">{TIPS.cerca}</InfoTip></h4>
                   <p className="muted">Antes, busque o endereço ou aproxime o mapa. Depois escolha uma ferramenta e desenhe nele. Sem cerca, vale um raio de 300 m em volta do local marcado.</p>
-                  <FenceTools map={supMap} fences={[]} onChange={() => undefined} onShape={shape => setNewSup(x => (x ? { ...x, fence: shape } : x))} />
+                  <FenceTools map={supMap} initialShape={newSup.fence} fences={[]} onChange={() => undefined} onShape={shape => setNewSup(x => (x ? { ...x, fence: shape } : x))} />
                   <div className="row-gap">
                     <button type="submit" className="btn btn-primary">Salvar e escolher esta oficina</button>
                     <button type="button" className="btn btn-ghost" onClick={() => setNewSup(null)}>Cancelar</button>
