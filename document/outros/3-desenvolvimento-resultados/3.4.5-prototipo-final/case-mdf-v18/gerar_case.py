@@ -250,6 +250,7 @@ SELA_X = [14.0, 82.0]            # centro de cada canal: a costela de fora fica 
 SELA_TABS = [28.0, 98.0]         # espigas da costela no fundo (posição ao longo da costela)
 SELA_FOLGA = 0.2                 # folga EXTRA (total) nos rasgos das costelas, somada à --folga: a costela é colada e a cola preenche o vão
 LACRE_Y = [62.0, 72.0]           # furos do lacre (parede esquerda)
+LACRE_FURO = 6.0                 # Ø dos furos do lacre (4 mm + 2 mm de folga para o cabo passar fácil)
 Z_LACRE = 46.0
 
 # ---------------------------------------------------------------- peças
@@ -423,7 +424,7 @@ for i in range(5):                      # direita: na altura do ESP32
     fp["direita"].append(rect(uu - 3, 44, uu, 60))
 # esquerda: lacre + ventilação do LM2596 (agora no andar da placa, na frente)
 for y in LACRE_Y:
-    fp["esquerda"].append(circ(PAREDES["esquerda"][2](0, y), Z_LACRE, 4.0))
+    fp["esquerda"].append(circ(PAREDES["esquerda"][2](0, y), Z_LACRE, LACRE_FURO))
 gr["esquerda"].append({"txt": "LACRE", "p": (PAREDES["esquerda"][2](0, sum(LACRE_Y) / 2), Z_LACRE + 6), "h": 3.2})
 for i in range(4):
     uu = PAREDES["esquerda"][2](0, 80) + i * 5
