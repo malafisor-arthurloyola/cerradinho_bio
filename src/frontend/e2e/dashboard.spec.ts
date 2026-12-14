@@ -1,8 +1,25 @@
-import {test,expect} from '@playwright/test';
-test('visão geral, pesquisa e detalhe',async({page})=>{await page.goto('/telemetria');await expect(page.getByRole('heading',{name:'Visão geral'})).toBeVisible();await expect(page.getByRole('button',{name:/Demonstração/})).toBeVisible();await page.goto('/equipamentos?q=GT-0042');await expect(page.locator('a:visible').filter({hasText:'Motor trifásico'}).first()).toBeVisible();await page.locator('a:visible').filter({hasText:'Motor trifásico'}).first().click();await expect(page.getByRole('heading',{name:'Motor trifásico'})).toBeVisible();await expect(page.getByRole('heading',{name:'Última posição válida'})).toBeVisible();});
+import {test,expect,type Locator,type Page} from '@playwright/test';
+
+async function clickOutsideLinkText(page: Page, cell: Locator) {
+  await cell.scrollIntoViewIfNeeded();
+  const box=await cell.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.click(box!.x+box!.width/2, box!.y+box!.height/2);
+}
+
+async function expectDemoSource(page: Page){
+  const menu=page.getByRole('button',{name:'Abrir menu',exact:true});
+  if(await menu.isVisible()){
+    await menu.click();
+    await expect(page.locator('.sidebar-source').getByRole('button',{name:/Demonstração/})).toBeVisible();
+    await page.locator('#sidebar').getByRole('button',{name:'Fechar menu',exact:true}).click();
+  }else await expect(page.getByRole('button',{name:/Demonstração/})).toBeVisible();
+}
+
+test('visão geral, pesquisa e detalhe',async({page})=>{await page.goto('/telemetria');await expect(page.getByRole('heading',{name:'Visão geral'})).toBeVisible();await expectDemoSource(page);await page.goto('/equipamentos?q=GT-0042');await expect(page.locator('a:visible').filter({hasText:'Motor trifásico'}).first()).toBeVisible();await page.locator('a:visible').filter({hasText:'Motor trifásico'}).first().click();await expect(page.getByRole('heading',{name:'Motor trifásico'})).toBeVisible();await expect(page.getByRole('heading',{name:'Última posição válida'})).toBeVisible();});
 test('comando sem resposta não apresenta execução',async({page})=>{await page.goto('/dispositivos');await expect(page.getByRole('heading',{name:'Central de comandos'})).toBeVisible();await page.locator('.gt-form select').first().selectOption('authorize');await page.getByLabel('Resposta de teste').selectOption('timeout');await page.getByLabel('Justificativa').fill('Teste de ausência de resposta');await page.getByRole('checkbox',{name:/Confirmo/}).check();await page.getByRole('button',{name:'Enviar comando simulado'}).click();await expect(page.getByText('Nenhuma resposta simulada; nenhuma alteração aplicada.')).toBeVisible({timeout:12000});await expect(page.getByText('Executado (simulado)',{exact:true})).toHaveCount(0);});
 test('GNSS sem fix preserva posição válida',async({page})=>{await page.goto('/dispositivos');await expect(page.getByText('Ponto A (simulado)')).toBeVisible();await page.getByLabel('Estímulo').selectOption('no_fix');await page.getByRole('button',{name:'Aplicar estímulo'}).click();await expect(page.locator('.status').getByText('GNSS sem fix',{exact:true})).toBeVisible();await expect(page.getByText('Ponto A (simulado)')).toBeVisible();});
-test('layout sem overflow global nas sete rotas',async({page})=>{for(const path of ['/','/fiscal','/logistica','/ativos/novo','/telemetria','/equipamentos','/alertas','/mapa','/ciclos','/dispositivos','/relatorios']){await page.goto(path);await expect(page.locator('main h1')).toBeVisible();await expect(page.getByRole('button',{name:/Demonstração/})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();}});
+test('layout sem overflow global nas sete rotas',async({page})=>{for(const path of ['/','/fiscal','/logistica','/ativos/novo','/telemetria','/equipamentos','/alertas','/mapa','/ciclos','/dispositivos','/relatorios']){await page.goto(path);await expect(page.locator('main h1')).toBeVisible();await expectDemoSource(page);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();}});
 
 test('bateria na lista e gráfico de alertas com dados textuais',async({page},testInfo)=>{
   await page.goto('/equipamentos');
@@ -29,9 +46,11 @@ test('cadastro sem ciclo não aparece entre ciclos encerrados',async({page})=>{
   await expect(page.getByText('Equipamento criado.',{exact:false})).toBeVisible();
 
   // Navegue pela aplicação: recarregar descartaria o equipamento recém-cadastrado.
-  const menu=page.getByRole('button',{name:'Abrir menu',exact:true});
-  if(await menu.isVisible())await menu.click();
-  await page.getByRole('link',{name:'Ciclos e retornos',exact:true}).click();
+  // A rota de ciclos continua disponível sem ocupar o menu principal.
+  await page.evaluate(() => {
+    window.history.pushState(null, '', '/ciclos');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
   const asset=page.getByRole('link',{name:'Equipamento novo sem ciclo',exact:true});
   await expect(asset).toBeVisible();
   await expect(page.getByText('Sem ciclo',{exact:true})).toBeVisible();
@@ -39,6 +58,95 @@ test('cadastro sem ciclo não aparece entre ciclos encerrados',async({page})=>{
   await expect(asset).toHaveCount(0);
   await page.locator('.filter-field select').first().selectOption('all');
   await expect(asset).toBeVisible();
+});
+
+test('Geraldo consulta ativos e oficinas com os atalhos técnicos fora do menu', async ({page}) => {
+  await page.goto('/');
+  const menu=page.getByRole('button',{name:'Abrir menu',exact:true});
+  if(await menu.isVisible())await menu.click();
+  const sidebar=page.getByRole('navigation',{name:'Menu principal'});
+  await expect(sidebar.getByRole('link')).toHaveText([
+    'Painel','Ativos','Novo envio','Calendário de prazos','Onde estão','Oficinas','Relatórios','Auditoria',
+  ]);
+  await sidebar.getByRole('link',{name:'Oficinas',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Oficinas',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Desempenho',exact:true}).click();
+  await expect(page.getByText('Últimos 90 dias', { exact: false })).toBeVisible();
+  const busyOffice=page.locator('main tbody tr').filter({has:page.locator('td[data-label="Em reparo"]').filter({hasText:/^[1-9]\d*$/})}).first();
+  const officeName=await busyOffice.getByRole('link').innerText();
+  await clickOutsideLinkText(page, busyOffice.locator('td[data-label="Em reparo"]'));
+  await expect(page.getByRole('heading',{name:officeName,exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Contato e prazos'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Retornos nos últimos 90 dias'})).toBeVisible();
+  const inRepair=page.getByRole('region',{name:'Ativos em reparo'});
+  const assetLink=inRepair.getByRole('link').first();
+  const assetName=await assetLink.innerText();
+  await clickOutsideLinkText(page, inRepair.locator('tbody tr').first().locator('td[data-label="Prazo"]'));
+  await expect(page.locator('main h1')).toHaveText(assetName);
+  await page.goto('/');
+  await page.getByRole('link',{name:'Ver todos os ativos',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Acompanhe cada ativo do envio ao retorno'})).toBeVisible();
+  const first=page.locator('main tbody tr').first();
+  const firstAsset=await first.getByRole('link').getAttribute('href');
+  await clickOutsideLinkText(page, first.locator('td').last());
+  await expect(page).toHaveURL(url=>url.pathname===firstAsset);
+});
+
+test('Clarice e Izidio mantêm seu perfil em Ativos, no mapa e nos avisos', async ({page}) => {
+  const cases = [
+    { home: '/fiscal', person: /CLARICE/, menu: ['Pendências','Ativos','Prazos fiscais','Onde estão','Oficinas','Relatórios','Auditoria'] },
+    { home: '/logistica', person: /IZIDIO/, menu: ['Painel','Ativos','Calendário de prazos','Onde estão','Atrasos por etapa','Oficinas','Relatórios','Auditoria'] },
+  ];
+  const menu = page.getByRole('button',{name:'Abrir menu',exact:true});
+  const sidebar = page.getByRole('navigation',{name:'Menu principal'});
+  for (const item of cases) {
+    await page.goto(item.home);
+    if (item.home === '/fiscal') {
+      await expect(page.getByRole('tab',{name:/NF de remessa a emitir/})).toBeVisible();
+      await expect(page.getByRole('tab',{name:/Voltaram sem NF de retorno/})).toBeVisible();
+    } else await expect(page.getByRole('heading',{name:'Coletas e ativos na estrada'})).toBeVisible();
+    if (await menu.isVisible()) await menu.click();
+    await expect(sidebar.getByRole('link')).toHaveText(item.menu);
+    await sidebar.getByRole('link',{name:'Ativos',exact:true}).click();
+    await expect(page.locator('main h1')).toHaveText('Acompanhe cada ativo do envio ao retorno');
+    if (await menu.isVisible()) await menu.click();
+    await expect(sidebar.getByText(item.person)).toBeVisible();
+    await sidebar.getByRole('link',{name:'Onde estão',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'Mapa dos ativos fora da usina'})).toBeVisible();
+    await page.getByRole('link',{name:/^Avisos:/}).click();
+    await expect(page.locator('main h1')).toHaveText(item.home === '/fiscal' ? /Avisos de Clarice/ : /Avisos de Izidio/);
+  }
+});
+
+test('o topo cabe no desktop estreito e retrai com a janela', async ({page}) => {
+  for (const width of [360, 768, 1024, 1100, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await expect(page.getByRole('link',{name:/^Avisos:/})).toBeVisible();
+    expect(await page.locator('.topbar').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBeTruthy();
+  }
+});
+
+test('Ativos acompanha apenas o perfil selecionado no topo', async ({page}) => {
+  await page.goto('/logistica');
+  const menu=page.getByRole('button',{name:'Abrir menu',exact:true});
+  if(await menu.isVisible())await menu.click();
+  await page.getByRole('navigation',{name:'Menu principal'}).getByRole('link',{name:'Ativos',exact:true}).click();
+  const profiles=page.getByRole('navigation',{name:'Visão por pessoa'});
+  await expect(profiles).toHaveCount(1);
+  await expect(page.getByRole('group',{name:'Com quem'})).toHaveCount(0);
+  for (const name of ['Izidio', 'Clarice', 'Geraldo']) {
+    const profile = profiles.getByRole('link',{name:new RegExp(name)});
+    await profile.click();
+    await expect(page).toHaveURL(/\/ativos$/);
+    await expect(profile).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByText(`Ativos sob responsabilidade de ${name}.`, {exact:false})).toBeVisible();
+    const expected = Number(await profile.getByTitle('Ativos na mesa').innerText());
+    await expect(page.getByText(`${expected} ${expected === 1 ? 'ativo' : 'ativos'}`, {exact:true})).toBeVisible();
+  }
+  await page.getByRole('textbox',{name:'Buscar',exact:true}).fill('ativo-inexistente-123');
+  await expect(page.getByRole('status')).toContainText('Nenhum ativo encontrado com os filtros atuais.');
+  await expect(page.locator('main table')).toHaveCount(0);
 });
 
 test('formulário de autorização inicia com validade de três dias',async({page})=>{
