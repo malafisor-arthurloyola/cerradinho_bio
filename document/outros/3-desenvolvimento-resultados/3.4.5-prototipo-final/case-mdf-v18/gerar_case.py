@@ -215,7 +215,11 @@ WIFI_EXT = {"y": 35.0, "z": 52.0,          # centro do furo na parede esquerda (
             "saida": 39.07}                # quanto a antena dobrada sai da parede (com o conector)
 # botões da tampa (nome, pad, x, y)
 # só VOLTAR e AVANÇAR vão na tampa; o ON/OFF (SW1) fica dentro da caixa, soldado na placa
-BOTOES = [("VOLTAR", "SW3", 6.0, 58.0), ("AVANÇAR", "SW2", 22.0, 58.0)]
+BOTOES = [("VOLTAR", "SW3", 6.0, 58.0), ("AVANÇAR", "SW2", 24.0, 58.0)]
+# push button de painel (vermelho, com anel de borracha e porca): anel MEDIDO com paquímetro = 14,40 mm.
+# A rosca não foi medida: 12 mm é o padrão desse modelo. Confira a rosca e ajuste BOTAO_FURO antes de cortar.
+BOTAO_ANEL = 14.40
+BOTAO_FURO = 12.3                # rosca de 12 mm + 0,3 de folga
 BUZZER = (86.0, 79.0)
 # ponta do módulo ESP32, oposta ao USB: onde fica o conector IPEX no WROOM-32U (x0, x1, y0, y1)
 WIFI_ANT = (35.7, 53.7, 50.0, 56.5)
@@ -225,6 +229,11 @@ ANT_H = ANT_DIM[2]
 GNSS_MOD = (60.0, 10.0, 16.13, 13.24)  # ATGM336H-5N em placa: x0, y0, largura, profundidade (MEDIDA, com 1 mm de margem)
 GNSS_H = 5.55                          # altura total da plaquinha com os componentes (MEDIDA)
 LCD_C = (56.0, 22.0)             # centro do LCD 16x2 (placa 80 x 36); à direita para o I2C não ficar sobre o J6
+# trapézio branco do LED do backlight, na ponta DIREITA da moldura (lado oposto aos pinos/I2C). MEDIDO:
+# 15,38 mm de base (junto à moldura) e 4,63 mm para fora da moldura. O topo não foi medido: o recorte usa 10 mm,
+# mais largo que um trapézio de 45° (6,1 mm), para caber com folga.
+LCD_MOLDURA = (71.2, 24.2)
+LCD_TRAP = {"base": 15.38, "sai": 4.63, "topo": 10.0, "folga": 0.5}
 FIO_MIN = 10.0                   # espaço mínimo acima de um conector dupont para o fio dobrar
 # --- fixação no equipamento (proposta A da 3.4.3): base em sela com canais para abraçadeiras de nylon
 SELA_H = 14.0                    # altura das costelas abaixo do fundo
@@ -332,17 +341,27 @@ peca("deck", "Andar da placa (placa v18, BMS e LM2596)", "MDF", contorno_deck(),
 # --- TAMPA
 lcd_x0, lcd_y0 = LCD_C[0] - 40, LCD_C[1] - 18
 furos_tampa = furos_chapa("cima")
-furos_tampa.append(rect(*pq(LCD_C[0] - 36.0, LCD_C[1] - 12.5), *pq(LCD_C[0] + 36.0, LCD_C[1] + 12.5)))  # janela 72x25
+def janela_lcd():
+    """janela 72 x 25 da moldura + trapézio do backlight na ponta direita, num furo só"""
+    xw0, xw1, hw = LCD_C[0] - 36.0, LCD_C[0] + 36.0, 12.5
+    xm = LCD_C[0] + LCD_MOLDURA[0] / 2                   # borda direita da moldura
+    f = LCD_TRAP["folga"]
+    xt = xm + LCD_TRAP["sai"] + f                        # ponta do trapézio
+    hb, ht = LCD_TRAP["base"] / 2 + f, LCD_TRAP["topo"] / 2 + f
+    yc = LCD_C[1]
+    pts = [(xw0, yc - hw), (xw1, yc - hw), (xw1, yc - hb), (xt, yc - ht), (xt, yc + ht), (xw1, yc + hb), (xw1, yc + hw), (xw0, yc + hw)]
+    return {"t": "poly", "pts": [pq(x, y) for x, y in pts]}
+furos_tampa.append(janela_lcd())
 for dx in (-37.5, 37.5):
     for dy in (-15.5, 15.5):
         furos_tampa.append(circ(*pq(LCD_C[0] + dx, LCD_C[1] + dy), M3_LIVRE))
 for _, _, bx, by in BOTOES:
-    furos_tampa.append(circ(*pq(bx, by), 7.2))      # R13-507: furo de 7 mm
+    furos_tampa.append(circ(*pq(bx, by), BOTAO_FURO))
 furos_tampa.append(circ(*pq(*BUZZER), 2.0))
 for k in range(6):
     a = k * math.pi / 3
     furos_tampa.append(circ(*pq(BUZZER[0] + 3.6 * math.cos(a), BUZZER[1] + 3.6 * math.sin(a)), 2.0))
-grav_tampa = [{"txt": nome, "p": pq(bx, by + 9.0), "h": 2.4} for nome, _, bx, by in BOTOES]
+grav_tampa = [{"txt": nome, "p": pq(bx, by + 11.5), "h": 2.4} for nome, _, bx, by in BOTOES]
 grav_tampa += [{"txt": "GuaraTracking", "p": pq(44, 104.0), "h": 4.0},
                {"txt": "ANTENA GNSS", "p": pq(ANTENA[0], ANTENA[1] - ANT_DIM[1] / 2 - 4.0), "h": 2.6}]
 marc_tampa = [contorno_marc(ANTENA[0] - ANT_DIM[0] / 2, ANTENA[1] - ANT_DIM[1] / 2, ANTENA[0] + ANT_DIM[0] / 2, ANTENA[1] + ANT_DIM[1] / 2)]
@@ -352,10 +371,10 @@ def seta(cx, cy, para_direita, w=5.0, h=5.0):
     return [pq(b, cy), pq(a, cy - h / 2), pq(a, cy + h / 2)]
 gpoly_tampa = []
 for nome, sw, bx, by in BOTOES:
-    gpoly_tampa.append([seta(bx, by + 14.0, nome != "VOLTAR")])
+    gpoly_tampa.append([seta(bx, by + 16.5, nome != "VOLTAR")])
     # anel gravado em volta do furo, para destacar o botão
     gpoly_tampa.append([[pq(bx + r * math.cos(k * math.pi / 18), by + r * math.sin(k * math.pi / 18)) for k in range(36)]
-                        for r in (6.2, 5.2)])   # anel: contorno externo + furo interno (preenchimento par-ímpar)
+                        for r in (BOTAO_ANEL / 2 + 1.4, BOTAO_ANEL / 2 + 0.6)])   # anel fora do anel de borracha (par-ímpar)
 peca("tampa", "Tampa (LCD e botões)", "MDF", ret_chapa(), furos_tampa, grav=grav_tampa, marc=marc_tampa, gpoly=gpoly_tampa,
      place=place_chapa(H_TOTAL), explode=(0, 0, 55), cor="#d4ae84")
 
@@ -689,7 +708,7 @@ for k, cor in enumerate(("#d42a2a", "#1a1a1a")):
                   "pts": [[83.0, 63 + 2.54 * k, Z_PCB], [80.0, 68 + 2.54 * k, zf], [40.0, 72 + 1.5 * k, zf], [37.0 - 2 * k, 79, Z_DECK + T + 4 + 2.2]],
                   "info": "soldados no pad do J9 pelo lado do cobre; entrada (IN+, IN-) do LM2596"})
 header("J12 divisor", 11, 40, 1, dupont=False)
-# SW2 e SW3: botões táteis 6x6 da própria placa (footprint SW_PUSH_6mm do KiCad); os R13-507 da tampa vão em paralelo
+# SW2 e SW3: botões táteis 6x6 da própria placa (footprint SW_PUSH_6mm do KiCad); os push buttons da tampa vão em paralelo
 for nome_sw, cx_, cy_ in (("SW2 AVANÇAR (botão tátil 6x6)", 13.25, 29.25), ("SW3 VOLTAR (botão tátil 6x6)", 75.25, 21.25)):
     caixa(nome_sw, G_PCB, cx_ - 3, cy_ - 3, zt, 6, 6, 3.5, "#2a2a2a",
           "botão tátil da placa (posição do KiCad v18); o botão da tampa é ligado em paralelo nos mesmos pads")
@@ -723,10 +742,12 @@ caixa("Pinos do I2C (GND, VCC, SDA, SCL)", G_TAMPA, LCD_C[0] - 40 - 6, LCD_C[1] 
 caixa("Fios do I2C soldados", G_FIO, LCD_C[0] - 40 - 6 - 8, LCD_C[1] - 18 + 4.5, z_i2c_pinos - 1.25, 8, 10.2, 2.5, "#e0362c",
       "8 mm para solda e curva do fio até a parede")
 for nome, sw, bx, by in BOTOES:
-    cil(f"Botão {nome} R13-507 ({sw})", G_TAMPA, bx, by, zl - 6, 9, 12, "z", "#151515",
-        f"corpo abaixo da tampa; fios até os pads do {sw}")
-    cil(f"Botão {nome} (capa)", G_TAMPA, bx, by, H_TOTAL + 2.5, 9.5, 5, "z", "#d23a2a", "")
-    cil(f"Botão {nome} (porca)", G_TAMPA, bx, by, zl - 1, 10, 2, "z", "#a0a4aa", "")
+    cil(f"Botão {nome} push button ({sw})", G_TAMPA, bx, by, zl - 2 - 7.5, 12, 15, "z", "#151515",
+        f"rosca de 12 mm abaixo da tampa (comprimento estimado); fios até os pads do {sw}")
+    cil(f"Botão {nome} (anel de borracha)", G_TAMPA, bx, by, H_TOTAL + 1, BOTAO_ANEL, 2, "z", "#151515",
+        "anel medido: 14,40 mm")
+    cil(f"Botão {nome} (capa)", G_TAMPA, bx, by, H_TOTAL + 4, 9.5, 4, "z", "#d23a2a", "")
+    cil(f"Botão {nome} (porca)", G_TAMPA, bx, by, zl - 1, 15, 2, "z", "#a0a4aa", "")
 # conector IPEX do ESP32 com antena externa (WROOM-32U), na ponta do módulo
 ax0, ax1, ay0, ay1 = WIFI_ANT
 caixa("Antena Wi-Fi: conector IPEX no ESP32", G_WIFI, ax0 + 4.5, ay0 - 3.5, Z_ESP_PCB + PCB_T + 3.1, 3, 3, 1.2, "#d8c070",
@@ -1000,6 +1021,8 @@ def poly_furo(f, k=K):
     """furo compensado (encolhe k) -> ('poly', pts) ou ('circ', cx, cy, r)"""
     if f["t"] == "circ":
         return ("circ", f["cx"], f["cy"], max(f["r"] - k, 0.05))
+    if f["t"] == "poly":
+        return ("poly", offset(f["pts"], -k))
     return ("poly", [(f["x0"] + k, f["y0"] + k), (f["x1"] - k, f["y0"] + k), (f["x1"] - k, f["y1"] - k), (f["x0"] + k, f["y1"] - k)])
 
 dxf = []

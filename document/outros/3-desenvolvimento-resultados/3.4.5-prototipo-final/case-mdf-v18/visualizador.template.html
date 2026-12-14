@@ -142,7 +142,7 @@ pre,.scroll{overflow-x:auto}
 <li>No fundo, cole o suporte 2×18650 na marca verde com fita dupla face ou cola quente. Passe os fios B−, B+ e BM das células pela passagem “FIOS” do andar da placa. O USB do ESP32 fica alinhado ao recorte “USB ESP32” da parede do fundo.</li>
 <li>Na faixa da frente do andar da placa, siga as marcas verdes: LM2596 e IP2326 sobre duas tiras de fita espumada de 4 mm cada e BMS 2S com fita dupla face. O USB-C do IP2326 encosta no recorte “CARGA” da parede direita. Ligue a saída do IP2326 ao BMS, o BMS ao J8 e o LM2596 ao J9 e ao J10 com fios curtos. Os fios do J8 e do J9 saem por baixo da placa (veja o próximo passo).</li>
 <li>Aperte o conector SMA da antena Wi-Fi no furo “WI-FI” da parede esquerda e ligue o cabo IPEX no ESP32.</li>
-<li>Na tampa: LCD com espaçadores de 4 mm (a moldura fica rente), os botões R13-507 VOLTAR e AVANÇAR do lado esquerdo, com fio nos pads do SW3 e do SW2 (em paralelo com os botões táteis da placa), buzzer sob a grade da direita. e a antena GNSS no retângulo marcado (face cerâmica para cima). Cole o ATGM336H atrás do LCD e ligue a antena pelo cabo IPEX.</li>
+<li>Na tampa: LCD com espaçadores de 4 mm (a moldura fica rente e o trapézio do backlight entra no recorte da ponta direita da janela), os push buttons VOLTAR e AVANÇAR do lado esquerdo, presos pela porca, com fio nos pads do SW3 e do SW2 (em paralelo com os botões táteis da placa), buzzer sob a grade da direita e a antena GNSS no retângulo marcado (face cerâmica para cima). Cole o ATGM336H atrás do LCD e ligue a antena pelo cabo IPEX.</li>
 <li>Solde os 4 fios do LCD direto nos pinos do módulo I2C: um dupont reto não cabe até a parede. Use jumpers de 20 cm para tudo o que vai na tampa (LCD, botões, buzzer, GNSS), para dar para abrir a tampa e apoiá-la ao lado sem soltar nada.</li>
 <li>Cole as quatro costelas da sela nos rasgos do fundo (cola PVA) e a tira de EVA no arco de cada uma.</li>
 <li>Encaixe o fundo e a tampa nas abas e passe uma cunha em pé por cada furo, com a ponta fina primeiro e a borda reta encostada na chapa. Empurre até travar. Para abrir, puxe a cunha pelo cabo.</li>
@@ -162,7 +162,7 @@ pre,.scroll{overflow-x:auto}
 <tr><td class="num">8 + 2</td><td>Cunha de MDF (cortada na mesma chapa)</td><td>Trava da tampa (4) e do fundo (4), mais 2 de reserva</td></tr>
 <tr><td class="num">4</td><td>Espaçador de nylon M3 × 6 + 2 parafusos M3 × 6 cada</td><td>Placa v18 no andar</td></tr>
 <tr><td class="num">4</td><td>Espaçador M3 × 4 + parafuso M3 × 12 + porca</td><td>LCD na tampa</td></tr>
-<tr><td class="num">2</td><td>Chave R13-507 (furo de 7 mm)</td><td>VOLTAR e AVANÇAR na tampa</td></tr>
+<tr><td class="num">2</td><td>Push button de painel com anel de 14,4 mm (furo de 12,3 mm)</td><td>VOLTAR e AVANÇAR na tampa</td></tr>
 <tr><td class="num">1</td><td>Botão tátil 6×6 (SW1)</td><td>ON/OFF, soldado na placa, dentro da caixa</td></tr>
 <tr><td class="num">1</td><td>Chave KCD11-101</td><td>Liga/desliga da bateria, soldada no SW4 da placa, dentro da caixa</td></tr>
 <tr><td class="num">1</td><td>Antena Wi-Fi 2,4 GHz com SMA de painel e cabo IPEX</td><td>Parede esquerda, dobrada em L</td></tr>
@@ -180,7 +180,7 @@ pre,.scroll{overflow-x:auto}
 <li>GNSS: plaquinha do ATGM336H-5N (16,13 × 13,24 × 5,55 mm) e antena (20,17 × 6,06 × 6,13 mm) já com as medidas reais, com 1 mm de margem. Falta só conferir se o cabo IPEX alcança (cerca de 70 mm de trajeto).</li>
 <li>Motobomba: todas as medidas são estimadas (motor de Ø160 × 230 mm, caracol de Ø210 mm, olhal M10 com furo de cerca de 22 mm). Meça o diâmetro da carcaça e ajuste <code>SELA_R</code>; as outras ficam no dicionário <code>BOMBA</code>. Confira a posição do olhal: ele tem de ficar do lado da parede esquerda, a até cerca de 20 cm dos furos do lacre.</li>
 <li>Antena Wi-Fi: medidas reais aplicadas. Confira a rosca do conector de painel (SMA, furo de 6,5 mm) e se o cabo adaptador u.FL–SMA de 14 a 15 cm alcança o ESP32. O ESP32 precisa ter conector de antena (ex.: WROOM-32U); o WROOM-32 comum usa a antena impressa no módulo.</li>
-<li>Furo da R13-507 com o paquímetro: as travas de pressão foram feitas para chapa de até cerca de 2 mm. Em MDF de 3 mm, rebaixe a parte de dentro com estilete ou fixe com cola quente.</li>
+<li>Rosca do push button com o paquímetro: o anel medido tem 14,40 mm, e o furo de 12,3 mm supõe rosca de 12 mm. Se a rosca for outra, ajuste <code>BOTAO_FURO</code> e gere de novo.</li>
 <li>VOLTAR e AVANÇAR ficariam 35 mm abaixo da tampa se soldados na placa, por isso vão na tampa com fio até o SW3 e o SW2. Os botões táteis da placa continuam soldados e funcionam em paralelo, o que ajuda no teste com a tampa aberta. O ON/OFF (SW1) continua soldado na placa, dentro da caixa: para apertá-lo, tire a tampa.</li>
 </ol>
 </div>
@@ -249,6 +249,7 @@ for(const p of M.pecas){
   const sh=new THREE.Shape();p.contorno.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));sh.closePath();
   for(const f of p.furos){const h=new THREE.Path();
     if(f.t==='circ')h.absarc(f.cx,f.cy,f.r,0,Math.PI*2,true);
+    else if(f.t==='poly')f.pts.forEach(([x,y],i)=>i?h.lineTo(x,y):h.moveTo(x,y));
     else{h.moveTo(f.x0,f.y0);h.lineTo(f.x0,f.y1);h.lineTo(f.x1,f.y1);h.lineTo(f.x1,f.y0);h.closePath()}
     sh.holes.push(h)}
   const g=new THREE.ExtrudeGeometry(sh,{depth:P.mdf,bevelEnabled:false,curveSegments:20});
