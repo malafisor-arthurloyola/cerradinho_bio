@@ -94,7 +94,7 @@ test('Geraldo consulta ativos e oficinas com os atalhos técnicos fora do menu',
 
 test('Clarice e Izidio mantêm seu perfil em Ativos, no mapa e nos avisos', async ({page}) => {
   const cases = [
-    { home: '/fiscal', person: /CLARICE/, menu: ['Pendências','Ativos','Prazos fiscais','Onde estão','Oficinas','Relatórios','Auditoria'] },
+    { home: '/fiscal', person: /CLARICE/, menu: ['Painel','Pendências','Ativos','Prazos fiscais','Onde estão','Oficinas','Relatórios','Auditoria'] },
     { home: '/logistica', person: /IZIDIO/, menu: ['Painel','Ativos','Calendário de prazos','Onde estão','Atrasos por etapa','Oficinas','Relatórios','Auditoria'] },
   ];
   const menu = page.getByRole('button',{name:'Abrir menu',exact:true});
@@ -102,8 +102,10 @@ test('Clarice e Izidio mantêm seu perfil em Ativos, no mapa e nos avisos', asyn
   for (const item of cases) {
     await page.goto(item.home);
     if (item.home === '/fiscal') {
+      await expect(page.getByRole('heading',{name:'Painel da Clarice'})).toBeVisible();
+      await page.getByRole('link',{name:/Ativos que voltaram sem NF de retorno/}).click();
       await expect(page.getByRole('tab',{name:/NF de remessa a emitir/})).toBeVisible();
-      await expect(page.getByRole('tab',{name:/Voltaram sem NF de retorno/})).toBeVisible();
+      await expect(page.getByRole('tab',{name:/Voltaram sem NF de retorno/})).toHaveAttribute('aria-selected','true');
     } else await expect(page.getByRole('heading',{name:'Coletas e ativos na estrada'})).toBeVisible();
     if (await menu.isVisible()) await menu.click();
     await expect(sidebar.getByRole('link')).toHaveText(item.menu);
@@ -147,6 +149,36 @@ test('Ativos acompanha apenas o perfil selecionado no topo', async ({page}) => {
   await page.getByRole('textbox',{name:'Buscar',exact:true}).fill('ativo-inexistente-123');
   await expect(page.getByRole('status')).toContainText('Nenhum ativo encontrado com os filtros atuais.');
   await expect(page.locator('main table')).toHaveCount(0);
+});
+
+test('Avisos conta apenas os não lidos do perfil selecionado', async ({page}) => {
+  await page.goto('/');
+  const link = page.getByRole('link', {name:/^Avisos:/});
+  await expect(link).toHaveAccessibleName('Avisos: Nenhum aviso não lido');
+  await expect(link.locator('svg')).toHaveClass(/desligado/);
+  await page.getByRole('navigation',{name:'Visão por pessoa'}).getByRole('link',{name:/Clarice/}).click();
+  await expect(link).toHaveAccessibleName(/Avisos: [1-9]\d* avisos? não lidos?/);
+  const total = await link.locator('b').innerText();
+  await link.click();
+  await expect(page.getByText(new RegExp(`, ${total} não lidos?\\.`))).toBeVisible();
+  await page.getByRole('button',{name:'Marcar como lidos'}).click();
+  await expect(link).toHaveAccessibleName('Avisos: Nenhum aviso não lido');
+  await expect(link.locator('svg')).toHaveClass(/desligado/);
+});
+
+test('a ficha abre Onde estão acompanhando o ativo selecionado', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('link',{name:'Ver todos os ativos',exact:true}).click();
+  const assetLink = page.locator('main tbody tr').first().getByRole('link');
+  const name = await assetLink.locator('b').innerText();
+  await assetLink.click();
+  await expect(page.locator('main h1')).toHaveText(name);
+  await page.getByRole('link',{name:'Acompanhar no mapa'}).click();
+  await expect(page).toHaveURL(/\/onde-estao\?ativo=/);
+  const focus = page.getByRole('region',{name:'Ativo em acompanhamento'});
+  await expect(focus.getByRole('heading',{name,exact:true})).toBeVisible();
+  await focus.getByRole('link',{name:'Abrir ficha'}).click();
+  await expect(page.locator('main h1')).toHaveText(name);
 });
 
 test('formulário de autorização inicia com validade de três dias',async({page})=>{
