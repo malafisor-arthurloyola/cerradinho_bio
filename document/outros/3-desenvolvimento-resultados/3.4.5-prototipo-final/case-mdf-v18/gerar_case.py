@@ -197,7 +197,9 @@ SW4 = (76.0, 63.0)               # centro da chave KCD11-101 soldada na placa (p
 # BMS 2S e LM2596 no MESMO andar da placa v18, na faixa da frente (x0, y0, largura, profundidade)
 LM2596 = (-3.5, 76.0, 43.0, 21.0)     # colado com fita dupla face sobre 2 espaçadores (sem furo: ficaria rente à borda)
 BMS = (41.2, 77.0, 45.0, 18.0)
-PASSAGEM = (30.0, 101.0, 70.0, 107.0)  # furo no andar para os fios das células subirem até o BMS
+# rasgo ABERTO na borda da frente do andar: os fios das células já vêm soldados nas duas pontas, então entram
+# pela lateral do rasgo ao montar o andar, sem dessoldar. Vai até 2 mm da espiga da frente em x = 76 (68..84).
+PASSAGEM = (30.0, 101.0, 66.0, IN_Y1)  # x0, y0, x1, y1 (y1 = borda da frente do andar)
 # antena Wi-Fi externa na parede esquerda (lado oposto à antena GNSS). MEDIDA da antena recebida (já com 1 mm de margem):
 # 118,22 = comprimento reto (do conector SMA à ponta); 9,33 = Ø do conector/base; 39,07 = da ponta do conector até a face
 # externa da haste dobrada a 90°. Dobrada em L, a haste sobe 118,22 - (39,07 - 9,33) = ~88,5 mm
@@ -283,6 +285,10 @@ peca("fundo", "Fundo (fica preso no equipamento)", "MDF", ret_chapa(), furos_fun
      place=place_chapa(T), explode=(0, 0, -40), cor="#b98f63")
 
 # --- ANDAR DA PLACA (deck)
+# o rasgo precisa caber inteiro entre duas espigas da frente
+RASGO_DEPOIS_DE = min(c for c in DECK_TABS_X if c - TAB_W / 2 >= PASSAGEM[2])
+assert all(c + TAB_W / 2 <= PASSAGEM[0] or c - TAB_W / 2 >= PASSAGEM[2] for c in DECK_TABS_X), "rasgo dos fios bate numa espiga"
+
 def contorno_deck():
     x0, x1, y0, y1 = IN_X0, IN_X1, IN_Y0, IN_Y1
     pts = []
@@ -297,18 +303,19 @@ def contorno_deck():
     pts.append((x1, y1))
     for c in reversed(DECK_TABS_X):
         pts += [(c + TAB_W / 2, y1), (c + TAB_W / 2, y1 + T), (c - TAB_W / 2, y1 + T), (c - TAB_W / 2, y1)]
+        if c == RASGO_DEPOIS_DE:   # rasgo aberto dos fios das células, logo depois desta espiga
+            pts += [(PASSAGEM[2], y1), (PASSAGEM[2], PASSAGEM[1]), (PASSAGEM[0], PASSAGEM[1]), (PASSAGEM[0], y1)]
     pts.append((x0, y1))
     for c in reversed(DECK_TABS_Y):
         pts += [(x0, c + TAB_W / 2), (x0 - T, c + TAB_W / 2), (x0 - T, c - TAB_W / 2), (x0, c - TAB_W / 2)]
     return limpa([pq(x, y) for x, y in pts])
 
 furos_deck = [circ(*pq(x, y), M3_LIVRE) for x, y in PCB_HOLES]
-furos_deck.append(rect(*pq(PASSAGEM[0], PASSAGEM[1]), *pq(PASSAGEM[2], PASSAGEM[3])))     # fios das células -> BMS
 peca("deck", "Andar da placa (placa v18, BMS e LM2596)", "MDF", contorno_deck(), furos_deck,
      grav=[{"txt": "PLACA v18 - USB DO ESP32 PARA ESTE LADO", "p": pq(48, 9), "h": 3},
            {"txt": "LM2596", "p": pq(LM2596[0] + LM2596[2] / 2, LM2596[1] + LM2596[3] / 2), "h": 3.5},
            {"txt": "BMS 2S", "p": pq(BMS[0] + BMS[2] / 2, BMS[1] + BMS[3] / 2), "h": 3.5},
-           {"txt": "FIOS", "p": pq(PASSAGEM[0] + 6, PASSAGEM[3] + 2.2), "h": 2.4},
+           {"txt": "FIOS", "p": pq(PASSAGEM[0] - 12, PASSAGEM[1] + 7), "h": 2.4},
            {"txt": "IP2326", "p": pq(IP2326[0] + IP2326[2] / 2 - 2, IP2326[1] + IP2326[3] / 2), "h": 3}],
      marc=[contorno_marc(LM2596[0], LM2596[1], LM2596[0] + LM2596[2], LM2596[1] + LM2596[3]),
            contorno_marc(BMS[0], BMS[1], BMS[0] + BMS[2], BMS[1] + BMS[3]),
@@ -610,11 +617,11 @@ for fx in (ix + 3, ix + il - 13):
 caixa("Carregador IP2326", G_ENE, ix, iy, zd + 4, il, iw, 1.6, "#2b2b6a",
       "25 x 20 mm (estimado), no andar da placa com o USB-C encostado no recorte CARGA da parede direita", True)
 caixa("USB-C do IP2326", G_ENE, IN_X1 - 7.5, IP_USB[0] - 4.5, IP_USB[1] - 1.6, 7.4, 9, 3.2, "#bfc3c9", "")
-# fios de potência: sobem do andar da bateria pela passagem até o BMS
+# fios de potência: sobem do andar da bateria pelo rasgo da frente do andar até o BMS
 for cor, x_ in (("#d42a2a", 44.0), ("#1a1a1a", 50.0), ("#3a7bd5", 56.0)):
     comps.append({"nome": "Fios das células até o BMS", "grupo": G_FIO, "k": "tubo", "d": 1.6, "cor": cor,
                   "pts": [[x_, 44, zb + 12], [x_, 95, zb + 14], [x_, 104, zd - 4], [x_, 104.2, zd + 3], [x_, by_ + bd_ - 2, zd + 4.6]],
-                  "info": "B-, B+ e o ponto médio (BM) do pack sobem pela passagem do andar até o BMS"})
+                  "info": "B-, B+ e o ponto médio (BM) do pack sobem pelo rasgo aberto na frente do andar até o BMS (entram pela lateral, já soldados)"})
 for cor, dy in (("#d42a2a", 0.0), ("#1a1a1a", 3.0)):
     comps.append({"nome": "Fios do IP2326 até o BMS", "grupo": G_FIO, "k": "tubo", "d": 1.4, "cor": cor,
                   "pts": [[ix + 2, iy + 8 + dy, zd + 6.2], [ix - 4, iy + 2 + dy, zd + 7], [bx_ + bw_ - 4, by_ + bd_ - 3 - dy, zd + 4.8]],
