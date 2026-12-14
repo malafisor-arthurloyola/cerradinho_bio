@@ -5,6 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { PLANT } from './seed';
 import { statusOf } from './ui';
 import { usePortfolio } from './store';
+import { isMqttMode } from '@/services/runtime';
 import { stageLabel, supplierOf } from './logic';
 import { ago, assetsInFence } from './whereIs';
 import { WhereList } from './WhereList';
@@ -14,6 +15,25 @@ import { MapControls } from './MapControls';
 import { ScenarioPanel } from './ScenarioPanel';
 import { TrajetoPanel, TrajetoTimeline } from './TrajetoTest';
 import { DeviceLayer, isDeviceAsset } from './DeviceLayer';
+import { buildAssetCard } from './assetCard';
+
+const VIEW_KEY = 'guaratracking.mapa.vista';
+type SavedView = { lng: number; lat: number; zoom: number };
+const loadView = (): SavedView | null => {
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? 'null');
+    return v && [v.lng, v.lat, v.zoom].every(Number.isFinite) ? v : null;
+  } catch {
+    return null;
+  }
+};
+const saveView = (v: SavedView) => {
+  try {
+    localStorage.setItem(VIEW_KEY, JSON.stringify(v));
+  } catch {
+    /* sem armazenamento: o mapa só não lembra */
+  }
+};
 
 /**
  * Mapa real (OpenStreetMap) da região da usina em Goiás e das oficinas.
@@ -39,11 +59,15 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
     }
     return out;
   }, [fences, state.assets, state.suppliers, state.now]);
+  // Dados reais: toda placa ligada aparece no mapa, também a que não tem envio (ou cujo ciclo acabou); essas ficam amarelas.
+  const unlinked = useMemo(() => new Set(isMqttMode ? state.assets.filter(a => isDeviceAsset(a) && !state.envios?.[a.id]).map(a => a.id) : []), [state.assets, state.envios]);
+  const deviceAssets = useMemo(() => (isMqttMode ? [...assets, ...state.assets.filter(a => isDeviceAsset(a) && !assets.some(x => x.id === a.id))] : assets), [assets, state.assets]);
   const assetsIn = useMemo(() => (id: string) => inFence.get(id) ?? [], [inFence]);
 
   useEffect(() => {
     if (!el.current) return;
     try {
+      const saved = loadView();
       const m = new maplibregl.Map({
         container: el.current,
         style: {
@@ -59,11 +83,13 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
             { id: 'sat', type: 'raster', source: 'sat', layout: { visibility: 'none' } },
           ],
         },
-        center: [PLANT.lng + 2.5, PLANT.lat - 1],
-        zoom: 5.6,
+        center: saved ? [saved.lng, saved.lat] : [PLANT.lng + 2.5, PLANT.lat - 1],
+        zoom: saved ? saved.zoom : 5.6,
         attributionControl: { compact: true },
         cooperativeGestures: true,
       });
+      if (saved) fitted.current = true; // abre onde você parou: não reenquadra nas oficinas
+      m.on('moveend', () => { const c = m.getCenter(); saveView({ lng: c.lng, lat: c.lat, zoom: m.getZoom() }); });
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       m.on('error', () => setError('Não foi possível carregar o mapa base. Confira a conexão com a internet.'));
       map.current = m;
@@ -84,9 +110,9 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
     if (!m) return;
     markers.current.forEach(x => x.remove());
     markers.current = [];
-    const add = (node: HTMLElement, lng: number, lat: number, popup?: string) => {
+    const add = (node: HTMLElement, lng: number, lat: number, popup?: string | HTMLElement) => {
       const mk = new maplibregl.Marker({ element: node }).setLngLat([lng, lat]);
-      if (popup) mk.setPopup(new maplibregl.Popup({ offset: 14, closeButton: false }).setHTML(popup));
+      if (popup) { const pp = new maplibregl.Popup({ offset: 14, closeButton: false, maxWidth: '320px' }); mk.setPopup(typeof popup === 'string' ? pp.setHTML(popup) : pp.setDOMContent(popup)); }
       mk.addTo(m);
       markers.current.push(mk);
     };
@@ -137,8 +163,8 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       node.className = `mk-truck ${tone === 'alert' ? 'alert' : ''}`;
       node.setAttribute('aria-label', `${a.name}, ${a.stage === 'ida' ? 'indo para' : 'voltando de'} ${supplierOf(a, state.suppliers)?.city ?? ''}`);
       node.innerHTML = a.stage === 'ida' ? '→' : '←';
-      node.onclick = () => navRef.current(`/ativos/${a.id}`);
-      add(node, a.position!.lng, a.position!.lat);
+      node.title = a.name; // passar o mouse mostra o nome; clicar abre o cartão
+      add(node, a.position!.lng, a.position!.lat, buildAssetCard(a, id => navRef.current(`/ativos/${id}`)));
     }
     // Usina: a origem e o destino final.
     const plant = document.createElement('div');
@@ -159,7 +185,7 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       <div ref={el} className="map-el" role="region" aria-label="Mapa da usina, das oficinas e dos ativos em trânsito" />
       {error && <p className="map-error">{error}</p>}
       <MapControls map={mapObj} assets={assets} />
-      <DeviceLayer map={mapObj} assets={assets} />
+      <DeviceLayer map={mapObj} assets={deviceAssets} unlinked={unlinked} onOpen={id => navRef.current(`/ativos/${id}`)} onNew={() => navRef.current('/ativos/novo')} />
       <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} assetsIn={assetsIn} onOpenAsset={id => navRef.current(`/ativos/${id}`)} onNewSupplier={supplier => dispatch({ type: 'add_supplier', supplier })} />
       <TrajetoPanel map={mapObj} />
       <ScenarioPanel />

@@ -103,9 +103,10 @@ test('cruzar uma cerca sem mudança de etapa registra o motivo no histórico', (
   // leva o ativo para a usina (3 leituras) e depois para fora dela, ainda "em oficina" pela etapa
   for (let i = 0; i < 3; i++) a = applyPosition(a, inUsina, [fences[0]], s.suppliers, NOW).asset;
   for (let i = 0; i < 3; i++) a = applyPosition(a, outUsina, [fences[0]], s.suppliers, NOW).asset;
-  const noted = a.history.find(h => h.text.includes('sem mudança de etapa'));
-  assert.ok(noted, 'registra "sem mudança de etapa"');
-  assert.ok(noted.text.includes('Para mudar para'));
+  // (desde 07/12 a volta já dentro da usina vira "Na usina sem baixa"; o registro do motivo continua no cruzamento anterior)
+  const noted = a.history.filter(h => h.text.includes('sem mudança de etapa'));
+  assert.ok(noted.length, 'registra "sem mudança de etapa"');
+  assert.ok(noted.some(h => h.text.includes('Para mudar para')));
   void farSup;
 });
 
@@ -139,4 +140,45 @@ test('saída sem NF: aviso e alarme uma vez por saída, rearmados ao voltar para
   assert.ok(!(a.geoAlerts ?? []).includes('sem_nf'));
   r = feed(a, at(1000));
   assert.equal(r.alarms.length, 1, 'nova saída, novo alarme');
+});
+
+test('lacre aberto na oficina: com NF de remessa é permitido; sem NF gera alta prioridade', () => {
+  const comNf = { ...base('oficina'), supplierId: sup1.id, seal: 'violado', remittance: s.assets.find(a => a.remittance)?.remittance ?? { number: '1' }, fenceState: undefined, geoAlerts: [] };
+  const semNf = { ...comNf, remittance: null, geoAlerts: [] };
+  const ok = feed(comNf, at(3000));
+  assert.ok(!ok.alarms.length && !ok.notices.some(n => n.text.includes('lacre violado')));
+  const bad = feed(semNf, at(3000));
+  assert.ok(bad.notices.some(n => n.text.startsWith('ALTA PRIORIDADE') && n.text.includes('lacre violado')));
+  assert.equal(bad.alarms.length, 1);
+});
+
+test('já dentro da cerca da oficina quando vira "ida": passa para "Em reparo" sem precisar cruzar a borda', () => {
+  // parado na oficina antes de liberar a coleta: a cerca confirma "dentro", mas a etapa não muda
+  const parado = feed({ ...base('aguardando_nf'), supplierId: sup1.id, fenceState: undefined, geoAlerts: [] }, at(3000));
+  assert.equal(parado.asset.stage, 'aguardando_nf');
+  assert.equal(parado.asset.fenceState.o1.confirmed, 'dentro');
+  // "Só avançar" lá dentro: a próxima leitura, ainda dentro, registra a chegada
+  const r = feed({ ...parado.asset, stage: 'ida' }, at(3000), 1);
+  assert.equal(r.asset.stage, 'oficina');
+  assert.ok(r.asset.history.some(h => h.text.includes('já estava dentro da cerca')));
+  // em ida, fora da oficina, nada muda
+  const longe = feed({ ...base('ida'), supplierId: sup1.id, fenceState: undefined, geoAlerts: [] }, at(1500));
+  assert.equal(longe.asset.stage, 'ida');
+});
+
+test('já dentro da cerca da usina quando está "Voltando": passa para "Na usina sem baixa"', () => {
+  const parado = feed({ ...base('aguardando_nf'), supplierId: sup1.id, fenceState: undefined, geoAlerts: [] }, at(0));
+  assert.equal(parado.asset.fenceState.u.confirmed, 'dentro');
+  const r = feed({ ...parado.asset, stage: 'retorno' }, at(0), 1);
+  assert.equal(r.asset.stage, 'na_usina');
+  assert.ok(r.notices.some(n => n.to === 'fiscal' && n.text.includes('sem NF de retorno')));
+});
+
+test('a chegada à usina registra qual usina recebeu o ativo', () => {
+  let a = { ...base('retorno'), supplierId: sup1.id, fenceState: undefined, geoAlerts: [] };
+  a = feed(a, at(1500)).asset; // fora de tudo, a caminho
+  const r = feed(a, at(0)); // cruza a borda da Usina
+  assert.equal(r.asset.stage, 'na_usina');
+  assert.ok(r.asset.history.some(h => h.text.includes('Chegou na usina (Usina)')));
+  assert.ok(r.notices.some(n => n.to === 'fiscal' && n.text.includes('chegou na usina Usina')));
 });

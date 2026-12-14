@@ -3,6 +3,7 @@ import maplibregl from 'maplibre-gl';
 import { Crosshair } from 'lucide-react';
 import { isMqttMode } from '@/services/runtime';
 import type { PortfolioAsset } from './types';
+import { buildAssetCard } from './assetCard';
 
 /** Ativo cuja posição vem de um dispositivo (ESP32) ou da simulação: todo ativo assim é plotado, em qualquer etapa. */
 export const isDeviceAsset = (a: PortfolioAsset) =>
@@ -29,9 +30,13 @@ function whenReady(map: maplibregl.Map, fn: () => void): () => void {
  * Camada dos dispositivos no mapa: um marcador pulsante por ativo com posição (a placa), com o último sinal, posição antiga em cinza,
  * trilha dos últimos pontos e o botão "Seguir o dispositivo", que centraliza o mapa quando a posição muda.
  */
-export function DeviceLayer({ map, assets }: { map: maplibregl.Map | null; assets: PortfolioAsset[] }) {
+export function DeviceLayer({ map, assets, onOpen, onNew, unlinked }: { map: maplibregl.Map | null; assets: PortfolioAsset[]; onOpen?: (id: string) => void; onNew?: (id: string) => void; unlinked?: Set<string> }) {
+  const newRef = useRef(onNew);
+  newRef.current = onNew;
+  const openRef = useRef(onOpen);
+  openRef.current = onOpen;
   const devices = assets.filter(a => isDeviceAsset(a) && a.position && Number.isFinite(a.position.lat) && Number.isFinite(a.position.lng));
-  const marks = useRef(new Map<string, { marker: maplibregl.Marker; dot: HTMLElement; label: HTMLElement }>());
+  const marks = useRef(new Map<string, { marker: maplibregl.Marker; dot: HTMLElement; label: HTMLElement; popup: maplibregl.Popup }>());
   const trail = useRef(new Map<string, [number, number][]>());
   const [follow, setFollow] = useState(() => {
     try {
@@ -76,11 +81,15 @@ export function DeviceLayer({ map, assets }: { map: maplibregl.Map | null; asset
         label.className = 'mk-device-label';
         dot.append(label);
         root.append(dot);
-        root.title = `${a.id} · ${a.name}`;
-        const marker = new maplibregl.Marker({ element: root }).setLngLat([p.lng, p.lat]).addTo(map);
-        m = { marker, dot, label };
+        root.title = a.name; // passar o mouse mostra o nome; clicar abre o cartão
+        const popup = new maplibregl.Popup({ offset: 22, closeButton: false, maxWidth: '320px' });
+        const marker = new maplibregl.Marker({ element: root }).setLngLat([p.lng, p.lat]).setPopup(popup).addTo(map);
+        m = { marker, dot, label, popup };
         marks.current.set(a.id, m);
       } else m.marker.setLngLat([p.lng, p.lat]);
+      const idle = !!unlinked?.has(a.id); // placa ligada que ainda não está ligada a um envio: amarela
+      m.dot.classList.toggle('idle', idle);
+      m.popup.setDOMContent(buildAssetCard(a, id => openRef.current?.(id), idle ? id => newRef.current?.(id) : undefined));
       const t = trail.current.get(a.id) ?? [];
       const last = t[t.length - 1];
       if (!last || last[0] !== p.lng || last[1] !== p.lat) trail.current.set(a.id, [...t, [p.lng, p.lat] as [number, number]].slice(-TRAIL));
@@ -104,7 +113,7 @@ export function DeviceLayer({ map, assets }: { map: maplibregl.Map | null; asset
       }
     }
     return stop;
-  }, [map, devices.map(d => `${d.id}|${d.position!.lat},${d.position!.lng},${d.position!.at}`).join(';'), follow]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [map, devices.map(d => `${d.id}|${d.position!.lat},${d.position!.lng},${d.position!.at}|${d.stage}|${unlinked?.has(d.id) ? 1 : 0}`).join(';'), follow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const t = setInterval(refreshLabels, 1000);

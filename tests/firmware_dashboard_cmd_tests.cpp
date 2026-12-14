@@ -200,6 +200,54 @@ int main() {
   run(2100);
   assert(!manualAlarmActive && !buzzerOn);
 
+  // ---- alarme repetido por varios paineis: mesma chave dentro de 2 min toca uma vez so ----
+  expectOk("{\"id\":\"al2\",\"acao\":\"alarme\",\"segundos\":3,\"chave\":\"a1b2c3d4\"}", "al2", "alarme");
+  assert(manualAlarmActive);
+  const uint32_t firstStart = manualAlarmStartedAt;
+  run(500);
+  {
+    const std::string dup = cmd("{\"id\":\"al3\",\"acao\":\"alarme\",\"segundos\":3,\"chave\":\"a1b2c3d4\"}");
+    assert(contains(dup, "\"ok\":true") && contains(dup, "\"duplicado\":true"));
+  }
+  assert(manualAlarmStartedAt == firstStart);  // o repetido nao reinicia o buzzer
+  run(3100);
+  assert(!manualAlarmActive);
+  // outra chave (outro ativo ou motivo) toca normalmente
+  expectOk("{\"id\":\"al4\",\"acao\":\"alarme\",\"segundos\":1,\"chave\":\"ffff0000\"}", "al4", "alarme");
+  assert(manualAlarmActive);
+  run(1100);
+  // painel atrasado: o mesmo alarme chega 110 s depois (broker lento); ainda e duplicado
+  run(110000 - 1100);
+  {
+    const std::string late = cmd("{\"id\":\"al7\",\"acao\":\"alarme\",\"segundos\":3,\"chave\":\"ffff0000\"}");
+    assert(contains(late, "\"duplicado\":true") && !manualAlarmActive);
+  }
+  // o comando do primeiro painel se perdeu: o primeiro que chega a placa e o que toca
+  expectOk("{\"id\":\"al8\",\"acao\":\"alarme\",\"segundos\":1,\"chave\":\"0badcafe\"}", "al8", "alarme");
+  assert(manualAlarmActive);
+  run(1100);
+  // alarmes diferentes intercalados: A, B e de novo A dentro da janela; o segundo A e duplicado
+  expectOk("{\"id\":\"al9\",\"acao\":\"alarme\",\"segundos\":1,\"chave\":\"aaaa0001\"}", "al9", "alarme");
+  run(1100);
+  expectOk("{\"id\":\"al10\",\"acao\":\"alarme\",\"segundos\":1,\"chave\":\"bbbb0002\"}", "al10", "alarme");
+  run(1100);
+  {
+    const std::string again = cmd("{\"id\":\"al11\",\"acao\":\"alarme\",\"segundos\":1,\"chave\":\"aaaa0001\"}");
+    assert(contains(again, "\"duplicado\":true"));
+  }
+  // a mesma chave depois da janela de 2 min volta a tocar
+  run(AlarmDedupMs);
+  {
+    const std::string again = cmd("{\"id\":\"al5\",\"acao\":\"alarme\",\"segundos\":1,\"chave\":\"a1b2c3d4\"}");
+    assert(contains(again, "\"ok\":true") && !contains(again, "duplicado"));
+  }
+  assert(manualAlarmActive);
+  run(1100);
+  // comando sem chave (painel antigo) continua tocando sempre
+  expectOk("{\"id\":\"al6\",\"acao\":\"alarme\",\"segundos\":1}", "al6", "alarme");
+  assert(manualAlarmActive);
+  run(1100);
+
   // ---- ligar e desligar ----
   expectOk("{\"id\":\"p1\",\"acao\":\"desligar\"}", "p1", "desligar");
   run(50);

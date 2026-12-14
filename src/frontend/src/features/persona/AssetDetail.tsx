@@ -1,3 +1,4 @@
+import { isMqttMode } from '@/services/runtime';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Mail, Phone, MapPin, BatteryMedium, ShieldCheck, ShieldAlert, Radio, Building2, Receipt, CalendarClock, PlayCircle, Share2, Users } from 'lucide-react';
@@ -227,20 +228,21 @@ function NextActionCard({ asset }: { asset: PortfolioAsset }) {
       {n.key === 'pickup' && (
         <div className="row-gap">
           <button className="btn btn-primary" type="button" onClick={() => dispatch({ type: 'pickup', id: asset.id })}>Acionar logística para a coleta</button>
-          <span className="small muted">O ativo passa para a mesa do Izidio (Logística), com a NF e o endereço da oficina.</span>
+          <button className="btn btn-ghost" type="button" onClick={() => dispatch({ type: 'pickup', id: asset.id, informal: true })}>Só avançar (já combinei por fora)</button>
+          <span className="small muted">O ativo passa para a mesa do Izidio (Logística), com a NF e o endereço da oficina. "Só avançar" muda a etapa sem avisar a Logística.</span>
         </div>
       )}
 
       {n.key === 'dispatch' && (
         <div className="row-gap">
-          <button className="btn btn-primary" type="button" onClick={() => dispatch({ type: 'advance', id: asset.id })}><PlayCircle size={16} /> Simular coleta (TAG sai da usina)</button>
+          <button className="btn btn-primary" type="button" onClick={() => dispatch({ type: 'advance', id: asset.id })}><PlayCircle size={16} /> {isMqttMode ? 'Registrar coleta (sai da usina)' : 'Simular coleta (TAG sai da usina)'}</button>
           <span className="small muted">O prazo legal já corre desde a NF; a TAG registra a saída.</span>
         </div>
       )}
 
       {n.key === 'track' && (
         <div className="row-gap">
-          <button className="btn btn-primary" type="button" onClick={() => dispatch({ type: 'advance', id: asset.id })}><PlayCircle size={16} /> Simular chegada na oficina</button>
+          <button className="btn btn-primary" type="button" onClick={() => dispatch({ type: 'advance', id: asset.id })}><PlayCircle size={16} /> {isMqttMode ? 'Registrar chegada na oficina' : 'Simular chegada na oficina'}</button>
           <span className="small muted">Quando a TAG chega à oficina, o ativo volta para a mesa do Geraldo acompanhar o reparo.</span>
         </div>
       )}
@@ -255,13 +257,13 @@ function NextActionCard({ asset }: { asset: PortfolioAsset }) {
             <input className="input grow" value={note} onChange={e => setNote(e.target.value)} placeholder="O que a oficina respondeu? Ex.: nova data 30/11" aria-label="Resposta da oficina" />
             <button className="btn btn-secondary" type="submit">Registrar cobrança</button>
           </form>
-          <button className="btn btn-ghost small" type="button" onClick={() => dispatch({ type: 'advance', id: asset.id })}><PlayCircle size={16} /> Simular fim do reparo (TAG sai da oficina)</button>
+          <button className="btn btn-ghost small" type="button" onClick={() => dispatch({ type: 'advance', id: asset.id })}><PlayCircle size={16} /> {isMqttMode ? 'Registrar saída da oficina' : 'Simular fim do reparo (TAG sai da oficina)'}</button>
         </div>
       )}
 
       {n.key === 'confirm_arrival' && (
         <div className="row-gap">
-          <button className="btn btn-primary" type="button" onClick={() => dispatch({ type: 'advance', id: asset.id })}><PlayCircle size={16} /> Simular chegada na usina (portaria)</button>
+          <button className="btn btn-primary" type="button" onClick={() => dispatch({ type: 'advance', id: asset.id })}><PlayCircle size={16} /> {isMqttMode ? 'Registrar chegada na usina (portaria)' : 'Simular chegada na usina (portaria)'}</button>
           <span className="small muted">Ao chegar, o ativo vai para a mesa da Clarice lançar a NF de retorno.</span>
         </div>
       )}

@@ -84,4 +84,10 @@ export type Notice = { id: string; to: Persona; at: string; assetId: string; tex
 /** Pedido de alarme sonoro no dispositivo (comando `alarme` do cmd). Enviado quando há conexão MQTT. */
 export type AlarmRequest = { id: string; assetId: string; reason: string; seconds: number; at: string };
 
-export type PortfolioState = { now: string; assets: PortfolioAsset[]; suppliers: Supplier[]; notices: Notice[]; freeTags: string[]; alarms?: AlarmRequest[] };
+export type PortfolioState = { now: string; assets: PortfolioAsset[]; suppliers: Supplier[]; notices: Notice[]; freeTags: string[];
+  alarms?: AlarmRequest[];
+  /** Modo dados reais: o que o painel cadastrou de cada ativo (envio, NF), por id. O que o dispositivo informa vem do broker. */
+  envios?: Record<string, PortfolioAsset>;
+  remoteNotices?: Notice[];
+  brokerAssets?: PortfolioAsset[];
+};

@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Camera, Check, Tag, Search, Plus, Repeat, Package, TriangleAlert, Building2, Handshake, Send, RotateCcw, RotateCw, MapPin, PenTool } from 'lucide-react';
 import { isMqttMode } from '@/services/runtime';
-import { OpenCyclePage } from '@/portfolio/DeviceCommandBox';
+import { runOpenFlow, sendDeviceCommand } from '@/portfolio/deviceCommand';
+import type { CmdOutcome } from '@/portfolio/deviceCommand';
+import { CmdStatus } from '@/portfolio/DeviceCommandBox';
 import { usePortfolio } from '@/portfolio/store';
 import { legalLimitDays, money, supplierStats, dateBr } from '@/portfolio/logic';
 import { AssetThumb, Avatar } from '@/portfolio/ui';
@@ -83,7 +85,7 @@ const STEPS = [
  * Termina com o pedido de NF de remessa, que passa o ativo para a mesa da Clarice (Fiscal).
  */
 export function NewAsset() {
-  return isMqttMode ? <OpenCyclePage /> : <NewAssetWizard />;
+  return <NewAssetWizard />;
 }
 
 function NewAssetWizard() {
@@ -91,7 +93,9 @@ function NewAssetWizard() {
   const nav = useNavigate();
   const [draft] = useState(takeDraft);
   const [step, setStep] = useState(draft?.step ?? 0);
-  const [mode, setMode] = useState<'novo' | 'existente' | null>(draft?.mode ?? null);
+  // Dados reais: o ativo é a placa que o broker informa, então só existe a escolha "já cadastrado" e a TAG é a da placa.
+  const real = isMqttMode;
+  const [mode, setMode] = useState<'novo' | 'existente' | null>(draft?.mode ?? (real ? 'existente' : null));
   const [f, setF] = useState({
     sourceId: '', name: '', code: '', om: '', area: 'Extração', problem: '', criticality: '' as Criticality | '', photo: null as string | null,
     supplierId: '', quote: '', days: '30', tag: '', seal: false,
@@ -119,7 +123,8 @@ function NewAssetWizard() {
   const supplier = state.suppliers.find(s => s.id === f.supplierId) ?? null;
   const stats = useMemo(() => supplierStats(state), [state]);
   const promised = f.days ? new Date(Date.now() + (Number(f.days) + 2) * 86400000).toISOString() : null;
-  const closedAssets = state.assets.filter(a => a.stage === 'encerrado' && [a.name, a.id, a.om].some(v => v.toLowerCase().includes(q.toLowerCase())));
+  const closedAssets = state.assets.filter(a => a.stage === 'encerrado' && (!real || a.tag) && [a.name, a.id, a.om].some(v => v.toLowerCase().includes(q.toLowerCase())));
+  const tagOptions = real ? (f.tag ? [f.tag] : []) : state.freeTags;
 
   const errorFor = (i: number) => {
     const s = STEPS[i].id;
@@ -150,9 +155,11 @@ function NewAssetWizard() {
   const doneCount = STEPS.filter((_, i) => i < STEPS.length - 1 && i <= visited && !errorFor(i)).length;
   const back = () => { setError(''); setStep(Math.max(0, step - 1)); };
 
+  const [opening, setOpening] = useState(false);
+  const [openOut, setOpenOut] = useState<CmdOutcome | null>(null);
   const finish = (requestNf: boolean) => {
     const now = new Date().toISOString();
-    const id = f.code.trim().toUpperCase() || `AT-${String(Date.now()).slice(-4)}`;
+    const id = real && f.sourceId ? f.sourceId : f.code.trim().toUpperCase() || `AT-${String(Date.now()).slice(-4)}`;
     const asset: PortfolioAsset = {
       id, name: f.name.trim(), om: f.om.trim().toUpperCase(), area: f.area, owner: 'Geraldo (PCM)', criticality: f.criticality || 'media', photo: f.photo, tag: f.tag, sealApplied: true,
       stage: requestNf ? 'aguardando_nf' : 'planejamento', supplierId: f.supplierId, quote: Number(f.quote), agreedDays: Number(f.days), problem: f.problem.trim(),
@@ -165,8 +172,21 @@ function NewAssetWizard() {
         { at: now, who: 'Geraldo (PCM)', text: `Envio cadastrado: ${supplier?.name}, ${money(Number(f.quote))}, ${f.days} dias. ${f.tag} vinculada e lacre aplicado.` },
       ],
     };
-    dispatch({ type: 'create', asset, requestNf });
-    nav(`/ativos/${id}`);
+    if (!real) {
+      dispatch({ type: 'create', asset, requestNf });
+      nav(`/ativos/${id}`);
+      return;
+    }
+    // Dados reais: o envio só é criado depois que a placa confirmar o ciclo aberto (ou disser que já tem um ativo).
+    // Recusa, placa desligada ou sem resposta: nada é criado, a mensagem fica na tela e o mesmo botão tenta de novo.
+    setOpening(true);
+    void runOpenFlow(type => sendDeviceCommand(type, { id, tag: f.tag || null }, undefined, setOpenOut)).then(r => {
+      setOpening(false);
+      setOpenOut(r.outcome);
+      if (!r.ok) return;
+      dispatch({ type: 'create', asset, requestNf });
+      nav(`/ativos/${id}`);
+    });
   };
 
   const s = STEPS[step];
@@ -209,11 +229,11 @@ function NewAssetWizard() {
           {s.id === 'origem' && (
             <div className="wz-body">
               <div className="choice-row">
-                <button type="button" className={`choice ${mode === 'novo' ? 'on' : ''}`} onClick={() => setMode('novo')}>
+                {!real && <button type="button" className={`choice ${mode === 'novo' ? 'on' : ''}`} onClick={() => setMode('novo')}>
                   <Plus size={26} /><b>Ativo novo</b><span>Primeira vez que ele sai para manutenção.</span>
-                </button>
+                </button>}
                 <button type="button" className={`choice ${mode === 'existente' ? 'on' : ''}`} onClick={() => setMode('existente')}>
-                  <Repeat size={26} /><b>Já foi cadastrado</b><span>Ele já teve um ciclo encerrado. Os dados vêm prontos.</span>
+                  <Repeat size={26} /><b>{real ? 'Placa sem ciclo ativo' : 'Já foi cadastrado'}</b><span>{real ? 'O ativo é a placa ligada ao broker. Os dados dela vêm prontos.' : 'Ele já teve um ciclo encerrado. Os dados vêm prontos.'}</span>
                 </button>
               </div>
               {mode === 'novo' && (
@@ -230,14 +250,15 @@ function NewAssetWizard() {
                   <ul>
                     {closedAssets.slice(0, 6).map(a => (
                       <li key={a.id}>
-                        <button type="button" className={f.sourceId === a.id ? 'on' : ''} onClick={() => setF(x => ({ ...x, sourceId: a.id, name: a.name, om: a.om, area: a.area, code: '', photo: a.photo }))}>
+                        <button type="button" className={f.sourceId === a.id ? 'on' : ''} onClick={() => setF(x => ({ ...x, sourceId: a.id, name: a.name, om: a.om === '—' || a.om === 'Sem ciclo' || a.om === 'Aguardando status' ? '' : a.om, area: a.area === '—' ? x.area : a.area, code: '', photo: a.photo, ...(real ? { tag: a.tag ?? '' } : {}) }))}>
                           <AssetThumb asset={a} size={40} />
-                          <span className="grow"><b>{a.name}</b><span className="muted mono">{a.id} · {a.area} · último retorno {dateBr(a.closedAt)}</span></span>
+                          <span className="grow"><b>{a.name}</b><span className="muted mono">{real ? `${a.id} · TAG ${a.tag} · sem ciclo ativo` : `${a.id} · ${a.area} · último retorno ${dateBr(a.closedAt)}`}</span></span>
                           {f.sourceId === a.id && <Check size={20} />}
                         </button>
                       </li>
                     ))}
                   </ul>
+                  {real && !closedAssets.length && <p className="muted">Nenhuma placa sem ciclo ativo. Ligue a placa e espere o primeiro sinal, ou encerre o ciclo atual.</p>}
                   {f.sourceId && <label>Nova OM no SAP<input className="input mono" value={f.om} onChange={e => set('om', e.target.value.toUpperCase())} /></label>}
                 </div>
               )}
@@ -365,12 +386,12 @@ function NewAssetWizard() {
             <div className="wz-body">
               <p className="lead">Escolha uma TAG livre, prenda no ativo e feche o lacre. A TAG passa a contar o tempo fora e avisa se o lacre abrir.</p>
               <div className="tag-grid">
-                {state.freeTags.map(t => (
+                {tagOptions.map(t => (
                   <button key={t} type="button" className={`tag-option ${f.tag === t ? 'on' : ''}`} onClick={() => set('tag', t)} aria-pressed={f.tag === t}>
                     <Tag size={18} /> <span className="mono">{t}</span>
                   </button>
                 ))}
-                {!state.freeTags.length && <p className="muted">Nenhuma TAG livre. Encerre um ciclo para liberar uma.</p>}
+                {!tagOptions.length && <p className="muted">{real ? 'Escolha primeiro o ativo: a TAG é a da placa.' : 'Nenhuma TAG livre. Encerre um ciclo para liberar uma.'}</p>}
               </div>
               <label className="check big"><input type="checkbox" checked={f.seal} onChange={e => set('seal', e.target.checked)} /> Lacre aplicado e fechado</label>
             </div>
@@ -403,8 +424,9 @@ function NewAssetWizard() {
             {s.id !== 'revisar' && <button type="button" className="btn btn-primary btn-lg" onClick={next}>{s.id === 'foto' && !f.photo ? 'Pular por agora' : 'Continuar'} <ArrowRight size={18} /></button>}
             {s.id === 'revisar' && (
               <>
-                <button type="button" className="btn btn-primary btn-lg" onClick={() => finish(true)}>Enviar para a Clarice emitir a NF</button>
-                <button type="button" className="btn btn-ghost" onClick={() => finish(false)}>Salvar sem pedir NF</button>
+                <button type="button" className="btn btn-primary btn-lg" disabled={opening} onClick={() => finish(true)}>{opening ? 'Aguardando a placa abrir o ciclo…' : 'Enviar para a Clarice emitir a NF'}</button>
+                <button type="button" className="btn btn-ghost" disabled={opening} onClick={() => finish(false)}>Salvar sem pedir NF</button>
+                {real && <CmdStatus out={openOut} />}
               </>
             )}
           </div>
