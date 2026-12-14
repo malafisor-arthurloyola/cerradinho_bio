@@ -7,7 +7,7 @@ Uma única fonte de geometria gera:
   - case-v18-3d.html    -> visualizador 3D com as camadas (gerado a partir de visualizador.template.html)
   - relatorio-folgas.txt -> conferência de interferência entre componentes e peças
 
-Uso:  python gerar_case.py [--kerf 0.16] [--mdf 3.0]
+Uso:  python gerar_case.py [--kerf 0.16] [--mdf 3.0] [--folga 0.2]
 Só usa a biblioteca padrão do Python.
 
 Sistema de coordenadas (mm): x e y iguais aos do KiCad da v18 (y cresce para a FRENTE da case,
@@ -19,11 +19,16 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--kerf", type=float, default=0.16, help="largura total do corte do laser (mm). Meça com o gabarito de teste.")
+ap.add_argument("--folga", type=float, default=0.2, help="folga total de cada encaixe (mm): espigas, dedos das quinas e abas das cunhas.")
 ap.add_argument("--mdf", type=float, default=3.0, help="espessura REAL da chapa de MDF (mm). Meça com paquímetro.")
 args = ap.parse_args()
 
 T = args.mdf            # espessura do MDF
 K = args.kerf / 2.0     # compensação por lado
+# folga dos encaixes: cada peça recua FG por lado (o contorno encolhe e os furos crescem), então a espiga fica
+# FOLGA mais estreita que o rasgo e o rasgo FOLGA mais largo que a chapa. Sem ela o encaixe é de pressão e trava
+# quando o MDF incha ou vem mais grosso que o nominal.
+FG = args.folga / 4.0
 
 # ---------------------------------------------------------------- dimensões gerais
 IN_X0, IN_X1 = -4.0, 100.0          # interno em x (placa 0..96 + 4 mm de folga de cada lado)
@@ -989,11 +994,11 @@ altura_folha = yc - GAP + MARG
 # ---------------------------------------------------------------- saída DXF (R12, só LINE/POLYLINE/CIRCLE/TEXT)
 CAMADAS = [("CORTE", 1), ("GRAVACAO", 5), ("MARCACAO", 3), ("FOLHA", 8)]
 
-def poly_furo(f):
-    """furo compensado (encolhe K) -> ('poly', pts) ou ('circ', cx, cy, r)"""
+def poly_furo(f, k=K):
+    """furo compensado (encolhe k) -> ('poly', pts) ou ('circ', cx, cy, r)"""
     if f["t"] == "circ":
-        return ("circ", f["cx"], f["cy"], max(f["r"] - K, 0.05))
-    return ("poly", [(f["x0"] + K, f["y0"] + K), (f["x1"] - K, f["y0"] + K), (f["x1"] - K, f["y1"] - K), (f["x0"] + K, f["y1"] - K)])
+        return ("circ", f["cx"], f["cy"], max(f["r"] - k, 0.05))
+    return ("poly", [(f["x0"] + k, f["y0"] + k), (f["x1"] - k, f["y0"] + k), (f["x1"] - k, f["y1"] - k), (f["x0"] + k, f["y1"] - k)])
 
 dxf = []
 def g(code, val):
@@ -1026,6 +1031,7 @@ def perim(pts):
 # ordem: gravação -> marcação -> furos internos -> contornos (corte de dentro para fora)
 for fase in ("grav", "marc", "furos", "contorno"):
     for p, dx, dy in pecas_dxf:
+        kp = K if p["id"] == "gabarito" else K - FG   # o gabarito mede o kerf puro, sem folga
         if fase == "grav":
             for g_ in p.get("gpoly", []):
                 d_ = ""
@@ -1044,7 +1050,7 @@ for fase in ("grav", "marc", "furos", "contorno"):
                 svg_el.append('<polygon points="' + " ".join(f"{x:.2f},{-y:.2f}" for x, y in pts) + '" fill="none" stroke="#11a04a" stroke-width="0.3" stroke-dasharray="1.5 1"/>')
         elif fase == "furos":
             for f in p["furos"]:
-                pf = poly_furo(f)
+                pf = poly_furo(f, kp)
                 if pf[0] == "circ":
                     ent_circ(pf[1] + dx, pf[2] + dy, pf[3], "CORTE")
                     comprimento_corte += 2 * math.pi * pf[3]
@@ -1055,7 +1061,7 @@ for fase in ("grav", "marc", "furos", "contorno"):
                     comprimento_corte += perim(pts)
                     svg_el.append('<polygon points="' + " ".join(f"{x:.3f},{-y:.3f}" for x, y in pts) + '" fill="none" stroke="#e02020" stroke-width="0.2"/>')
         else:
-            pts = [(x + dx, y + dy) for x, y in offset(p["contorno"], K)]
+            pts = [(x + dx, y + dy) for x, y in offset(p["contorno"], kp)]
             ent_poly(pts, "CORTE")
             comprimento_corte += perim(pts)
             svg_el.append('<polygon points="' + " ".join(f"{x:.3f},{-y:.3f}" for x, y in pts) + '" fill="none" stroke="#e02020" stroke-width="0.2"/>')
@@ -1074,7 +1080,7 @@ with open(os.path.join(AQUI, "case-v18-corte.svg"), "w", encoding="utf-8") as fh
 
 # ---------------------------------------------------------------- modelo para o 3D (geometria nominal)
 modelo = {
-    "param": {"mdf": T, "kerf": args.kerf, "externo": [L_X, L_Y, round(H_TOTAL + SELA_H)],
+    "param": {"mdf": T, "kerf": args.kerf, "folga": args.folga, "externo": [L_X, L_Y, round(H_TOTAL + SELA_H)],
               "interno": [IN_X1 - IN_X0, IN_Y1 - IN_Y0, Z_LID - T], "folha": [round(largura_folha, 1), round(altura_folha, 1)],
               "corte_m": round(comprimento_corte / 1000, 2)},
     "pecas": [{k: p[k] for k in ("id", "nome", "grupo", "contorno", "furos", "place", "explode", "cor", "grav", "gpoly", "marc")} for p in pecas],
@@ -1105,7 +1111,7 @@ if os.path.exists(tpl):
         fh.write(html)
 
 with open(os.path.join(AQUI, "relatorio-folgas.txt"), "w", encoding="utf-8") as fh:
-    fh.write(f"MDF {T} mm, kerf {args.kerf} mm\n")
+    fh.write(f"MDF {T} mm, kerf {args.kerf} mm, folga dos encaixes {args.folga} mm\n")
     fh.write(f"Externo: {L_X:.0f} x {L_Y:.0f} x {H_TOTAL + SELA_H:.0f} mm (caixa {H_TOTAL:.0f} + sela {SELA_H:.0f})\n")
     fh.write(f"Folha usada: {largura_folha:.1f} x {altura_folha:.1f} mm; corte total {comprimento_corte/1000:.2f} m\n\n")
     for n, v in folgas:
