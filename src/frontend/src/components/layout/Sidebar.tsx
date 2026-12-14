@@ -20,6 +20,7 @@ const byPersona: Record<Persona, Item[]> = {
     { to: '/ativos', label: 'Trajetórias', icon: Route, end: true },
     { to: '/prazos', label: 'Calendário de prazos', icon: CalendarDays, short: 'Prazos' },
     { to: '/onde-estao', label: 'Onde estão', icon: MapIcon, short: 'Mapa' },
+    { to: '/oficinas', label: 'Oficinas', icon: Building2 },
     { to: '/avisos', label: 'Avisos', icon: Bell },
   ],
   fiscal: [

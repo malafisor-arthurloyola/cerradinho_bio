@@ -3,7 +3,9 @@ import { CleanDesk } from '@/portfolio/Guara';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Legend, Line, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell } from 'recharts';
-import { PlayCircle, Truck, Timer, Target, Landmark, Hourglass, Download } from 'lucide-react';
+import { PlayCircle, Truck, Timer, Target, Landmark, Hourglass, Download, Trash2 } from 'lucide-react';
+import { deleteSuppliers, remoteEnabled } from '@/portfolio/remote';
+import { isObserver } from '@/portfolio/observer';
 import { usePortfolio } from '@/portfolio/store';
 import { AssetThumb, Avatar, StageLabel, Figure } from '@/portfolio/ui';
 import { handoffStuckDays, ownerOf, personaName, sortByAttention, icmsAtRisk, isOpen, isOutside, moneyShort, personaLabel, STAGES, stageDwell, stageIndex, supplierOf, supplierStats } from '@/portfolio/logic';
@@ -113,6 +115,17 @@ export function LogisticsHome() {
 /** Oficinas: desempenho de cada fornecedor e volume ao longo dos meses. */
 export function LogisticsOficinas() {
   const { state, stats, finished, onTime, avgRepair, icms } = useLogistics();
+  const { dispatch, fences, setFences } = usePortfolio();
+  // Remove a oficina e as cercas ligadas a ela (no mapa e no banco). Oficina com ativo em aberto não sai.
+  const remove = (id: string, name: string, busy: boolean) => {
+    if (busy) return;
+    const linked = fences.filter(f => f.supplierId === id);
+    const extra = linked.length ? ` e ${linked.length === 1 ? 'a cerca ligada a ela' : `as ${linked.length} cercas ligadas a ela`}` : '';
+    if (!window.confirm(`Remover a oficina ${name}${extra}? Isso não pode ser desfeito.`)) return;
+    dispatch({ type: 'remove_supplier', id });
+    if (linked.length) setFences(fences.filter(f => f.supplierId !== id));
+    if (remoteEnabled && !isObserver) void deleteSuppliers([id]).catch(e => console.warn('[oficinas] não foi possível apagar no banco', e));
+  };
   return (
     <div className="pp">
       <header className="pp-hero">
@@ -127,6 +140,31 @@ export function LogisticsOficinas() {
         <Figure icon={Timer} label="Reparo médio" value={`${avgRepair} d`} />
         <Figure icon={Target} label={`Devolvidos no prazo (${finished} ciclos)`} value={`${onTime}%`} tone={onTime < 70 ? 'warn' : 'ok'} />
         <Figure icon={Landmark} label="ICMS suspenso (estimado)" value={moneyShort(icms)} />
+      </section>
+      <section className="pp-section" aria-labelledby="cadastro">
+        <div className="pp-head row-between"><h2 id="cadastro">Oficinas cadastradas ({state.suppliers.length})</h2><span className="muted small">Todas, também as que ainda não receberam ativo</span></div>
+        <div className="rows-wrap">
+          <table className="rows">
+            <thead><tr><th>Oficina</th><th>Cidade</th><th>Cercas no mapa</th><th>Ativos em aberto</th><th></th></tr></thead>
+            <tbody>
+              {state.suppliers.map(s => {
+                const busy = state.assets.filter(a => isOpen(a) && a.supplierId === s.id).length; // mesma regra do store
+                const own = fences.filter(f => f.supplierId === s.id).length;
+                return (
+                  <tr key={s.id}>
+                    <td><b>{s.name}</b></td>
+                    <td data-label="Cidade">{s.city}/{s.uf}</td>
+                    <td className="mono" data-label="Cercas no mapa">{own}</td>
+                    <td className="mono" data-label="Ativos em aberto">{busy}</td>
+                    <td>
+                      <button type="button" className="btn btn-ghost small" disabled={busy > 0} title={busy > 0 ? 'Há ativo em aberto com esta oficina' : 'Remover a oficina e as cercas dela'} onClick={() => remove(s.id, s.name, busy > 0)}><Trash2 size={16} aria-hidden /> Remover</button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </section>
       <section className="pp-section" aria-labelledby="ofic">
         <div className="pp-head row-between"><h2 id="ofic">Desempenho das oficinas</h2><span className="muted small">Base para renovar ou trocar de fornecedor</span></div>
