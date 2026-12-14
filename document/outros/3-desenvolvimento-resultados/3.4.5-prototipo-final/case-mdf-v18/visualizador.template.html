@@ -73,7 +73,7 @@ pre,.scroll{overflow-x:auto}
 <body>
 <section class="band"><div class="wrap">
 <h1>Case em MDF 3 mm para a placa v18</h1>
-<p class="lede">Caixa de sete chapas cortadas a laser, em três andares: células embaixo, placa v18 no meio junto com o BMS 2S, o LM2596 e o carregador IP2326, LCD e botões na tampa. O fundo e a tampa travam com cunhas de MDF, sem parafusos; as paredes e o andar da placa são colados. Gire o modelo, ligue e desligue camadas, explode as peças ou corte em altura para ver cada andar.</p>
+<p class="lede">Caixa de sete chapas cortadas a laser, em três andares: células embaixo, placa v18 no meio junto com o BMS 2S, o LM2596 e o carregador IP2326, LCD e botões na tampa. O fundo e a tampa são presos por parafusos M3 em rasgos em T; as paredes e o andar da placa são colados. Gire o modelo, ligue e desligue camadas, explode as peças ou corte em altura para ver cada andar.</p>
 <div class="figs" id="figs"></div>
 <div class="main">
   <div class="stage" id="stage">
@@ -120,12 +120,12 @@ pre,.scroll{overflow-x:auto}
 <tr><td>Fixação no equipamento</td><td>Base em sela (proposta A da 3.4.3): quatro costelas de MDF coladas sob o fundo formam dois canais de 6 mm. Em cada canal passa uma volta de abraçadeira em torno do motor da motobomba (duas de 4,8 × 300 mm emendadas, porque a volta tem cerca de 560 mm). O arco das costelas (raio 80 mm) assenta no topo liso da carcaça do motor (Ø160 mm), com EVA de 2 mm por baixo. Os parafusos do fundo ficam virados para o equipamento: só dá para soltar a case cortando as abraçadeiras.</td></tr>
 <tr><td>Lacre no anel</td><td>O cabo de aço do lacre sai por um furo “LACRE” da parede esquerda, passa por dentro do olhal de içamento do motor e volta pelo outro furo até o J7. Um selo numerado prende as pontas. Para tirar a case, é preciso cortar o cabo, e o rastreador registra a abertura.</td></tr>
 <tr><td>USB do ESP32</td><td>Recorte de 13 × 10 mm na parede do fundo, alinhado ao conector, para gravar o firmware sem abrir a caixa.</td></tr>
-<tr><td>Desmontagem</td><td>Sem parafusos: abas compridas das paredes atravessam a tampa e o fundo, e uma cunha de MDF em pé passa pelo furo de cada aba. O furo começa 0,5 mm dentro da chapa, então a cunha puxa a parede contra ela. São 4 cunhas na tampa (uma por parede) e 4 sob o fundo (frente e fundo, entre as costelas; nas laterais o motor fica a 3 mm do fundo). Nada que precise de manutenção fica colado.</td></tr>
+<tr><td>Desmontagem</td><td>Parafusos M3 × 12 em rasgo em T: o parafuso passa pela tampa ou pelo fundo e entra num rasgo aberto na borda da parede, onde a porca fica presa num alojamento atravessado, a 4 mm da borda. São 4 na tampa (um por parede) e 4 sob o fundo (frente e fundo, entre as costelas; nas laterais o motor fica a 3 mm do fundo). Nada que precise de manutenção fica colado.</td></tr>
 <tr><td>Andar da placa</td><td>Preso por espigas nas quatro paredes: entra na colagem das paredes e fica travado sem cola.</td></tr>
 <tr><td>Pontes mínimas</td><td>Todo recorte fica a pelo menos 3,5 mm de uma borda ou de outro furo, para o MDF não quebrar.</td></tr>
 <tr><td>Ordem de corte</td><td>Gravação, marcação, furos internos e por último o contorno, para a peça não se mexer antes da hora.</td></tr>
 <tr><td>Sinal GNSS</td><td>Antena GNSS (20,17 × 6,06 × 6,13 mm, medida) colada sob a tampa no retângulo marcado, com a face cerâmica para cima: 3 mm de MDF não bloqueiam o GPS. Nada metálico acima dela, e ela fica longe do ESP32 e do LM2596, que geram ruído.</td></tr>
-<tr><td>Cunhas</td><td>Cunha de 26 mm, com altura de 5 mm na ponta e 9 mm no cabo. Ela trava quando chega a cerca de 6 mm de altura, com a ponta uns 4 mm para dentro da parede. Se ficar frouxa com o uso, troque pela reserva; se ficar dura, lixe a borda inclinada. Na tampa, as abas e as cunhas sobem 9,5 mm acima da chapa.</td></tr>
+<tr><td>Parafusos</td><td>Cabeça cilíndrica com sextavado interno (Allen). Embaixo, a cabeça fica a cerca de 29 mm do motor: uma chave Allen em L de 2,5 mm alcança sem tirar a caixa do equipamento. Não aperte demais: o MDF esmaga e a porca gira no alojamento.</td></tr>
 <tr><td>Antena Wi-Fi</td><td>Antena externa de pé na parede esquerda, do lado oposto à antena GNSS, para o rádio Wi-Fi não atrapalhar o GPS. Furo de 6,5 mm para um conector SMA de painel, com cabo IPEX até o ESP32. A antena medida (118,22 × 9,33 × 39,07 mm) fica dobrada em L: sai 39 mm da parede e sobe cerca de 88 mm, a 8 mm do olhal do motor, sem encostar nele.</td></tr>
 <tr><td>Fiação</td><td>Cada conector dupont tem pelo menos 10 mm livres acima para o fio dobrar (camada “Fiação” no 3D); o gerador acusa se faltar. O LCD foi para a direita para o módulo I2C não ficar sobre o J6. BMS 2S, LM2596 e carregador IP2326 ficam no mesmo andar da placa v18, numa faixa de 42 mm na frente: os fios até J8, J9 e J10 e do IP2326 ao BMS ficam curtos e não passam entre andares. A chave da bateria (KCD11-101) vai soldada no SW4 da placa. O corpo dela, de 13 mm, invade cerca de 0,8 mm o lugar da barra de pinos do J8 e do J9: esses dois ficam sem barra, com os fios soldados direto nos pads pelo lado do cobre e passando pelo vão de 6 mm sob a placa até a faixa da frente. Só os fios das células sobem, por uma passagem de 40 × 6 mm na frente do BMS.</td></tr>
 <tr><td>Conferência com o KiCad</td><td>Posições, rotações, furos e contorno (96 × 74 mm) conferidos com o arquivo da v18. O C2 (1000 µF, Ø10 × 20 mm) e o J11 do módulo 4G opcional ficam vazios na montagem, mas o espaço deles foi reservado e conferido: se forem montados, cabem sem bater em nada.</td></tr>
@@ -145,7 +145,7 @@ pre,.scroll{overflow-x:auto}
 <li>Na tampa: LCD com espaçadores de 4 mm (a moldura fica rente e o trapézio do backlight entra no recorte da ponta direita da janela), os push buttons VOLTAR e AVANÇAR do lado esquerdo, presos pela porca, com fio nos pads do SW3 e do SW2 (em paralelo com os botões táteis da placa), buzzer sob a grade da direita e a antena GNSS no retângulo marcado (face cerâmica para cima). Cole o ATGM336H atrás do LCD e ligue a antena pelo cabo IPEX.</li>
 <li>Solde os 4 fios do LCD direto nos pinos do módulo I2C: um dupont reto não cabe até a parede. Use jumpers de 20 cm para tudo o que vai na tampa (LCD, botões, buzzer, GNSS), para dar para abrir a tampa e apoiá-la ao lado sem soltar nada.</li>
 <li>Cole as quatro costelas da sela nos rasgos do fundo (cola PVA) e a tira de EVA no arco de cada uma.</li>
-<li>Encaixe o fundo e a tampa nas abas e passe uma cunha em pé por cada furo, com a ponta fina primeiro e a borda reta encostada na chapa. Empurre até travar. Para abrir, puxe a cunha pelo cabo.</li>
+<li>Antes de fechar, ponha uma porca M3 em cada alojamento das paredes (4 em cima, 4 embaixo). Encaixe o fundo e a tampa nas espigas e aperte os parafusos M3 × 12 até encostar, sem forçar.</li>
 <li>Encoste a sela no topo do motor, com o lado dos furos do lacre virado para o olhal. Em cada canal, emende duas abraçadeiras de 300 mm e passe a volta em torno do motor, entre o fundo e a carcaça. Aperte e corte a sobra. Para trocar a bateria, corte as abraçadeiras (são consumíveis).</li>
 <li>Passe o cabo do lacre: sai por um furo LACRE, atravessa o olhal do motor e volta pelo outro furo. Prenda as pontas no J7 por dentro e feche o selo numerado do lado de fora.</li>
 </ol>
@@ -159,7 +159,7 @@ pre,.scroll{overflow-x:auto}
 <div>
 <h2>Parafusos e espaçadores</h2>
 <table class="stack"><thead><tr><th>Qtd</th><th>Item</th><th>Uso</th></tr></thead><tbody>
-<tr><td class="num">8 + 2</td><td>Cunha de MDF (cortada na mesma chapa)</td><td>Trava da tampa (4) e do fundo (4), mais 2 de reserva</td></tr>
+<tr><td class="num">8</td><td>Parafuso M3 × 12 Allen + porca M3</td><td>Tampa (4) e fundo (4), em rasgo em T nas paredes</td></tr>
 <tr><td class="num">4</td><td>Espaçador de nylon M3 × 6 + 2 parafusos M3 × 6 cada</td><td>Placa v18 no andar</td></tr>
 <tr><td class="num">4</td><td>Espaçador M3 × 4 + parafuso M3 × 12 + porca</td><td>LCD na tampa</td></tr>
 <tr><td class="num">2</td><td>Push button de painel com anel de 14,4 mm (furo de 12,3 mm)</td><td>VOLTAR e AVANÇAR na tampa</td></tr>

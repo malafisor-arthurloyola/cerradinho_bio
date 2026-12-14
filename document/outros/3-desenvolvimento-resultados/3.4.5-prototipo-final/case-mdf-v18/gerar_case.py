@@ -19,7 +19,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--kerf", type=float, default=0.16, help="largura total do corte do laser (mm). Meça com o gabarito de teste.")
-ap.add_argument("--folga", type=float, default=0.2, help="folga total de cada encaixe (mm): espigas, dedos das quinas e abas das cunhas.")
+ap.add_argument("--folga", type=float, default=0.2, help="folga total de cada encaixe (mm): espigas e dedos das quinas.")
 ap.add_argument("--mdf", type=float, default=3.0, help="espessura REAL da chapa de MDF (mm). Meça com paquímetro.")
 args = ap.parse_args()
 
@@ -105,32 +105,34 @@ def offset(pts, d):
         out.append((a0[0] + dax * t, a0[1] + day * t))
     return out
 
-# ---------------------------------------------------------------- bordas com espigas / abas de cunha
+# ---------------------------------------------------------------- bordas com espigas / rasgos em T
 TAB_W = 16.0          # largura das espigas
 M3_LIVRE = 3.4        # furo passante M3
-# trava por cunha (sem parafuso): a aba da parede atravessa a tampa/o fundo e uma cunha de MDF, em pé,
-# passa por um furo na aba. O furo começa 0,5 mm DENTRO da chapa: a cunha aperta a parede contra a chapa.
-CUNHA_ABA = 12.0      # largura da aba com furo
-CUNHA_FOLGA = 0.5     # quanto o furo entra na espessura da chapa
-CUNHA_FURO_H = 6.5    # altura do furo (a cunha trava quando a altura dela chega a ~6 mm acima da chapa)
-CUNHA_PONTE = 3.5     # MDF acima do furo
-CUNHA_ABA_L = T - CUNHA_FOLGA + CUNHA_FURO_H + CUNHA_PONTE   # quanto a aba sai da borda
-CUNHA_L, CUNHA_H0, CUNHA_H1 = 26.0, 5.0, 9.0   # cunha: comprimento, altura na ponta e no cabo
-CUNHA_DENTRO = 4.0    # quanto a ponta passa da face de dentro da parede
+# trava por parafuso M3 em rasgo em T: o parafuso passa pela tampa (ou pelo fundo) e entra num rasgo aberto na
+# borda da parede; a porca fica presa num alojamento atravessado na parede, a TS_PORCA_V da borda.
+TS_PARAFUSO_L = 12.0  # parafuso M3 x 12 (cabeça panela ou cilíndrica)
+TS_RASGO_W = 3.2      # largura do rasgo do parafuso
+TS_RASGO_L = TS_PARAFUSO_L - T + 1.0   # profundidade do rasgo a partir da borda (1 mm além da ponta)
+TS_PORCA_W = 5.8      # porca M3: 5,5 mm entre faces + folga
+TS_PORCA_H = 2.6      # porca M3: 2,4 mm de altura + folga
+TS_PORCA_V = 4.0      # da borda da parede até a face de baixo do alojamento da porca
 
-def borda(u0, u1, abas, cunhas):
+def borda(u0, u1, abas, parafusos):
     """Percorre uma borda de u0 até u1 (crescente). Retorna lista de (u, s):
-    s = 0 na linha da borda, s < 0 para fora (espiga ou aba da cunha)."""
-    feats = [("aba", c) for c in abas] + [("ts", c) for c in cunhas]
+    s = 0 na linha da borda, s < 0 para fora (espiga), s > 0 para dentro (rasgo em T do parafuso)."""
+    feats = [("aba", c) for c in abas] + [("ts", c) for c in parafusos]
     feats.sort(key=lambda f: f[1])
     p = [(u0, 0.0)]
     for kind, c in feats:
         if kind == "aba":
             a, b = c - TAB_W / 2, c + TAB_W / 2
             p += [(a, 0), (a, -T), (b, -T), (b, 0)]
-        else:   # aba comprida com furo para a cunha
-            a, b = c - CUNHA_ABA / 2, c + CUNHA_ABA / 2
-            p += [(a, 0), (a, -CUNHA_ABA_L), (b, -CUNHA_ABA_L), (b, 0)]
+        else:   # rasgo em T: rasgo do parafuso + alojamento da porca atravessado
+            a, b = c - TS_RASGO_W / 2, c + TS_RASGO_W / 2
+            na, nb = c - TS_PORCA_W / 2, c + TS_PORCA_W / 2
+            v0, v1 = TS_PORCA_V, TS_PORCA_V + TS_PORCA_H
+            p += [(a, 0), (a, v0), (na, v0), (na, v1), (a, v1), (a, TS_RASGO_L),
+                  (b, TS_RASGO_L), (b, v1), (nb, v1), (nb, v0), (b, v0), (b, 0)]
     p.append((u1, 0.0))
     return p
 
@@ -179,8 +181,8 @@ def pq(x, y):
     return (x - OUT_X0, OUT_Y1 - y)
 
 # ---------------------------------------------------------------- posições das espigas
-# (espigas, abas de cunha) em u. Embaixo, cunhas só na frente e no fundo: nas laterais o motor fica a
-# ~3 mm do fundo e não sobra vão para a cunha; as posições caem entre as costelas da sela.
+# (espigas, parafusos M3) em u. Embaixo, parafusos só na frente e no fundo: nas laterais o motor fica a
+# ~3 mm do fundo e não sobra vão para a cabeça; as posições caem entre as costelas da sela.
 BORDAS = {
     "frente":   {"baixo": ([18, 92], [40, 70]), "cima": ([20, 90], [55])},
     "fundo":    {"baixo": ([38, 92], [55, 75]), "cima": ([20, 95], [60])},
@@ -265,7 +267,7 @@ def furos_chapa(lado):
     furos = []
     for nome, (L, ft, ufn, o, ex, en) in PAREDES.items():
         abas, tss = BORDAS[nome][lado]
-        for u, largura, tipo in [(c, TAB_W, "aba") for c in abas] + [(c, CUNHA_ABA, "aba") for c in tss]:
+        for u, largura, tipo in [(c, TAB_W, "aba") for c in abas] + [(c, 0, "ts") for c in tss]:
             # ponto de mundo no meio da espessura da parede
             px, py = o[0] + ex[0] * u + en[0] * T / 2, o[1] + ex[1] * u + en[1] * T / 2
             p, q = pq(px, py)
@@ -390,14 +392,6 @@ def furos_parede(nome):
 
 gr = {k: [] for k in PAREDES}
 fp = {k: furos_parede(k) for k in PAREDES}
-# furo de cada aba de cunha (u = posição da aba; v = z da parede)
-for nome in PAREDES:
-    for c in BORDAS[nome]["baixo"][1]:
-        v_a = T - (T - CUNHA_FOLGA)                          # começa 0,5 mm acima da face de baixo do fundo
-        fp[nome].append(rect(c - (T + 0.2) / 2, v_a - CUNHA_FURO_H, c + (T + 0.2) / 2, v_a))
-    for c in BORDAS[nome]["cima"][1]:
-        v_a = Z_LID + (T - CUNHA_FOLGA)                      # começa 0,5 mm abaixo da face de cima da tampa
-        fp[nome].append(rect(c - (T + 0.2) / 2, v_a, c + (T + 0.2) / 2, v_a + CUNHA_FURO_H))
 # fundo: USB do ESP32 (gravar o firmware sem abrir)
 u = PAREDES["fundo"][2](ESP_USB_X, 0)
 fp["fundo"].append(rect(u - 6.5, Z_ESP_USB - 5, u + 6.5, Z_ESP_USB + 5))
@@ -421,8 +415,8 @@ gr["esquerda"].append({"txt": "LACRE", "p": (PAREDES["esquerda"][2](0, sum(LACRE
 for i in range(4):
     uu = PAREDES["esquerda"][2](0, 80) + i * 5
     fp["esquerda"].append(rect(uu, 34, uu + 3, 46))
-# frente: grade de ventilação baixa (bateria)
-for uu in (26, 33, 40, 47, 63, 70, 77, 84):
+# frente: grade de ventilação baixa (bateria), com as fendas desviando dos rasgos em T dos parafusos de baixo
+for uu in (26, 31, 47, 51, 55, 59, 77, 82):
     fp["frente"].append(rect(uu, 9, uu + 3, 21))
 
 nomes_par = {"frente": "Parede da frente (guará e caranguejo)", "fundo": "Parede do fundo (USB do ESP32)",
@@ -576,21 +570,12 @@ for i, xc in enumerate(COSTELAS_X):
          place={"o": (xc - T / 2, OUT_Y0, 0), "ex": (0, 1, 0), "ey": (0, 0, 1), "en": (1, 0, 0)},
          explode=(0, 0, -60), cor="#b48656")
 
-# --- cunhas: em pé sobre a tampa / sob o fundo, atravessando o furo da aba (perpendiculares à parede)
-def contorno_cunha():
-    return [(0.0, 0.0), (CUNHA_L, 0.0), (CUNHA_L, CUNHA_H1), (0.0, CUNHA_H0)]
-CUNHAS = []
+# --- parafusos M3 dos rasgos em T (posição no mundo: meio da espessura da parede)
+PARAFUSOS_TS = []
 for lado in ("cima", "baixo"):
     for nome, (L, ft, ufn, o, ex, en) in PAREDES.items():
         for c in BORDAS[nome][lado][1]:
-            ow = [o[i] + ex[i] * (c - T / 2) + en[i] * (T + CUNHA_DENTRO) for i in range(3)]
-            ow[2] = H_TOTAL if lado == "cima" else 0.0
-            CUNHAS.append((lado, nome, {"o": tuple(ow), "ex": tuple(-v for v in en),
-                                         "ey": (0, 0, 1) if lado == "cima" else (0, 0, -1), "en": ex}))
-for i, (lado, nome, pl) in enumerate(CUNHAS):
-    peca(f"cunha{i + 1}", f"Cunha da {'tampa' if lado == 'cima' else 'base'} ({nome})", "MDF", contorno_cunha(), [],
-         place=pl, explode=(0, 0, 70) if lado == "cima" else (0, 0, -55), cor="#a87b4f")
-N_CUNHA_RESERVA = 2   # cunhas a mais na chapa (some uma, quebra outra)
+            PARAFUSOS_TS.append((lado, nome, o[0] + ex[0] * c + en[0] * T / 2, o[1] + ex[1] * c + en[1] * T / 2))
 
 # --- gabarito de teste de kerf/espessura (só no DXF)
 gab_w, gab_h = 80.0, 22.0
@@ -776,6 +761,18 @@ for dx in (-37.5, 37.5):
     for dy in (-15.5, 15.5):
         cil("Espaçador M3 x 4 (LCD)", G_FIX, LCD_C[0] + dx, LCD_C[1] + dy, zl - 2, 5.5, 4, "z", "#e8e4d8", "")
         cil("Parafuso M3 x 12 (LCD)", G_FIX, LCD_C[0] + dx, LCD_C[1] + dy, H_TOTAL + 1, 5.5, 2, "z", "#9aa0a6", "")
+# parafusos M3 x 12 dos rasgos em T: cabeça na face de fora da tampa / do fundo, porca presa na parede
+for lado, nome, xs_, ys_ in PARAFUSOS_TS:
+    cima = lado == "cima"
+    face = H_TOTAL if cima else 0.0
+    sinal = -1 if cima else 1                       # para onde a haste entra
+    onde = "tampa" if cima else "fundo"
+    da = "da tampa" if cima else "do fundo"
+    cil(f"Parafuso M3 x 12 Allen (T-slot {da}, parede {nome})", G_FIX, xs_, ys_, face - sinal * 1.5, 5.5, 3.0, "z", "#9aa0a6",
+        f"passa {'pela' if cima else 'pelo'} {onde} e entra no rasgo em T da parede {nome}")
+    cil(f"Haste M3 (T-slot {da})", G_FIX, xs_, ys_, face + sinal * TS_PARAFUSO_L / 2, 3.0, TS_PARAFUSO_L, "z", "#b8bcc2", "")
+    z_porca = (Z_LID - TS_PORCA_V - TS_PORCA_H / 2) if cima else (T + TS_PORCA_V + TS_PORCA_H / 2)
+    cil(f"Porca M3 (T-slot {da})", G_FIX, xs_, ys_, z_porca, 6.3, 2.4, "z", "#8a8f96", "presa no alojamento da parede")
 # ---------------------------------------------------------------- motobomba (medidas ESTIMADAS)
 # Motobomba centrífuga monobloco de ~2 cv. A carcaça do motor tem Ø2*SELA_R, então a sela assenta nela.
 # Tudo aqui é parametrizado em BOMBA: troque pelas medidas da bomba real.
@@ -987,12 +984,8 @@ GAP, MARG = 4.0, 6.0
 pecas_dxf = []
 yc = MARG
 todas = {p["id"]: p for p in pecas}
-for k in range(N_CUNHA_RESERVA):
-    todas[f"cunha_r{k + 1}"] = {"id": f"cunha_r{k + 1}", "nome": "Cunha reserva", "contorno": contorno_cunha(),
-                                "furos": [], "grav": [], "marc": [], "gpoly": []}
-ids_cunha = [f"cunha{i + 1}" for i in range(len(CUNHAS))] + [f"cunha_r{k + 1}" for k in range(N_CUNHA_RESERVA)]
 linhas = [["fundo", "tampa", "deck"], ["frente", "fundo#", "gabarito"], ["direita", "esquerda", "lingueta", "costela4"],
-          ["costela1", "costela2", "costela3"], ids_cunha]
+          ["costela1", "costela2", "costela3"]]
 todas["gabarito"] = gabarito
 todas["lingueta"] = lingueta
 # a parede do fundo tem id "fundo" igual ao da chapa; separa
