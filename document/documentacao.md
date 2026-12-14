@@ -1269,7 +1269,7 @@ A arquitetura refinada parte da arquitetura do protótipo da seção 3.3.6, que 
 - **Central de avisos.** Cada mudança de etapa, violação ou retorno do lacre vira um aviso por persona (PCM, Fiscal e Logística). A regra do lacre aberto na oficina sem NF de remessa gera um aviso de alta prioridade e o alarme para a placa do próprio ativo (RN24, ligada ao RF037 e ao RF006).
 - **Alarme remoto.** Quando a cerca indica alerta, o painel publica o comando `alarme` em `guaratracking/<device_id>/cmd` da placa do próprio ativo, e o ESP32 aciona o buzzer por 1 a 30 s (RF037). O envio automático tem intervalo mínimo de 2 min entre alarmes de uma mesma placa, contado depois que a placa confirma o comando; sem confirmação, o painel tenta de novo. Com mais de um painel aberto, cada painel envia o comando com uma chave (ativo e motivo), e a própria placa descarta o repetido dentro de 2 min, respondendo "duplicado".
 - **Banco compartilhado.** O painel grava ativos, cercas, avisos e oficinas no Supabase (PostgreSQL com Realtime), de modo que a mudança feita num computador aparece nos outros. No modo de dados reais, o envio de cada placa é gravado na tabela `ativos` e se junta ao `status` vindo do broker. A NF de remessa e a criação do envio só avançam depois que a placa confirma o comando. Uma placa ligada sem envio aparece em amarelo no mapa, com atalho para criar o envio.
-- **Placas v18 e v19, adições da Sprint 5.** A v18 passa o divisor da bateria para a placa (R2, R3, C3 e J12) e não tem o J5. A v19 parte da v18 e afasta os furos do J7 (5,14 mm) para soldar o anel do lacre. A v18 não foi usinada. A v19 já foi usinada e conferida e está em soldagem, ainda sem teste. Nenhuma das duas foi ensaiada, e por isso não fazem parte da arquitetura verificada da Sprint 4.
+- **Placas v18 e v19, adições da Sprint 5.** A v18 passa o divisor da bateria para a placa (R2, R3, C3 e J12) e não tem o J5. A v19 parte da v18 e afasta os furos do J7 (5,14 mm) para soldar o anel do lacre. A v18 é a placa que o grupo usa atualmente: foi usinada e a soldagem está sendo feita nela. A v19 também foi usinada e conferida, mas não foi soldada. Nenhuma das duas foi ensaiada, e por isso não fazem parte da arquitetura verificada da Sprint 4.
 
 A Figura 3.3.7-1 mostra o conjunto. Blocos e ligações tracejados em âmbar são provisórios, simulados ou previstos: o serviço de aplicação com login e as placas v18 e v19. A numeração de 01 a 15 é a da Tabela 3.3.6-1; os blocos 16 a 21 são novos.
 
@@ -1277,7 +1277,7 @@ A Figura 3.3.7-1 mostra o conjunto. Blocos e ligações tracejados em âmbar sã
 %%{init: {"theme":"base","htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"linear","nodeSpacing":20,"rankSpacing":38,"padding":10,"wrappingWidth":280,"subGraphTitleMargin":{"top":6,"bottom":10}},"themeCSS":"text, .label, .nodeLabel, .edgeLabel { font-family: Arial, sans-serif !important; } .edgeLabel rect { opacity: 1 !important; } .cluster-label text { font-weight: bold; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"16px","primaryTextColor":"#183729","lineColor":"#536478","edgeLabelBackground":"#ffffff","background":"#ffffff","clusterBkg":"#fbfcfd","clusterBorder":"#8a99a8"}}}%%
 flowchart TB
     accTitle: GuaráTracking — arquitetura refinada da solução (Sprint 5)
-    accDescr: Os blocos estão agrupados em usuário, front end, backend e módulo IoT. O módulo IoT é o da placa v17 (Sprint 4): GPS ATGM336H-5N por UART, três botões, LCD por I2C, buzzer por PWM, NVS, anel do lacre no GPIO27 e bateria 18650 2S com divisor. O ESP32 fala com o EMQX Cloud por Wi-Fi e MQTT sobre TLS. No front end, o painel recebe posição, lacre e bateria do broker, aplica a cerca virtual para decidir a etapa do ativo, registra avisos na central de avisos e envia o comando alarme ao dispositivo. No backend, o banco Supabase guarda ativos, cercas, avisos e oficinas, com Realtime entre computadores. Em tracejado âmbar aparecem os acréscimos da Sprint 5 que ainda não foram montados ou ensaiados: as placas v18 e v19 e o serviço de aplicação com login. Uma legenda explica os tipos de conexão e de bloco.
+    accDescr: Os blocos estão agrupados em usuário, front end, backend e módulo IoT. O módulo IoT é o da placa v17 (Sprint 4): GPS ATGM336H-5N por UART, três botões, LCD por I2C, buzzer por PWM, NVS, anel do lacre no GPIO27 e bateria 18650 2S com divisor. O ESP32 fala com o EMQX Cloud por Wi-Fi e MQTT sobre TLS. No front end, o painel recebe posição, lacre e bateria do broker, aplica a cerca virtual para decidir a etapa do ativo, registra avisos na central de avisos e envia o comando alarme ao dispositivo. No backend, o banco Supabase guarda ativos, cercas, avisos e oficinas, com Realtime entre computadores. Em tracejado âmbar aparecem os acréscimos da Sprint 5 que ainda não foram montados ou ensaiados: as placas v18 (em soldagem) e v19 (não soldada) e o serviço de aplicação com login. Uma legenda explica os tipos de conexão e de bloco.
 
     subgraph USUARIO["Usuário"]
         direction LR
@@ -1312,8 +1312,8 @@ flowchart TB
         NVS["05 · Flash NVS / Preferences<br/>Contexto, posição e fila"]
         LCD["06 · LCD 16×2 / I²C 0x27<br/>NF, prazo, idade da posição,<br/>bateria, lacre e MQTT/fila"]
         BUZ["07 · Buzzer<br/>Alarme de violação"]
-        V18["20 · Placa v18 (Sprint 5)<br/>Divisor da bateria na placa: R2, R3, C3 e J12<br/>Sem o J5 · não usinada"]
-        V19["21 · Placa v19 (Sprint 5, proposta)<br/>J7 com furos a 5,14 mm para soldar o anel<br/>Usinada e conferida · em soldagem, sem teste"]
+        V18["20 · Placa v18 (Sprint 5)<br/>Divisor da bateria na placa: R2, R3, C3 e J12<br/>Sem o J5 · em uso: usinada, em soldagem"]
+        V19["21 · Placa v19 (Sprint 5, proposta)<br/>J7 com furos a 5,14 mm para soldar o anel<br/>Usinada e conferida · não soldada"]
         SERIAL["09 · Monitor Serial<br/>JSON e diagnóstico"]
     end
 
@@ -1399,8 +1399,8 @@ flowchart TB
 | 17 | Central de avisos | Reúne avisos de etapa, lacre e oficina sem NF, separados por persona. | Alimentada pelo bloco 16 e pelo `evento` do dispositivo. Gravada no bloco 18. |
 | 18 | Supabase, PostgreSQL com Realtime | Guarda `ativos`, `cercas`, `avisos` e `oficinas` e propaga mudanças entre computadores. | HTTPS e WebSocket a partir do painel. Protótipo com acesso aberto ao anon e dados fictícios; não tem login nem perfis. |
 | 19 | Serviço de aplicação e login | Autenticação, perfis por persona e auditoria, hoje previstos. | Não implementado. Não há autenticação de usuário nem permissões. |
-| 20 | Placa v18 | Divisor da bateria na própria placa; sem o J5. | Adição da Sprint 5, não usinada. O CT91 depende de uma placa com o divisor. |
-| 21 | Placa v19 | v18 com o J7 de furos afastados. | Adição da Sprint 5. Já usinada e conferida, em soldagem, ainda sem teste. |
+| 20 | Placa v18 | Divisor da bateria na própria placa; sem o J5. | Adição da Sprint 5 e placa em uso: usinada, em soldagem. O CT91 depende da montagem concluída. |
+| 21 | Placa v19 | v18 com o J7 de furos afastados. | Adição da Sprint 5. Usinada e conferida, não soldada; não é a placa em uso. |
 
 #### Fluxo da cerca e do alarme
 
@@ -1447,7 +1447,7 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 |---|---|---|
 | RF001–RF004, RF016–RF017, RF020, RF029 (cadastro, vínculo e histórico) | O banco (bloco 18) guarda ativos e oficinas compartilhados entre as personas; o ESP32 mantém contexto e recusas locais. | Sem login, perfil nem restrição de vínculo no servidor. Banco de protótipo com dados fictícios. |
 | RF005, RF031 (posição e perda de fix) | GNSS ATGM336H-5N, validação local e referência na NVS; o painel mostra a última posição válida e a idade. | Precisão em campo não medida; ensaios CT92 e CT93 com evidência parcial. |
-| RF006, RF007, RF032 (lacre e sinalização local) | Anel de fio no J7, LCD e buzzer sinalizam a violação sem LED externo. | Anel ensaiado na bancada (CT81, CT87, CT89); sensor definitivo não existe. A v19 só afasta os furos do J7; já foi usinada e conferida e está em soldagem, sem teste. |
+| RF006, RF007, RF032 (lacre e sinalização local) | Anel de fio no J7, LCD e buzzer sinalizam a violação sem LED externo. | Anel ensaiado na bancada (CT81, CT87, CT89); sensor definitivo não existe. A v19 só afasta os furos do J7; foi usinada e conferida, mas não soldada. |
 | RF008–RF010 (comunicação e fila) | Wi-Fi, MQTT/TLS e fila na NVS separam conexão, transporte e armazenamento. | Publicação com QoS 0 não confirma gravação remota. |
 | RF011–RF014, RF019, RF027 (periodicidade, prazo e bateria) | Temporizadores e regras de prazo no firmware; divisor da bateria no GPIO34 (v18). | Leitura real da bateria depende da v18 e do CT91, ainda não executado. |
 | RF015, RF021–RF023, RF033–RF035 (interface e comandos) | Painel em MQTT por WebSocket e interface local com LCD e botões. | Evidência do painel em dados reais é parcial. |
@@ -1494,7 +1494,7 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 
 #### Limitações
 
-Esta seção não declara validação física que não existe. A cerca virtual e o alarme foram verificados só em simulação no painel (CT100 e CT101); falta o ensaio de campo. A v18 não foi usinada, a v19 está em soldagem e ainda sem teste, o divisor da bateria não foi calibrado (CT91) e o anel do lacre na v19 não foi testado. O banco do protótipo não tem autenticação, e o serviço de aplicação continua previsto. A Figura 3.3.6-1 não foi reexportada e segue representando a placa v17.
+Esta seção não declara validação física que não existe. A cerca virtual e o alarme foram verificados só em simulação no painel (CT100 e CT101); falta o ensaio de campo. A v18 está em soldagem e ainda sem teste, a v19 não foi soldada, o divisor da bateria não foi calibrado (CT91) e o anel do lacre não foi testado na placa. O banco do protótipo não tem autenticação, e o serviço de aplicação continua previsto. A Figura 3.3.6-1 não foi reexportada e segue representando a placa v17.
 
 
 ## 3.4. Resultados	
