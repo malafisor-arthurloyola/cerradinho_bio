@@ -41,6 +41,8 @@ export function AssetDetail() {
   const s = supplierOf(a, state.suppliers);
   const tagId = a.tag?.trim().toLowerCase();
   const telemetry = tagId && snapshot?.assets.find(device => device.tag.trim().toLowerCase() === tagId && (!a.remittance?.number || !device.nf || device.nf === a.remittance.number));
+  const auditParams = new URLSearchParams({ ativo: telemetry ? telemetry.id : a.id });
+  if (telemetry && telemetry.cycleId) auditParams.set('ciclo', telemetry.cycleId);
   const legal = legalRemaining(a, state.now, state.suppliers);
   const since = daysSinceNf(a, state.now);
   return (
@@ -156,6 +158,7 @@ export function AssetDetail() {
 
         <section className="pp-section">
           <h2>Histórico</h2>
+          <Link className="btn btn-secondary" to={`/consulta/auditoria?${auditParams}`}>Auditar evidências</Link>
           <ol className="history">
             {a.history.map((h, i) => (
               <li key={i} className={`h-${h.tone ?? 'info'}`}>

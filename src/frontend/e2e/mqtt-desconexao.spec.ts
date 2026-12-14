@@ -61,4 +61,19 @@ test('CT99 aplica o status retido e mantém o aviso até receber um status novo'
   broker!.socket.send(generate({cmd: 'publish', topic: broker!.statusTopic, payload: '{"bateria_pct":67}', qos: 0}));
   await expect(battery.getByText('67%', {exact: true})).toBeVisible();
   await expect(stale).toBeHidden();
+
+  await page.goto('/consulta/auditoria');
+  await expect.poll(() => sessions).toBe(3);
+  await page.getByLabel('Origem da evidência').selectOption('mqtt-simulado');
+  await page.getByLabel('Caso de teste (CT)').fill('CT-DEMO-RECONEXAO');
+  await page.getByLabel('Tipo de evidência').selectOption('log-mqtt');
+  await page.getByLabel('Link ou caminho da evidência').fill('reconexao-demo.log');
+  await page.getByRole('button', {name: 'Salvar evidência'}).click();
+  const evidence = page.getByRole('row').filter({hasText: 'CT-DEMO-RECONEXAO'});
+  await expect(evidence).toContainText('MQTT simulado');
+  broker!.socket.close({code: 1011, reason: 'Interrupção do WebSocket'});
+  await expect(evidence).toContainText('reconexao-demo.log');
+  await expect.poll(() => sessions).toBe(4);
+  await page.reload();
+  await expect(evidence).toContainText('reconexao-demo.log');
 });

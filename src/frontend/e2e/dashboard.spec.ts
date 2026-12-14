@@ -16,6 +16,51 @@ async function expectDemoSource(page: Page){
   }else await expect(page.getByRole('button',{name:/Demonstração/})).toBeVisible();
 }
 
+test('auditoria recebe o ciclo do dashboard e persiste evidências após recarga', async ({ page }) => {
+  await page.goto('/equipamentos?q=GT-0042');
+  await page.getByRole('link', { name: 'Motor trifásico' }).filter({ visible: true }).first().click();
+  await page.getByRole('link', { name: 'Auditar evidências' }).click();
+  await expect(page).toHaveURL(/\/consulta\/auditoria\?/);
+  const cycle = new URL(page.url()).searchParams.get('ciclo');
+  expect(cycle).toBeTruthy();
+  await expect(page.getByLabel('ID do ciclo')).toHaveValue(cycle!);
+  await page.getByRole('link', { name: 'Usar evento no registro' }).click();
+  await expect(page.getByRole('heading', { name: 'Registrar evidência' })).toBeFocused();
+  await expect(page.getByText('Evento selecionado: Abertura não autorizada do lacre')).toBeVisible();
+
+  const save = page.getByRole('button', { name: 'Salvar evidência' });
+  const row = page.getByRole('row').filter({ hasText: 'captura-demo-001.png' });
+  await page.getByLabel('Link ou caminho da evidência').fill('captura-demo-001.png');
+  await page.getByLabel('Horário da coleta').fill('2026-12-13T15:30:00');
+  await save.click();
+  await expect(page.getByText(/Informe data, hora e fuso/)).toBeVisible();
+  await page.getByLabel('Horário da coleta').fill('2026-12-13T15:30:00-03:00');
+  await page.getByLabel('ID do ciclo').clear();
+  await save.click();
+  await expect(page.getByText('Informe o ID do ciclo ou o caso de teste.')).toBeVisible();
+
+  await page.getByLabel('ID do ciclo').fill(cycle!);
+  await page.getByLabel('Caso de teste (CT)').fill('CT-DEMO-001');
+  await save.click();
+  await expect(page.getByText('Evidência salva neste navegador.')).toBeVisible();
+  await expect(row).toContainText('2026-12-13T15:30:00-03:00');
+  await save.click();
+  await expect(page.getByText(/evidência já está registrada/)).toBeVisible();
+  await expect(row).toHaveCount(1);
+
+  await page.reload();
+  const search = page.getByRole('textbox', { name: 'Consultar por ciclo ou CT' });
+  await search.fill('CT-INEXISTENTE');
+  await expect(row).toHaveCount(0);
+  await search.fill('ct-demo-001');
+  await expect(row).toBeVisible();
+  await search.fill(cycle!);
+  await expect(row).toContainText('Demonstração');
+  await expect(row).toContainText('Evento EV-1');
+  await page.getByLabel('Filtrar origem').selectOption('mqtt-simulado');
+  await expect(row).toHaveCount(0);
+});
+
 test('visão geral, pesquisa e detalhe',async({page})=>{await page.goto('/telemetria');await expect(page.getByRole('heading',{name:'Visão geral'})).toBeVisible();await expectDemoSource(page);await page.goto('/equipamentos?q=GT-0042');await expect(page.locator('a:visible').filter({hasText:'Motor trifásico'}).first()).toBeVisible();await page.locator('a:visible').filter({hasText:'Motor trifásico'}).first().click();await expect(page.getByRole('heading',{name:'Motor trifásico'})).toBeVisible();await expect(page.getByRole('heading',{name:'Última posição válida'})).toBeVisible();});
 test('comando sem resposta não apresenta execução',async({page})=>{await page.goto('/dispositivos');await expect(page.getByRole('heading',{name:'Central de comandos'})).toBeVisible();await page.locator('.gt-form select').first().selectOption('authorize');await page.getByLabel('Resposta de teste').selectOption('timeout');await page.getByLabel('Justificativa').fill('Teste de ausência de resposta');await page.getByRole('checkbox',{name:/Confirmo/}).check();await page.getByRole('button',{name:'Enviar comando simulado'}).click();await expect(page.getByText('Nenhuma resposta simulada; nenhuma alteração aplicada.')).toBeVisible({timeout:12000});await expect(page.getByText('Executado (simulado)',{exact:true})).toHaveCount(0);});
 test('GNSS sem fix preserva posição válida',async({page})=>{await page.goto('/dispositivos');await expect(page.getByText('Ponto A (simulado)')).toBeVisible();await page.getByLabel('Estímulo').selectOption('no_fix');await page.getByRole('button',{name:'Aplicar estímulo'}).click();await expect(page.locator('.status').getByText('GNSS sem fix',{exact:true})).toBeVisible();await expect(page.getByText('Ponto A (simulado)')).toBeVisible();});

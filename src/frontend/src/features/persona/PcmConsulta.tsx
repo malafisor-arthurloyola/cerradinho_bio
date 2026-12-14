@@ -1,10 +1,12 @@
-import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { dateBr, isOverdue, sortByAttention } from '@/portfolio/logic';
 import { usePortfolio } from '@/portfolio/store';
 import { DataState } from '@/components/domain/DataState';
 import { formatDate } from '@/services/domain';
-import { isMqttMode } from '@/services/runtime';
+import { isMqttMode, isPhysicalEsp32 } from '@/services/runtime';
+import { evidenceOrigins, evidenceTypes, evidenceUrl, listEvidence, saveEvidence, type Evidence } from '@/services/auditEvidence';
 import { useSnapshot } from '@/services/useSnapshot';
 
 const DAY = 86_400_000;
@@ -139,21 +141,151 @@ export function PcmOficinas() {
 
 export function PcmAuditoria() {
   const snapshot = useSnapshot();
-  if (!snapshot.data) return <DataState loading={snapshot.isPending} error={snapshot.error} retry={() => void snapshot.refetch()} />;
-  const { assets, events } = snapshot.data;
-  const source = isMqttMode ? 'Sessão MQTT' : 'Demonstração';
+  const { hash, key } = useLocation();
+  const [params] = useSearchParams();
+  const assetId = params.get('ativo');
+  const eventId = params.get('evento');
+  const data = snapshot.data;
+  const events = data?.events ?? [];
+  const selected = events.find(event => event.id === eventId);
+  const cycleId = [selected?.cycleId, params.get('ciclo')]
+    .find(id => id?.trim() && id !== 'Sem ciclo' && id !== 'Ativo') ?? '';
+  const source = isPhysicalEsp32 ? 'esp32-fisico' : isMqttMode ? 'mqtt-simulado' : 'demonstracao';
+  useEffect(() => {
+    if (hash === '#registro-evidencia') document.getElementById('titulo-registro-evidencia')?.focus();
+  }, [hash, key]);
   return (
     <div className="pp">
-      <header className="pp-hero"><div><p className="eyebrow">Consulta</p><h1>Auditoria</h1><p className="lead muted">Eventos disponíveis na sessão · {source}</p></div></header>
+      <header className="pp-hero"><div><p className="eyebrow">Consulta</p><h1>Auditoria</h1><p className="lead muted">Registre e consulte evidências de teste. Os registros ficam neste navegador e sobrevivem à recarga e à reconexão.</p></div></header>
+      <EvidencePanel key={`${cycleId}|${eventId ?? ''}`} cycleId={cycleId} source={source} eventTitle={selected?.title} eventId={selected?.id} />
       <section className="pp-section">
-        {!events.length && <p className="muted">Nenhum evento registrado nesta sessão.</p>}
-        <ul className="desk">{[...events].sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt)).map(event => {
-          const asset = assets.find(a => a.id === event.assetId);
-          return <li key={event.id} className={asset ? 'clickable-row' : undefined}><div><b>{event.title}</b><p className="small muted">{formatDate(event.occurredAt)} · {event.cycleId ?? 'Ciclo não informado'} · {event.id}</p>
-            {asset && <Link className="asset-link row-link" to={`/equipamentos/${encodeURIComponent(asset.id)}`}>{asset.name}</Link>}
-          </div></li>;
-        })}</ul>
+        <h2>Eventos da sessão</h2>
+        {!data && <DataState loading={snapshot.isPending} error={snapshot.error} retry={() => void snapshot.refetch()} />}
+        {data && (() => {
+          const shown = events.filter(event => !assetId || event.assetId === assetId)
+            .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt));
+          return shown.length ? (
+            <ul className="desk">{shown.map(event => {
+              const asset = data.assets.find(a => a.id === event.assetId);
+              const query = new URLSearchParams({ evento: event.id, ativo: event.assetId });
+              if (event.cycleId) query.set('ciclo', event.cycleId);
+              return <li key={event.id} className={asset ? 'clickable-row' : undefined}>
+                <div><b>{event.title}</b><p className="small muted">{formatDate(event.occurredAt)} · {event.cycleId ?? 'Ciclo não informado'} · {event.id}</p>
+                  {asset && <Link className="asset-link row-link" to={`/equipamentos/${encodeURIComponent(asset.id)}`}>{asset.name}</Link>}
+                  {' '}<Link className="asset-link" to={`?${query}#registro-evidencia`}>Usar evento no registro</Link>
+                </div>
+              </li>;
+            })}</ul>
+          ) : <p className="muted">{assetId ? 'Nenhum evento desse ativo na sessão.' : 'Nenhum evento registrado nesta sessão.'}</p>;
+        })()}
       </section>
     </div>
   );
+}
+
+const evidenceQueryKey = ['audit-evidence'] as const;
+
+function EvidencePanel({ cycleId, source, eventTitle, eventId }: {
+  cycleId: string;
+  source: Evidence['origin'];
+  eventTitle?: string;
+  eventId?: string;
+}) {
+  const client = useQueryClient();
+  const records = useQuery({ queryKey: evidenceQueryKey, queryFn: listEvidence, networkMode: 'always' });
+  const [filter, setFilter] = useState('');
+  const [originFilter, setOriginFilter] = useState('');
+  const [draft, setDraft] = useState<Evidence>(() => ({
+    cycleId, origin: source, type: 'captura-de-tela',
+    recordedAt: new Date().toISOString(), testCaseId: '', reference: '',
+  }));
+  const save = useMutation({
+    mutationFn: saveEvidence,
+    networkMode: 'always',
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: evidenceQueryKey });
+      setFilter('');
+      setOriginFilter('');
+    },
+  });
+  const visible = (records.data ?? [])
+    .filter(item => !originFilter || item.origin === originFilter)
+    .filter(item => [item.cycleId, item.testCaseId].some(id => id.toUpperCase().includes(filter.trim().toUpperCase())))
+    .sort((a, b) => Date.parse(b.recordedAt) - Date.parse(a.recordedAt));
+
+  function update<K extends keyof Evidence>(key: K, value: Evidence[K]) {
+    setDraft(current => ({ ...current, [key]: value }));
+    if (!save.isPending) save.reset();
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!save.isPending) save.mutate({ ...draft, eventId });
+  }
+
+  return <>
+    <section className="pp-section" id="registro-evidencia" aria-labelledby="titulo-registro-evidencia">
+      <h2 id="titulo-registro-evidencia" tabIndex={-1}>Registrar evidência</h2>
+      {eventTitle && <p className="muted">Evento selecionado: {eventTitle}</p>}
+      <form className="gt-form" onSubmit={submit}>
+        <label>Origem da evidência
+          <select className="input" value={draft.origin} onChange={event => update('origin', event.target.value as Evidence['origin'])}>
+            {Object.entries(evidenceOrigins).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label>Horário da coleta (ISO 8601 com fuso)
+          <input required value={draft.recordedAt} onChange={event => update('recordedAt', event.target.value)} />
+        </label>
+        <label>ID do ciclo
+          <input maxLength={100} value={draft.cycleId} onChange={event => update('cycleId', event.target.value)} />
+        </label>
+        <label>Caso de teste (CT)
+          <input maxLength={100} value={draft.testCaseId} onChange={event => update('testCaseId', event.target.value)} />
+        </label>
+        <label>Tipo de evidência
+          <select className="input" value={draft.type} onChange={event => update('type', event.target.value as Evidence['type'])}>
+            {Object.entries(evidenceTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label>Link ou caminho da evidência
+          <input required maxLength={500} value={draft.reference} onChange={event => update('reference', event.target.value)} />
+        </label>
+        <p className="full small muted">Confirme a origem do dado e informe o ciclo, o CT ou ambos. Use referências de teste fictícias ou anonimizadas.</p>
+        <div className="full"><button type="submit" className="btn btn-primary" disabled={save.isPending}>{save.isPending ? 'Salvando…' : 'Salvar evidência'}</button></div>
+        {save.isSuccess && <p className="full" role="status">Evidência salva neste navegador.</p>}
+        {save.isError && <p className="full text-danger" role="alert">{save.error.message}</p>}
+      </form>
+    </section>
+    <section className="pp-section" aria-labelledby="titulo-consulta-evidencias">
+      <h2 id="titulo-consulta-evidencias">Evidências registradas</h2>
+      <div className="filters">
+        <input className="input grow" aria-label="Consultar por ciclo ou CT" placeholder="Buscar ID do ciclo ou CT" value={filter} onChange={event => setFilter(event.target.value)} />
+        <label className="filter-field">Filtrar origem
+          <select value={originFilter} onChange={event => setOriginFilter(event.target.value)}>
+            <option value="">Todas</option>
+            {Object.entries(evidenceOrigins).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+      </div>
+      {records.isPending && <p role="status">Carregando evidências…</p>}
+      {records.isError && <p role="alert" className="text-danger">{records.error.message}</p>}
+      {records.isSuccess && !visible.length && <p className="muted">{records.data.length ? 'Nenhuma evidência corresponde aos filtros.' : 'Nenhuma evidência registrada neste navegador.'}</p>}
+      {visible.length > 0 && <div className="rows-wrap"><table className="rows">
+        <thead><tr><th>Origem</th><th>Hora da coleta</th><th>Ciclo / CT</th><th>Tipo</th><th>Referência</th></tr></thead>
+        <tbody>{visible.map(item => {
+          const url = evidenceUrl(item.reference);
+          return <tr key={JSON.stringify([item.origin, item.cycleId, item.testCaseId, item.type, item.reference])}>
+            <td data-label="Origem">{evidenceOrigins[item.origin]}</td>
+            <td data-label="Hora da coleta" className="mono small">{item.recordedAt}</td>
+            <td data-label="Ciclo / CT" className="mono small">
+              {[item.cycleId, item.testCaseId].filter(Boolean).join(' · ')}
+              {item.eventId && <small className="muted"> · Evento {item.eventId}</small>}
+            </td>
+            <td data-label="Tipo">{evidenceTypes[item.type]}</td>
+            <td data-label="Referência" className="break-any">{url ? <a className="asset-link" href={url} target="_blank" rel="noreferrer">{item.reference}</a> : item.reference}</td>
+          </tr>;
+        })}</tbody>
+      </table></div>}
+    </section>
+  </>;
 }
