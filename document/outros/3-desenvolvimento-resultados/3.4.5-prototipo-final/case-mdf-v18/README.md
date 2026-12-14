@@ -18,7 +18,7 @@ Meça a espessura real da chapa e corte primeiro o gabarito para descobrir o ker
 python gerar_case.py --mdf 3.0 --kerf 0.16 --folga 0.2
 ```
 
-A `--folga` é a folga total de cada encaixe (espigas e dedos das quinas). Com 0,2 mm, a espiga fica 0,2 mm mais estreita que o rasgo, e o rasgo fica 0,1 mm mais largo que a chapa. Assim a case fecha mesmo com o MDF um pouco inchado. Se ainda ficar justo, suba para 0,3; se ficar folgado, desça para 0,1. O gabarito de teste sai sem folga, porque serve para medir o kerf. Os rasgos das costelas da sela no fundo têm mais 0,2 mm (`SELA_FOLGA`), porque as costelas são coladas e a cola preenche o vão.
+A `--folga` é a folga total de cada encaixe (espigas e dedos das quinas). Com 0,2 mm, a espiga fica 0,2 mm mais estreita que o rasgo, e o rasgo fica 0,1 mm mais largo que a chapa. Assim a case fecha mesmo com o MDF um pouco inchado. Se ainda ficar justo, suba para 0,3; se ficar folgado, desça para 0,1. O gabarito de teste sai sem folga, porque serve para medir o kerf. Os rasgos das costelas da sela no fundo têm mais 0,2 mm (`SELA_FOLGA`), porque as costelas são coladas e a cola preenche o vão. O andar da placa tem mais 0,3 mm (`DECK_FOLGA`): as 8 espigas entram nas paredes ao mesmo tempo e a borda inteira encosta nelas, então com a folga normal ele só entrava a marteladas. Os rasgos dele nas paredes crescem e a chapa recua um pouco das paredes.
 
 ## O que mudou em relação à placa
 

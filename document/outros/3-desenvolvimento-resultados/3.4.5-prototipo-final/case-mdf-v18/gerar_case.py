@@ -192,6 +192,8 @@ BORDAS = {
 # espigas do andar da placa (deck) dentro das paredes, em coordenada de mundo
 DECK_TABS_X = [20.0, 76.0]      # em frente/fundo
 DECK_TABS_Y = [12.0, 70.0]      # nas laterais
+DECK_FOLGA = 0.3                # folga EXTRA (total) do andar nas paredes, somada à --folga: as 8 espigas
+                                # entram juntas e a borda inteira encosta nas paredes, então ficava justo demais
 
 # ---------------------------------------------------------------- componentes (mundo)
 # posições do layout interno -- todas em mm, coordenadas de mundo
@@ -308,24 +310,26 @@ RASGO_DEPOIS_DE = min(c for c in DECK_TABS_X if c - TAB_W / 2 >= PASSAGEM[2])
 assert all(c + TAB_W / 2 <= PASSAGEM[0] or c - TAB_W / 2 >= PASSAGEM[2] for c in DECK_TABS_X), "rasgo dos fios bate numa espiga"
 
 def contorno_deck():
-    x0, x1, y0, y1 = IN_X0, IN_X1, IN_Y0, IN_Y1
+    e = DECK_FOLGA / 2
+    x0, x1, y0, y1 = IN_X0 + e, IN_X1 - e, IN_Y0 + e, IN_Y1 - e   # borda recua das paredes
+    hw = TAB_W / 2 - e                                              # espigas mais estreitas
     pts = []
     # anda no sentido anti-horário em coordenada de mundo e converte para (p, q) no fim
     # borda do fundo (y = y0), x crescente, espigas para y0 - T
     pts.append((x0, y0))
     for c in DECK_TABS_X:
-        pts += [(c - TAB_W / 2, y0), (c - TAB_W / 2, y0 - T), (c + TAB_W / 2, y0 - T), (c + TAB_W / 2, y0)]
+        pts += [(c - hw, y0), (c - hw, IN_Y0 - T), (c + hw, IN_Y0 - T), (c + hw, y0)]
     pts.append((x1, y0))
     for c in DECK_TABS_Y:
-        pts += [(x1, c - TAB_W / 2), (x1 + T, c - TAB_W / 2), (x1 + T, c + TAB_W / 2), (x1, c + TAB_W / 2)]
+        pts += [(x1, c - hw), (IN_X1 + T, c - hw), (IN_X1 + T, c + hw), (x1, c + hw)]
     pts.append((x1, y1))
     for c in reversed(DECK_TABS_X):
-        pts += [(c + TAB_W / 2, y1), (c + TAB_W / 2, y1 + T), (c - TAB_W / 2, y1 + T), (c - TAB_W / 2, y1)]
+        pts += [(c + hw, y1), (c + hw, IN_Y1 + T), (c - hw, IN_Y1 + T), (c - hw, y1)]
         if c == RASGO_DEPOIS_DE:   # rasgo aberto dos fios das células, logo depois desta espiga
             pts += [(PASSAGEM[2], y1), (PASSAGEM[2], PASSAGEM[1]), (PASSAGEM[0], PASSAGEM[1]), (PASSAGEM[0], y1)]
     pts.append((x0, y1))
     for c in reversed(DECK_TABS_Y):
-        pts += [(x0, c + TAB_W / 2), (x0 - T, c + TAB_W / 2), (x0 - T, c - TAB_W / 2), (x0, c - TAB_W / 2)]
+        pts += [(x0, c + hw), (IN_X0 - T, c + hw), (IN_X0 - T, c - hw), (x0, c - hw)]
     return limpa([pq(x, y) for x, y in pts])
 
 furos_deck = [circ(*pq(x, y), M3_LIVRE) for x, y in PCB_HOLES]
@@ -387,7 +391,8 @@ def furos_parede(nome):
     # rasgos das espigas do deck
     for c in (DECK_TABS_X if ft else DECK_TABS_Y):
         u = ufn(c, c)
-        f.append(rect(u - TAB_W / 2, Z_DECK, u + TAB_W / 2, Z_DECK + T))
+        e = DECK_FOLGA / 2
+        f.append(rect(u - TAB_W / 2 - e, Z_DECK - e, u + TAB_W / 2 + e, Z_DECK + T + e))
     return f
 
 gr = {k: [] for k in PAREDES}
