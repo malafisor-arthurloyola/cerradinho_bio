@@ -234,6 +234,7 @@ ABR_W = 4.8                      # largura da abraçadeira (4,8 x 300 mm, duas e
 CANAL = 6.0                      # largura do canal entre duas costelas
 SELA_X = [10.0, 86.0]            # centro de cada canal (um perto de cada lado da case)
 SELA_TABS = [28.0, 98.0]         # espigas da costela no fundo (posição ao longo da costela)
+SELA_FOLGA = 0.2                 # folga EXTRA (total) nos rasgos das costelas, somada à --folga: a costela é colada e a cola preenche o vão
 LACRE_Y = [62.0, 72.0]           # furos do lacre (parede esquerda)
 Z_LACRE = 46.0
 
@@ -281,7 +282,8 @@ COSTELAS_X = [cx + s * (CANAL / 2 + T / 2) for cx in SELA_X for s in (-1, 1)]   
 for xc in COSTELAS_X:
     for ut in SELA_TABS:
         yt = OUT_Y0 + ut
-        furos_fundo.append(rect(*pq(xc - T / 2, yt - TAB_W / 2), *pq(xc + T / 2, yt + TAB_W / 2)))
+        e = SELA_FOLGA / 2
+        furos_fundo.append(rect(*pq(xc - T / 2 - e, yt - TAB_W / 2 - e), *pq(xc + T / 2 + e, yt + TAB_W / 2 + e)))
 # pés de borracha adesivos não precisam de furo; 4 furos de 3,4 p/ fixar o suporte da bateria (ajustar ao suporte real)
 grav_fundo = [
     {"txt": "SUPORTE 2x18650", "p": pq(37.5, 21.5), "h": 4},
