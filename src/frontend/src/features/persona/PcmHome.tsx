@@ -1,6 +1,6 @@
 import { CleanDesk } from '@/portfolio/Guara';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, X, ArrowRight, ChevronRight, Workflow, Inbox, CalendarDays, Map as MapIcon, Siren, CalendarX, WifiOff, ShieldAlert, Landmark } from 'lucide-react';
 import { usePortfolio } from '@/portfolio/store';
 import { MapView } from '@/portfolio/MapView';
@@ -11,6 +11,7 @@ import {
 } from '@/portfolio/logic';
 import type { PortfolioAsset, Stage } from '@/portfolio/types';
 import { refLabel } from '@/portfolio/assetCard';
+import { formatDate } from '@/services/domain';
 
 type RiskId = 'lacre' | 'atrasado' | 'fiscal' | 'sem_sinal';
 type Pick = { kind: 'stage'; stage: Stage } | { kind: 'risk'; id: RiskId } | null;
@@ -199,6 +200,9 @@ export function PcmHome() {
 /** Onde estão: mapa da região da usina, oficinas e ativos na estrada. */
 export function PcmMapa() {
   const { state } = usePortfolio();
+  const [params] = useSearchParams();
+  const assetId = params.get('ativo');
+  const focused = assetId ? state.assets.find(asset => asset.id === assetId) : undefined;
   const open = state.assets.filter(isOpen);
   return (
     <div className="pp">
@@ -209,7 +213,25 @@ export function PcmMapa() {
           <p className="lead muted">Usina em Chapadão do Céu (GO), oficinas com quantos ativos estão em reparo e ativos na estrada. Clique numa oficina ou num caminhão.</p>
         </div>
       </header>
-      <MapView assets={open} height={560} />
+      {focused && (
+        <section className="pp-section" aria-label="Ativo em acompanhamento">
+          <div className="row-between">
+            <div>
+              <p className="eyebrow">Acompanhando no mapa</p>
+              <h2>{focused.name}</h2>
+              <p className="muted">{focused.position
+                ? `Última posição válida · ${formatDate(focused.position.at)}`
+                : 'Aguardando uma posição válida para marcar o ativo no mapa.'}</p>
+            </div>
+            <div className="row-gap">
+              <Link className="btn btn-secondary" to={`/ativos/${encodeURIComponent(focused.id)}`}>Abrir ficha</Link>
+              <Link className="btn btn-secondary" to="/onde-estao">Ver todos no mapa</Link>
+            </div>
+          </div>
+        </section>
+      )}
+      {assetId && !focused && <p role="status" className="muted">O ativo selecionado ainda não está disponível nesta fonte de dados.</p>}
+      <MapView assets={open} focusedAsset={focused} height={560} />
       <p className="map-legend">
         <span><i className="lg-plant" /> Usina</span>
         <span><i className="lg-sup" /> Oficina, com nº em reparo</span>

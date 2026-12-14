@@ -46,7 +46,7 @@ export function AssetDetail() {
   return (
     <div className="pp">
       <div className="row-between detail-top">
-        <Link to={home} className="back"><ArrowLeft size={16} /> {persona === 'fiscal' ? 'Pendências' : 'Painel'}</Link>
+        <Link to={home} className="back"><ArrowLeft size={16} /> Painel</Link>
         <div className="row-gap">
           <button type="button" className="btn btn-secondary" onClick={() => setSharing(true)}><Share2 size={16} /> <span className="lbl-full">Compartilhar acompanhamento</span><span className="lbl-short">Compartilhar</span></button>
           {s && <a className="btn btn-secondary" href={mailto(a, s.email, state.now)}><Mail size={16} /> <span className="lbl-full">E-mail para a oficina</span><span className="lbl-short">E-mail</span></a>}
@@ -132,6 +132,7 @@ export function AssetDetail() {
                   <div><dt>Horário da posição</dt><dd>{formatDate(a.position?.at ?? null)}</dd></div>
                   <div><dt>Coordenadas</dt><dd className="mono">{a.position ? `${a.position.lat.toFixed(5)}, ${a.position.lng.toFixed(5)}` : '—'}</dd></div>
                 </dl>
+                <Link className="btn btn-secondary" to={`/onde-estao?ativo=${encodeURIComponent(a.id)}`}>Acompanhar no mapa</Link>
                 {a.stage !== 'encerrado' && <ExpectationNote asset={a} />}
                 {a.position ? <MiniMap lat={a.position.lat} lng={a.position.lng} fences={fences} /> : <p className="muted">Ainda sem posição válida: o mapa aparece na primeira leitura do GNSS.</p>}
               </>
