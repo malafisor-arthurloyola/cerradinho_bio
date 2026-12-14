@@ -1199,7 +1199,7 @@ void updateDisplay(uint32_t now, uint64_t clock) {
                           cycle.expectedReturnDays, haveLatest || havePrevious, haveLatest,
                           (uint32_t)((now - latestAt) / 1000UL), batteryPct, battery.lowSent,
                           battery.failureSent, sealView(clock), stableSeal,
-                          networkOnline(), static_cast<uint32_t>(pending.count)};
+                          networkOnline(), static_cast<uint32_t>(pending.count), Config::DeviceId};
     screens.render(view, now, top, bottom);
   }
   if (strcmp(top, shownTop) != 0) {
@@ -1971,6 +1971,9 @@ void setup() {
                              ? "[bancada] lacre: anel no GPIO27 (GND = fechado); REDE alterna; ON/OFF segurar 3 s"
                              : "[bancada] lacre pelo dashboard; REDE alterna; ON/OFF segurar 3 s");
   }
+  // Ao ligar, o LCD abre no nome da placa (MQTT_DEVICE_ID): e o nome que se procura no painel para cadastrar o envio.
+  // No modo economia o setup roda a cada despertar, entao la a tela inicial continua a de sempre.
+  if (!Config::EconomyMode) screens.show(Screen::Identification);
 }
 
 // Uma volta: relogio, chave ON/OFF, LCD, buzzer, entradas, ciclo, NVS, Wi-Fi e coleta de posicao.
