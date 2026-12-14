@@ -1,0 +1,111 @@
+%%{init: {"theme":"base","htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"linear","nodeSpacing":20,"rankSpacing":38,"padding":10,"wrappingWidth":280,"subGraphTitleMargin":{"top":6,"bottom":10}},"themeCSS":"text, .label, .nodeLabel, .edgeLabel { font-family: Arial, sans-serif !important; } .edgeLabel rect { opacity: 1 !important; } .cluster-label text { font-weight: bold; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"16px","primaryTextColor":"#183729","lineColor":"#536478","edgeLabelBackground":"#ffffff","background":"#ffffff","clusterBkg":"#fbfcfd","clusterBorder":"#8a99a8"}}}%%
+flowchart TB
+    accTitle: GuaráTracking — arquitetura refinada da solução (Sprint 5)
+    accDescr: Os blocos estão agrupados em usuário, front end, backend e módulo IoT. O módulo IoT é o da placa v17 (Sprint 4): GPS ATGM336H-5N por UART, três botões, LCD por I2C, buzzer por PWM, NVS, anel do lacre no GPIO27 e bateria 18650 2S com divisor. O ESP32 fala com o EMQX Cloud por Wi-Fi e MQTT sobre TLS. No front end, o painel recebe posição, lacre e bateria do broker, aplica a cerca virtual para decidir a etapa do ativo, registra avisos na central de avisos e envia o comando alarme ao dispositivo. No backend, o banco Supabase guarda ativos, cercas, avisos e oficinas, com Realtime entre computadores. Em tracejado âmbar aparecem os acréscimos da Sprint 5 que ainda não foram montados ou ensaiados: as placas v18 (em soldagem) e v19 (não soldada) e o serviço de aplicação com login. Uma legenda explica os tipos de conexão e de bloco.
+
+    subgraph USUARIO["Usuário"]
+        direction LR
+        OPER["Operador<br/>Navegador web"]
+        PESSOA["Pessoa na bancada<br/>Usa botões e LCD, sem computador"]
+    end
+
+    subgraph FRONT["Front end"]
+        direction LR
+        WEB["12 · Painel GuaráTracking<br/>React / TypeScript · MQTT.js<br/>Estado, posição, eventos e comandos"]
+        CERCA["16 · Cerca virtual no painel<br/>Todas as placas do broker · margem de 20 m<br/>leituras seguidas decidem a etapa (3; 2 em dados reais)"]
+        AVISOS["17 · Central de avisos<br/>Por persona: PCM, Fiscal e Logística<br/>Lacre, etapa, oficina sem NF e posição"]
+        EXP["13 · MQTT Explorer<br/>Inspeção de tópicos<br/>Simulação do lacre no CT71"]
+    end
+
+    subgraph BACK["Backend"]
+        direction TB
+        BROKER["11 · EMQX Cloud Serverless<br/>Distribui mensagens por tópico"]
+        DB["18 · Supabase · PostgreSQL com Realtime<br/>Ativos (com o envio de cada placa), cercas, avisos e oficinas<br/>Protótipo com RLS aberta e dados fictícios"]
+        SERV["19 · Serviço de aplicação e login (previsto)<br/>Perfis por persona e auditoria<br/>Ainda não implementado"]
+        WIFI["10 · Ponto de acesso Wi-Fi<br/>Rede de bancada · 2,4 GHz"]
+    end
+
+    subgraph IOT["Módulo IoT"]
+        ANT["01 · Antena GPS cerâmica<br/>Recepção sem fio · L1"]
+        GNSS["02 · ATGM336H-5N<br/>Latitude, longitude e fix"]
+        BTN["03 · Três botões<br/>Avançar, voltar e ON/OFF"]
+        USB["08 · Placa do grupo v17 (KiCad)<br/>Conectores J3 a J7 · 18650 2S,<br/>BMS e LM2596 5 V"]
+        ANEL["14 · Anel de fio do lacre<br/>GPIO27 ao GND · usado no CT87"]
+        BAT["15 · Bateria 18650 2S e divisor<br/>Pack 7,0 a 8,4 V → BMS 2S → SW4<br/>Divisor 100 kΩ / 33 kΩ · % e alerta abaixo de 20%"]
+        ESP["04 · ESP32 DevKitC V4<br/>Firmware Arduino<br/>Posição, ciclo, alertas e comandos<br/>Coleta GNSS a cada 30 s na bancada"]
+        NVS["05 · Flash NVS / Preferences<br/>Contexto, posição e fila"]
+        LCD["06 · LCD 16×2 / I²C 0x27<br/>NF, prazo, idade da posição,<br/>bateria, lacre e MQTT/fila"]
+        BUZ["07 · Buzzer<br/>Alarme de violação"]
+        V18["20 · Placa v18 (Sprint 5)<br/>Divisor da bateria na placa: R2, R3, C3 e J12<br/>Sem o J5 · em uso: usinada, em soldagem"]
+        V19["21 · Placa v19 (Sprint 5, proposta)<br/>J7 com furos a 5,14 mm para soldar o anel<br/>Usinada e conferida · não soldada"]
+        SERIAL["09 · Monitor Serial<br/>JSON e diagnóstico"]
+    end
+
+    subgraph LEGENDA["Legenda"]
+        direction TB
+        subgraph LEGCON["Conexões"]
+            direction LR
+            LA1[" "] -->|"Cabeada, memória interna ou rede IP"| LA2[" "]
+            LB1[" "] -.->|"Enlace Wi-Fi sem fio"| LB2[" "]
+            LC1[" "] -.->|"Lacre: comando simulado ou anel no J7"| LC2[" "]
+            LD1[" "] ==>|"Interação da pessoa com a interface"| LD2[" "]
+        end
+        subgraph LEGBLO["Blocos"]
+            direction LR
+            LN1["Componente do dispositivo"]
+            LN2["Montagem e diagnóstico"]
+            LN3["Rede e serviço online"]
+            LN4["Provisório, simulado ou previsto"]
+            LN5["Pessoa usuária"]
+        end
+    end
+
+    %% Conexões (a ordem define os índices do linkStyle; 0-3 são da legenda)
+    OPER <==>|"Lê o painel e envia ações"| WEB
+    PESSOA ==>|"Pressiona os botões e lê o LCD"| BTN
+    WEB <-->|"MQTT sobre WSS · 8084<br/>Telemetria e comandos"| BROKER
+    EXP <-.->|"MQTT/TLS · 8883<br/>Comando lacre e resposta"| BROKER
+    BROKER <-->|"Internet · TCP/IP<br/>MQTT/TLS · 8883"| WIFI
+    WIFI <-.->|"Wi-Fi sem fio<br/>Telemetria e comandos"| ESP
+    ANT -->|"RF · ligação física"| GNSS
+    GNSS <-->|"UART2 / NMEA<br/>9.600 bit/s · RX36 / TX17"| ESP
+    BTN -->|"GPIO25, 4 e 19<br/>Pull-up · contato ao GND"| ESP
+    USB -->|"5 V regulados ou USB<br/>J3 a J7 · GND comum"| ESP
+    ANEL -.->|"J7 · GPIO27<br/>Pull-up · 1 kΩ e 100 nF"| ESP
+    ESP <-->|"Leitura e gravação<br/>Flash interna"| NVS
+    ESP -->|"I²C · 50 kHz<br/>SDA21 / SCL22"| LCD
+    ESP -->|"PWM · GPIO13<br/>2.700 Hz"| BUZ
+    ESP -->|"UART0 via USB<br/>115.200 bit/s"| SERIAL
+    BAT -->|"J8 · BMS 2S → SW4 → LM2596<br/>Alimentação"| USB
+    BAT -->|"ADC1 · GPIO34 · 12 bits, 11 dB<br/>Tensão do pack ÷ 4,03"| ESP
+
+    WEB -->|"Posição do status"| CERCA
+    CERCA -->|"Etapa do ativo e avisos"| AVISOS
+    CERCA ==>|"Comando alarme · 1 a 30 s<br/>cmd da placa do próprio ativo · WSS 8084"| BROKER
+    WEB <-->|"HTTPS e WebSocket (Realtime)<br/>Carteira, cercas e avisos"| DB
+    WEB -.->|"Previsto: login e perfis"| SERV
+    V18 -.->|"Sprint 5: substitui a v17"| USB
+    V19 -.->|"Sprint 5: variante da v18"| V18
+
+    classDef dispositivo fill:#edf5ee,color:#183729,stroke:#39734d,stroke-width:1.6px
+    classDef apoio fill:#f0f3f7,color:#293e54,stroke:#64778a,stroke-width:1.4px
+    classDef online fill:#eaf3fc,color:#173957,stroke:#3f6792,stroke-width:1.6px
+    classDef simulado fill:#fff4de,color:#593d12,stroke:#986825,stroke-width:1.6px,stroke-dasharray:6 4
+    classDef pessoa fill:#f6eefa,color:#432556,stroke:#7a4d96,stroke-width:1.6px
+    classDef ponto fill:#ffffff,stroke:#ffffff,stroke-width:0px
+    class ANT,GNSS,BTN,ESP,NVS,LCD,BUZ,BAT,LN1 dispositivo
+    class USB,SERIAL,LN2 apoio
+    class WIFI,BROKER,WEB,CERCA,AVISOS,DB,LN3 online
+    class EXP,ANEL,SERV,V18,V19,LN4 simulado
+    class OPER,PESSOA,LN5 pessoa
+    class LA1,LA2,LB1,LB2,LC1,LC2,LD1,LD2 ponto
+    style USUARIO fill:#fcf9fd,stroke:#7a4d96,stroke-width:1.4px
+    style FRONT fill:#f7fafd,stroke:#3f6792,stroke-width:1.4px
+    style BACK fill:#f7fafd,stroke:#3f6792,stroke-width:1.4px
+    style IOT fill:#f8fbf8,stroke:#39734d,stroke-width:1.4px
+    style LEGENDA fill:#ffffff,stroke:#8a99a8,stroke-width:1.2px,stroke-dasharray:4 3
+    style LEGCON fill:#ffffff,stroke:#ffffff
+    style LEGBLO fill:#ffffff,stroke:#ffffff
+    linkStyle 1,9 stroke:#3f6792,stroke-width:2px
+    linkStyle 2,7,14 stroke:#986825,stroke-width:2px
+    linkStyle 3,4,5 stroke:#7a4d96,stroke-width:2.4px
