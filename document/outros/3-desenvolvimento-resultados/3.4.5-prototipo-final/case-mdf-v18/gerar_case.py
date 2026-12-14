@@ -182,10 +182,11 @@ def pq(x, y):
 
 # ---------------------------------------------------------------- posições das espigas
 # (espigas, parafusos M3) em u. Embaixo, parafusos só na frente e no fundo: nas laterais o motor fica a
-# ~3 mm do fundo e não sobra vão para a cabeça; as posições caem entre as costelas da sela.
+# ~3 mm do fundo e não sobra vão para a cabeça; as posições caem entre os dois canais da cinta (ver o assert
+# depois de COSTELAS_X), para a cabeça ficar fora das costelas e da cinta.
 BORDAS = {
-    "frente":   {"baixo": ([18, 92], [40, 70]), "cima": ([20, 90], [55])},
-    "fundo":    {"baixo": ([38, 92], [55, 75]), "cima": ([20, 95], [60])},
+    "frente":   {"baixo": ([18, 92], [42, 69]), "cima": ([20, 90], [55])},
+    "fundo":    {"baixo": ([38, 92], [55, 69]), "cima": ([20, 95], [60])},
     "direita":  {"baixo": ([28, 98], []), "cima": ([28, 98], [50])},
     "esquerda": {"baixo": ([28, 98], []), "cima": ([28, 98], [50])},
 }
@@ -239,13 +240,13 @@ LCD_C = (56.0, 22.0)             # centro do LCD 16x2 (placa 80 x 36); à direit
 LCD_MOLDURA = (71.2, 24.2)
 LCD_TRAP = {"base": 15.38, "sai": 4.63, "topo": 10.0, "folga": 0.5}
 FIO_MIN = 10.0                   # espaço mínimo acima de um conector dupont para o fio dobrar
-# --- fixação no equipamento (proposta A da 3.4.3): base em sela com canais para abraçadeiras de nylon
+# --- fixação no equipamento (proposta A da 3.4.3): base em sela com dois canais para a cinta
 SELA_H = 14.0                    # altura das costelas abaixo do fundo
 SELA_R = 80.0                    # raio do arco da sela (casa com um tubo/carcaça de ~Ø160); ajuste à peça real
 SELA_PE = 22.0                   # trecho reto em cada ponta da costela (deixa a flecha do arco menor que SELA_H)
-ABR_W = 4.8                      # largura da abraçadeira (4,8 x 300 mm, duas emendadas por canal)
-CANAL = 6.0                      # largura do canal entre duas costelas
-SELA_X = [10.0, 86.0]            # centro de cada canal (um perto de cada lado da case)
+CINTA_W = 25.0                   # largura da cinta (medida: 2,5 cm)
+CANAL = CINTA_W + 1.0            # largura do canal entre duas costelas (0,5 mm de folga de cada lado da cinta)
+SELA_X = [14.0, 82.0]            # centro de cada canal: a costela de fora fica 2 mm para dentro dos rasgos das laterais
 SELA_TABS = [28.0, 98.0]         # espigas da costela no fundo (posição ao longo da costela)
 SELA_FOLGA = 0.2                 # folga EXTRA (total) nos rasgos das costelas, somada à --folga: a costela é colada e a cola preenche o vão
 LACRE_Y = [62.0, 72.0]           # furos do lacre (parede esquerda)
@@ -292,6 +293,13 @@ def contorno_marc(x0, y0, x1, y1):
 marc_fundo += [contorno_marc(-1, 1, 76, 42), contorno_marc(77, -3, 97, 22)]
 furos_fundo = furos_chapa("baixo")
 COSTELAS_X = [cx + s * (CANAL / 2 + T / 2) for cx in SELA_X for s in (-1, 1)]   # plano médio de cada costela
+# os rasgos das costelas não podem encostar nos rasgos das paredes laterais, e a cabeça dos parafusos de baixo
+# (Ø5,5) tem que ficar entre os canais, fora das costelas e da cinta, com 0,5 mm de sobra
+assert min(COSTELAS_X) - T / 2 >= IN_X0 + 1.5 and max(COSTELAS_X) + T / 2 <= IN_X1 - 1.5, "costela em cima do rasgo da lateral"
+for _nome in ("frente", "fundo"):
+    for _u in BORDAS[_nome]["baixo"][1]:
+        _x = PAREDES[_nome][3][0] + PAREDES[_nome][4][0] * _u
+        assert SELA_X[0] + CANAL / 2 + T + 3.25 <= _x <= SELA_X[1] - CANAL / 2 - T - 3.25, f"parafuso de baixo em u={_u} ({_nome}) cai na sela"
 for xc in COSTELAS_X:
     for ut in SELA_TABS:
         yt = OUT_Y0 + ut
@@ -553,7 +561,7 @@ for nome, (L, ft, ufn, o, ex, en) in PAREDES.items():
     peca(nome, nomes_par[nome], "MDF", contorno_parede(L, ft, b["baixo"], b["cima"]), fp[nome],
          grav=gr[nome], gpoly=gp_par[nome], place=place_parede(nome), explode=exp_par[nome], cor="#c9a073")
 
-# --- costelas da sela: 4 peças iguais, de pé sob o fundo, formando 2 canais para as abraçadeiras
+# --- costelas da sela: 4 peças iguais, de pé sob o fundo, formando 2 canais para a cinta
 def contorno_costela():
     L = L_Y
     pts = [(0.0, -SELA_H), (SELA_PE, -SELA_H)]
@@ -860,22 +868,22 @@ comps.append({"nome": "Cabo do lacre (aço revestido Ø1,5)", "grupo": G_EQ, "k"
               "info": "sai pelo furo LACRE da parede esquerda, passa por dentro do anel do motor e volta pelo outro furo até o J7"})
 caixa("Selo do lacre (numerado)", G_EQ, xa + 9, yc_tubo + 8, z_anel + 1, 8, 5, 10, "#d62f2f",
       "selo numerado prende as duas pontas do cabo; rompê-lo também abre o lacre")
-# abraçadeiras: em cima passam sobre o topo liso, embaixo sobre as aletas
+# cinta: em cima passa sobre o topo liso, embaixo sobre as aletas (desenhada como 3 fios: as bordas e o meio)
 for xc in SELA_X:
-    pts = [[xc, OUT_Y1 + 1, -0.8]]
-    for ang in (55, 90, 125, 160, 180, 200, 235, 270, 305):
-        rr = R_M + 0.8 + (B["aleta_h"] if a0 - 5 <= ang <= a1 + 5 else 0)
-        a_ = math.radians(ang)
-        pts.append([xc, yc_tubo + rr * math.sin(a_), z_tubo + rr * math.cos(a_)])
-    pts.append([xc, OUT_Y0 - 1, -0.8])
+    for dx in (-(CINTA_W / 2 - 0.8), 0.0, CINTA_W / 2 - 0.8):
+        pts = [[xc + dx, OUT_Y1 + 1, -0.8]]
+        for ang in (55, 90, 125, 160, 180, 200, 235, 270, 305):
+            rr = R_M + 0.8 + (B["aleta_h"] if a0 - 5 <= ang <= a1 + 5 else 0)
+            a_ = math.radians(ang)
+            pts.append([xc + dx, yc_tubo + rr * math.sin(a_), z_tubo + rr * math.cos(a_)])
+        pts.append([xc + dx, OUT_Y0 - 1, -0.8])
+        comps.append({"nome": "Cinta de %.0f mm" % CINTA_W, "grupo": G_EQ, "k": "tubo", "fechado": True, "d": 1.6,
+                      "cor": "#2f5d8a", "pts": pts,
+                      "info": "a volta no motor tem ~%.0f mm. Passa entre o fundo e o motor, no canal de %.0f mm entre duas costelas"
+                              % (2 * math.pi * (R_M + B["aleta_h"]) + 20, CANAL)})
     rr = R_M + 0.8 + B["aleta_h"]
-    comps.append({"nome": "Abraçadeiras 4,8 x 300 mm (2 emendadas)", "grupo": G_EQ, "k": "tubo", "fechado": True, "d": 1.6,
-                  "cor": "#f2f0e8", "pts": pts,
-                  "info": "a volta no motor tem ~%.0f mm: uma de 300 mm não alcança, então emende duas (a ponta de uma na cabeça da outra). Passa entre o fundo e o motor no canal de %.0f mm"
-                          % (2 * math.pi * (R_M + B["aleta_h"]) + 20, CANAL)})
-    for sy in (-1, 1):
-        comps.append({"nome": "Abraçadeira (cabeça)", "grupo": G_EQ, "k": "box", "c": [xc, yc_tubo + sy * rr * 0.98, z_tubo - rr * 0.2 - 4],
-                      "s": [ABR_W + 1.5, 6, 8], "cor": "#f2f0e8", "info": ""})
+    comps.append({"nome": "Fivela da cinta", "grupo": G_EQ, "k": "box", "c": [xc, yc_tubo + rr * 0.98, z_tubo - rr * 0.2 - 4],
+                  "s": [CINTA_W + 6, 6, 12], "cor": "#3a3f45", "info": "fica na lateral do motor, longe da caixa"})
 # borracha (EVA) colada no arco das costelas
 for xc in COSTELAS_X:
     comps.append({"nome": "Borracha EVA 2 mm (sob a sela)", "grupo": G_EQ, "k": "tubo", "d": 2.0, "cor": "#2b2b2b",
