@@ -212,3 +212,13 @@ test('NF de retorno lançada no painel mantém o ciclo encerrado mesmo se a plac
   // um novo envio (assistente) troca o registro e o ciclo volta a valer
   assert.equal(merge(device('prototipo-001'), envio({ createdAt: '2026-12-04T13:00:00Z' })).stage, 'aguardando_nf');
 });
+
+test('encerramento forçado no painel: a placa ainda com ciclo ativo não reabre o ativo', async () => {
+  const { withEnvio } = await import('../src/portfolio/mqttPortfolio.ts');
+  const placa = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1' })] }).assets[0];
+  assert.equal(placa.stage, 'aguardando_coleta');
+  const forcado = { ...placa, stage: 'encerrado', closedAt: '2026-12-14T14:00:00Z', forcedCloseAt: '2026-12-14T14:00:00Z', history: [{ at: '2026-12-14T14:00:00Z', who: 'Geraldo (PCM)', text: 'Ciclo encerrado à força no painel. Motivo: teste' }] };
+  const r = withEnvio(placa, forcado);
+  assert.equal(r.stage, 'encerrado');
+  assert.ok(r.history.some(h => h.text.includes('encerrado à força')));
+});

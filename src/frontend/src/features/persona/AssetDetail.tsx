@@ -1,7 +1,7 @@
 import { isMqttMode } from '@/services/runtime';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Mail, Phone, MapPin, BatteryMedium, ShieldCheck, ShieldAlert, Radio, Building2, Receipt, CalendarClock, PlayCircle, Share2, Users } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, MapPin, BatteryMedium, ShieldCheck, ShieldAlert, Radio, Building2, Receipt, CalendarClock, PlayCircle, Share2, Users, XOctagon } from 'lucide-react';
 import { usePortfolio } from '@/portfolio/store';
 import { AssetThumb, Avatar, DeskOwner, DueBar, StatusText, Journey, StageLabel } from '@/portfolio/ui';
 import {
@@ -19,7 +19,7 @@ const sealText = { integro: 'Íntegro', violado: 'Violado', autorizado: 'Aberto 
 
 export function AssetDetail() {
   const { id } = useParams();
-  const { state, fences } = usePortfolio();
+  const { state, fences, dispatch } = usePortfolio();
   const [sharing, setSharing] = useState(false);
   const a = state.assets.find(x => x.id === id);
   if (!a) return (
@@ -39,6 +39,21 @@ export function AssetDetail() {
           <button type="button" className="btn btn-secondary" onClick={() => setSharing(true)}><Share2 size={16} /> <span className="lbl-full">Compartilhar acompanhamento</span><span className="lbl-short">Compartilhar</span></button>
           {s && <a className="btn btn-secondary" href={mailto(a, s.email, state.now)}><Mail size={16} /> <span className="lbl-full">E-mail para a oficina</span><span className="lbl-short">E-mail</span></a>}
           {s && <a className="btn btn-secondary" href={`tel:${s.phone.replace(/\D/g, '')}`}><Phone size={16} /> <span className="lbl-full">Ligar para a oficina</span><span className="lbl-short">Ligar</span></a>}
+          {a.stage !== 'encerrado' && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                // Duas confirmações: o motivo (obrigatório) e o aviso de que o ciclo fecha sem NF de retorno.
+                const reason = window.prompt(`Encerrar à força o ciclo de ${a.name}? Ele fecha sem NF de retorno e sem a confirmação da placa. Escreva o motivo:`)?.trim();
+                if (!reason) return;
+                if (!window.confirm(`Confirmar o encerramento forçado de ${a.name}? O motivo fica no histórico e o Fiscal é avisado.`)) return;
+                dispatch({ type: 'force_close', id: a.id, reason });
+              }}
+            >
+              <XOctagon size={16} /> <span className="lbl-full">Encerrar ciclo à força</span><span className="lbl-short">Encerrar</span>
+            </button>
+          )}
         </div>
       </div>
       {sharing && <ShareDialog asset={a} onClose={() => setSharing(false)} />}

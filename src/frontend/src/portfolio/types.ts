@@ -67,6 +67,7 @@ export type PortfolioAsset = {
   arrivedPlantAt: string | null;
   returnInvoice: Invoice | null;
   closedAt: string | null;
+  forcedCloseAt?: string; // ciclo encerrado à força pelo painel (com motivo no histórico)
   seal: SealState;
   battery: number | null;
   lastSignalAt: string | null;
