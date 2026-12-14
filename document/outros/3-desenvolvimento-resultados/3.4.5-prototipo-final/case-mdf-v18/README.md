@@ -4,8 +4,9 @@ Case de MDF de 3 mm, cortada a laser, para a placa v18. Medida externa de 110 ×
 
 | Arquivo | Para que serve |
 |---|---|
+| `fonte_ttf.py` | Lê a fonte .ttf do sistema (Liberation Sans Bold ou Arial Bold) e transforma os textos em contornos. A fonte não fica no repositório; outra pode ser escolhida com `--fonte arquivo.ttf` |
 | `gerar_case.py` | Gerador paramétrico (só Python padrão). Todas as medidas ficam no topo do arquivo |
-| `case-v18-corte.dxf` | Corte a laser com o kerf já compensado. Camadas: `CORTE` (vermelho), `GRAVACAO` (azul), `MARCACAO` (verde) |
+| `case-v18-corte.dxf` | Corte a laser com o kerf já compensado. Camadas: `CORTE` (vermelho), `GRAVACAO` (azul), `MARCACAO` (verde). Os textos saem como contorno fechado das letras, preenchidos igual às setas e aos desenhos (o laser não lê entidades TEXT) |
 | `case-v18-corte.svg` | O mesmo plano de corte em SVG |
 | `case-v18-3d.html` | Modelo 3D com camadas, vista explodida e corte em altura. Abra no navegador (precisa de internet para carregar o three.js) |
 | `relatorio-folgas.txt` | Folgas e interferências que o gerador conferiu |

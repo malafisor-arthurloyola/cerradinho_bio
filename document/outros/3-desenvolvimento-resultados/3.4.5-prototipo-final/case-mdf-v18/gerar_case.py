@@ -14,6 +14,7 @@ Sistema de coordenadas (mm): x e y iguais aos do KiCad da v18 (y cresce para a F
 onde fica quem lê o LCD), z para cima. A placa ocupa x 0..96, y 0..74.
 """
 import argparse, json, math, os
+import fonte_ttf
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
@@ -21,6 +22,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--kerf", type=float, default=0.16, help="largura total do corte do laser (mm). Meça com o gabarito de teste.")
 ap.add_argument("--folga", type=float, default=0.2, help="folga total de cada encaixe (mm): espigas e dedos das quinas.")
 ap.add_argument("--mdf", type=float, default=3.0, help="espessura REAL da chapa de MDF (mm). Meça com paquímetro.")
+ap.add_argument("--fonte", default=None, help="fonte .ttf dos textos gravados (padrão: Liberation Sans Bold ou Arial Bold do sistema).")
 args = ap.parse_args()
 
 T = args.mdf            # espessura do MDF
@@ -1042,9 +1044,23 @@ def ent_poly(pts, camada, fechado=True):
     g(0, "SEQEND"); g(8, camada)
 def ent_circ(cx, cy, r, camada):
     g(0, "CIRCLE"); g(8, camada); g(10, f"{cx:.4f}"); g(20, f"{cy:.4f}"); g(40, f"{r:.4f}")
+_ttf = fonte_ttf.acha_fonte(args.fonte)
+FONTE = fonte_ttf.carrega(_ttf) if _ttf else None
+if FONTE is None:
+    print("AVISO: nenhuma fonte .ttf encontrada; os textos saem como TEXT (muitos lasers ignoram). Use --fonte.")
+
 def ent_txt(x, y, h, txt, camada):
+    """texto gravado: contorno fechado das letras (preenchido como as setas); TEXT só se não houver fonte"""
+    if FONTE:
+        conts = fonte_ttf.texto(FONTE, txt, x, y, h)
+        for c in conts:
+            ent_poly(c, camada)
+        d_ = "".join("M" + " L".join(f"{px:.2f},{-py:.2f}" for px, py in c) + " Z " for c in conts)
+        return f'<path d="{d_}" fill="#1f4fe0" fill-rule="evenodd" stroke="none"/>'
     g(0, "TEXT"); g(8, camada); g(10, f"{x:.4f}"); g(20, f"{y:.4f}"); g(40, f"{h:.3f}"); g(1, txt)
     g(72, 1); g(73, 2); g(11, f"{x:.4f}"); g(21, f"{y:.4f}")
+    return (f'<text x="{x:.2f}" y="{-y:.2f}" font-size="{h*1.3:.2f}" fill="#1f4fe0" text-anchor="middle" '
+            f'dominant-baseline="middle" font-family="Arial">{txt}</text>')
 
 g(0, "SECTION"); g(2, "HEADER"); g(9, "$ACADVER"); g(1, "AC1009"); g(9, "$DWGCODEPAGE"); g(3, "ANSI_1252")
 g(9, "$INSUNITS"); g(70, 4); g(9, "$EXTMIN"); g(10, 0); g(20, 0); g(9, "$EXTMAX"); g(10, f"{largura_folha:.2f}"); g(20, f"{altura_folha:.2f}")
@@ -1073,8 +1089,7 @@ for fase in ("grav", "marc", "furos", "contorno"):
                     d_ += "M" + " L".join(f"{x:.2f},{-y:.2f}" for x, y in pts) + " Z "
                 svg_el.append(f'<path d="{d_}" fill="#1f4fe0" fill-rule="evenodd" stroke="none"/>')
             for t in p["grav"]:
-                ent_txt(t["p"][0] + dx, t["p"][1] + dy, t["h"], t["txt"], "GRAVACAO")
-                svg_el.append(f'<text x="{t["p"][0]+dx:.2f}" y="{-(t["p"][1]+dy):.2f}" font-size="{t["h"]*1.3:.2f}" fill="#1f4fe0" text-anchor="middle" dominant-baseline="middle" font-family="Arial">{t["txt"]}</text>')
+                svg_el.append(ent_txt(t["p"][0] + dx, t["p"][1] + dy, t["h"], t["txt"], "GRAVACAO"))
         elif fase == "marc":
             for m in p["marc"]:
                 pts = [(x + dx, y + dy) for x, y in m]
