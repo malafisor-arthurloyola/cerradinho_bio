@@ -25,7 +25,8 @@ const byPersona: Record<Persona, Item[]> = {
     locations,
   ],
   fiscal: [
-    { to: '/fiscal', label: 'Pendências', icon: Inbox, end: true },
+    { to: '/fiscal', label: 'Painel', icon: Workflow, end: true },
+    { to: '/fiscal/pendencias', label: 'Pendências', icon: Inbox, short: 'Pendências' },
     assets,
     { to: '/fiscal/prazos', label: 'Prazos fiscais', icon: CalendarClock, short: 'Prazos' },
     locations,
