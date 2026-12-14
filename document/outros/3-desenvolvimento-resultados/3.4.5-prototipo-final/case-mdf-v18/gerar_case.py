@@ -220,11 +220,11 @@ WIFI_EXT = {"y": 35.0, "z": 52.0,          # centro do furo na parede esquerda (
             "saida": 39.07}                # quanto a antena dobrada sai da parede (com o conector)
 # botões da tampa (nome, pad, x, y)
 # só VOLTAR e AVANÇAR vão na tampa; o ON/OFF (SW1) fica dentro da caixa, soldado na placa
-BOTOES = [("VOLTAR", "SW3", 6.0, 58.0), ("AVANÇAR", "SW2", 24.0, 58.0)]
+BOTOES = [("VOLTAR", "SW3", 14.0, 58.0), ("AVANÇAR", "SW2", 32.0, 58.0)]   # 8 mm para dentro, longe do canto
 # push button de painel (vermelho, com anel de borracha e porca): anel MEDIDO com paquímetro = 14,40 mm.
 # A rosca não foi medida: 12 mm é o padrão desse modelo. Confira a rosca e ajuste BOTAO_FURO antes de cortar.
 BOTAO_ANEL = 14.40
-BOTAO_FURO = 12.3                # rosca de 12 mm + 0,3 de folga
+BOTAO_FURO = 13.2                # rosca de 12 mm + 1,2 de folga: com 12,3 o botão não passava (o anel ainda cobre o furo)
 BUZZER = (86.0, 79.0)
 # ponta do módulo ESP32, oposta ao USB: onde fica o conector IPEX no WROOM-32U (x0, x1, y0, y1)
 WIFI_ANT = (35.7, 53.7, 50.0, 56.5)
