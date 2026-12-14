@@ -53,7 +53,8 @@ function toPortfolioAsset(a: Asset, events: Event[]): PortfolioAsset {
     returnStartedAt: null,
     arrivedPlantAt: a.returnedAt,
     returnInvoice: null,
-    closedAt: a.closedAt,
+    // Antes do primeiro status o gateway ainda não sabe se há ciclo: o `closedAt` provisório dele não encerra o envio.
+    closedAt: a.cycleId === 'Aguardando status' ? null : a.closedAt,
     seal: SEAL[a.seal],
     battery: a.battery,
     lastSignalAt: a.lastContact,
@@ -82,12 +83,6 @@ export function portfolioFromSnapshot(s: Snapshot | undefined): PortfolioState {
  */
 const MOVING: Stage[] = ['ida', 'oficina', 'retorno', 'na_usina'];
 
-/** O envio cadastrado no painel vale enquanto o broker não informar um ciclo encerrado depois dele. */
-function envioAtivo(r: PortfolioAsset | undefined, s: PortfolioAsset): r is PortfolioAsset {
-  if (!r || r.stage === 'encerrado') return false;
-  return !(s.closedAt && Date.parse(s.closedAt) >= Date.parse(r.createdAt));
-}
-
 const uniqHistory = (list: HistoryEntry[]) => {
   const seen = new Set<string>();
   return list.filter(h => (seen.has(`${h.at}|${h.text}`) ? false : (seen.add(`${h.at}|${h.text}`), true))).sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
@@ -95,18 +90,26 @@ const uniqHistory = (list: HistoryEntry[]) => {
 
 /** Aplica o envio do painel (oficina, valor, NF, etapa) sobre o que o dispositivo informa. A etapa muda na hora, sem esperar a placa. */
 export function withEnvio(s: PortfolioAsset, r: PortfolioAsset | undefined): PortfolioAsset {
-  // Ciclo encerrado pelo Fiscal no painel: fica encerrado até a placa confirmar ou até um novo envio (o assistente) trocar o registro.
-  if (r && r.stage === 'encerrado' && r.closedAt && s.stage !== 'encerrado')
-    return { ...s, stage: 'encerrado', closedAt: r.closedAt, returnInvoice: r.returnInvoice, history: uniqHistory([...r.history.filter(h => h.who !== 'Dispositivo'), ...s.history]) };
-  if (!envioAtivo(r, s)) return s;
+  if (!r) return s;
+  // Ciclo encerrado, pelo Fiscal no painel ou pela placa depois do envio. O cadastro continua no ativo: sem ele, recarregar
+  // o painel apagava oficina, NF e datas, e a consulta de oficinas ficava sem os retornos.
+  const closedInPanel = r.stage === 'encerrado' && !!r.closedAt;
+  if (closedInPanel || (s.closedAt && Date.parse(s.closedAt) >= Date.parse(r.createdAt)))
+    return { ...s, ...cadastro(s, r), stage: 'encerrado', closedAt: r.closedAt ?? s.closedAt, returnInvoice: r.returnInvoice ?? s.returnInvoice };
+  if (r.stage === 'encerrado') return s;
   const remittance = r.remittance ?? s.remittance;
   const stage: Stage = MOVING.includes(r.stage) ? r.stage : remittance ? 'aguardando_coleta' : r.stage === 'planejamento' ? 'planejamento' : 'aguardando_nf';
+  return { ...s, ...cadastro(s, r), stage, sealApplied: true };
+}
+
+/** O que o painel cadastrou no envio, com o que a placa informa preenchendo o que faltar. */
+function cadastro(s: PortfolioAsset, r: PortfolioAsset): Partial<PortfolioAsset> {
   const mine = r.history.filter(h => h.who !== 'Dispositivo' && h.who !== 'Sistema (cerca)' && h.who !== 'Sistema (prazo)');
   return {
-    ...s, stage, remittance, name: r.name, om: r.om, area: r.area, owner: r.owner, criticality: r.criticality, photo: r.photo, supplierId: r.supplierId, quote: r.quote, agreedDays: r.agreedDays,
-    problem: r.problem, createdAt: r.createdAt, nfRequestedAt: r.nfRequestedAt, pickupRequestedAt: r.pickupRequestedAt ?? s.pickupRequestedAt, departedAt: r.departedAt ?? s.departedAt,
-    arrivedSupplierAt: r.arrivedSupplierAt ?? s.arrivedSupplierAt, dueAt: r.dueAt ?? s.dueAt, returnStartedAt: r.returnStartedAt ?? s.returnStartedAt, watchers: r.watchers,
-    sealApplied: true, history: uniqHistory([...mine, ...s.history]),
+    name: r.name, om: r.om, area: r.area, owner: r.owner, criticality: r.criticality, photo: r.photo, supplierId: r.supplierId, quote: r.quote, agreedDays: r.agreedDays,
+    problem: r.problem, createdAt: r.createdAt, nfRequestedAt: r.nfRequestedAt, remittance: r.remittance ?? s.remittance, pickupRequestedAt: r.pickupRequestedAt ?? s.pickupRequestedAt,
+    departedAt: r.departedAt ?? s.departedAt, arrivedSupplierAt: r.arrivedSupplierAt ?? s.arrivedSupplierAt, dueAt: r.dueAt ?? s.dueAt, returnStartedAt: r.returnStartedAt ?? s.returnStartedAt,
+    arrivedPlantAt: r.arrivedPlantAt ?? s.arrivedPlantAt, watchers: r.watchers, history: uniqHistory([...mine, ...s.history]),
   };
 }
 
