@@ -29,13 +29,13 @@ export function GuaraBird({ state = 'aceso', size = 40 }: { state?: LedState; si
   );
 }
 
-/** Estado da carteira no topo: alerta se há crítico, transmitindo se algo vence ou venceu, aceso se tudo está em dia. */
+/** Indicador de Avisos no topo. Sem avisos ativos na carteira, o Guará-LED fica apagado. */
 export function PortfolioLed() {
   const { state } = usePortfolio();
   const open = state.assets.filter(isOpen);
   const crit = open.filter(a => isCritical(a, state.now, state.suppliers)).length;
   const soon = open.filter(a => isOverdue(a, state.now) || isUrgent(a, state.now, state.suppliers)).length;
-  const s: LedState = crit ? 'alerta' : soon ? 'transmitindo' : 'aceso';
+  const s: LedState = crit ? 'alerta' : soon ? 'transmitindo' : 'desligado';
   const text = crit ? `Problema · ${crit} críticos` : soon ? `Atenção · ${soon} perto do prazo` : 'Tudo em dia';
   return (
     <Link to="/avisos" className={`led-status s-${s}`} title={text} aria-label={`Avisos: ${text}`}>
