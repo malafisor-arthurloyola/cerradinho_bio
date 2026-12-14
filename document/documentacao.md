@@ -495,7 +495,7 @@ As regras abaixo restringem o comportamento descrito nos RFs da seção 3.3.1 e 
 | RN20 | Retorno físico registrado não significa baixa fiscal. O ciclo continua pendente até registro válido da NF de retorno e conferência do lacre. | Fluxo Fiscal; P2-C2 | RF016, RF029 |
 | RN21 | O dispositivo liga sem ciclo ativo (`ciclo_ativo=false`, `dias_fora=0`) e só abre o ciclo quando o responsável mantém o botão de ciclo pressionado por 3 s (vínculo); sem ciclo ativo, os dias fora não são contados. Gesto de 3 s: `PENDENTE DE VALIDAÇÃO` | TAPI MVP 3; firmware V2 | RF002, RF003 |
 | RN22 | A perda da posição GNSS gera um único `GNSS_SEM_FIX` na primeira coleta sem posição válida, com o motivo (`sem_fix`, `sem_dados` ou `sinal_fraco`), sem repetir nas coletas seguintes; o retorno gera um único `GNSS_RECUPERADO`. Os dois são não críticos e entram na fila da RN09. Critérios dos motivos (5 s sem dados NMEA; até 3 satélites visíveis é sinal fraco): `PENDENTE DE VALIDAÇÃO` | TAPI MVP 2; firmware V2 (`include/gnss_rules.h`) | RF031, RF005, RF010 |
-| RN23 | A cerca virtual só muda a etapa do ativo quando a posição fica além de 20 m da borda (folga do GNSS) e se repete em 3 leituras seguidas do mesmo lado. Posição ausente ou sem fix não muda a etapa. Valores padrão do painel, `PENDENTE DE VALIDAÇÃO` em campo. | Decisão de produto, hipótese pendente de validação; painel (`geofence.ts`) | RF036, RF037, RF005 |
+| RN23 | A cerca virtual só muda a etapa do ativo quando a posição fica além de 20 m da borda (folga do GNSS) e se repete em leituras seguidas do mesmo lado: 3 por padrão e 2 no modo dados reais, em que a posição chega a cada 15 a 60 s; o valor pode ser ajustado no painel, de 1 a 3. Posição ausente ou sem fix não muda a etapa. Valores padrão do painel, `PENDENTE DE VALIDAÇÃO` em campo. | Decisão de produto, hipótese pendente de validação; painel (`geofence.ts`) | RF036, RF037, RF005 |
 | RN24 | Na oficina, o lacre só pode ficar aberto sem alerta se o ativo tiver NF de remessa. Sem NF de remessa, a oficina não conta como área autorizada: abrir o lacre lá gera aviso de alta prioridade (PCM, Logística e Fiscal) e o comando `alarme` para o dispositivo do próprio ativo. A usina e as áreas autorizadas continuam liberadas com ou sem NF. | Decisão de produto (07/12/2026), hipótese pendente de validação; painel (`geoAutomation.ts`) | RF037, RF006 |
 
 **Compatibilidade entre as regras de negócio e o protótipo atual.** A tabela abaixo mostra como o firmware da seção 3.4.1 trata as regras que ele já cobre; as diferenças indicadas não representam requisitos já atendidos.
@@ -1265,7 +1265,7 @@ O modo de economia é uma configuração adicional do firmware. O ESP32 acorda p
 
 A arquitetura refinada parte da arquitetura do protótipo da seção 3.3.6, que segue a **placa v17** (a usinada e montada na Sprint 4), e acrescenta o que a Sprint 5 trouxe ao painel e ao backend. O dispositivo continua como na 3.3.6: ESP32 com GNSS ATGM336H-5N, três botões, LCD, buzzer, NVS, anel de fio do lacre no J7 e bateria 18650 2S com BMS e LM2596. O dispositivo fala com o EMQX Cloud por Wi-Fi e MQTT sobre TLS. As mudanças estão na camada de aplicação:
 
-- **Cerca virtual no painel.** O painel compara a posição que chega no `status` com as cercas cadastradas (polígono ou círculo) e decide a etapa do ativo: na usina, a caminho, na oficina e de volta (RF036 e RN23). A mudança só vale além de 20 m da borda e com 3 leituras seguidas do mesmo lado. O motor roda para todas as placas que publicam no broker, não só para a do `VITE_MQTT_DEVICE_ID`.
+- **Cerca virtual no painel.** O painel compara a posição que chega no `status` com as cercas cadastradas (polígono ou círculo) e decide a etapa do ativo: na usina, a caminho, na oficina e de volta (RF036 e RN23). A mudança só vale além de 20 m da borda e com leituras seguidas do mesmo lado (3 por padrão e 2 no modo dados reais, RN23). O motor roda para todas as placas que publicam no broker, não só para a do `VITE_MQTT_DEVICE_ID`.
 - **Central de avisos.** Cada mudança de etapa, violação ou retorno do lacre vira um aviso por persona (PCM, Fiscal e Logística). A regra do lacre aberto na oficina sem NF de remessa gera um aviso de alta prioridade e o alarme para a placa do próprio ativo (RN24, ligada ao RF037 e ao RF006).
 - **Alarme remoto.** Quando a cerca indica alerta, o painel publica o comando `alarme` em `guaratracking/<device_id>/cmd` da placa do próprio ativo, e o ESP32 aciona o buzzer por 1 a 30 s (RF037). O envio automático tem intervalo mínimo de 2 min entre alarmes de uma mesma placa, contado depois que a placa confirma o comando; sem confirmação, o painel tenta de novo. Com mais de um painel aberto, cada painel envia o comando com uma chave (ativo e motivo), e a própria placa descarta o repetido dentro de 2 min, respondendo "duplicado".
 - **Banco compartilhado.** O painel grava ativos, cercas, avisos e oficinas no Supabase (PostgreSQL com Realtime), de modo que a mudança feita num computador aparece nos outros. No modo de dados reais, o envio de cada placa é gravado na tabela `ativos` e se junta ao `status` vindo do broker. A NF de remessa e a criação do envio só avançam depois que a placa confirma o comando. Uma placa ligada sem envio aparece em amarelo no mapa, com atalho para criar o envio.
@@ -1288,7 +1288,7 @@ flowchart TB
     subgraph FRONT["Front end"]
         direction LR
         WEB["12 · Painel GuaráTracking<br/>React / TypeScript · MQTT.js<br/>Estado, posição, eventos e comandos"]
-        CERCA["16 · Cerca virtual no painel<br/>Todas as placas do broker · margem de 20 m<br/>3 leituras seguidas decidem a etapa"]
+        CERCA["16 · Cerca virtual no painel<br/>Todas as placas do broker · margem de 20 m<br/>leituras seguidas decidem a etapa (3; 2 em dados reais)"]
         AVISOS["17 · Central de avisos<br/>Por persona: PCM, Fiscal e Logística<br/>Lacre, etapa, oficina sem NF e posição"]
         EXP["13 · MQTT Explorer<br/>Inspeção de tópicos<br/>Simulação do lacre no CT71"]
     end
@@ -1395,7 +1395,7 @@ flowchart TB
 
 | Bloco | Componente | Função | Ligação e situação |
 |---|---|---|---|
-| 16 | Cerca virtual no painel | Funções puras em `geofence.ts` decidem se a posição está dentro ou fora de cada cerca, com folga de 20 m e confirmação em 3 leituras (RN23). | Recebe a posição do bloco 12. Em fase de testes de campo; CT100 (simulação de trajeto no painel) aprovado em simulação, sem ensaio de campo. |
+| 16 | Cerca virtual no painel | Funções puras em `geofence.ts` decidem se a posição está dentro ou fora de cada cerca, com folga de 20 m e confirmação em leituras seguidas: 3 por padrão e 2 no modo dados reais (RN23). | Recebe a posição do bloco 12. Em fase de testes de campo; CT100 (simulação de trajeto no painel) aprovado em simulação, sem ensaio de campo. |
 | 17 | Central de avisos | Reúne avisos de etapa, lacre e oficina sem NF, separados por persona. | Alimentada pelo bloco 16 e pelo `evento` do dispositivo. Gravada no bloco 18. |
 | 18 | Supabase, PostgreSQL com Realtime | Guarda `ativos`, `cercas`, `avisos` e `oficinas` e propaga mudanças entre computadores. | HTTPS e WebSocket a partir do painel. Protótipo com acesso aberto ao anon e dados fictícios; não tem login nem perfis. |
 | 19 | Serviço de aplicação e login | Autenticação, perfis por persona e auditoria, hoje previstos. | Não implementado. Não há autenticação de usuário nem permissões. |
@@ -1413,7 +1413,7 @@ sequenceDiagram
     E->>B: status com posição, lacre e bateria (MQTT/TLS)
     B->>P: status (WSS 8084)
     P->>D: grava o envio do ativo (tabela ativos)
-    P->>P: compara com as cercas: 20 m e 3 leituras seguidas
+    P->>P: compara com as cercas: 20 m e 2 leituras seguidas (dados reais)
     P->>D: atualiza a etapa e grava o aviso (tabela avisos)
     P->>B: comando alarme em cmd da placa do ativo
     B->>E: alarme de 1 a 30 s
@@ -3524,7 +3524,7 @@ Também inclua figuras da versão final do protótipo físico e dashboards, alé
 | Dispositivo | Protótipo com GNSS (protoboard ou placa do grupo), alimentado por bateria, levado a pé |
 | Painel | Modo dados reais (MQTT), aberto num computador fixo; registrar a hora de cada troca de etapa |
 | Cercas | Uma cerca de usina e uma de oficina, desenhadas no campus, separadas entre si e com cerca de 40 × 40 m cada. Em cerca pequena o painel reduz a folga de 20 m da borda para ainda existir "dentro" |
-| Leituras | O dispositivo manda a posição cerca de uma vez por minuto. No modo dados reais o painel confirma o lado da cerca com 2 leituras seguidas por padrão; a RN23 prevê 3. Registrar o valor em uso no dia |
+| Leituras | O dispositivo manda a posição cerca de uma vez por minuto. No modo dados reais o painel confirma o lado da cerca com 2 leituras seguidas (RN23), ajustável no painel de 1 a 3. Registrar o valor em uso no dia |
 | Ativo | Uma rodada com NF de remessa vinculada e outra sem NF |
 | Lacre | Anel do lacre (J7 na placa do grupo) com a entrada do lacre habilitada no firmware (hoje desligada nos ambientes de demonstração); sem isso, abertura simulada por comando MQTT, registrada como tal |
 

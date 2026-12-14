@@ -12,7 +12,7 @@ flowchart TB
     subgraph FRONT["Front end"]
         direction LR
         WEB["12 · Painel GuaráTracking<br/>React / TypeScript · MQTT.js<br/>Estado, posição, eventos e comandos"]
-        CERCA["16 · Cerca virtual no painel<br/>Todas as placas do broker · margem de 20 m<br/>3 leituras seguidas decidem a etapa"]
+        CERCA["16 · Cerca virtual no painel<br/>Todas as placas do broker · margem de 20 m<br/>leituras seguidas decidem a etapa (3; 2 em dados reais)"]
         AVISOS["17 · Central de avisos<br/>Por persona: PCM, Fiscal e Logística<br/>Lacre, etapa, oficina sem NF e posição"]
         EXP["13 · MQTT Explorer<br/>Inspeção de tópicos<br/>Simulação do lacre no CT71"]
     end
