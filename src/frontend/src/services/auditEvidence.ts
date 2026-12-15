@@ -21,6 +21,13 @@ export type Evidence = {
   eventId?: string;
 };
 
+const cycleStatusLabels = new Set(['aguardando status', 'sem ciclo', 'ativo']);
+
+export function evidenceCycleId(value: string | null | undefined): string {
+  const id = value?.trim() ?? '';
+  return cycleStatusLabels.has(id.toLowerCase()) ? '' : id;
+}
+
 function timestampWithOffset(value: string) {
   const parts = /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
   if (!parts || !Number.isFinite(Date.parse(value))) return false;
@@ -42,7 +49,7 @@ function cleanEvidence(draft: Evidence): Evidence {
   const evidence = {
     ...draft,
     recordedAt: draft.recordedAt.trim(),
-    cycleId: draft.cycleId.trim(),
+    cycleId: evidenceCycleId(draft.cycleId),
     testCaseId: draft.testCaseId.trim(),
     reference: draft.reference.trim(),
   };

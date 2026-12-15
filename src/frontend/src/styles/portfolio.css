@@ -916,6 +916,7 @@ span.thumb.thumb-empty svg { display: block; }
 .device-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--gt-primary); background: white; white-space: nowrap; }
 .device-chip.ok { border-color: var(--gt-folha); color: var(--gt-folha); }
 .device-chip.off { color: var(--gt-primary); }
+.connection-summary:not(:empty) { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .connection-summary:empty { display: none; }
 .connection-summary .device-chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .connection-summary .device-chip svg { flex: none; }

@@ -3,7 +3,7 @@ import {ObserverAlerts} from '@/portfolio/ObserverAlerts';
 import {DeviceChip} from '@/portfolio/DeviceChip';
 import {useEffect,useRef,useState} from 'react';
 import {Menu,Search,WifiOff} from 'lucide-react';
-import {Outlet,useNavigate,useLocation} from 'react-router-dom';
+import {Link,Outlet,useNavigate,useLocation} from 'react-router-dom';
 import {useSnapshot} from '@/services/useSnapshot';
 import {formatDate} from '@/services/domain';
 import {isMqttMode} from '@/services/runtime';
@@ -36,7 +36,10 @@ export function AppShell(){
     </header>
     <main id="main-content" tabIndex={-1} className="content">
       <RealDataBanner/><ObserverAlerts/>
-      {!inAssetDetail&&<div className="connection-summary"><DeviceChip/></div>}
+      {!inAssetDetail&&<div className="connection-summary">
+        <DeviceChip/>
+        {isMqttMode&&location.pathname!=='/dispositivos'&&<Link to="/dispositivos" className="btn btn-secondary">Ver dispositivo</Link>}
+      </div>}
       {mqtt?.stale && <div role="alert" className="critical-strip">
         <WifiOff size={20} aria-hidden="true"/>
         <div>

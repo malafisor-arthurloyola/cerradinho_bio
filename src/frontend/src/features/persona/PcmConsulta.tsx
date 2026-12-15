@@ -6,7 +6,7 @@ import { usePortfolio } from '@/portfolio/store';
 import { DataState } from '@/components/domain/DataState';
 import { formatDate } from '@/services/domain';
 import { isMqttMode, isPhysicalEsp32 } from '@/services/runtime';
-import { evidenceOrigins, evidenceTypes, evidenceUrl, listEvidence, saveEvidence, type Evidence } from '@/services/auditEvidence';
+import { evidenceCycleId, evidenceOrigins, evidenceTypes, evidenceUrl, listEvidence, saveEvidence, type Evidence } from '@/services/auditEvidence';
 import { useSnapshot } from '@/services/useSnapshot';
 
 const DAY = 86_400_000;
@@ -148,15 +148,14 @@ export function PcmAuditoria() {
   const data = snapshot.data;
   const events = data?.events ?? [];
   const selected = events.find(event => event.id === eventId);
-  const cycleId = [selected?.cycleId, params.get('ciclo')]
-    .find(id => id?.trim() && id !== 'Sem ciclo' && id !== 'Ativo') ?? '';
+  const cycleId = evidenceCycleId(selected?.cycleId) || evidenceCycleId(params.get('ciclo'));
   const source = isPhysicalEsp32 ? 'esp32-fisico' : isMqttMode ? 'mqtt-simulado' : 'demonstracao';
   useEffect(() => {
     if (hash === '#registro-evidencia') document.getElementById('titulo-registro-evidencia')?.focus();
   }, [hash, key]);
   return (
     <div className="pp">
-      <header className="pp-hero"><div><p className="eyebrow">Consulta</p><h1>Auditoria</h1><p className="lead muted">Registre e consulte evidências de teste. Os registros ficam neste navegador e sobrevivem à recarga e à reconexão.</p></div></header>
+      <header className="pp-hero"><div><p className="eyebrow">Consulta</p><h1>Auditoria</h1><p className="lead muted">As evidências ficam disponíveis apenas neste navegador. Os registros permanecem após recarregar a página ou reconectar ao broker. Para compartilhar o material com a equipe, use um link acessível aos revisores.</p></div></header>
       <EvidencePanel key={`${cycleId}|${eventId ?? ''}`} cycleId={cycleId} source={source} eventTitle={selected?.title} eventId={selected?.id} />
       <section className="pp-section">
         <h2>Eventos da sessão</h2>
