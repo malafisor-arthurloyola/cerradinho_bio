@@ -3537,17 +3537,27 @@ Esta seção apresenta a versão final do protótipo do GuaráTracking: a placa 
 <!-- Figura 3.4.5-1: foto da placa v18 finalizada, vista de cima, com os módulos ligados. -->
 <!-- Figura 3.4.5-2: foto do protótipo montado na case e fixado a um objeto, com o lacre passando pelo olhal. -->
 
-O painel da versão final é o mesmo da 3.4.4, mais as telas da Sprint 5. A cerca virtual e o aviso de saída sem NF aparecem no [vídeo da Sprint Review de 04/12/2026](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct100CercaTrajetoSimulado.mp4), a partir de cerca de 1 min 36 s (CT100 e CT101). A Figura 3.4.5-3 mostra a auditoria de evidências com um registro de telemetria da ESP32 física.
+O painel da versão final é o mesmo da 3.4.4, mais as telas da Sprint 5. As Figuras 3.4.5-3 e 3.4.5-4 mostram a cerca virtual no teste de trajeto do painel, em Demonstração: um ativo com NF e outro sem NF percorrem o mesmo trajeto entre a cerca da usina e a cerca de uma oficina fictícia. O ativo com NF muda de etapa ao sair da usina e ao entrar na oficina. O ativo sem NF não muda de etapa e gera o alarme de saída sem NF. O mesmo teste aparece no [vídeo da Sprint Review de 04/12/2026](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct100CercaTrajetoSimulado.mp4), a partir de cerca de 1 min 36 s (CT100 e CT101).
+
+![Mapa do painel com a cerca da usina, a cerca da Oficina Alfa Motores e o trajeto entre elas; o ponto em vermelho perto da usina marca o alarme do ativo sem NF](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/painel-cerca-trajeto-mapa.png)
+
+*Figura 3.4.5-3 — Mapa "Onde estão" depois do teste de trajeto: cercas virtuais da usina e da oficina, trajeto percorrido e ponto do alarme na saída da usina. Dados fictícios do modo Demonstração. Fonte: captura do painel, 15/12/2026.*
+
+![Linha do tempo do teste de trajeto com cinco eventos: saída da usina e entrada na oficina do ativo com NF, alarme de saída sem NF e passagens pelas cercas sem mudança de etapa do ativo sem NF](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/painel-cerca-linha-do-tempo.png)
+
+*Figura 3.4.5-4 — Linha do tempo do mesmo teste. O ativo com NF muda de etapa pelas cercas; o ativo sem NF gera o alarme de alta prioridade e não muda de etapa. Fonte: captura do painel, 15/12/2026.*
+
+A Figura 3.4.5-5 mostra a auditoria de evidências com um registro de telemetria da ESP32 física.
 
 ![Tela de auditoria do painel com o registro AUD-ESP32-MQTT, de origem ESP32 físico e tipo Log MQTT, encontrado pelos filtros de caso de teste e origem após recarregar a página](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/auditoria-esp32-mqtt.png)
 
-*Figura 3.4.5-3 — Auditoria de evidências no painel: o registro da telemetria da ESP32 física continuou disponível depois do reinício da placa e da recarga da página. Fonte: captura do painel, 14/12/2026.*
+*Figura 3.4.5-5 — Auditoria de evidências no painel: o registro da telemetria da ESP32 física continuou disponível depois do reinício da placa e da recarga da página. Fonte: captura do painel, 14/12/2026.*
 
 <a name="prototipo-final-fluxo"></a>
 
 #### Fluxo alterado: cerca virtual e alarme remoto
 
-O fluxo que mudou na Sprint 5 é o da cerca virtual. Agora é o painel, e não o dispositivo, que decide a etapa do ativo pela posição recebida e, na situação de risco, envia o `alarme` para a placa. A Figura 3.4.5-4 descreve esse fluxo, ensaiado em simulação nos CT100 e CT101 e planejado em campo no CT103.
+O fluxo que mudou na Sprint 5 é o da cerca virtual. Agora é o painel, e não o dispositivo, que decide a etapa do ativo pela posição recebida e, na situação de risco, envia o `alarme` para a placa. A Figura 3.4.5-6 descreve esse fluxo, ensaiado em simulação nos CT100 e CT101 e planejado em campo no CT103.
 
 ```mermaid
 sequenceDiagram
@@ -3578,7 +3588,7 @@ sequenceDiagram
     end
 ```
 
-*Figura 3.4.5-4 — Diagrama de sequência da cerca virtual e do alarme remoto. Uma posição sem fix atual não conta como leitura para a troca de etapa. Fonte: elaboração do grupo com base no firmware (`src/firmware/main.cpp`) e nas regras da cerca no painel.*
+*Figura 3.4.5-6 — Diagrama de sequência da cerca virtual e do alarme remoto. Uma posição sem fix atual não conta como leitura para a troca de etapa. Fonte: elaboração do grupo com base no firmware (`src/firmware/main.cpp`) e nas regras da cerca no painel.*
 
 <a name="prototipo-final-testes"></a>
 
@@ -3589,7 +3599,7 @@ sequenceDiagram
 | Caso ou verificação | Situação | Resultado e evidência | Limite |
 |---|---|---|---|
 | Testes do firmware em computador | Aprovados em 15/12/2026 | [`scripts/verify-host.sh`](../scripts/verify-host.sh) passou, incluindo a tela com o nome da placa, o encerramento forçado e o descarte do alarme repetido | Sem hardware: GPIO, Wi-Fi e MQTT são substitutos de teste |
-| Auditoria com ESP32 física (AUD-ESP32-MQTT) | Aprovado em 14/12/2026 | Registro de origem **ESP32 físico** cadastrado, mantido durante o reinício da placa e recuperado após recarregar o painel ([horários](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/resultado-reconexao-esp32.txt) · Figura 3.4.5-3) | Persistência no mesmo navegador e endereço; sem identificação do usuário |
+| Auditoria com ESP32 física (AUD-ESP32-MQTT) | Aprovado em 14/12/2026 | Registro de origem **ESP32 físico** cadastrado, mantido durante o reinício da placa e recuperado após recarregar o painel ([horários](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/resultado-reconexao-esp32.txt) · Figura 3.4.5-5) | Persistência no mesmo navegador e endereço; sem identificação do usuário |
 | Paridade do painel entre Demonstração e MQTT | Executado em 08/12/2026 | As telas têm estrutura comum; os relatórios seguem indisponíveis no modo MQTT ([roteiro de reprodução](../src/frontend/README.md#paridade-do-dashboard-sem-hardware)) | Simulador MQTT e broker local, sem ESP32 física |
 | [CT103](#ct103) — cerca em campo | Planejado | Registro preliminar de 07/12/2026 com troca automática para "Em reparo" e "Na usina sem baixa" | O lacre na oficina sem NF e o buzzer não foram observados |
 | CT88 e CT96 | Sem nova execução registrada | Seguem como na Tabela de resultados da 3.4.4 | Dependem da placa alimentada pela bateria, com o anel do lacre |
