@@ -7,7 +7,7 @@ import type { Fence } from './geofence';
 import { isObserver } from './observer';
 import type { PortfolioAsset, SealState } from './types';
 import type { Asset } from '@/services/types';
-import { positionsToApply } from './devicePositions';
+import { isFreshFix, positionsToApply } from './devicePositions';
 
 const KEY = 'guaratracking.ativo-vinculado';
 
@@ -123,7 +123,7 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
           dispatch(isObserver ? { type: 'observe_position', id, lat, lng, at } : { type: 'position', id, lat, lng, fences: latest.current.fences, source: 'dispositivo', at });
         }
         const pos = dev.position;
-        if (pos && typeof pos.lat === 'number' && typeof pos.lng === 'number') {
+        if (pos && typeof pos.lat === 'number' && typeof pos.lng === 'number' && isFreshFix(pos.at, Date.now())) {
           const stamp = `${id}|${pos.lat},${pos.lng},${pos.at ?? ''}`;
           if (stamp !== s.pos) {
             s.pos = stamp;

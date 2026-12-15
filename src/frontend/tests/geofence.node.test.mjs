@@ -138,3 +138,14 @@ test('cerca pequena: a margem de 20 m encolhe para ainda existir "dentro"', asyn
   assert.equal(zoneOf(at(100, 0), tiny), 'fora');
   assert.equal(effectiveMargin(square), 20); // cerca normal mantém os 20 m
 });
+
+test('dentro da cerca da usina: só a usina conta, e sem posição não há o que conferir', async () => {
+  const { insidePlant } = await import('../src/portfolio/geofence.ts');
+  const circle = { type: 'circle', center: { lat: -23.5556, lng: -46.7346 }, radiusM: 100 };
+  const here = { lat: -23.5556, lng: -46.7346 };
+  assert.equal(insidePlant(here, [{ id: 'u', name: 'Usina', kind: 'usina', shape: circle }]), true);
+  assert.equal(insidePlant(here, [{ id: 'o', name: 'Oficina', kind: 'oficina', shape: circle }]), false);
+  assert.equal(insidePlant({ lat: -23.57, lng: -46.7 }, [{ id: 'u', name: 'Usina', kind: 'usina', shape: circle }]), false);
+  assert.equal(insidePlant(null, []), false);
+});
+

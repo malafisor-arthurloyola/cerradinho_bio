@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { createPortfolio, PLANT } from './seed';
-import { cfopFor, supplierOf } from './logic';
+import { cfopFor, isOpen, supplierOf } from './logic';
 import { isMqttMode } from '@/services/runtime';
 import { useSnapshot } from '@/services/useSnapshot';
 import { mergeFromBroker, portfolioFromSnapshot, sealNotices } from './mqttPortfolio';
@@ -29,6 +29,8 @@ type Action =
   | { type: 'return_nf'; id: string; invoice: Invoice }
   | { type: 'share'; id: string; names: string[] }
   | { type: 'add_supplier'; supplier: Supplier }
+  | { type: 'remove_supplier'; id: string }
+  | { type: 'force_close'; id: string; reason: string }
   | { type: 'read_notices'; to: Persona }
   | { type: 'reset' }
   | { type: 'position'; id: string; lat: number; lng: number; fences: Fence[]; source?: 'simulador' | 'dispositivo'; at?: string | null } // leitura de posição: roda as cercas
@@ -97,6 +99,9 @@ function baseReducer(state: PortfolioState, action: Action): PortfolioState {
     return { ...state, notices: state.notices.some(n => n.id === action.notice.id) ? state.notices.map(n => (n.id === action.notice.id ? action.notice : n)) : [action.notice, ...state.notices] };
   if (action.type === 'remote_notice_delete') return { ...state, notices: state.notices.filter(n => n.id !== action.id) };
   if (action.type === 'add_supplier') return { ...state, suppliers: [...state.suppliers, action.supplier] };
+  // Oficina removida pelo painel: só sai se nenhum ativo em aberto estiver com ela (a tela também não deixa).
+  if (action.type === 'remove_supplier')
+    return state.assets.some(a => isOpen(a) && a.supplierId === action.id) ? state : { ...state, suppliers: state.suppliers.filter(x => x.id !== action.id) };
   if (action.type === 'read_notices') return { ...state, notices: state.notices.map(n => (n.to === action.to ? { ...n, read: true } : n)) };
   if (action.type === 'create') {
     // Dados reais: o ativo é a placa. O envio cobre o ativo que o dispositivo já informa, que mantém lacre, bateria e posição.
@@ -202,6 +207,13 @@ function baseReducer(state: PortfolioState, action: Action): PortfolioState {
     case 'follow_up':
       a = log({ ...a, lastFollowUpAt: now }, 'Geraldo (PCM)', action.note || 'Oficina cobrada sobre o prazo.');
       break;
+    case 'force_close':
+      // Encerramento forçado pelo painel: fecha o ciclo sem NF de retorno nem confirmação da placa, com o motivo no histórico.
+      a = log({ ...a, stage: 'encerrado', closedAt: now, forcedCloseAt: now }, 'Geraldo (PCM)', `Ciclo encerrado à força no painel. Motivo: ${action.reason}`, 'warning');
+      next = notice(next, 'fiscal', a, `${a.name} (${a.id}) teve o ciclo encerrado à força pelo PCM, sem NF de retorno. Motivo: ${action.reason}`);
+      // Dados reais: guarda o encerramento como envio, senão a próxima leitura da placa (ciclo ativo) reabriria o ativo aqui.
+      if (isMqttMode) next = { ...next, envios: { ...(next.envios ?? {}), [a.id]: a } };
+      break;
     case 'return_nf': {
       const freed = a.tag;
       a = log({ ...a, stage: 'encerrado', returnInvoice: action.invoice, closedAt: now, tag: null, seal: 'sem_lacre', battery: null, lastSignalAt: null }, 'Clarice (Fiscal)', `NF de retorno ${action.invoice.number} lançada. Ciclo encerrado${freed ? ` e ${freed} liberada` : ''}.`, 'success');
@@ -262,7 +274,7 @@ const PortfolioContext = createContext<Ctx | null>(null);
 const MQTT_ACTIONS = new Set<Action['type']>([
   'position', 'observe_position', 'device_update', 'alarms_done', 'mqtt_sync', 'read_notices',
   // O envio e a NF de remessa são feitos no painel e gravados no banco; o ciclo seguinte vem da placa e da cerca.
-  'create', 'plan', 'request_nf', 'issue_nf', 'pickup', 'advance', 'return_nf', 'follow_up', 'share', 'add_supplier',
+  'create', 'plan', 'request_nf', 'issue_nf', 'pickup', 'advance', 'return_nf', 'follow_up', 'share', 'add_supplier', 'remove_supplier', 'force_close',
   'remote_load', 'remote_asset', 'remote_asset_delete', 'remote_notice', 'remote_suppliers', 'remote_supplier', 'remote_supplier_delete',
 ]);
 
@@ -403,7 +415,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     // Dados reais: só grava o ativo que tem envio e cujo envio mudou (bateria, posição e lacre do dispositivo não vão ao banco a cada leitura).
     // Dados reais: grava o ativo que tem envio e também a placa que o painel ou a cerca já moveram (coleta pedida ou na estrada),
     // senão a etapa só existia neste navegador e voltava ao recarregar.
-    const moved = (a: PortfolioAsset) => !!state.envios?.[a.id] || !!a.pickupRequestedAt || ['ida', 'oficina', 'retorno', 'na_usina'].includes(a.stage);
+    const moved = (a: PortfolioAsset) => !!state.envios?.[a.id] || !!a.pickupRequestedAt || !!a.forcedCloseAt || ['ida', 'oficina', 'retorno', 'na_usina'].includes(a.stage);
     const changedA = isMqttMode ? state.assets.filter(a => moved(a) && k.keys.get(a.id) !== envioKey(a)) : state.assets.filter(a => k.assets.get(a.id) !== a);
     const changedN = state.notices.filter(n => k.notices.get(n.id) !== n);
     const ids = new Set(state.assets.map(a => a.id));

@@ -58,6 +58,7 @@ function toPortfolioAsset(a: Asset, events: Event[]): PortfolioAsset {
     seal: SEAL[a.seal],
     battery: a.battery,
     lastSignalAt: a.lastContact,
+    online: a.connection === 'connected',
     // Sem idade informada (referência antiga da NVS) a posição continua valendo, com `at` vazio: o mapa a mostra como antiga.
     position: a.position ? { lat: a.position.lat, lng: a.position.lng, label: a.position.label, at: a.position.at ?? '' } : null,
     lastFollowUpAt: null,
@@ -115,8 +116,18 @@ function cadastro(s: PortfolioAsset, r: PortfolioAsset): Partial<PortfolioAsset>
 
 export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState): PortfolioState {
   const assets = incoming.assets.map(raw => {
-    const s = withEnvio(raw, state.envios?.[raw.id]);
+    const envio = state.envios?.[raw.id];
+    const s = withEnvio(raw, envio);
     const e = state.assets.find(x => x.id === s.id);
+    // Encerramento forçado pelo painel ainda não confirmado pela placa. A pendência (forcedCloseAt) pode vir do
+    // envio salvo (state.envios, no modo dados reais) ou do estado local anterior; o withEnvio já encerra o ativo
+    // a partir do envio, então a confirmação tem de ser checada no status CRU do broker (raw), não em s.stage.
+    // Enquanto o status cru ainda mostra o ciclo ativo, o ativo fica encerrado e o selo de pendência permanece.
+    const forcedCloseAt = envio?.forcedCloseAt ?? e?.forcedCloseAt;
+    if (forcedCloseAt && raw.stage !== 'encerrado' && !raw.closedAt) {
+      const history = uniqHistory([...(e?.history ?? []).filter(h => h.who !== 'Dispositivo'), ...s.history]);
+      return { ...s, stage: 'encerrado' as const, closedAt: s.closedAt ?? forcedCloseAt, forcedCloseAt, history };
+    }
     if (!e) return s;
     // Novo ciclo depois de um ciclo encerrado: recomeça do que o broker informa, sem o que a cerca decidiu antes.
     if (e.stage === 'encerrado' && s.stage !== 'encerrado') return s;
@@ -135,6 +146,7 @@ export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState)
       ? { stage: e.stage, position: e.position, departedAt: e.departedAt ?? s.departedAt, arrivedSupplierAt: e.arrivedSupplierAt, dueAt: e.dueAt ?? s.dueAt, returnStartedAt: e.returnStartedAt, arrivedPlantAt: e.arrivedPlantAt ?? s.arrivedPlantAt }
       : {};
     // O broker não conhece os pedidos feitos no painel (acionar a logística, pedir NF): sem isso, cada leitura apagava o clique.
+    // O encerramento forçado pendente já foi tratado no retorno acima; aqui o broker confirmou (ou não havia pendência).
     return { ...s, ...auto, history, fenceState: e.fenceState, geoAlerts: e.geoAlerts, pickupRequestedAt: e.pickupRequestedAt ?? s.pickupRequestedAt, nfRequestedAt: e.nfRequestedAt ?? s.nfRequestedAt };
   });
   return { ...state, now: incoming.now, assets };

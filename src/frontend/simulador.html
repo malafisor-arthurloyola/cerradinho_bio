@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simulador de protótipo · Guarátracking</title>
+  <style>
+    body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; font-size: 17px; background: #f7f5f2; color: #161414; }
+    main { max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    h1 { font-size: 22px; margin: 0; }
+    section { background: #fff; border: 1px solid #ddd8d2; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    input { font: inherit; padding: 10px; border-radius: 8px; border: 1px solid #bbb; }
+    button { font: inherit; font-weight: 700; padding: 12px; border-radius: 10px; border: 1.5px solid #161414; background: #fff; color: #161414; }
+    button.principal { background: #c8232c; border-color: #c8232c; color: #fff; }
+    button:disabled { opacity: .4; }
+    .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+    dd { margin: 0; font-weight: 700; }
+    ul { margin: 0; padding-left: 18px; font-size: 15px; color: #555; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Simulador de protótipo</h1>
+    <section>
+      <label for="nome">Nome do protótipo</label>
+      <input id="nome" autocapitalize="none" autocomplete="off" />
+      <div class="linha"><button id="ligar" class="principal">Ligar</button><button id="desligar" disabled>Desligar e remover</button></div>
+      <p id="conexao" role="status">Desligado</p>
+    </section>
+    <section>
+      <dl><dt>Ciclo</dt><dd id="ciclo"></dd><dt>Lacre</dt><dd id="lacre"></dd><dt>Posição</dt><dd id="posicao"></dd></dl>
+      <button id="botao-lacre">Abrir lacre</button>
+    </section>
+    <section>
+      <strong>Mover sem sair do lugar (100 m por toque)</strong>
+      <div class="linha">
+        <button data-mover="100,0">Norte</button><button data-mover="-100,0">Sul</button>
+        <button data-mover="0,-100">Oeste</button><button data-mover="0,100">Leste</button>
+      </div>
+      <button id="gps">Voltar a usar o GPS</button>
+    </section>
+    <section><strong>O que aconteceu</strong><ul id="log"></ul></section>
+  </main>
+  <script type="module" src="/src/simulador/main.ts"></script>
+</body>
+</html>

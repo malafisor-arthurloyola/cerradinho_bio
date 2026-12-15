@@ -19,6 +19,10 @@ export const OUTSIDE: Stage[] = ['ida', 'oficina', 'retorno'];
 export const isOutside = (a: PortfolioAsset) => OUTSIDE.includes(a.stage);
 export const isOpen = (a: PortfolioAsset) => a.stage !== 'encerrado';
 
+/** Dados reais: placa que ainda não saiu para a oficina, ou seja, sem ciclo ou com ciclo aberto mas sem envio cadastrado. */
+export const awaitingShipment = (a: PortfolioAsset) =>
+  !!a.tag && (a.om !== 'Aguardando status' || !!a.lastSignalAt) && (a.stage === 'encerrado' || (['planejamento', 'aguardando_nf', 'aguardando_coleta'].includes(a.stage) && !a.supplierId && !a.pickupRequestedAt));
+
 export const criticalityLabel: Record<Criticality, string> = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
 export const personaLabel: Record<Persona, string> = { pcm: 'PCM', fiscal: 'Fiscal', logistica: 'Logística' };
 export const personaName: Record<Persona, string> = { pcm: 'Geraldo', fiscal: 'Clarice', logistica: 'Izidio' };
