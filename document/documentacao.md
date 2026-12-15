@@ -1520,7 +1520,6 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 | Revisão (Guilherme, !168) | Legenda do divisor, seta do GNSS e alarme remoto. | Legenda e bloco 07 corrigidos. Pendente: a figura não foi reexportada. | 3.3.6, legenda |
 | Revisão (Bruno, !131) | Conferir comandos, eventos e recusas com o firmware. | Tabela de comandos conferida e aprovada. | 3.3.6, Tabela 3.3.6-3 |
 | Sprint 5 | Cerca, alarme, banco e v18/v19 não estavam na figura. | Figura 3.3.7-1 e Tabela 3.3.7-1. | Esta seção |
-| Professores, sobre a cerca virtual e o alarme | Nenhum ponto levantado até esta data. O feedback formal da Sprint 4 só tratou da consolidação da figura e da objetividade da 3.3.5, respondidos nas duas primeiras linhas. | Não houve pedido de mudança sobre a cerca; ela foi acrescentada à figura por decisão do grupo. | Esta seção |
 
 #### Limitações
 
