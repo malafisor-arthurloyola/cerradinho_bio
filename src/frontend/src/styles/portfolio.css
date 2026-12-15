@@ -952,6 +952,7 @@ span.thumb.thumb-empty svg { display: block; }
 
 /* Novo envio: campo com rótulo e "?" lado a lado */
 .form-grid .field { display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 700; }
+.form-grid .field:has(.input.big) { font-size: 18px; gap: 8px; }
 .field-head { display: flex; align-items: center; gap: 8px; }
 .form-grid .field-head label { display: inline; }
 .tip { position: relative; display: inline-flex; vertical-align: middle; }

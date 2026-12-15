@@ -16,6 +16,7 @@ export const TIPS = {
   patrimonio: 'Número da plaqueta de patrimônio colada no equipamento, ou o código interno da usina.',
   nfRemessa: 'Nota fiscal que acompanha o ativo na ida para a oficina. Quem emite é o Fiscal, depois deste envio.',
   prazoFiscal: 'Tempo que o ativo pode ficar fora antes de o ICMS suspenso na remessa ser cobrado.',
+  prazoReparo: 'Dias que a oficina prometeu para consertar, contados da chegada lá. É por esse prazo que o painel avisa o atraso. Não é o prazo fiscal.',
   tag: 'A TAG é a placa rastreadora presa no ativo. O lacre é o fio que avisa se alguém a retirar.',
   cerca: 'Área desenhada no mapa. Quando o GNSS do ativo entra ou sai dela, a etapa muda sozinha.',
 } as const;

@@ -423,7 +423,7 @@ function NewAssetWizard({ onDiscard }: { onDiscard: () => void }) {
             <div className="wz-body">
               <div className="form-grid">
                 <label className="big-label">Valor do reparo (R$)<input className="input mono big" inputMode="numeric" autoFocus value={f.quote} onChange={e => set('quote', e.target.value.replace(/\D/g, ''))} placeholder="0" /></label>
-                <label className="big-label">Prazo de reparo (dias)<input className="input mono big" inputMode="numeric" value={f.days} onChange={e => set('days', e.target.value.replace(/\D/g, ''))} /></label>
+                <div className="field"><span className="field-head"><label htmlFor="na-days">Prazo de reparo (dias)</label><InfoTip about="prazo de reparo">{TIPS.prazoReparo}</InfoTip></span><input id="na-days" className="input mono big" inputMode="numeric" value={f.days} onChange={e => set('days', e.target.value.replace(/\D/g, ''))} /></div>
               </div>
               {supplier && promised && (
                 <p className="lead">Com a coleta em até 2 dias, a {supplier.name} deve devolver por volta de <b>{dateBr(promised)}</b>. O alerta de "perto do prazo" aparece 7 dias antes.</p>
