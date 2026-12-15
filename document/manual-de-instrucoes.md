@@ -368,7 +368,6 @@ Antes da instalação, o firmware já deve estar gravado e conectado ao broker, 
 
 *Figura 16 — Módulo GNSS ligado ao conector J4: VCC, TX e GND. O desenho do módulo é genérico; siga os nomes impressos no módulo usado. Fonte: modelo 3D da placa do grupo G01.*
 
-<!-- Captura prevista: dispositivo montado no gabinete e fixado no equipamento de referência, com a antena GNSS voltada para o céu. -->
 
 ### 3.2. Instalar e abrir o dashboard
 
@@ -634,7 +633,6 @@ Sem conexão com o broker, o LCD e o buzzer funcionam da mesma forma. O evento f
 
 ### 5.4. Acompanhamento pelo painel
 
-<!-- Capturas previstas: navegação por perfil, Ativos, Onde estão (mapa e cerca virtual) e Auditoria, conforme as telas finais do painel. -->
 
 Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo de manutenção: abrir o ciclo, registrar as NFs, autorizar a retirada e encerrar o ciclo. Antes de começar, instale o painel e conecte-o à ESP32 conforme a [seção 3.3](#33-conectar-o-dashboard-à-esp32-em-bancada). A ESP32 precisa estar ligada e com a área **Comunicação** indicando "Conectado ao broker".
 
