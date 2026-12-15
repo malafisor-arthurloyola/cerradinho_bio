@@ -249,23 +249,30 @@ test('ciclo encerrado mantém oficina, prazo e retorno, com a placa já sem cicl
   }
 });
 
-// Encerramento forçado: a pendência (forcedCloseAt) tem de sobreviver às leituras do broker até o ciclo vir encerrado.
-// Monta o estado local (encerrado à força) e o incoming do broker (ciclo ainda ativo / depois encerrado).
+// Encerramento forçado: no modo dados reais o painel grava o ativo encerrado em state.envios (store.tsx).
+// O withEnvio aplica esse encerramento antes da checagem; a confirmação tem de olhar o status CRU do broker (raw).
+// Monta o incoming do broker (status cru) e o envio salvo com forcedCloseAt.
 const mergeForced = (brokerOver) => {
-  const local = { stage: 'encerrado', forcedCloseAt: '2026-12-15T14:00:00Z', closedAt: '2026-12-15T14:00:00Z' };
+  const forced = { ...envio(), stage: 'encerrado', closedAt: '2026-12-15T14:00:00Z', forcedCloseAt: '2026-12-15T14:00:00Z' };
   const base = portfolioFromSnapshot({ asOf: '2026-12-15T14:05:00Z', assets: [device('prototipo-001', brokerOver)], alerts: [], events: [] });
-  const e = { ...base.assets[0], ...local };
-  return mergeFromBroker({ ...base, assets: [e], envios: {} }, base).assets[0];
+  return mergeFromBroker({ ...base, assets: [], envios: { 'DEVICE-PROTOTIPO-001': forced } }, base).assets[0];
 };
 
-test('encerramento forçado: a pendência persiste enquanto o broker ainda mostra o ciclo ativo', () => {
-  // Um sinal mais recente não confirma o fechamento: lastContact novo, mas ciclo ainda ativo.
-  const a = mergeForced({ cycleId: 'Ciclo 1', closedAt: null, lastContact: '2026-12-15T14:04:00Z' });
+test('encerramento forçado (envio salvo): a pendência persiste com status antigo que ainda mostra o ciclo ativo', () => {
+  // raw do broker ainda com ciclo ativo e um lastContact qualquer: um status antigo não confirma o fechamento.
+  const a = mergeForced({ cycleId: 'Ciclo 1', closedAt: null, lastContact: '2026-12-15T13:50:00Z' });
   assert.equal(a.stage, 'encerrado');
   assert.equal(a.forcedCloseAt, '2026-12-15T14:00:00Z', 'o selo de pendência é preservado');
 });
 
-test('encerramento forçado: quando o broker informa o ciclo encerrado, a pendência é limpa', () => {
+test('encerramento forçado (envio salvo): status novo do broker com ciclo ativo ainda não confirma', () => {
+  // Mesmo com lastContact mais recente que o encerramento, se o ciclo segue ativo no status cru, a pendência fica.
+  const a = mergeForced({ cycleId: 'Ciclo 1', closedAt: null, lastContact: '2026-12-15T14:04:00Z' });
+  assert.equal(a.stage, 'encerrado');
+  assert.equal(a.forcedCloseAt, '2026-12-15T14:00:00Z');
+});
+
+test('encerramento forçado (envio salvo): quando o status cru vem encerrado, a pendência é limpa', () => {
   const a = mergeForced({ cycleId: 'Sem ciclo', closedAt: '2026-12-15T14:03:00Z' });
   assert.equal(a.stage, 'encerrado');
   assert.equal(a.forcedCloseAt, undefined, 'a placa confirmou o encerramento; sem pendência');
