@@ -23,7 +23,7 @@ A `--folga` é a folga total de cada encaixe (espigas e dedos das quinas). Com 0
 
 ## O que mudou em relação à placa
 
-- Os botões VOLTAR e AVANÇAR (push buttons de painel com anel de 14,40 mm, medido; furo de 13,2 mm, porque com 12,3 mm o botão não passava; o anel ainda cobre o furo) vão na tampa, do lado esquerdo (8 mm afastados do canto), ligados por fio aos pads do SW3 e do SW2, em paralelo com os botões táteis da placa. Soldados na placa, ficariam 35 mm abaixo da tampa.
+- Os botões VOLTAR e AVANÇAR (push buttons de painel com anel de 14,40 mm, medido; furo de 16 mm, definido na montagem, porque com 12,3 e 13,2 mm o botão não passava) vão na tampa, do lado esquerdo (8 mm afastados do canto), ligados por fio aos pads do SW3 e do SW2, em paralelo com os botões táteis da placa. Soldados na placa, ficariam 35 mm abaixo da tampa.
 - Janela do LCD com recorte em trapézio na ponta direita, para o LED do backlight: medido 15,38 mm na base e 4,63 mm para fora da moldura (topo do recorte com 10 mm, mais 0,5 mm de folga em volta).
 - Parede da frente com dois desenhos gravados (camada GRAVACAO, preenchidos): o guará do logo do projeto (`src/frontend/public/logo-guaratracking.svg`), com o bico virado para um caranguejo. As áreas não se sobrepõem, porque o laser preenche em par-ímpar.
 - Posições conferidas com o `guaratracking_placa_v18.kicad_pcb`: o C2 e o J11 (4G opcional) ficam vazios, mas o espaço deles cabe na caixa.

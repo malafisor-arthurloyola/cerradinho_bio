@@ -162,7 +162,7 @@ pre,.scroll{overflow-x:auto}
 <tr><td class="num">8</td><td>Parafuso M3 × 12 Allen + porca M3</td><td>Tampa (4) e fundo (4), em rasgo em T nas paredes</td></tr>
 <tr><td class="num">4</td><td>Espaçador de nylon M3 × 6 + 2 parafusos M3 × 6 cada</td><td>Placa v18 no andar</td></tr>
 <tr><td class="num">4</td><td>Espaçador M3 × 4 + parafuso M3 × 12 + porca</td><td>LCD na tampa</td></tr>
-<tr><td class="num">2</td><td>Push button de painel com anel de 14,4 mm (furo de 13,2 mm)</td><td>VOLTAR e AVANÇAR na tampa</td></tr>
+<tr><td class="num">2</td><td>Push button de painel com anel de 14,4 mm (furo de 16 mm)</td><td>VOLTAR e AVANÇAR na tampa</td></tr>
 <tr><td class="num">1</td><td>Botão tátil 6×6 (SW1)</td><td>ON/OFF, soldado na placa, dentro da caixa</td></tr>
 <tr><td class="num">1</td><td>Chave KCD11-101</td><td>Liga/desliga da bateria, soldada no SW4 da placa, dentro da caixa</td></tr>
 <tr><td class="num">1</td><td>Antena Wi-Fi 2,4 GHz com SMA de painel e cabo IPEX</td><td>Parede esquerda, dobrada em L</td></tr>
@@ -180,7 +180,7 @@ pre,.scroll{overflow-x:auto}
 <li>GNSS: plaquinha do ATGM336H-5N (16,13 × 13,24 × 5,55 mm) e antena (20,17 × 6,06 × 6,13 mm) já com as medidas reais, com 1 mm de margem. Falta só conferir se o cabo IPEX alcança (cerca de 70 mm de trajeto).</li>
 <li>Motobomba: todas as medidas são estimadas (motor de Ø160 × 230 mm, caracol de Ø210 mm, olhal M10 com furo de cerca de 22 mm). Meça o diâmetro da carcaça e ajuste <code>SELA_R</code>; as outras ficam no dicionário <code>BOMBA</code>. Confira a posição do olhal: ele tem de ficar do lado da parede esquerda, a até cerca de 20 cm dos furos do lacre.</li>
 <li>Antena Wi-Fi: medidas reais aplicadas. Confira a rosca do conector de painel (SMA, furo de 6,5 mm) e se o cabo adaptador u.FL–SMA de 14 a 15 cm alcança o ESP32. O ESP32 precisa ter conector de antena (ex.: WROOM-32U); o WROOM-32 comum usa a antena impressa no módulo.</li>
-<li>Push button: o anel medido tem 14,40 mm e o furo foi para 13,2 mm, porque com 12,3 mm o botão não passava. Se ainda ficar justo ou o anel não cobrir o furo, ajuste <code>BOTAO_FURO</code> e gere de novo.</li>
+<li>Push button: o furo é de 16 mm, definido na montagem (com 12,3 e 13,2 mm o botão não passava). Para mudar, ajuste <code>BOTAO_FURO</code> e gere de novo.</li>
 <li>VOLTAR e AVANÇAR ficariam 35 mm abaixo da tampa se soldados na placa, por isso vão na tampa com fio até o SW3 e o SW2. Os botões táteis da placa continuam soldados e funcionam em paralelo, o que ajuda no teste com a tampa aberta. O ON/OFF (SW1) continua soldado na placa, dentro da caixa: para apertá-lo, tire a tampa.</li>
 </ol>
 </div>

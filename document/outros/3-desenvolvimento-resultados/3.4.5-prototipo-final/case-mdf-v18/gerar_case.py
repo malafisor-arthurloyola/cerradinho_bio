@@ -222,11 +222,12 @@ WIFI_EXT = {"y": 35.0, "z": 52.0,          # centro do furo na parede esquerda (
             "saida": 39.07}                # quanto a antena dobrada sai da parede (com o conector)
 # botões da tampa (nome, pad, x, y)
 # só VOLTAR e AVANÇAR vão na tampa; o ON/OFF (SW1) fica dentro da caixa, soldado na placa
-BOTOES = [("VOLTAR", "SW3", 14.0, 58.0), ("AVANÇAR", "SW2", 32.0, 58.0)]   # 8 mm para dentro, longe do canto
+BOTOES = [("VOLTAR", "SW3", 14.0, 58.0), ("AVANÇAR", "SW2", 35.0, 58.0)]   # longe do canto; 21 mm entre centros p/ os furos de 16
 # push button de painel (vermelho, com anel de borracha e porca): anel MEDIDO com paquímetro = 14,40 mm.
-# A rosca não foi medida: 12 mm é o padrão desse modelo. Confira a rosca e ajuste BOTAO_FURO antes de cortar.
+# O furo foi definido no teste de montagem: 16 mm (com 12,3 e 13,2 o botão não passava).
 BOTAO_ANEL = 14.40
-BOTAO_FURO = 13.2                # rosca de 12 mm + 1,2 de folga: com 12,3 o botão não passava (o anel ainda cobre o furo)
+BOTAO_FURO = 16.0                # Ø do furo do botão (definido na montagem)
+BOTAO_R = max(BOTAO_ANEL, BOTAO_FURO) / 2   # raio a partir do qual vão o anel gravado, o nome e a seta
 BUZZER = (86.0, 79.0)
 # ponta do módulo ESP32, oposta ao USB: onde fica o conector IPEX no WROOM-32U (x0, x1, y0, y1)
 WIFI_ANT = (35.7, 53.7, 50.0, 56.5)
@@ -378,7 +379,7 @@ furos_tampa.append(circ(*pq(*BUZZER), 2.0))
 for k in range(6):
     a = k * math.pi / 3
     furos_tampa.append(circ(*pq(BUZZER[0] + 3.6 * math.cos(a), BUZZER[1] + 3.6 * math.sin(a)), 2.0))
-grav_tampa = [{"txt": nome, "p": pq(bx, by + 11.5), "h": 2.4} for nome, _, bx, by in BOTOES]
+grav_tampa = [{"txt": nome, "p": pq(bx, by + BOTAO_R + 4.3), "h": 2.4} for nome, _, bx, by in BOTOES]
 grav_tampa += [{"txt": "GuaraTracking", "p": pq(44, 104.0), "h": 4.0},
                {"txt": "ANTENA GNSS", "p": pq(ANTENA[0], ANTENA[1] - ANT_DIM[1] / 2 - 4.0), "h": 2.6}]
 marc_tampa = [contorno_marc(ANTENA[0] - ANT_DIM[0] / 2, ANTENA[1] - ANT_DIM[1] / 2, ANTENA[0] + ANT_DIM[0] / 2, ANTENA[1] + ANT_DIM[1] / 2)]
@@ -388,10 +389,10 @@ def seta(cx, cy, para_direita, w=5.0, h=5.0):
     return [pq(b, cy), pq(a, cy - h / 2), pq(a, cy + h / 2)]
 gpoly_tampa = []
 for nome, sw, bx, by in BOTOES:
-    gpoly_tampa.append([seta(bx, by + 16.5, nome != "VOLTAR")])
+    gpoly_tampa.append([seta(bx, by + BOTAO_R + 9.3, nome != "VOLTAR")])
     # anel gravado em volta do furo, para destacar o botão
     gpoly_tampa.append([[pq(bx + r * math.cos(k * math.pi / 18), by + r * math.sin(k * math.pi / 18)) for k in range(36)]
-                        for r in (BOTAO_ANEL / 2 + 1.4, BOTAO_ANEL / 2 + 0.6)])   # anel fora do anel de borracha (par-ímpar)
+                        for r in (BOTAO_R + 1.4, BOTAO_R + 0.6)])   # anel gravado fora do furo e do anel de borracha (par-ímpar)
 peca("tampa", "Tampa (LCD e botões)", "MDF", ret_chapa(), furos_tampa, grav=grav_tampa, marc=marc_tampa, gpoly=gpoly_tampa,
      place=place_chapa(H_TOTAL), explode=(0, 0, 55), cor="#d4ae84")
 

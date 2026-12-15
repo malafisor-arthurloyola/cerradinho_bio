@@ -1,6 +1,6 @@
 MDF 3.0 mm, kerf 0.16 mm, folga dos encaixes 0.2 mm
 Externo: 110 x 126 x 90 mm (caixa 76 + sela 14)
-Folha usada: 442.0 x 319.0 mm; corte total 7.44 m
+Folha usada: 442.0 x 319.0 mm; corte total 7.46 m
 
 Módulo I2C do LCD acima do ESP32: 2.6 mm
 Andar da placa acima das células: 3.5 mm
