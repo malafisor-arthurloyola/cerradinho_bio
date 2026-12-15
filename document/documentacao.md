@@ -1398,6 +1398,14 @@ flowchart TB
 
 *Figura 3.3.7-1 — Arquitetura refinada da solução. Parte da Figura 3.3.6-1 (placa v17) e acrescenta a cerca virtual, a central de avisos, o banco Supabase e o comando de alarme. As placas v18 e v19 e o serviço de aplicação aparecem tracejados por não estarem montados ou implementados. Fonte: [arquiteturaSprint5.mmd](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaSprint5.mmd).*
 
+#### Percurso da mensagem em vídeo
+
+Para acompanhar a mesma arquitetura em movimento, o vídeo abaixo (2 min 13 s) segue uma mensagem desde o GPS até o painel e o banco, e depois o caminho de volta do comando `alarme` até o buzzer. A placa aparece a partir do arquivo KiCad da v18, com as trilhas reais, e o painel aparece em capturas da aplicação. Cada ligação traz o tipo (com fio, sem fio ou pela internet), a porta e o arquivo do código que a implementa. O vídeo mostra ainda a modelagem de dados do Supabase e o caráter em rede da solução, com mais de um computador ligado ao broker e ao banco. Os módulos externos, o case e os equipamentos de rede são representações simplificadas, e o detalhamento de cada bloco continua nas tabelas desta seção.
+
+[![Prévia do vídeo do percurso da mensagem na arquitetura refinada: o case do GuaráTracking sobre a motobomba](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/videoArquiteturaRefinada.jpg)](https://drive.google.com/file/d/1pubXRcJf98uofbaO09UqBbOXXxuS8ybI/view?usp=sharing)
+
+*Vídeo 3.3.7-1 — Percurso da mensagem na arquitetura refinada. Clique na imagem para assistir no Google Drive: [link do vídeo](https://drive.google.com/file/d/1pubXRcJf98uofbaO09UqBbOXXxuS8ybI/view?usp=sharing).*
+
 #### Blocos acrescentados
 
 **Tabela 3.3.7-1 — Blocos novos em relação à Tabela 3.3.6-1.**
