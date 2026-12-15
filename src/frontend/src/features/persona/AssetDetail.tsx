@@ -19,6 +19,8 @@ import { ShareDialog } from '@/portfolio/ShareDialog';
 import { sendForcedClose } from '@/portfolio/deviceCommand';
 import type { CmdOutcome } from '@/portfolio/deviceCommand';
 import { CmdStatus } from '@/portfolio/DeviceCommandBox';
+import { StatusBadge } from '@/components/domain/StatusBadge';
+import { forcedCloseUnconfirmed } from '@/portfolio/forcedClose';
 import type { PortfolioAsset } from '@/portfolio/types';
 
 const sealText = { integro: 'Íntegro', violado: 'Violado', autorizado: 'Aberto com autorização', sem_lacre: 'Sem lacre' } as const;
@@ -50,6 +52,9 @@ export function AssetDetail() {
   if (telemetry && telemetry.cycleId) auditParams.set('ciclo', telemetry.cycleId);
   const legal = legalRemaining(a, state.now, state.suppliers);
   const since = daysSinceNf(a, state.now);
+  // Encerramento forçado ainda sem confirmação: a placa não mandou status depois do forcedCloseAt.
+  // O próximo status do broker corrige o estado (mergeFromBroker); até lá, avisamos que está pendente.
+  const forcedClosePending = forcedCloseUnconfirmed(a);
   return (
     <div className="pp">
       <div className="row-between detail-top">
@@ -72,7 +77,9 @@ export function AssetDetail() {
                 setClosing({ state: 'enviando', message: 'Encerrar ciclo: enviando à placa…' });
                 void sendForcedClose({ id: a.id, tag: a.tag }, setClosing).then(r => {
                   if (r.state === 'ok') return dispatch({ type: 'force_close', id: a.id, reason: `${reason} (a placa também encerrou)` });
-                  if (window.confirm(`${r.message} Encerrar só no painel? A placa continua com o ciclo aberto.`)) dispatch({ type: 'force_close', id: a.id, reason: `${reason} (só no painel; a placa não confirmou)` });
+                  // Sem confirmação não dá para afirmar o estado da placa: ela pode ter encerrado e a resposta
+                  // ter se perdido. O próximo status confirma; até lá, não afirmar que o ciclo segue aberto.
+                  if (window.confirm(`${r.message} Encerrar assim mesmo no painel? O encerramento não foi confirmado pela placa; o estado real será conferido no próximo status dela.`)) dispatch({ type: 'force_close', id: a.id, reason: `${reason} (encerramento não confirmado pela placa; conferir no próximo status)` });
                 });
               }}
             >
@@ -89,6 +96,7 @@ export function AssetDetail() {
           <div className="row-gap">
             <StageLabel stage={a.stage} />
             <span className={`chip crit-${a.criticality}`}>Criticidade {criticalityLabel[a.criticality]}</span>
+            {forcedClosePending && <StatusBadge tone="warning">Encerramento aguardando confirmação da placa</StatusBadge>}
           </div>
           <h1>{a.name}</h1>
           <p className="muted mono">{a.id} · {a.om} · {a.tag ?? 'sem TAG'} · {a.area}</p>
