@@ -1269,7 +1269,7 @@ A arquitetura refinada parte da arquitetura do protótipo da seção 3.3.6, que 
 - **Central de avisos.** Cada mudança de etapa, violação ou retorno do lacre vira um aviso por persona (PCM, Fiscal e Logística). A regra do lacre aberto na oficina sem NF de remessa gera um aviso de alta prioridade e o alarme para a placa do próprio ativo (RN24, ligada ao RF037 e ao RF006).
 - **Alarme remoto.** Quando a cerca indica alerta, o painel publica o comando `alarme` em `guaratracking/<device_id>/cmd` da placa do próprio ativo, e o ESP32 aciona o buzzer por 1 a 30 s (RF037). O envio automático tem intervalo mínimo de 2 min entre alarmes de uma mesma placa, contado depois que a placa confirma o comando; sem confirmação, o painel tenta de novo. Com mais de um painel aberto, cada painel envia o comando com uma chave (ativo e motivo), e a própria placa descarta o repetido dentro de 2 min, respondendo "duplicado".
 - **Banco compartilhado.** O painel grava ativos, cercas, avisos e oficinas no Supabase (PostgreSQL com Realtime), de modo que a mudança feita num computador aparece nos outros. No modo de dados reais, o envio de cada placa é gravado na tabela `ativos` e se junta ao `status` vindo do broker. A NF de remessa e a criação do envio só avançam depois que a placa confirma o comando. Uma placa ligada sem envio aparece em amarelo no mapa, com atalho para criar o envio.
-- **Auditoria local de evidências.** O painel registra e consulta evidências por ciclo, caso de teste e origem. Os metadados ficam no IndexedDB, vinculados ao navegador e ao endereço do painel. Em bancada, o registro de telemetria da ESP32 foi recuperado após o reinício da placa, a retomada do status MQTT e a recarga da página. [Captura da consulta](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/auditoria-esp32-mqtt.png) · [Horários do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/resultado-reconexao-esp32.txt).
+- **Auditoria local de evidências.** O painel registra a origem, a data e hora com fuso, o ciclo ou caso de teste, o tipo e a referência de cada evidência. O IndexedDB guarda os metadados no navegador e no endereço do painel. O arquivo é acessado pela referência informada. Em 14/12/2026, o ensaio [AUD-ESP32-MQTT](#artefato-12-aud-esp32-mqtt) confirmou a recuperação do registro após o reinício da ESP32, a chegada de um novo status MQTT e a recarga da página.
 - **Placas v18 e v19, adições da Sprint 5.** A v18 passa o divisor da bateria para a placa (R2, R3, C3 e J12) e não tem o J5. A v19 parte da v18 e afasta os furos do J7 (5,14 mm) para soldar o anel do lacre. A v18 é a placa que o grupo usa atualmente: foi usinada e a soldagem está sendo feita nela. A v19 também foi usinada e conferida, mas não foi soldada. Nenhuma das duas foi ensaiada, e por isso não fazem parte da arquitetura verificada da Sprint 4.
 
 A Figura 3.3.7-1 mostra o conjunto. Blocos e ligações tracejados em âmbar são provisórios, simulados ou previstos: o serviço de aplicação com login e as placas v18 e v19. A numeração de 01 a 15 é a da Tabela 3.3.6-1; os blocos 16 a 21 são novos.
@@ -1400,7 +1400,7 @@ flowchart TB
 | 16 | Cerca virtual no painel | Funções puras em `geofence.ts` decidem se a posição está dentro ou fora de cada cerca, com folga de 20 m e confirmação em leituras seguidas: 3 por padrão e 2 no modo dados reais (RN23). | Recebe a posição do bloco 12. Em fase de testes de campo; CT100 (simulação de trajeto no painel) aprovado em simulação, sem ensaio de campo. |
 | 17 | Central de avisos | Reúne avisos de etapa, lacre e oficina sem NF, separados por persona. | Alimentada pelo bloco 16 e pelo `evento` do dispositivo. Gravada no bloco 18. |
 | 18 | Supabase, PostgreSQL com Realtime | Guarda `ativos`, `cercas`, `avisos` e `oficinas` e propaga mudanças entre computadores. | HTTPS e WebSocket a partir do painel. Protótipo com acesso aberto ao anon e dados fictícios; não tem login nem perfis. |
-| 19 | Serviço de aplicação e login | Autenticação, perfis por persona e auditoria compartilhada com armazenamento no servidor. | Previsto. |
+| 19 | Serviço de aplicação e login | Autenticação, perfis por persona e auditoria compartilhada com armazenamento no servidor. | Previsto. Não há autenticação de usuário nem permissões no painel atual. |
 | 20 | Placa v18 | Divisor da bateria na própria placa; sem o J5. | Adição da Sprint 5 e placa em uso: usinada, em soldagem. O CT91 depende da montagem concluída. |
 | 21 | Placa v19 | v18 com o J7 de furos afastados. | Adição da Sprint 5. Usinada e conferida, não soldada; não é a placa em uso. |
 
@@ -1452,7 +1452,8 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 | RF006, RF007, RF032 (lacre e sinalização local) | Anel de fio no J7, LCD e buzzer sinalizam a violação sem LED externo. | Anel ensaiado na bancada (CT81, CT87, CT89); sensor definitivo não existe. A v19 só afasta os furos do J7; foi usinada e conferida, mas não soldada. |
 | RF008–RF010 (comunicação e fila) | Wi-Fi, MQTT/TLS e fila na NVS separam conexão, transporte e armazenamento. | Publicação com QoS 0 não confirma gravação remota. |
 | RF011–RF014, RF019, RF027 (periodicidade, prazo e bateria) | Temporizadores e regras de prazo no firmware; divisor da bateria no GPIO34 (v18). | Leitura real da bateria depende da v18 e do CT91, ainda não executado. |
-| RF015, RF021–RF023, RF033–RF035 (interface e comandos) | Painel em MQTT por WebSocket e interface local com LCD e botões. | Evidência do painel em dados reais é parcial. |
+| RF015, RF021–RF022, RF033–RF035 (interface e comandos) | Painel em MQTT por WebSocket e interface local com LCD e botões. | Evidência do painel em dados reais é parcial. |
+| RF023 (tratamento de alertas por responsável autenticado) | A trilha de tratamento autenticado depende do serviço de aplicação e login (bloco 19). | A auditoria local do bloco 12 fica restrita ao navegador e não identifica o usuário. RF023 e CT-F23 permanecem pendentes. |
 | RF036 (etapa pela cerca) | Blocos 16 e 17 decidem a etapa pela posição e registram o aviso (RN23). | Em teste de campo; apenas CT100 em simulação. O ensaio de campo com placa real e GNSS é o CT103, planejado para a Sprint 5. Cerca, margem e confirmação são decisão de produto, pendente de validação. |
 | RF037 (alarme remoto) | O painel publica `alarme` para a placa do ativo, também pela RN24; o firmware limita o buzzer a 30 s. | CT101 mostrou o comando enviado; o buzzer da placa não foi registrado nesse ensaio. |
 | RF018, RF024–RF026, RF028, RF030 (API para BI, notificações e escalonamento) | Previstos no serviço de aplicação (bloco 19). | Não implementados. |
@@ -1467,7 +1468,7 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 | RNF04 — Usabilidade | LCD com seis telas; painel por persona, central de avisos e mapa com a etapa e o envio. | Sem ensaio com usuários. |
 | RNF05 — Confiabilidade | NVS e fila no dispositivo; no painel, cache local das cercas para abrir sem rede e Realtime para sincronizar. | Falha real de rede e corte na gravação não ensaiados. |
 | RNF06 — Segurança | MQTT/TLS com usuário e senha; chave `service_role` fora do frontend. | O banco do protótipo tem acesso aberto ao anon e o painel não autentica usuário; o comando `alarme` e os botões não comprovam identidade. Não usar dados reais antes de login e perfis (bloco 19). |
-| RNF07 — Manutenibilidade | Regras do firmware em cabeçalhos testáveis no computador; regras da cerca em funções puras com testes. | Testes isolados não substituem a integração. |
+| RNF07 — Manutenibilidade | Regras do firmware em cabeçalhos testáveis e regras da cerca em funções puras com testes. A auditoria local do bloco 12 apoia o diagnóstico reproduzível (RNF07.1) ao permitir localizar o registro e a referência de um ensaio por origem, ciclo ou CT. | O ensaio AUD-ESP32-MQTT verificou a recuperação de um registro. A cobertura de todos os campos de diagnóstico e a meta de completude da RNF07.1 ainda não foram verificadas. |
 | RNF08 — Portabilidade | Troca de módulo GNSS ou de transporte concentrada nos adaptadores. | Não verificada; NEO-6M e ATGM336H-5N não foram comparados. |
 
 #### Pontos levantados nas revisões e ajustes feitos
@@ -3022,6 +3023,18 @@ Esta subseção registra um **planejamento**, e não um protótipo construído: 
 ### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)	
 
 Esta seção apresenta os ensaios do GuaráTracking com ESP32 físico, broker MQTT e dashboard. O protótipo registrou a violação de um lacre durante um ciclo ativo (CT89) e recusou o encerramento de um ciclo com o lacre aberto (CT87). O ambiente com dois LEDs informacionais passou em teste em computador e aguarda demonstração na placa física.
+
+<a name="artefato-12-aud-esp32-mqtt"></a>
+
+#### AUD-ESP32-MQTT — Recuperação de uma evidência após reconexão
+
+Em 14/12/2026, o grupo registrou uma evidência de status MQTT da ESP32 física no painel em modo observador, com o firmware de bancada de três botões e o broker EMQX Cloud. Na auditoria, o registro recebeu a origem **ESP32 físico**, o identificador **AUD-ESP32-MQTT**, o tipo **Log MQTT** e a referência da amostra.
+
+O boot foi confirmado pela serial às **15:35:36.746** e o broker recebeu um novo status às **15:35:40.787**, em horário de Brasília (UTC−3). O registro permaneceu consultável durante o reinício e foi recuperado pelos filtros de caso de teste e origem após a recarga da página, no mesmo navegador e endereço do painel.
+
+**Alcance do ensaio.** A persistência foi verificada para esse registro local. A trilha compartilhada com identificação do usuário (RF023 e CT-F23) e o ensaio de campo da cerca virtual (CT103) permanecem pendentes.
+
+[Amostra anonimizada do status MQTT](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/status-mqtt-esp32.json) · [Captura da consulta](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/auditoria-esp32-mqtt.png) · [Log do reinício e da reconexão](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/resultado-reconexao-esp32.txt).
 
 <a name="artefato-12-evidencias"></a>
 
