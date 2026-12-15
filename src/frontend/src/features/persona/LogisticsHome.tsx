@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, Legend, Line, ComposedChart, ResponsiveCo
 import { PlayCircle, Truck, Timer, Target, Landmark, Hourglass, Download, Trash2 } from 'lucide-react';
 import { deleteSuppliers, remoteEnabled } from '@/portfolio/remote';
 import { isObserver } from '@/portfolio/observer';
+import { removeSupplier } from '@/portfolio/removeSupplier';
 import { usePortfolio } from '@/portfolio/store';
 import { AssetThumb, Avatar, StageLabel, Figure } from '@/portfolio/ui';
 import { handoffStuckDays, ownerOf, personaName, sortByAttention, icmsAtRisk, isOpen, isOutside, moneyShort, personaLabel, STAGES, stageDwell, stageIndex, supplierOf, supplierStats } from '@/portfolio/logic';
@@ -118,14 +119,16 @@ export function LogisticsOficinas() {
   const { state, stats, finished, onTime, avgRepair, icms } = useLogistics();
   const { dispatch, fences, setFences } = usePortfolio();
   // Remove a oficina e as cercas ligadas a ela (no mapa e no banco). Oficina com ativo em aberto não sai.
+  // No modo observador a ação é bloqueada; no modo real a oficina sai do banco antes das cercas, para
+  // não deixar cerca órfã se a gravação da oficina falhar (ver removeSupplier).
   const remove = (id: string, name: string, busy: boolean) => {
-    if (busy) return;
+    if (busy || isObserver) return;
     const linked = fences.filter(f => f.supplierId === id);
     const extra = linked.length ? ` e ${linked.length === 1 ? 'a cerca ligada a ela' : `as ${linked.length} cercas ligadas a ela`}` : '';
     if (!window.confirm(`Remover a oficina ${name}${extra}? Isso não pode ser desfeito.`)) return;
-    dispatch({ type: 'remove_supplier', id });
-    if (linked.length) setFences(fences.filter(f => f.supplierId !== id));
-    if (remoteEnabled && !isObserver) void deleteSuppliers([id]).catch(e => console.warn('[oficinas] não foi possível apagar no banco', e));
+    void removeSupplier(id, { remoteEnabled, isObserver, deleteSuppliers, dispatchRemove: (i) => dispatch({ type: 'remove_supplier', id: i }), setFences, fences }).then(r => {
+      if (!r.done && r.reason === 'remote_failed') window.alert('Não foi possível remover a oficina no banco. Nada foi alterado; tente de novo.');
+    });
   };
   return (
     <div className="pp">
@@ -158,7 +161,7 @@ export function LogisticsOficinas() {
                     <td className="mono" data-label="Cercas no mapa">{own}</td>
                     <td className="mono" data-label="Ativos em aberto">{busy}</td>
                     <td>
-                      <button type="button" className="btn btn-ghost small" disabled={busy > 0} title={busy > 0 ? 'Há ativo em aberto com esta oficina' : 'Remover a oficina e as cercas dela'} onClick={() => remove(s.id, s.name, busy > 0)}><Trash2 size={16} aria-hidden /> Remover</button>
+                      <button type="button" className="btn btn-ghost small" disabled={busy > 0 || isObserver} title={isObserver ? 'Modo consulta: remoção desabilitada' : busy > 0 ? 'Há ativo em aberto com esta oficina' : 'Remover a oficina e as cercas dela'} onClick={() => remove(s.id, s.name, busy > 0)}><Trash2 size={16} aria-hidden /> Remover</button>
                     </td>
                   </tr>
                 );
