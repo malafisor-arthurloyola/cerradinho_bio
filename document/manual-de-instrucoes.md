@@ -15,31 +15,32 @@ Este manual orienta a montagem, a instalação, a configuração e a operação 
 
 | Data | Versão | Autor | Resumo da Atividade / Alterações |
 | :---: | :---: | :--- | :--- |
-| 18/11/2026 | 0.1 | Grupo G01 | Identificação do projeto e levantamento dos componentes, quantidades e recursos da seção 1.1, com separação entre a montagem atual e os itens previstos. |
-| 18/11/2026 | 0.2 | Grupo G01 | Revisão da redação para simplificar as descrições e reduzir repetições na apresentação e na seção 1.1. |
-| 18/11/2026 | 0.3 | Grupo G01 | Atualização dos componentes e medidas, separação da antena GNSS e conferência de 29 jumpers no diagrama. Registro das pendências de bancada e atualização dos recursos do painel. |
-| 18/11/2026 | 0.4 | Grupo G01 | Confirmação da retirada do resistor do buzzer na Sprint 3 e remoção dessa pendência da lista de componentes. |
-| 19/11/2026 | 0.5 | Grupo G01 | Preenchimento inicial da seção 6 com orientações de reaproveitamento, manuseio e descarte dos componentes atuais e nota sobre a bateria prevista. |
-| 20/11/2026 | 0.6 | Grupo G01 | Revisão de entrega: substituição de exemplos genéricos do template pelos requisitos reais de conectividade e delimitação explícita das seções ainda previstas. |
-| 26/11/2026 | 0.7 | Grupo G01 | Seção 6: inclusão da Tabela 7, com vida útil estimada, método de descarte e riscos do LCD, das protoboards e dos jumpers. O protótipo não usa LEDs externos de sinalização. |
-| 26/11/2026 | 0.8 | Grupo G01 | Inclusão do guia de instalação do dashboard e da verificação de telemetria em bancada na seção 3. |
-| 30/11/2026 | 0.9 | Grupo G01 | Retirada do potenciômetro da montagem: remoção do item da Tabela 1, renumeração dos itens, nova contagem de 26 jumpers e ajuste das orientações de descarte. |
-| 30/11/2026 | 1.0 | Grupo G01 | Troca dos botões AVANÇAR e VOLTAR por chaves push button R13-507 vermelhas, de 2 terminais, já soldadas; o ON/OFF segue com o botão tátil 6 × 6 mm. |
-| 26/11/2026 | 2.0 | Grupo G01 | Início da versão 2: lista de componentes da seção 1.1 refeita a partir do projeto da placa do grupo v17, com a situação de teste de cada item e a montagem de bancada validada identificada à parte. Inclusão do filtro do lacre, da alimentação por duas células 18650, da proteção, do regulador de 5 V, do carregador e da chave liga/desliga; suporte das células com acesso ao ponto médio. Retirada desses itens da tabela de previstos, inclusão do GNSS ATGM336H-5N e do módulo 4G opcional como alternativas, conferência da seção 1.2 com o firmware e o painel e delimitação das orientações de descarte da bancada e da placa v17. |
-| 30/11/2026 | 2.1 | Grupo G01 | Abertura das seções 2 a 5, com a estrutura das subseções de montagem, instalação, configuração e operação. |
-| 03/12/2026 | 2.2 | Grupo G01 | Seção 1.1: condições de teste do módulo de proteção, do regulador e do carregador. Seção 5: remoção da subseção 5.4 repetida e correção da referência à seção 3.3. |
-| 03/12/2026 | 2.3 | Grupo G01 | Seção 4.3: perfil experimental da bateria real, diagnóstico de 0 mV e roteiro pendente do CT91. |
-| 03/12/2026 | 2.4 | Grupo G01 | Seção 6: inclusão da vida útil, do método de descarte e dos riscos das células 18650, do suporte, dos módulos de energia, da chave, dos conectores, dos componentes passivos, dos fixadores, da placa e da solda. |
-| 03/12/2026 | 2.5 | Grupo G01 | Montagem do anel do lacre (seção 2.4), sinais do lacre e o que fazer numa violação (seção 5.3, Tabela 5) e descarte do anel e do buzzer na Tabela 7 da seção 6. |
-| 03/12/2026 | 2.6 | Grupo G01 | Seção 2: guia de montagem na placa v17, com ferramentas, solda, ligação dos módulos, alimentação e conferência, esquemático e figuras. Seção 1.1: referência de medidas da R13-507 e do IP2326 e comprimento do cabo USB. Renumeração da figura da seção 3.1. Inclusão, nas seções 2.5 e 2.6, do limite inferior do regulador e do divisor do GPIO34. |
-| 03/12/2026 | 2.7 | Grupo G01 | Seção 2: ferramentas e insumos em tabela, com figura; figura do anel do lacre na seção 2.4; leitura da bateria na placa v17; gravação do firmware no primeiro teste; figuras sem o painel lateral do modelo 3D. Renumeração das figuras e das tabelas. |
-| 04/12/2026 | 2.8 | Grupo G01 | Consolidação da seção 6 para todos os componentes: vida útil prática, triagem, riscos, armazenamento, transporte, pontos de entrega e responsabilidades das personas. Registro da proteção 2S obrigatória e das condições para operar sem carregador embarcado. |
-| 04/12/2026 | 2.9 | Grupo G01 | Seção 4: preparação do computador de gravação, parâmetros de Wi-Fi e broker com valores fictícios, escolha do ambiente, gravação e conferência pelo monitor serial, identificador do dispositivo no painel e alinhamento da recarga à bateria da placa v17. |
-| 04/12/2026 | 2.10 | Grupo G01 | Seção 6: comando para apagar a memória flash do ESP32 antes do descarte, para remover a rede Wi-Fi e a credencial do broker gravadas, e orientação para trocar a senha MQTT quando a placa não aceitar mais gravação. |
-| 04/12/2026 | 2.11 | Grupo G01 | Seção 4: Figura 16, com o `secrets.h` preenchido com valores fictícios, Figura 17, com o registro real do monitor serial, e Figura 18, com a tela Dispositivos do painel conectada ao ESP32. Ordem das mensagens de conferência corrigida conforme o registro, passo de seleção do dispositivo no painel (4.4) e orientação para o reinício por queda de tensão na USB (4.3). Legenda e referência no texto das tabelas da seção 4 (Tabelas 5 a 7) e renumeração das tabelas seguintes (Tabelas 8 a 10). |
-| 04/12/2026 | 2.12 | Grupo G01 | Registro de que o potenciômetro foi removido do projeto na Sprint 4, por não ter mais uso, e de que a v18 da placa não tem o J5 e traz o divisor da bateria. |
-| 04/12/2026 | 2.13 | Grupo G01 | Revisão das seções 1 a 7 para a entrega da versão 2. Seção 1.1: figura dos componentes do kit numerada como a Tabela 1; módulo GNSS ATGM336H-5N na Tabela 1 e na seção 2.3, no lugar do modelo pendente; montagem validada com o NEO-6M nos ensaios da seção 3.4.3 e troca pelo ATGM336H-5N; antena Wi-Fi do ESP32 no item 2; medidas dos jumpers, dos espaçadores, do cabo USB e dos resistores do divisor, com a origem de cada uma; lacre pelo anel de fio. Seção 2: ligação da antena Wi-Fi (2.6) e foto da placa v17 montada, com as diferenças em relação ao guia. Seção 3.1: firmware gravado antes da instalação, sinal da rede Wi-Fi no local e alimentação pelo USB até a aprovação do BMS. Seção 4.3: perfil de ensaio da bateria reescrito como instrução, na ordem segura, somente com o BMS aprovado. Seção 5: ligar e desligar, com o que o dispositivo deixa de fazer desligado pelo botão (5.1); telas do LCD, com fotos e tabela (5.2); mensagens do LCD, foto do LCD na violação e alerta do painel (5.3); registros da Central de comandos (5.4); nova seção 5.5, sobre posição sem sinal do GNSS, bateria sem leitura, tempo acelerado e perda de conexão. Seção 6: citação da Tabela 9 no texto. Seção 7: prevista para a próxima versão do manual. Introdução atualizada, retirada dos blocos de cronograma do modelo e renumeração das figuras e das tabelas. |
-| 04/12/2026 | 2.14 | Grupo G01 | Seção 6: destaque dos materiais tóxicos e de risco ambiental imediato; cobertura das placas v17 e v18, incluindo R2, R3, C3 e J12; distinção entre capacitores cerâmicos e o C2 eletrolítico opcional; inclusão da PNRS, da Resolução CONAMA 401/2008 e de fontes sobre os riscos das células de íon-lítio. |
+| 18/11/2026 | 0.1 | Heloísa Kadota | Identificação do projeto e primeira lista de componentes da seção 1.1. |
+| 18/11/2026 | 0.2 | Heloísa Kadota | Redação da apresentação e da seção 1.1 simplificada. |
+| 18/11/2026 | 0.3 | Heloísa Kadota | Medidas dos componentes, antena GNSS separada e contagem dos jumpers conferida no diagrama. |
+| 18/11/2026 | 0.4 | Heloísa Kadota | Resistor do buzzer retirado da lista de componentes. |
+| 19/11/2026 | 0.5 | Heloísa Kadota | Primeira versão da seção 6, sobre reaproveitamento e descarte. |
+| 20/11/2026 | 0.6 | Pablo Marchina | Exemplos genéricos do modelo trocados pelos requisitos reais de conectividade. |
+| 26/11/2026 | 0.7 | Bruno Ramos | Tabela de vida útil e descarte do LCD, das protoboards e dos jumpers na seção 6. |
+| 26/11/2026 | 0.8 | Rachel Silvestre | Instalação do painel e conferência da telemetria na seção 3. |
+| 26/11/2026 | 2.0 | Bruno Ramos | Versão 2 aberta, com a lista de componentes refeita a partir da placa do grupo v17. |
+| 30/11/2026 | 0.9 | Heloísa Kadota | Potenciômetro retirado da montagem e da lista de componentes. |
+| 30/11/2026 | 1.0 | Luiz Cazelatto | Botões AVANÇAR e VOLTAR trocados por chaves R13-507. |
+| 30/11/2026 | 2.1 | Bruno Ramos | Estrutura das seções 2 a 5 aberta. |
+| 03/12/2026 | 2.2 | Bruno Ramos | Condições de teste dos módulos de energia na seção 1.1 e subseção repetida retirada da seção 5. |
+| 03/12/2026 | 2.3 | Bruno Ramos | Leitura da bateria e diagnóstico da leitura de 0 mV na seção 4.3. |
+| 03/12/2026 | 2.4 | Pablo Marchina | Vida útil, descarte e riscos das células e dos módulos de energia na seção 6. |
+| 03/12/2026 | 2.5 | Luiz Cazelatto | Anel do lacre na montagem, nos sinais de violação e no descarte. |
+| 03/12/2026 | 2.6 | Bruno Ramos | Guia de montagem da seção 2 na placa v17, com esquemático e figuras. |
+| 03/12/2026 | 2.7 | Bruno Ramos | Ferramentas da seção 2 em tabela e gravação do firmware no primeiro teste. |
+| 04/12/2026 | 2.8 | Pablo Marchina | Seção 6 consolidada para todos os componentes, com as responsabilidades de cada pessoa. |
+| 04/12/2026 | 2.9 | Heloísa Kadota | Guia de configuração da seção 4, com parâmetros fictícios e conferência pelo monitor serial. |
+| 04/12/2026 | 2.10 | Heloísa Kadota | Apagar a memória do ESP32 antes do descarte, na seção 6. |
+| 04/12/2026 | 2.11 | Heloísa Kadota | Figuras da configuração na seção 4 e orientação para reinício por queda de tensão na USB. |
+| 04/12/2026 | 2.12 | Arthur Loyola | Registro de que o potenciômetro saiu do projeto e de que a placa v18 traz o divisor da bateria. |
+| 04/12/2026 | 2.13 | Bruno Ramos | Revisão das seções 1 a 7 para a entrega da versão 2. |
+| 04/12/2026 | 2.14 | Pablo Marchina | Materiais tóxicos destacados na seção 6, com a legislação de descarte e as fontes. |
+| 14/12/2026 | 3.3 | Pablo Marchina | Manual candidato à versão final: histórico com autores, texto sem dependência de outros documentos, recarga como pendência e referências de vida útil na seção 6. |
 | 08/12/2026 | 3.0 | Pablo Marchina | Seção 7 organizada por tipo de falha e indicação das capturas do gabinete e do painel nas seções 3 e 5. |
 | 09/12/2026 | 3.1 | Pablo Marchina | Criação do broker no EMQX Cloud, ordem da gravação do firmware no primeiro teste e navegação do painel atualizada nas seções 3 a 5, com a operação escrita para quem usa o dispositivo. |
 | 10/12/2026 | 3.2 | Pablo Marchina | Seção 7 preenchida com as falhas observadas nos testes, separadas em comunicação, posição e alimentação, cada uma com a ação de recuperação e a forma de conferir o resultado. |
@@ -57,7 +58,7 @@ A Tabela 1 lista os componentes do projeto da **placa do grupo v17**, uma placa 
 - **Conferido:** a placa v17 foi usinada, soldada e conferida pino a pino com multímetro; as células e a saída do regulador foram medidas no laboratório.
 - **Ainda não testado:** o protótipo completo ainda não foi ensaiado na placa; o módulo de proteção, o carregador e a ligação do módulo GNSS ainda não foram testados nela. Confira cada ligação com multímetro antes de alimentar a placa.
 
-**Montagem validada (bancada).** Os ensaios da [seção 3.4.3 da documentação](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3) foram feitos com o ESP32, o LCD e o buzzer da Tabela 1, o módulo GNSS NEO-6M (GY-GPS6MV2) com a antena, alimentado em 5 V, e três botões táteis de 6 × 6 mm, sobre duas protoboards de 830 furos, com 26 jumpers (18 macho-macho e 8 macho-fêmea) e alimentação pelo cabo USB do computador. Depois, o NEO-6M deixou de enviar dados e foi substituído pelo ATGM336H-5N, item 7 da Tabela 1, ensaiado na bancada no CT92 e no CT93 da [seção 3.4.4 da documentação](documentacao.md#344-protótipo-físico-do-projeto-online-sprint-4). Os itens 1, 3, 5, 10 a 20 e 22 da Tabela 1 pertencem somente à placa v17.
+**Montagem validada (bancada).** Os testes do protótipo foram feitos com o ESP32, o LCD e o buzzer da Tabela 1, o módulo GNSS NEO-6M (GY-GPS6MV2) com a antena, alimentado em 5 V, e três botões táteis de 6 × 6 mm, sobre duas protoboards de 830 furos, com 26 jumpers (18 macho-macho e 8 macho-fêmea) e alimentação pelo cabo USB do computador. Depois, o NEO-6M deixou de enviar dados e foi substituído pelo ATGM336H-5N, item 7 da Tabela 1, também testado na bancada. Os itens 1, 3, 5, 10 a 20 e 22 da Tabela 1 pertencem somente à placa v17.
 
 A Figura 1 mostra os componentes de um protótipo, com a mesma numeração da Tabela 1.
 
@@ -73,7 +74,7 @@ A Figura 1 mostra os componentes de um protótipo, com a mesma numeração da Ta
 | **2** | ESP32 DevKitC V4 (38 pinos), versão com módulo ESP32-WROOM-32U, e antena Wi-Fi de 2,4 GHz | 1 conjunto | 48 × 28 × 13 mm. Encaixado com o conector USB voltado para a borda de cima da placa. O módulo ESP32-WROOM-32U não tem antena impressa: a antena Wi-Fi, com conector SMA, liga-se ao conector u.FL do módulo por um cabo adaptador u.FL–SMA. Sem a antena, o ESP32 pode não alcançar a rede. Referência comercial: antena de 3 dBi com 108 mm de comprimento e cabo adaptador de 14 a 15 cm. Confira a antena recebida. |
 | **3** | Barra de pinos fêmea de 19 vias, passo de 2,54 mm | 2 unidades | J1 e J2. Recebem o ESP32, que pode ser retirado sem dessoldar. 25,40 mm entre as duas barras. |
 | **4** | Botão tátil (ON/OFF) | 1 unidade | SW1. 6 × 6 mm, 4 terminais. |
-| **5** | Chave botão push button R13-507, vermelha (AVANÇAR e VOLTAR) | 2 unidades | SW2 e SW3. 2 terminais. Já soldadas na placa. Referência comercial: botão de 13 mm de diâmetro, borda de 19 mm, corpo rosqueado de 15,65 mm e altura de 19,6 mm, sem os terminais (cerca de 25 mm com eles). Distância de 8,5 mm entre os terminais. |
+| **5** | Chave botão push button R13-507, vermelha (AVANÇAR e VOLTAR) | 2 unidades | SW2 e SW3. 2 terminais. Na placa da Figura 15, ficam fora da placa e se ligam aos pinos do SW2 e do SW3 por fios. Referência comercial: botão de 13 mm de diâmetro, borda de 19 mm, corpo rosqueado de 15,65 mm e altura de 19,6 mm, sem os terminais (cerca de 25 mm com eles). Distância de 8,5 mm entre os terminais. |
 | **6** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Ligado ao J3 por quatro fios: GND, VCC, SDA e SCL. Endereço I2C: 0x27. |
 | **7** | Módulo GNSS ATGM336H-5N (GPS e BeiDou) | 1 unidade | Liga ao J4 por três fios: VCC (3,3 V), TX e GND; o pino RX do módulo fica sem ligação. Comunicação serial a 9.600 bit/s. Ligação ainda não testada na placa. Referência comercial: o módulo ATGM336H-5N mede 10,1 × 9,7 mm; a plaquinha que o carrega muda conforme o fornecedor, por exemplo 16,2 × 13,8 × 5,3 mm sem os pinos. Confira a plaquinha recebida. |
 | **8** | Antena GNSS cerâmica com conector u.FL, provisória | 1 unidade | Comprimento e largura: 25 ± 0,25 × 25 ± 0,25 mm. Altura: 8 mm. |
@@ -156,7 +157,7 @@ O protótipo de bancada conecta-se a uma rede Wi-Fi de 2,4 GHz com acesso à int
 | Alternativa de desenvolvimento | EMQX 5.8.9 local com Docker, porta 1883 para o ESP32 e WebSocket sem TLS (WS) na porta 8083 para o painel, sem TLS e sem autenticação; não usar para dados reais. |
 | Interface do usuário | Painel GuaráTracking ou MQTT Explorer, ambos configurados com o mesmo `device_id` do ESP32. |
 
-O contrato de tópicos, os comandos aceitos e as respostas estão descritos na [seção 3.4.3 da documentação](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3). A operação do painel em modo MQTT não substitui autenticação de usuário, serviço de aplicação ou histórico persistente; esses elementos ainda estão previstos.
+Os comandos aceitos e as respostas do dispositivo estão na seção 5.4. A operação do painel em modo MQTT não substitui autenticação de usuário, serviço de aplicação ou histórico persistente; esses elementos ainda estão previstos.
 
 ---
 
@@ -208,10 +209,10 @@ As peças ficam do lado sem cobre e são soldadas pelo lado do cobre. Se a placa
 2. Botão tátil de 6 × 6 mm no SW1 (ON/OFF).
 3. Barras de pinos macho nos conectores J3, J4 e J6 a J10.
 4. Barras fêmea J1 e J2. Encaixe o ESP32 nelas para manter o alinhamento, solde os pinos das pontas, retire o ESP32 e solde os demais.
-5. Chaves push button R13-507 vermelhas no SW2 (AVANÇAR) e no SW3 (VOLTAR). Em cada uma, um terminal vai ao pino 1 e o outro ao pino 2 (GND). Cada pino tem dois furos ligados entre si, e qualquer um dos dois serve.
+5. Chaves push button R13-507 vermelhas no SW2 (AVANÇAR) e no SW3 (VOLTAR). Em cada uma, um terminal vai ao pino 1 e o outro ao pino 2 (GND). Cada pino tem dois furos ligados entre si, e qualquer um dos dois serve. Para deixar as chaves no gabinete, ligue-as a esses pinos por dois fios, como na Figura 15.
 6. Chave de balancim KCD11-101 no SW4.
 
-Deixe vazios e sem solda o J5, do potenciômetro removido do projeto na Sprint 4 (a v18 da placa nem o tem), e o J11 e o C2, reservados ao módulo 4G opcional. A Figura 5 mostra esses espaços na v17; o modelo 3D atual do repositório é o da v18, adiantamento da Sprint 5; a arquitetura da Sprint 4 segue a v17.
+Deixe vazios e sem solda o J5, que não é mais usado (a v18 da placa nem o tem), e o J11 e o C2, reservados ao módulo 4G opcional. A Figura 5 mostra esses espaços na v17.
 
 ![Posição dos espaços J5, J11 e C2, que ficam vazios na placa](../assets/manual-de-instrucoes/montagem-placa-v17/passo-10-espacos-vazios.png)
 
@@ -263,7 +264,7 @@ O anel é o lacre do protótipo: um laço de fio que sai do conector J7 da placa
 
 > ⚠️ Com o dispositivo ligado, abrir o anel sem autorização registra uma violação e aciona o buzzer. Para retirar o anel de forma planejada, peça antes a autorização de retirada pelo painel (seção 5.4). O anel é uma montagem de ensaio em bancada e não substitui um lacre de segurança em campo.
 
-### 2.5. Alimentação e recarga
+### 2.5. Alimentação pelas células
 
 As células alimentam a placa nesta ordem: suporte das células, BMS, J8, chave SW4, J9, regulador LM2596 e J10. Com as duas células em série, a tensão chega a 8,4 V, e o regulador a reduz para 5,0 V. O limite inferior de uso ainda será definido em ensaio, entre 6,5 e 7,0 V, porque 6,0 V não garante os 5,0 V sob carga.
 
@@ -298,7 +299,7 @@ O regulador foi medido somente sem carga. O uso com a placa ligada ainda depende
 
 **Leitura da bateria.** A placa v17 ainda não tem lugar para o divisor de tensão do item 22 da Tabela 1, que leva a tensão das células ao GPIO34. Por isso, nesta montagem o nível da bateria não é lido, e a tela Bateria do LCD mostra "sem sensor". Não ligue as células diretamente ao GPIO34 nem ao J10. O ensaio com o divisor, feito fora desta montagem, está descrito na seção 4.3.
 
-**Recarga.** O carregador IP2326 fica fora da placa e ainda não foi testado. Antes de ligá-lo à saída do BMS, confirme a seleção de duas células (2S), a tensão final, a corrente de carga, o NTC, o balanceamento e se o BMS usa a mesma porta para carga e descarga. Sem ele, retire as células do protótipo e use somente um carregador externo próprio para duas células em série. Não ligue USB ou fonte de bancada diretamente às células. Selecione 2S no módulo antes de ligar as células e confira a polaridade de cada fio, porque esses módulos podem não ter proteção contra inversão. Os critérios estão na [avaliação do carregador e do regulador](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-carregador-regulador.md).
+**Recarga.** A recarga das células ainda não foi validada e não faz parte deste guia (seção 4.5).
 
 ### 2.6. Conferência antes de ligar
 
@@ -329,11 +330,11 @@ Com a SW4 desligada e o cabo USB desconectado:
 3. Meça a tensão entre os pinos 1 e 2 do J10. Ela deve ficar entre 4,75 e 5,25 V.
 4. Desligue a SW4 imediatamente se algo aquecer, inchar ou cheirar a queimado, se o ESP32 reiniciar ou se a tensão sair dessa faixa.
 
-A Figura 14 mostra o conjunto completo, com a alimentação pelas células.
+A Figura 14 mostra como fica o conjunto completo, com a alimentação pelas células. É um desenho do modelo 3D: a montagem com as células, o BMS e o regulador ainda não foi feita.
 
 ![Conjunto montado com ESP32, LCD, buzzer, GNSS, regulador, BMS, células e fio do lacre](../assets/manual-de-instrucoes/montagem-placa-v17/passo-12-conferencia-final.png)
 
-*Figura 14 — Conjunto completo. O desenho dos módulos e dos botões é simplificado. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 14 — Conjunto completo previsto, ainda não montado com as células. O desenho dos módulos e dos botões é simplificado. Fonte: modelo 3D da placa do grupo G01.*
 
 A Figura 15 mostra uma placa v17 montada pelo grupo, ainda sem as células e os módulos de energia. Os fios saem dos conectores da placa para o LCD, o buzzer, os botões, o módulo GNSS e a antena GNSS; o cabo preto fino liga a antena Wi-Fi ao ESP32. A foto está girada meia-volta em relação às Figuras 4 e 13: o conector USB do ESP32 aponta para baixo.
 
@@ -537,7 +538,7 @@ Faça este ensaio somente com o BMS aprovado (seção 2.5).
 3. Com tudo desenergizado, ligue o topo do divisor depois da SW4 e antes do LM2596, para não descarregar as células com o dispositivo desligado, e a saída do divisor ao GPIO34.
 4. Religue o J10, ligue a SW4 e compare a porcentagem da tela **Bateria** do LCD e do painel com a tensão medida no multímetro.
 
-A escala de 7,0 a 8,4 V desse ambiente é provisória e não representa a curva real de descarga das células. Se o divisor estiver desligado ou interrompido, a leitura é 0 mV: o LCD mostra "sensor com falha" e o painel não mostra porcentagem, em vez de indicar 0%. Isso também acontece com o cabo USB ligado e a SW4 desligada; para usar só o USB, grave um dos ambientes usuais. As condições do divisor e os pontos de medição estão na [seção 3.3.6 da documentação](documentacao.md#336-arquitetura-do-protótipo-sprint-4), e o roteiro do ensaio, na [seção 3.4.4](documentacao.md#344-protótipo-físico-do-projeto-online-sprint-4).
+A escala de 7,0 a 8,4 V desse ambiente é provisória e não representa a curva real de descarga das células. Se o divisor estiver desligado ou interrompido, a leitura é 0 mV: o LCD mostra "sensor com falha" e o painel não mostra porcentagem, em vez de indicar 0%. Isso também acontece com o cabo USB ligado e a SW4 desligada; para usar só o USB, grave um dos ambientes usuais.
 
 ### 4.4. Identificador do dispositivo no painel
 
@@ -557,15 +558,7 @@ Para usar mais de um ESP32 no mesmo broker, dê a cada placa um `MQTT_DEVICE_ID`
 
 ### 4.5. Recarga da bateria
 
-A placa v17 tem o caminho de bateria com duas células 18650 em série (seção 2.5), mas o BMS e o carregador ainda não foram ensaiados. Na montagem de bancada, alimentada só pelo USB, não há bateria para recarregar. A recarga abaixo é uma **condição de projeto**, não um procedimento liberado ao usuário final. Ela só poderá ser executada depois que células, BMS, portas de carga e limites de corrente estiverem identificados.
-
-**Com IP2326 embarcado:** confirme que o módulo físico está configurado para 2S, com tensão final e corrente de carga compatíveis com as células, polaridade correta, ligação à saída protegida do BMS, NTC e presença ou ausência de balanceamento. A compatibilidade do circuito integrado IP2326 com 2S não comprova a configuração da placa comercial.
-
-**Sem carregador embarcado:** retire o pack do protótipo e use somente um carregador externo documentado para duas células de íons de lítio em série, com perfil CC/CV, limite de corrente compatível e supervisão por célula. Mantenha o BMS no conjunto e use a porta de carga indicada pelo fabricante. Confira as tensões individuais antes e depois da carga.
-
-Nunca ligue 5 V USB diretamente ao pack, use carregador TP4056 de uma célula num pack 2S, trate o BMS como carregador, carregue com fonte de bancada sem controle CC/CV ou recarregue células danificadas, aquecidas, inchadas ou incompatíveis. Não mantenha o protótipo ligado nem conectado ao USB durante a recarga enquanto o caminho elétrico não estiver validado.
-
-Se não houver carregador externo 2S apropriado e o IP2326 físico não puder ser identificado e conferido, **não recarregue nem reutilize o pack**. Obtenha um carregador 2S documentado antes de prosseguir. As condições do IP2326 seguem seu [datasheet](https://datasheet.lcsc.com/datasheet/pdf/6aa3821340da5e73caf821c7fe4760e8.pdf); os limites do regulador devem ser conferidos no [datasheet do LM2596](https://www.ti.com/lit/ds/symlink/lm2596.pdf).
+**Pendente.** A recarga das células ainda não foi validada: o carregador IP2326 e o BMS não foram testados na placa. Até essa validação, não recarregue as células pelo dispositivo e não ligue o cabo USB nem uma fonte de bancada diretamente a elas. Se precisar recarregá-las, retire-as do suporte e use um carregador externo próprio para células 18650 de íon-lítio, seguindo o manual dele. O procedimento será incluído aqui depois do teste.
 
 ---
 
@@ -692,7 +685,7 @@ Se o registro mostrar "Sem resposta", nenhuma resposta chegou em 10 s. Não repi
 
 **O que fica salvo**
 
-O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com justificativa) e o histórico de comandos ficam apenas nesta aba do navegador e se perdem ao recarregar a página ou ao clicar em **Limpar sessão local**, na página **Alertas**. O estado do ciclo, as NFs e a autorização ficam salvos na memória da ESP32. A [seção 3.3.6](documentacao.md#336-arquitetura-do-protótipo-sprint-4) descreve as mensagens trocadas em cada comando.
+O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com justificativa) e o histórico de comandos ficam apenas nesta aba do navegador e se perdem ao recarregar a página ou ao clicar em **Limpar sessão local**, na página **Alertas**. O estado do ciclo, as NFs e a autorização ficam salvos na memória da ESP32.
 
 ### 5.5. Leituras imprecisas e erros
 
@@ -716,7 +709,15 @@ Algumas leituras do protótipo podem estar desatualizadas ou indisponíveis. Ant
 
 ## 6. Como Descartar Este Dispositivo
 
-Esta seção vale para a montagem de bancada, para as placas v17 e v18 e para os itens planejados da versão de campo. A vida útil abaixo é uma **estimativa prática por condição**, não uma duração medida em anos ou ciclos: o componente permanece em uso enquanto estiver íntegro, funcional e seguro. Um defeito de fiação, configuração ou alimentação deve ser descartado antes de condenar a peça.
+Esta seção vale para a montagem de bancada, para as placas v17 e v18 e para os itens planejados da versão de campo. A vida útil abaixo é uma **estimativa prática por condição**, não uma duração medida em anos ou ciclos: o componente permanece em uso enquanto estiver íntegro, funcional e seguro. Um defeito de fiação, configuração ou alimentação deve ser descartado antes de condenar a peça. Como referência, os fabricantes indicam estes valores, que não foram medidos pelo grupo:
+
+- **Células 18650 Samsung 22P:** cerca de 300 ciclos de carga até restarem 80% da capacidade, ou 500 ciclos até 70%, conforme a [especificação da Samsung SDI](https://www.tme.eu/Document/cf2b91a94627173083963b831db6ea62/ACCU-18650-2.2P-HV.pdf). Com uma recarga por semana, 300 ciclos correspondem a cerca de 6 anos.
+- **Memória do ESP32:** mais de 100 mil gravações e mais de 20 anos de retenção dos dados, conforme o [datasheet do ESP32-WROOM-32](https://www.mouser.com/datasheet/3/1574/1/esp32-wroom-32_datasheet_en.pdf).
+- **Luz de fundo do LCD 16×2:** mais de 50 mil horas em temperatura ambiente e sem sol direto, cerca de 5,7 anos acesa sem parar, conforme o [datasheet do LCD1602](https://www.waveshare.com/datasheet/LCD_en_PDF/LCD1602.pdf).
+- **Botões táteis de 6 × 6 mm:** cerca de 100 mil acionamentos, conforme o [guia de chaves táteis da C&K](https://www1.futureelectronics.com/doc/C%20&%20K%20COMPONENTS/BTN-K01-50.pdf).
+- **Chave liga/desliga KCD11:** cerca de 10 mil acionamentos, valor indicado para as chaves da mesma família (KCD3 e KCD8) na [ficha do fabricante](https://www.finglai.com/products/switches/rocker-switches/).
+
+Fontes consultadas em 15/12/2026.
 
 ### Materiais tóxicos e de risco ambiental imediato
 
