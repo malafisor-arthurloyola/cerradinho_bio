@@ -10,7 +10,8 @@ import {
   STAGES, isNoSignal, isOpen, isOverdue, legalLimitDays, legalRemaining, needsCall, nextAction, ownerOf, personaLabel, personaName, sortByAttention, stageCounts, stageIndex, supplierOf,
 } from '@/portfolio/logic';
 import type { PortfolioAsset, Stage } from '@/portfolio/types';
-import { refLabel } from '@/portfolio/assetCard';
+import { isBoardAsset, refLabel } from '@/portfolio/assetCard';
+import { isMqttMode } from '@/services/runtime';
 import { formatDate } from '@/services/domain';
 
 type RiskId = 'lacre' | 'atrasado' | 'fiscal' | 'sem_sinal';
@@ -213,6 +214,7 @@ export function PcmMapa() {
           <p className="lead muted">Usina em Chapadão do Céu (GO), oficinas com quantos ativos estão em reparo e ativos na estrada. Clique numa oficina ou num caminhão.</p>
         </div>
       </header>
+      {isMqttMode && <BoardsOnline />}
       {focused && (
         <section className="pp-section" aria-label="Ativo em acompanhamento">
           <div className="row-between">
@@ -239,6 +241,51 @@ export function PcmMapa() {
         <span><i className="lg-alert" /> Com alerta</span>
       </p>
     </div>
+  );
+}
+
+/**
+ * Placas do broker, também as que não aparecem no mapa (sem GNSS) ou não têm envio: nome, sinal, posição e envio.
+ * Sem isso, uma placa ligada sem fix não aparecia em lugar nenhum do painel.
+ */
+function BoardsOnline() {
+  const { state } = usePortfolio();
+  const boards = state.assets.filter(isBoardAsset);
+  const ago = (iso: string | null) => {
+    const s = iso ? Math.round((Date.now() - Date.parse(iso)) / 1000) : NaN;
+    return Number.isFinite(s) ? (s < 90 ? `${s} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${Math.round(s / 3600)} h`) : null;
+  };
+  return (
+    <section className="pp-section" aria-labelledby="placas">
+      <div className="pp-head row-between"><h2 id="placas">Placas no broker ({boards.length})</h2><span className="muted small">Também as sem GNSS, que não aparecem no mapa</span></div>
+      {!boards.length && <p className="muted">Nenhuma placa falou com o broker ainda. Ligue a placa e espere o primeiro status (até 1 minuto).</p>}
+      {!!boards.length && (
+        <div className="rows-wrap">
+          <table className="rows">
+            <thead><tr><th>Placa</th><th>Último sinal</th><th>Posição</th><th>Envio</th><th></th></tr></thead>
+            <tbody>
+              {boards.map(a => {
+                const sig = ago(a.lastSignalAt);
+                const online = sig !== null && Date.now() - Date.parse(a.lastSignalAt!) < 120_000;
+                const semEnvio = a.stage === 'encerrado';
+                return (
+                  <tr key={a.id}>
+                    <td><b>{a.tag ?? a.id}</b></td>
+                    <td data-label="Último sinal" className={online ? 'text-ok' : 'muted'}>{sig === null ? 'nunca' : online ? `ligada · há ${sig}` : `há ${sig}`}</td>
+                    <td data-label="Posição">{a.position ? 'com posição' : 'sem GNSS (fora do mapa)'}</td>
+                    <td data-label="Envio">{semEnvio ? <span className="muted">sem envio</span> : <StageLabel stage={a.stage} />}</td>
+                    <td className="row-gap">
+                      <Link className="btn btn-ghost small" to={`/ativos/${a.id}`}>Ver ficha</Link>
+                      {semEnvio && <Link className="btn btn-secondary small" to="/ativos/novo">Criar envio</Link>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }
 

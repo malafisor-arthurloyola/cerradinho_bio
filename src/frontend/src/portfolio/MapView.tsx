@@ -16,6 +16,7 @@ import { ScenarioPanel } from './ScenarioPanel';
 import { TrajetoPanel, TrajetoTimeline } from './TrajetoTest';
 import { DeviceLayer, isDeviceAsset } from './DeviceLayer';
 import { buildAssetCard } from './assetCard';
+import { LocateFixed } from 'lucide-react';
 
 const VIEW_KEY = 'guaratracking.mapa.vista';
 type SavedView = { lng: number; lat: number; zoom: number };
@@ -44,6 +45,8 @@ export function MapView({ assets, height = 420, focusedAsset }: { assets: Portfo
   const { state, fences, setFences, fenceError, dispatch } = usePortfolio();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
+  const geo = useRef<maplibregl.GeolocateControl | null>(null);
+  const [me, setMe] = useState<'off' | 'buscando' | 'on' | 'erro'>('off');
   const markers = useRef<maplibregl.Marker[]>([]);
   const [error, setError] = useState('');
   const [mapObj, setMapObj] = useState<maplibregl.Map | null>(null);
@@ -91,10 +94,23 @@ export function MapView({ assets, height = 420, focusedAsset }: { assets: Portfo
         zoom: saved ? saved.zoom : 5.6,
         attributionControl: { compact: true },
         cooperativeGestures: true,
+        locale: {
+          'GeolocateControl.FindMyLocation': 'Minha localização',
+          'GeolocateControl.LocationNotAvailable': 'Localização indisponível: confira a permissão do navegador',
+        },
       });
       if (saved) fitted.current = true; // abre onde você parou: não reenquadra nas oficinas
       m.on('moveend', () => { const c = m.getCenter(); saveView({ lng: c.lng, lat: c.lat, zoom: m.getZoom() }); });
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      // Minha localização: ponto azul com o círculo de precisão, útil para desenhar a cerca onde a pessoa está.
+      // Usa a localização do navegador (o navegador pede permissão na primeira vez) e segue a pessoa enquanto ativo.
+      const g = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showAccuracyCircle: true });
+      g.on('trackuserlocationstart', () => setMe('buscando'));
+      g.on('geolocate', () => setMe('on'));
+      g.on('trackuserlocationend', () => setMe(s => (s === 'erro' ? s : 'off')));
+      g.on('error', () => setMe('erro'));
+      m.addControl(g, 'top-right');
+      geo.current = g;
       m.on('error', () => setError('Não foi possível carregar o mapa base. Confira a conexão com a internet.'));
       map.current = m;
       setMapObj(m);
@@ -201,6 +217,10 @@ export function MapView({ assets, height = 420, focusedAsset }: { assets: Portfo
       <div ref={el} className="map-el" role="region" aria-label="Mapa da usina, das oficinas e dos ativos em trânsito" />
       {error && <p className="map-error">{error}</p>}
       <MapControls map={mapObj} assets={assets} />
+      {/* Botão visível mesmo com os painéis abertos (o controle no canto fica coberto pelo painel de trajeto). */}
+      <button type="button" className={`map-follow map-me ${me === 'on' ? 'on' : ''}`} aria-pressed={me === 'on'} disabled={!mapObj} onClick={() => geo.current?.trigger()}>
+        <LocateFixed size={18} aria-hidden /> {me === 'buscando' ? 'Buscando a sua localização…' : me === 'erro' ? 'Localização indisponível: permita no navegador' : me === 'on' ? 'Minha localização: ligada' : 'Minha localização'}
+      </button>
       <DeviceLayer map={mapObj} assets={deviceAssets} unlinked={unlinked} onOpen={id => navRef.current(`/ativos/${id}`)} onNew={() => navRef.current('/ativos/novo')} />
       <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} assetsIn={assetsIn} onOpenAsset={id => navRef.current(`/ativos/${id}`)} onNewSupplier={supplier => dispatch({ type: 'add_supplier', supplier })} />
       <TrajetoPanel map={mapObj} />

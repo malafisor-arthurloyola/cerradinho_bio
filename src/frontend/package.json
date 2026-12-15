@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "celular": "vite --mode celular --host --port 5180",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run .vitest.test",
@@ -38,6 +39,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^4.4.0",
     "tailwindcss": "^4.1.0",
     "typescript": "~5.8.3",

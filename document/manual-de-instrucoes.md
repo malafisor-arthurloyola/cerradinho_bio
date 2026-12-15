@@ -40,6 +40,7 @@ Este manual orienta a montagem, a instalação, a configuração e a operação 
 | 04/12/2026 | 2.12 | Grupo G01 | Registro de que o potenciômetro foi removido do projeto na Sprint 4, por não ter mais uso, e de que a v18 da placa não tem o J5 e traz o divisor da bateria. |
 | 04/12/2026 | 2.13 | Grupo G01 | Revisão das seções 1 a 7 para a entrega da versão 2. Seção 1.1: figura dos componentes do kit numerada como a Tabela 1; módulo GNSS ATGM336H-5N na Tabela 1 e na seção 2.3, no lugar do modelo pendente; montagem validada com o NEO-6M nos ensaios da seção 3.4.3 e troca pelo ATGM336H-5N; antena Wi-Fi do ESP32 no item 2; medidas dos jumpers, dos espaçadores, do cabo USB e dos resistores do divisor, com a origem de cada uma; lacre pelo anel de fio. Seção 2: ligação da antena Wi-Fi (2.6) e foto da placa v17 montada, com as diferenças em relação ao guia. Seção 3.1: firmware gravado antes da instalação, sinal da rede Wi-Fi no local e alimentação pelo USB até a aprovação do BMS. Seção 4.3: perfil de ensaio da bateria reescrito como instrução, na ordem segura, somente com o BMS aprovado. Seção 5: ligar e desligar, com o que o dispositivo deixa de fazer desligado pelo botão (5.1); telas do LCD, com fotos e tabela (5.2); mensagens do LCD, foto do LCD na violação e alerta do painel (5.3); registros da Central de comandos (5.4); nova seção 5.5, sobre posição sem sinal do GNSS, bateria sem leitura, tempo acelerado e perda de conexão. Seção 6: citação da Tabela 9 no texto. Seção 7: prevista para a próxima versão do manual. Introdução atualizada, retirada dos blocos de cronograma do modelo e renumeração das figuras e das tabelas. |
 | 04/12/2026 | 2.14 | Grupo G01 | Seção 6: destaque dos materiais tóxicos e de risco ambiental imediato; cobertura das placas v17 e v18, incluindo R2, R3, C3 e J12; distinção entre capacitores cerâmicos e o C2 eletrolítico opcional; inclusão da PNRS, da Resolução CONAMA 401/2008 e de fontes sobre os riscos das células de íon-lítio. |
+| 08/12/2026 | 3.0 | Pablo Marchina | Seção 7 organizada por tipo de falha e indicação das capturas do gabinete e do painel nas seções 3 e 5. |
 | 09/12/2026 | 3.1 | Pablo Marchina | Criação do broker no EMQX Cloud, ordem da gravação do firmware no primeiro teste e navegação do painel atualizada nas seções 3 a 5, com a operação escrita para quem usa o dispositivo. |
 
 ---
@@ -364,6 +365,8 @@ Antes da instalação, o firmware já deve estar gravado e conectado ao broker, 
 
 *Figura 16 — Módulo GNSS ligado ao conector J4: VCC, TX e GND. O desenho do módulo é genérico; siga os nomes impressos no módulo usado. Fonte: modelo 3D da placa do grupo G01.*
 
+<!-- Captura prevista: dispositivo montado no gabinete e fixado no equipamento de referência, com a antena GNSS voltada para o céu. -->
+
 ### 3.2. Instalar e abrir o dashboard
 
 Tenha uma cópia dos arquivos do projeto e o npm instalado. Use Node.js 22.22.2 ou posterior da série 22, ou Node.js 24.15.0 ou posterior da série 24, para atender às versões exigidas pelas dependências do painel.
@@ -381,6 +384,7 @@ Mantenha o terminal aberto e acesse `http://localhost:5173` ou o endereço infor
 ![Painel no modo Demonstração, na visão do PCM, com o menu lateral, os botões de perfil e a escolha entre Demonstração e Dispositivo real no alto e a lista Na sua mesa](../assets/manual-de-instrucoes/3-instalacao/painelInicioDemonstracao.png)
 
 *Figura 17 — Painel aberto no modo **Demonstração**, na visão do PCM. Todos os ativos e oficinas são fictícios. Fonte: captura do painel pelo grupo G01, 15/12/2026.*
+
 
 ### 3.3. Conectar o dashboard à ESP32 em bancada
 
@@ -635,6 +639,8 @@ Sem conexão com o broker, o LCD e o buzzer funcionam da mesma forma. O evento f
 
 ### 5.4. Acompanhamento pelo painel
 
+<!-- Capturas previstas: navegação por perfil, Ativos, Onde estão (mapa e cerca virtual) e Auditoria, conforme as telas finais do painel. -->
+
 Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo de manutenção: abrir o ciclo, registrar as NFs, autorizar a retirada e encerrar o ciclo. Antes de começar, instale o painel e conecte-o à ESP32 conforme a [seção 3.3](#33-conectar-o-dashboard-à-esp32-em-bancada). A ESP32 precisa estar ligada e com a área **Comunicação** indicando "Conectado ao broker".
 
 **Consultar o estado do dispositivo**
@@ -785,6 +791,24 @@ Os sistemas de logística reversa recebem os eletroeletrônicos em pontos de ent
 
 ## 7. Troubleshooting
 
-**Prevista para a próxima versão do manual.** O guia de tratamento de falhas será elaborado com base em testes do dispositivo integrado e em validação com usuários. Nesta versão, não é seguro orientar usuários a alterar credenciais, reiniciar o microcontrolador ou modificar a fiação: essas ações são de bancada e exigem pessoa técnica. Os cenários de conexão, fila, queda de energia e comandos recusados, com seus resultados e limites, estão disponíveis na [seção 3.4.3](documentacao.md#343-protótipo-do-projeto-com-mqtt-e-i2c-sprint-3).
+Esta seção ajuda você a reconhecer as falhas mais comuns do dispositivo e a fazê-lo voltar a funcionar. Para cada falha, ela mostra o que você vê no dispositivo ou no painel, o que causa a falha, o que fazer e como conferir que o problema foi resolvido. Quando a solução exigir abrir a montagem, mudar a fiação, regravar o programa ou trocar senhas, chame a pessoa técnica responsável.
+
+### 7.1. Comunicação com o broker
+
+<!-- Entradas previstas (confirmar evidência antes de publicar): senha do broker errada (CT95), queda de energia e Last Will (CT73), rede indisponível e fila (CT72), comando recusado (CT76, CT87). -->
+
+### 7.2. Posição do GNSS
+
+<!-- Entradas previstas: perda de sinal com a última posição mantida (CT93); contato frágil do conector de 4 vias do módulo GNSS (seção 3.4.3 da documentação). -->
+
+### 7.3. Alimentação e reinícios
+
+<!-- Entradas previstas: reinício em loop na partida do Wi-Fi com o USB do notebook (seção 3.4.3 da documentação); reinício na primeira violação com o buzzer (limite observado no CT87); leitura de 0 mV da bateria (seção 4.3); porta serial não reconhecida (seção 4.1, evidência a confirmar). -->
+
+<!-- Formato de cada entrada (tabela numerada, citada no texto):
+| # | Sintoma | Causa verificada | O que fazer | Como confirmar a recuperação |
+Cada linha cita a falha real e o teste que alguém consegue repetir. -->
+
+Para leituras desatualizadas ou indisponíveis no uso do dia a dia, veja também a seção 5.5.
 
 <br><br>

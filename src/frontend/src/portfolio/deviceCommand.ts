@@ -82,3 +82,29 @@ export async function runOpenFlow(send: Send): Promise<FlowResult> {
   const r = await send('open');
   return { ok: r.state === 'ok' || (r.state === 'recusado' && r.message.includes('já existe um ciclo ativo')), outcome: r };
 }
+
+/**
+ * Encerramento forçado na placa: `ciclo_encerrar` com `valor: "forcado"`, que o firmware aceita mesmo com lacre aberto
+ * ou sem NF de retorno. Espera a resposta como os demais comandos (até 12 s).
+ */
+export async function sendForcedClose(asset: { id: string; tag: string | null }, onUpdate?: (o: CmdOutcome) => void): Promise<CmdOutcome> {
+  try {
+    const { mqttApi } = await import('@/services/mqtt');
+    const { makeCommandId } = await import('@/services/cmdContract');
+    const raw = JSON.stringify({ id: makeCommandId('enc', Date.now(), Math.floor(Math.random() * 1e6)), acao: 'ciclo_encerrar', valor: 'forcado' });
+    const sent = await mqttApi.command({ deviceId: asset.tag ?? undefined, assetId: asset.id, type: 'raw', payload: { raw }, scenario: 'normal' });
+    let out = describeCommand('close', sent);
+    onUpdate?.(out);
+    const until = Date.now() + 12000;
+    while (out.state === 'enviando' && Date.now() < until) {
+      await new Promise(r => setTimeout(r, 400));
+      const rec = (await mqttApi.snapshot()).commands?.find(c => c.id === sent.id);
+      if (rec) { out = describeCommand('close', rec); onUpdate?.(out); }
+    }
+    return out;
+  } catch (e) {
+    const out: CmdOutcome = { state: 'erro', message: e instanceof Error ? e.message : 'Não foi possível enviar o comando.' };
+    onUpdate?.(out);
+    return out;
+  }
+}

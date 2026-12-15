@@ -297,6 +297,21 @@ int main() {
   assert(!cycleActive && contains(Serial.output, "\"type\":\"CICLO_ENCERRADO\""));
   hold(Config::CycleButtonPin, Config::LongPressMs + 200);
   assert(cycleActive && contains(Serial.output, "\"type\":\"CICLO_INICIADO\""));
+
+  // ---- encerramento forcado pelo painel: fecha mesmo com lacre aberto e sem NF de retorno ----
+  expectOk("{\"acao\":\"lacre\",\"valor\":\"aberto\"}", "", "lacre");
+  Serial.output.clear();
+  {
+    const std::string forced = cmd("{\"id\":\"cf1\",\"acao\":\"ciclo_encerrar\",\"valor\":\"forcado\"}");
+    assert(contains(forced, "\"ok\":true") && contains(forced, "\"forcado\":true"));
+  }
+  run(5);
+  assert(!cycleActive && contains(Serial.output, "\"type\":\"CICLO_ENCERRADO\"") && contains(Serial.output, "\"forcado\":true"));
+  assert(std::strcmp(shownTop, "Ciclo encerrado") == 0 && std::strcmp(shownBottom, "forcado: painel") == 0);
+  expectError("{\"acao\":\"ciclo_encerrar\",\"valor\":\"forcado\"}", "sem_ciclo_ativo");
+  expectOk("{\"acao\":\"lacre\",\"valor\":\"fechado\"}", "", "lacre");
+  expectOk("{\"id\":\"v2\",\"acao\":\"vincular\"}", "v2", "vincular");  // volta ao ciclo ativo para os casos seguintes
+  assert(cycleActive);
   // ---- `posicao` (pedir posicao na hora): atual, historica ou ausente; nunca coordenada zero ----
   haveLatest = false; havePrevious = false;
   std::string out = cmd("{\"id\":\"p1\",\"acao\":\"posicao\"}");
