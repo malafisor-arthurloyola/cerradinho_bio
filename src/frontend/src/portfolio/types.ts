@@ -71,6 +71,8 @@ export type PortfolioAsset = {
   seal: SealState;
   battery: number | null;
   lastSignalAt: string | null;
+  /** Dados reais: a placa está conectada ao broker agora (retido antigo de placa desligada não conta). */
+  online?: boolean;
   position: { lat: number; lng: number; label: string; at: string } | null;
   lastFollowUpAt: string | null; // última cobrança registrada ao fornecedor
   watchers?: string[]; // pessoas da empresa que acompanham o ativo

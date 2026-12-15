@@ -222,3 +222,9 @@ test('encerramento forçado no painel: a placa ainda com ciclo ativo não reabre
   assert.equal(r.stage, 'encerrado');
   assert.ok(r.history.some(h => h.text.includes('encerrado à força')));
 });
+
+test('a placa conectada vem como online; a de mensagem antiga guardada no broker, não', () => {
+  const p = portfolioFromSnapshot({ ...snapshot, assets: [device('a', { connection: 'connected' }), device('b', { connection: 'disconnected' }), device('c', { connection: 'unknown' })] });
+  assert.deepEqual(p.assets.map(a => a.online), [true, false, false]);
+});
+

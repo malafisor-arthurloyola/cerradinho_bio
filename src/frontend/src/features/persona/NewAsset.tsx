@@ -142,7 +142,8 @@ function NewAssetWizard({ onDiscard }: { onDiscard: () => void }) {
   const supplier = state.suppliers.find(s => s.id === f.supplierId) ?? null;
   const stats = useMemo(() => supplierStats(state), [state]);
   const promised = f.days ? new Date(Date.now() + (Number(f.days) + 2) * 86400000).toISOString() : null;
-  const available = state.assets.filter(a => (real ? awaitingShipment(a) : a.stage === 'encerrado'));
+  // Dados reais: as conectadas primeiro; as desligadas (mensagem antiga guardada no broker) ficam no fim, sem poder ser escolhidas.
+  const available = state.assets.filter(a => (real ? awaitingShipment(a) : a.stage === 'encerrado')).sort((x, y) => Number(!!y.online) - Number(!!x.online));
   const pickList = available.filter(a => [a.name, a.id, a.om, a.tag ?? ''].some(v => v.toLowerCase().includes(q.toLowerCase())));
   const listLimit = real ? pickList.length : 6;
   const tagOptions = real ? (f.tag ? [f.tag] : []) : state.freeTags;
@@ -284,15 +285,15 @@ function NewAssetWizard({ onDiscard }: { onDiscard: () => void }) {
               )}
               {mode === 'existente' && (
                 <div className="pick-existing">
-                  {real && <p className="lead">Escolha o protótipo que vai junto com o ativo. A lista mostra só os que ainda não saíram para a oficina.</p>}
+                  {real && <p className="lead">Escolha o protótipo que vai junto com o ativo. A lista mostra só os que ainda não saíram para a oficina. Se a sua placa não aparece, ela já tem um envio aberto (veja em Trajetórias) ou está desligada.</p>}
                   {(!real || available.length > 6) && <label className="search-line"><Search size={18} /><input className="input" value={q} onChange={e => setQ(e.target.value)} placeholder={real ? 'Buscar pelo nome ou pela TAG' : 'Buscar por nome, código ou OM'} aria-label="Buscar ativo cadastrado" /></label>}
                   <ul>
                     {pickList.slice(0, listLimit).map(a => (
                       <li key={a.id}>
-                        <button type="button" className={f.sourceId === a.id ? 'on' : ''} aria-pressed={f.sourceId === a.id} onClick={() => setF(x => ({ ...x, sourceId: a.id, name: a.name, om: a.om === '—' || a.om === 'Sem ciclo' || a.om === 'Aguardando status' || (real && /^\d+$/.test(a.om)) ? '' : a.om, area: a.area === '—' ? x.area : a.area, code: '', photo: a.photo, ...(real ? { tag: a.tag ?? '' } : {}) }))}>
+                        <button type="button" className={f.sourceId === a.id ? 'on' : ''} aria-pressed={f.sourceId === a.id} disabled={real && !a.online} onClick={() => setF(x => ({ ...x, sourceId: a.id, name: a.name, om: a.om === '—' || a.om === 'Sem ciclo' || a.om === 'Aguardando status' || (real && /^\d+$/.test(a.om)) ? '' : a.om, area: a.area === '—' ? x.area : a.area, code: '', photo: a.photo, ...(real ? { tag: a.tag ?? '' } : {}) }))}>
                           <AssetThumb asset={a} size={40} />
                           {real
-                            ? <span className="grow"><b className="mono">{a.tag}</b><span className="muted">{a.name} · {a.lastSignalAt ? `último sinal ${ago(a.lastSignalAt, state.now)}` : 'sem sinal ainda'}{a.battery === null ? '' : ` · bateria ${a.battery}%`}</span></span>
+                            ? <span className="grow"><b className="mono">{a.tag}</b><span className="muted">{a.name} · {!a.online ? 'desligada ou sem conexão com o broker' : a.lastSignalAt ? `conectada, último sinal ${ago(a.lastSignalAt, state.now)}` : 'conectada, aguardando o primeiro status'}{a.online && a.battery !== null ? ` · bateria ${a.battery}%` : ''}</span></span>
                             : <span className="grow"><b>{a.name}</b><span className="muted mono">{`${a.id} · ${a.area} · último retorno ${dateBr(a.closedAt)}`}</span></span>}
                           {f.sourceId === a.id && <Check size={20} />}
                         </button>

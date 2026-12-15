@@ -963,3 +963,4 @@ span.thumb.thumb-empty svg { display: block; }
 .fence-embed { display: flex; flex-direction: column; gap: 10px; font-size: 16px; }
 .fence-embed label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; max-width: 240px; }
 .draft-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.pick-existing li button:disabled { opacity: .55; cursor: not-allowed; }
