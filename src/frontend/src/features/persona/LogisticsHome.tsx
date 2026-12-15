@@ -11,6 +11,7 @@ import { AssetThumb, Avatar, StageLabel, Figure } from '@/portfolio/ui';
 import { handoffStuckDays, ownerOf, personaName, sortByAttention, icmsAtRisk, isOpen, isOutside, moneyShort, personaLabel, STAGES, stageDwell, stageIndex, supplierOf, supplierStats } from '@/portfolio/logic';
 import type { PortfolioState } from '@/portfolio/types';
 import { refLabel } from '@/portfolio/assetCard';
+import { confirmLeaving } from '@/portfolio/leaveConfirm';
 
 const C = { guara: '#c8232c', pequi: '#d89b2b', folha: '#3f7d4e', pedra: '#6b6460', areia: '#d6d1cc' };
 
@@ -231,7 +232,7 @@ export function LogisticsTransporte() {
 
 /** Mesa da Logística: coletas pedidas pelo PCM e ativos em trânsito. */
 function LogisticsDesk() {
-  const { state, dispatch } = usePortfolio();
+  const { state, dispatch, fences } = usePortfolio();
   const mine = sortByAttention(state.assets.filter(a => ownerOf(a) === 'logistica'), state.now, state.suppliers);
   const label = (isMqttMode ? { aguardando_coleta: 'Registrar coleta', ida: 'Registrar chegada na oficina', retorno: 'Registrar chegada na usina' } : { aguardando_coleta: 'Simular coleta', ida: 'Simular chegada na oficina', retorno: 'Simular chegada na usina' }) as Record<string, string>;
   return (
@@ -244,7 +245,7 @@ function LogisticsDesk() {
             <AssetThumb asset={a} size={44} />
             <Link to={`/ativos/${a.id}`} className="grow"><b>{a.name}</b><span className="small muted mono">{refLabel(a, supplierOf(a, state.suppliers)?.city ?? '')}</span></Link>
             <StageLabel stage={a.stage} />
-            <button type="button" className="btn btn-secondary" onClick={() => dispatch({ type: 'advance', id: a.id })}><PlayCircle size={16} /> {label[a.stage]}</button>
+            <button type="button" className="btn btn-secondary" onClick={() => { if (confirmLeaving(a, fences)) dispatch({ type: 'advance', id: a.id }); }}><PlayCircle size={16} /> {label[a.stage]}</button>
           </li>
         ))}
       </ul>

@@ -8,6 +8,7 @@ import {
   ago, criticalityLabel, dateBr, daysSinceNf, dueRemaining, icmsAtRisk, legalLimitDays, legalRemaining, money, nextAction, personaLabel, personaName, supplierOf,
 } from '@/portfolio/logic';
 import { NfForm } from './NfForm';
+import { confirmLeaving, stillAtPlant } from '@/portfolio/leaveConfirm';
 import { MiniMap } from '@/portfolio/MiniMap';
 import { ExpectationNote } from '@/portfolio/ExpectationNote';
 import { RepairSimulator } from '@/portfolio/RepairSimulator';
@@ -202,7 +203,7 @@ function mailto(a: PortfolioAsset, email: string, now: string) {
 }
 
 function NextActionCard({ asset }: { asset: PortfolioAsset }) {
-  const { state, dispatch } = usePortfolio();
+  const { state, dispatch, fences } = usePortfolio();
   const n = nextAction(asset, state.now);
   const [supplierId, setSupplierId] = useState(asset.supplierId ?? '');
   const [quote, setQuote] = useState(asset.quote ? String(asset.quote) : '');
@@ -254,15 +255,17 @@ function NextActionCard({ asset }: { asset: PortfolioAsset }) {
       {n.key === 'pickup' && (
         <div className="row-gap">
           <button className="btn btn-primary" type="button" onClick={() => dispatch({ type: 'pickup', id: asset.id })}>Acionar logística para a coleta</button>
-          <button className="btn btn-ghost" type="button" onClick={() => dispatch({ type: 'pickup', id: asset.id, informal: true })}>Só avançar (já combinei por fora)</button>
+          <button className="btn btn-ghost" type="button" onClick={() => { if (confirmLeaving(asset, fences)) dispatch({ type: 'pickup', id: asset.id, informal: true }); }}>Só avançar (já combinei por fora)</button>
           <span className="small muted">O ativo passa para a mesa do Izidio (Logística), com a NF e o endereço da oficina. "Só avançar" muda a etapa sem avisar a Logística.</span>
         </div>
       )}
 
       {n.key === 'dispatch' && (
         <div className="row-gap">
-          <button className="btn btn-primary" type="button" onClick={() => dispatch({ type: 'advance', id: asset.id })}><PlayCircle size={16} /> {isMqttMode ? 'Registrar coleta (sai da usina)' : 'Simular coleta (TAG sai da usina)'}</button>
-          <span className="small muted">O prazo legal já corre desde a NF; a TAG registra a saída.</span>
+          <button className={`btn ${stillAtPlant(asset, fences) ? 'btn-secondary' : 'btn-primary'}`} type="button" onClick={() => { if (confirmLeaving(asset, fences)) dispatch({ type: 'advance', id: asset.id }); }}><PlayCircle size={16} /> {isMqttMode ? 'Registrar coleta (sai da usina)' : 'Simular coleta (TAG sai da usina)'}</button>
+          <span className="small muted">{stillAtPlant(asset, fences)
+            ? 'O ativo ainda está dentro da cerca da usina. Não precisa clicar: a saída é registrada sozinha quando o GNSS passar da cerca.'
+            : 'O prazo legal já corre desde a NF; a TAG registra a saída.'}</span>
         </div>
       )}
 

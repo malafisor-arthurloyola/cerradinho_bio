@@ -68,6 +68,10 @@ export function signedDistanceM(p: LatLng, shape: FenceShape): number {
   return pointInPolygon(p, pts) ? edge : -edge;
 }
 
+/** A posição está dentro de alguma cerca de usina? Usado para não registrar por engano uma saída que não aconteceu. */
+export const insidePlant = (pos: LatLng | null | undefined, fences: Fence[]) =>
+  !!pos && fences.some(f => f.kind === 'usina' && signedDistanceM(pos, f.shape) >= 0);
+
 export type Zone = 'dentro' | 'fora' | 'borda';
 
 /** Raio aproximado da maior circunferência que cabe na cerca (distância do centro à borda). */
