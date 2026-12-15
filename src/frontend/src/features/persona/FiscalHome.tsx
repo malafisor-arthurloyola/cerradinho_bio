@@ -1,6 +1,6 @@
 import { CleanDesk } from '@/portfolio/Guara';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { FileText, Factory, CalendarClock, Landmark, Search, CircleCheck, CircleAlert, ChevronDown } from 'lucide-react';
 import { usePortfolio } from '@/portfolio/store';
 import { AssetThumb, StageLabel, Figure } from '@/portfolio/ui';
@@ -23,10 +23,35 @@ function useFiscal() {
   return { state, now, suppliers, open, toIssue, noReturn, legal, icms: open.reduce((s, a) => s + icmsAtRisk(a), 0) };
 }
 
-/** Pendências da Clarice: duas filas separadas em abas, uma de cada vez. */
 export function FiscalHome() {
+  const { toIssue, noReturn, legal } = useFiscal();
+  const dueSoon = legal.filter(({ r }) => r >= 0 && r <= 30).length;
+  const overdue = legal.filter(({ r }) => r < 0).length;
+  return (
+    <div className="pp">
+      <header className="pp-hero">
+        <div><p className="eyebrow">Painel do Fiscal</p><h1>Painel da Clarice</h1>
+          <p className="lead muted">Veja o que precisa de NF, o que voltou para a usina e quais remessas pedem atenção no prazo fiscal.</p>
+        </div>
+      </header>
+      <section className="pp-section" aria-labelledby="fiscal-resumo">
+        <div className="pp-head"><h2 id="fiscal-resumo">Resumo fiscal</h2></div>
+        <ul className="desk">
+          <li><Link to="/fiscal/pendencias?fila=remessa"><FileText size={24} aria-hidden="true" /><span className="grow"><b>NF de remessa pendente</b><span className="muted">Pedidos do PCM para vincular a nota.</span></span><span className="desk-next mono">{toIssue.length}</span></Link></li>
+          <li><Link to="/fiscal/pendencias?fila=retorno"><Factory size={24} aria-hidden="true" /><span className="grow"><b>Ativos que voltaram sem NF de retorno</b><span className="muted">Registre a nota para dar baixa no ciclo.</span></span><span className="desk-next mono">{noReturn.length}</span></Link></li>
+          <li><Link to="/fiscal/prazos"><CalendarClock size={24} aria-hidden="true" /><span className="grow"><b>Prazos fiscais</b><span className="muted">{dueSoon} vencem em até 30 dias.</span></span><span className="desk-next mono">{overdue} {overdue === 1 ? 'vencido' : 'vencidos'}</span></Link></li>
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+/** Pendências da Clarice: duas filas separadas em abas, uma de cada vez. */
+export function FiscalPendencias() {
   const { now, suppliers, toIssue, noReturn, legal } = useFiscal();
-  const [tab, setTab] = useState<'emitir' | 'baixa'>(toIssue.length || !noReturn.length ? 'emitir' : 'baixa');
+  const [params, setParams] = useSearchParams();
+  const queue = params.get('fila');
+  const tab = queue === 'remessa' ? 'emitir' : queue === 'retorno' ? 'baixa' : toIssue.length || !noReturn.length ? 'emitir' : 'baixa';
   const [expanded, setExpanded] = useState<string | null>(null);
   const list = tab === 'emitir' ? toIssue : noReturn;
 
@@ -36,18 +61,18 @@ export function FiscalHome() {
         <div>
           <p className="eyebrow">Pendências do Fiscal</p>
           <h1>{toIssue.length + noReturn.length} notas esperando por você</h1>
-          <p className="lead muted">Os ativos que voltam para a usina entram aqui assim que a TAG passa pela portaria, sem depender de aviso do PCM.</p>
+          <p className="lead muted">Acompanhe os pedidos de NF de remessa e os ativos que já voltaram e precisam de baixa fiscal.</p>
         </div>
       </header>
 
       <div className="tabbed">
       <div className="tabs" role="tablist" aria-label="Filas do Fiscal">
-        <button type="button" role="tab" aria-selected={tab === 'emitir'} className={tab === 'emitir' ? 'on' : ''} onClick={() => { setTab('emitir'); setExpanded(null); }}>
+        <button type="button" role="tab" aria-selected={tab === 'emitir'} className={tab === 'emitir' ? 'on' : ''} onClick={() => { setParams({ fila: 'remessa' }); setExpanded(null); }}>
           <span className="tab-icon"><FileText size={22} /></span>
           <span className="tab-text"><b>NF de remessa a emitir</b><span className="muted">Pedidos do PCM, mais antigos primeiro</span></span>
           <span className="tab-count mono t-warn">{toIssue.length}</span>
         </button>
-        <button type="button" role="tab" aria-selected={tab === 'baixa'} className={tab === 'baixa' ? 'on' : ''} onClick={() => { setTab('baixa'); setExpanded(null); }}>
+        <button type="button" role="tab" aria-selected={tab === 'baixa'} className={tab === 'baixa' ? 'on' : ''} onClick={() => { setParams({ fila: 'retorno' }); setExpanded(null); }}>
           <span className="tab-icon"><Factory size={22} /></span>
           <span className="tab-text"><b>Voltaram sem NF de retorno</b><span className="muted">Lance a NF para encerrar o ciclo</span></span>
           <span className="tab-count mono t-alert">{noReturn.length}</span>

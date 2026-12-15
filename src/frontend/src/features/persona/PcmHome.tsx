@@ -1,6 +1,6 @@
 import { CleanDesk } from '@/portfolio/Guara';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, X, ArrowRight, ChevronRight, Workflow, Inbox, CalendarDays, Map as MapIcon, Siren, CalendarX, WifiOff, ShieldAlert, Landmark } from 'lucide-react';
 import { usePortfolio } from '@/portfolio/store';
 import { MapView } from '@/portfolio/MapView';
@@ -12,6 +12,7 @@ import {
 import type { PortfolioAsset, Stage } from '@/portfolio/types';
 import { isBoardAsset, refLabel } from '@/portfolio/assetCard';
 import { isMqttMode } from '@/services/runtime';
+import { formatDate } from '@/services/domain';
 
 type RiskId = 'lacre' | 'atrasado' | 'fiscal' | 'sem_sinal';
 type Pick = { kind: 'stage'; stage: Stage } | { kind: 'risk'; id: RiskId } | null;
@@ -99,7 +100,7 @@ export function PcmHome() {
         <ol className="desk">
           {mine.slice(0, 7).map(a => (
             <li key={a.id}>
-              <Link to={`/ativos/${a.id}`}>
+              <Link to={`/ativos/${a.id}${a.seal === 'violado' ? '#lacre' : ''}`}>
                 <AssetThumb asset={a} size={48} />
                 <span className="grow">
                   <b>{a.name}</b>
@@ -111,7 +112,7 @@ export function PcmHome() {
             </li>
           ))}
         </ol>
-        {mine.length > 7 && <Link to="/ativos" className="btn btn-secondary more">Ver os outros {mine.length - 7} em Trajetórias</Link>}
+        <Link to="/ativos" className="btn btn-secondary more">Ver todos os ativos</Link>
       </section>
 
       <div className="pp-two">
@@ -200,6 +201,9 @@ export function PcmHome() {
 /** Onde estão: mapa da região da usina, oficinas e ativos na estrada. */
 export function PcmMapa() {
   const { state } = usePortfolio();
+  const [params] = useSearchParams();
+  const assetId = params.get('ativo');
+  const focused = assetId ? state.assets.find(asset => asset.id === assetId) : undefined;
   const open = state.assets.filter(isOpen);
   return (
     <div className="pp">
@@ -211,7 +215,25 @@ export function PcmMapa() {
         </div>
       </header>
       {isMqttMode && <BoardsOnline />}
-      <MapView assets={open} height={560} />
+      {focused && (
+        <section className="pp-section" aria-label="Ativo em acompanhamento">
+          <div className="row-between">
+            <div>
+              <p className="eyebrow">Acompanhando no mapa</p>
+              <h2>{focused.name}</h2>
+              <p className="muted">{focused.position
+                ? `Última posição válida · ${formatDate(focused.position.at)}`
+                : 'Aguardando uma posição válida para marcar o ativo no mapa.'}</p>
+            </div>
+            <div className="row-gap">
+              <Link className="btn btn-secondary" to={`/ativos/${encodeURIComponent(focused.id)}`}>Abrir ficha</Link>
+              <Link className="btn btn-secondary" to="/onde-estao">Ver todos no mapa</Link>
+            </div>
+          </div>
+        </section>
+      )}
+      {assetId && !focused && <p role="status" className="muted">O ativo selecionado ainda não está disponível nesta fonte de dados.</p>}
+      <MapView assets={open} focusedAsset={focused} height={560} />
       <p className="map-legend">
         <span><i className="lg-plant" /> Usina</span>
         <span><i className="lg-sup" /> Oficina, com nº em reparo</span>
@@ -299,7 +321,7 @@ function PickPanel({ title, help, assets, onClose }: { title: string; help: stri
   );
 }
 
-export function AssetRows({ assets, journey = false }: { assets: PortfolioAsset[]; journey?: boolean }) {
+export function AssetRows({ assets, journey = false, showOwner = true }: { assets: PortfolioAsset[]; journey?: boolean; showOwner?: boolean }) {
   const { state } = usePortfolio();
   return (
     <div className="rows-wrap">
@@ -308,7 +330,7 @@ export function AssetRows({ assets, journey = false }: { assets: PortfolioAsset[
           <tr>
             <th>Ativo</th>
             <th>{journey ? 'Trajetória' : 'Etapa'}</th>
-            <th>Com quem</th>
+            {showOwner && <th>Com quem</th>}
             <th>Oficina</th>
             <th>Prazo</th>
             <th>Situação</th>
@@ -319,15 +341,15 @@ export function AssetRows({ assets, journey = false }: { assets: PortfolioAsset[
             const s = supplierOf(a, state.suppliers);
             const o = ownerOf(a);
             return (
-              <tr key={a.id} className={statusOf(a, state.now, state.suppliers).tone === 'alert' ? 'row-alert' : ''}>
+              <tr key={a.id} className={statusOf(a, state.now, state.suppliers).tone === 'alert' ? 'clickable-row row-alert' : 'clickable-row'}>
                 <td>
-                  <Link to={`/ativos/${a.id}`} className="asset-cell">
+                  <Link to={`/ativos/${a.id}`} className="asset-cell row-link">
                     <AssetThumb asset={a} size={44} />
                     <span><b>{a.name}</b><span className="muted mono">{refLabel(a, a.tag ?? 'sem TAG')}</span></span>
                   </Link>
                 </td>
                 <td>{journey ? <><MiniJourney stage={a.stage} /><span className="muted block">{STAGES[stageIndex(a.stage)].label}</span></> : <StageLabel stage={a.stage} />}</td>
-                <td>{o ? <span className="who"><Avatar p={o} size="sm" /> {personaName[o]}</span> : <span className="muted">—</span>}</td>
+                {showOwner && <td>{o ? <span className="who"><Avatar p={o} size="sm" /> {personaName[o]}</span> : <span className="muted">—</span>}</td>}
                 <td>{s ? <>{s.name}<span className="muted block">{s.city}/{s.uf}</span></> : <span className="muted">A definir</span>}</td>
                 <td><DueBar asset={a} now={state.now} /></td>
                 <td><StatusText asset={a} /></td>

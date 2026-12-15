@@ -1,56 +1,53 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  Route, Workflow, PlusCircle, CalendarDays, Map as MapIcon, Inbox, CalendarClock, Search, Hourglass, Building2, Truck,
-  LayoutDashboard, Package, Bell, MapPin, FileText, RadioTower, ChartNoAxesCombined, X,
+  Workflow, PlusCircle, CalendarDays, Map as MapIcon, Inbox, CalendarClock, Hourglass, Building2,
+  Package, FileText, ChartNoAxesCombined, X,
 } from 'lucide-react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { isMqttMode, isPhysicalEsp32 } from '@/services/runtime';
-import { PersonaSwitcher, useCurrentPersona } from '@/portfolio/ui';
+import { useCurrentPersona } from '@/portfolio/ui';
 import { personaLabel, personaName } from '@/portfolio/logic';
 import { SourceToggle } from './SourceToggle';
 import type { Persona } from '@/portfolio/types';
 
 type Item = { to: string; label: string; icon: LucideIcon; end?: boolean; short?: string };
 
-/** Cada pessoa tem o próprio menu: o PCM não vê as telas da Logística e vice-versa. */
+const assets = { to: '/ativos', label: 'Ativos', icon: Package, end: true };
+const deadlines = { to: '/prazos', label: 'Calendário de prazos', icon: CalendarDays, short: 'Prazos' };
+const locations = { to: '/onde-estao', label: 'Onde estão', icon: MapIcon, short: 'Mapa' };
+
 const byPersona: Record<Persona, Item[]> = {
   pcm: [
     { to: '/', label: 'Painel', icon: Workflow, end: true },
+    assets,
     { to: '/ativos/novo', label: 'Novo envio', icon: PlusCircle, short: 'Novo' },
-    { to: '/ativos', label: 'Trajetórias', icon: Route, end: true },
-    { to: '/prazos', label: 'Calendário de prazos', icon: CalendarDays, short: 'Prazos' },
-    { to: '/onde-estao', label: 'Onde estão', icon: MapIcon, short: 'Mapa' },
-    { to: '/oficinas', label: 'Oficinas', icon: Building2 },
-    { to: '/avisos', label: 'Avisos', icon: Bell },
+    deadlines,
+    locations,
   ],
   fiscal: [
-    { to: '/fiscal', label: 'Pendências', icon: Inbox, end: true },
+    { to: '/fiscal', label: 'Painel', icon: Workflow, end: true },
+    { to: '/fiscal/pendencias', label: 'Pendências', icon: Inbox, short: 'Pendências' },
+    assets,
     { to: '/fiscal/prazos', label: 'Prazos fiscais', icon: CalendarClock, short: 'Prazos' },
-    { to: '/fiscal/consulta', label: 'Consultar ativo', icon: Search, short: 'Consultar' },
-    { to: '/avisos', label: 'Avisos', icon: Bell },
+    locations,
   ],
   logistica: [
-    { to: '/logistica', label: 'Gargalos', icon: Hourglass, end: true },
-    { to: '/logistica/transporte', label: 'Transporte', icon: Truck },
-    { to: '/logistica/oficinas', label: 'Oficinas', icon: Building2 },
-    { to: '/avisos', label: 'Avisos', icon: Bell },
+    { to: '/logistica', label: 'Painel', icon: Workflow, end: true },
+    assets,
+    deadlines,
+    locations,
+    { to: '/logistica/atrasos', label: 'Atrasos por etapa', icon: Hourglass, short: 'Atrasos' },
   ],
 };
 
-const tag: Item[] = [
-  { to: '/telemetria', label: 'Visão da TAG', icon: LayoutDashboard },
-  { to: '/equipamentos', label: 'Equipamentos', icon: Package },
-  { to: '/alertas', label: 'Alertas', icon: Bell },
-  { to: '/mapa', label: 'Mapa da TAG', icon: MapPin },
-  { to: '/ciclos', label: 'Ciclos e retornos', icon: FileText },
-  { to: '/dispositivos', label: 'Dispositivos', icon: RadioTower },
+const consultation: Item[] = [
+  { to: '/consulta/oficinas', label: 'Oficinas', icon: Building2 },
   { to: '/relatorios', label: 'Relatórios', icon: ChartNoAxesCombined },
+  { to: '/consulta/auditoria', label: 'Auditoria', icon: FileText },
 ];
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const persona = useCurrentPersona();
-  const path = useLocation().pathname;
-  const onTag = tag.some(i => path.startsWith(i.to));
   const environment = isMqttMode ? (isPhysicalEsp32 ? 'MQTT · ESP32 físico' : 'MQTT · simulador') : 'Ambiente de demonstração';
   const link = ({ to, label, icon: Icon, end }: Item) => (
     <NavLink key={to} to={to} end={end} onClick={onClose} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
@@ -70,12 +67,11 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           <p>{personaName[persona].toUpperCase()} · {personaLabel[persona].toUpperCase()}</p>
           {byPersona[persona].map(link)}
         </div>
-        <details className="nav-group nav-tag" open={onTag}>
-          <summary>TAG E DISPOSITIVOS</summary>
-          {tag.filter(item => !isMqttMode || item.to !== '/relatorios').map(link)}
-        </details>
+        <div className="nav-group">
+          <p>CONSULTA</p>
+          {consultation.map(link)}
+        </div>
       </nav>
-      <div className="sidebar-persona"><p>VER COMO</p><PersonaSwitcher /></div>
       <div className="sidebar-source"><p>FONTE DOS DADOS</p><SourceToggle /></div>
       <div className="sidebar-footer"><span className="small-dot" /> {environment}<br /><span className="muted">Frontend · v1.0</span></div>
     </aside>

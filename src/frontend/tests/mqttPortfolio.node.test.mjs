@@ -228,3 +228,24 @@ test('a placa conectada vem como online; a de mensagem antiga guardada no broker
   assert.deepEqual(p.assets.map(a => a.online), [true, false, false]);
 });
 
+test('antes do primeiro status da placa o envio guardado continua como está', () => {
+  // O gateway entrega a placa configurada como espaço reservado, com `closedAt` de agora, até o primeiro status.
+  const r = envio({ stage: 'oficina', arrivedSupplierAt: '2026-12-04T10:00:30Z' });
+  const a = merge(device('prototipo-001', { cycleId: 'Aguardando status', closedAt: '2026-12-04T10:01:00Z' }), r);
+  assert.deepEqual([a.stage, a.supplierId, a.closedAt, a.arrivedSupplierAt], ['oficina', 'SUP-1', null, '2026-12-04T10:00:30Z']);
+});
+
+test('a chegada na usina registrada no painel não se perde ao recarregar', () => {
+  const a = merge(device('prototipo-001'), envio({ stage: 'na_usina', arrivedPlantAt: '2026-12-04T10:00:40Z' }));
+  assert.equal(a.arrivedPlantAt, '2026-12-04T10:00:40Z');
+});
+
+test('ciclo encerrado mantém oficina, prazo e retorno, com a placa já sem ciclo', () => {
+  const idle = device('prototipo-001', { cycleId: 'Sem ciclo', closedAt: '2026-12-04T12:30:00Z' });
+  const dates = { dueAt: '2026-12-20T00:00:00Z', arrivedPlantAt: '2026-12-04T11:00:00Z' };
+  for (const r of [envio({ ...dates, stage: 'encerrado', closedAt: '2026-12-04T12:00:00Z' }), envio({ ...dates, stage: 'na_usina' })]) {
+    const a = merge(idle, r);
+    assert.deepEqual([a.stage, a.supplierId, a.dueAt, a.arrivedPlantAt], ['encerrado', 'SUP-1', dates.dueAt, dates.arrivedPlantAt]);
+  }
+});
+

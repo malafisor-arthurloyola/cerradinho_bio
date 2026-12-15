@@ -65,8 +65,8 @@ export function LogisticsHome() {
     <div className="pp">
       <header className="pp-hero">
         <div>
-          <p className="eyebrow">Gargalos do processo</p>
-          <h1>Onde o processo está travando</h1>
+          <p className="eyebrow">Logística</p>
+          <h1>Atrasos por etapa</h1>
           <p className="lead muted">O maior gargalo agora é <b>{worst.label.toLowerCase()}</b>: {worst.now} ativos parados ali, com média de {String(worst.avg).replace('.', ',')} dias na etapa.</p>
         </div>
       </header>
@@ -174,8 +174,8 @@ export function LogisticsOficinas() {
             <thead><tr><th>Oficina</th><th>Na oficina</th><th>Atrasados</th><th>Reparo médio</th><th>No prazo</th><th></th></tr></thead>
             <tbody>
               {stats.map(x => (
-                <tr key={x.supplier.id}>
-                  <td><b>{x.supplier.name}</b><br /><span className="small muted">{x.supplier.city}/{x.supplier.uf}</span></td>
+                <tr key={x.supplier.id} className="clickable-row">
+                  <td><Link className="asset-link row-link" to={`/consulta/oficinas?oficina=${encodeURIComponent(x.supplier.id)}`}>{x.supplier.name}</Link><br /><span className="small muted">{x.supplier.city}/{x.supplier.uf}</span></td>
                   <td className="mono" data-label="Na oficina">{x.open}</td>
                   <td className={`mono ${x.overdue ? 'text-danger' : ''}`} data-label="Atrasados">{x.overdue}</td>
                   <td className="mono" data-label="Reparo médio">{x.avgRepairDays === null ? '—' : `${x.avgRepairDays} d`}</td>
@@ -220,7 +220,7 @@ export function LogisticsTransporte() {
     <div className="pp">
       <header className="pp-hero">
         <div>
-          <p className="eyebrow">Transporte</p>
+          <p className="eyebrow">Painel da Logística</p>
           <h1>Coletas e ativos na estrada</h1>
           <p className="lead muted">O que o PCM pediu para coletar e o que está indo ou voltando das oficinas.</p>
         </div>

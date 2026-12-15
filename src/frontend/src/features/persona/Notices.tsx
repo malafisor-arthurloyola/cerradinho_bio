@@ -18,11 +18,14 @@ export function Notices() {
           <h1>Avisos de {personaName[persona]} ({personaLabel[persona]})</h1>
           <p className="muted" style={{ fontSize: 16 }}>{mine.length === 0 ? 'Nenhum aviso até agora.' : `${mine.length} ${mine.length === 1 ? 'aviso' : 'avisos'}, ${unread} ${unread === 1 ? 'não lido' : 'não lidos'}.`}</p>
         </div>
-        {unread > 0 && (
+        <div className="row-gap">
+          <Link to="/alertas" className="btn btn-secondary"><BellRing size={18} aria-hidden="true" /> Alertas das TAGs</Link>
+          {unread > 0 && (
           <button type="button" className="btn btn-secondary" onClick={() => dispatch({ type: 'read_notices', to: persona })}>
             <CheckCheck size={20} aria-hidden="true" /> Marcar como lidos
           </button>
-        )}
+          )}
+        </div>
       </header>
       <section className="card section-card" aria-label="Lista de avisos">
         {mine.length === 0 && <p className="muted" style={{ fontSize: 16 }}><Bell size={20} aria-hidden="true" /> Quando a placa avisar algo (lacre violado, saída sem NF), aparece aqui.</p>}
@@ -31,7 +34,7 @@ export function Notices() {
             const high = noticePriority(n.text) === 'alta';
             const asset = state.assets.find(a => a.id === n.assetId);
             return (
-              <li key={n.id} style={{ fontSize: 16, fontWeight: n.read ? 400 : 700 }}>
+              <li key={n.id} className={asset ? 'clickable-row' : undefined} style={{ fontSize: 16, fontWeight: n.read ? 400 : 700 }}>
                 <span className={`status ${high ? 'status-critical' : 'status-info'}`} style={{ fontSize: 14 }}>
                   {high ? <BellRing size={18} aria-hidden="true" /> : <Info size={18} aria-hidden="true" />} {high ? 'Alta prioridade' : 'Aviso'}
                 </span>
@@ -39,7 +42,7 @@ export function Notices() {
                   {noticeText(n.text)}
                   <br />
                   <span className="muted mono" style={{ fontSize: 14, fontWeight: 400 }}>{fmt(n.at)} · </span>
-                  <Link className="asset-link" to={`/ativos/${n.assetId}`}>{asset?.name ?? n.assetId}</Link>
+                  {asset ? <Link className="asset-link row-link" to={`/ativos/${n.assetId}`}>{asset.name}</Link> : n.assetId}
                 </span>
               </li>
             );
