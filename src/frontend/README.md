@@ -78,6 +78,18 @@ npm run simulate:mqtt
 Esse modo exercita broker e dashboard. A aprovação do CT91 ainda exige o pack real, o divisor
 conferido com multímetro, o ESP32 e o LCD no mesmo ensaio gravado.
 
+### Simular o protótipo com o celular
+
+Sem a placa, o celular faz o papel dela: a página `simulador.html` lê o GPS do aparelho e publica no mesmo broker do painel.
+
+1. Em `src/frontend`, com o `.env.local` apontando para o broker, execute `npm run celular`. O terminal mostra um endereço `Network`, como `https://192.168.0.10:5180/`.
+2. No celular, na mesma rede Wi-Fi, abra esse endereço com `simulador.html` no fim. Aceite o aviso de certificado (ele é gerado no próprio computador) e permita a localização. No Windows, permita o Node no aviso do firewall.
+3. Toque em **Ligar**. No painel, em **Dispositivo real**, o protótipo `celular-…` aparece em **Novo envio**.
+4. Para testar a cerca sem caminhar, use os botões **Norte**, **Sul**, **Leste** e **Oeste**.
+5. Ao terminar, toque em **Desligar e remover**, para o simulador não ficar nos painéis da equipe.
+
+A página só existe no servidor de desenvolvimento e não entra no build.
+
 ## Verificações locais
 
 ```bash
