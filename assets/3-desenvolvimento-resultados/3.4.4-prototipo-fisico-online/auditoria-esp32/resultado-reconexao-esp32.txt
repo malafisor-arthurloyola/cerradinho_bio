@@ -1,0 +1,4 @@
+Status MQTT novo antes do reinício: 2026-12-14T15:35:34.317-03:00
+Boot da ESP32 confirmado na COM14: 2026-12-14T15:35:36.746-03:00
+Status MQTT novo após o reinício: 2026-12-14T15:35:40.787-03:00
+Evidência com origem ESP32 físico disponível durante o reinício e após a recarga do dashboard.
