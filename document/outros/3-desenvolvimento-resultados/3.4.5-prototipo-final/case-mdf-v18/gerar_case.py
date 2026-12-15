@@ -184,11 +184,11 @@ def pq(x, y):
 
 # ---------------------------------------------------------------- posições das espigas
 # (espigas, parafusos M3) em u. Embaixo, parafusos só na frente e no fundo: nas laterais o motor fica a
-# ~3 mm do fundo e não sobra vão para a cabeça; as posições caem entre os dois canais da cinta (ver o assert
-# depois de COSTELAS_X), para a cabeça ficar fora das costelas e da cinta.
+# ~3 mm do fundo e não sobra vão para a cabeça. Posições mantidas das paredes já cortadas; três delas caem dentro
+# dos canais, sob a cinta (ver o assert depois de COSTELAS_X: nenhuma cabeça pode ficar em cima de uma costela).
 BORDAS = {
-    "frente":   {"baixo": ([18, 92], [42, 69]), "cima": ([20, 90], [55])},
-    "fundo":    {"baixo": ([38, 92], [55, 69]), "cima": ([20, 95], [60])},
+    "frente":   {"baixo": ([18, 92], [40, 70]), "cima": ([20, 90], [55])},
+    "fundo":    {"baixo": ([38, 92], [55, 75]), "cima": ([20, 95], [60])},
     "direita":  {"baixo": ([28, 98], []), "cima": ([28, 98], [50])},
     "esquerda": {"baixo": ([28, 98], []), "cima": ([28, 98], [50])},
 }
@@ -253,7 +253,7 @@ SELA_R = 80.0                    # raio do arco da sela (casa com um tubo/carca�
 SELA_PE = 22.0                   # trecho reto em cada ponta da costela (deixa a flecha do arco menor que SELA_H)
 CINTA_W = 25.0                   # largura da cinta (medida: 2,5 cm)
 CANAL = CINTA_W + 1.0            # largura do canal entre duas costelas (0,5 mm de folga de cada lado da cinta)
-SELA_X = [14.0, 82.0]            # centro de cada canal: a costela de fora fica 2 mm para dentro dos rasgos das laterais
+SELA_X = [26.0, 70.0]            # centro de cada canal, simétricos: os parafusos de baixo ficam sob a cinta ou entre os canais, nunca numa costela
 SELA_TABS = [28.0, 98.0]         # espigas da costela no fundo (posição ao longo da costela)
 SELA_FOLGA = 0.2                 # folga EXTRA (total) nos rasgos das costelas, somada à --folga: a costela é colada e a cola preenche o vão
 LACRE_Y = [62.0, 72.0]           # furos do lacre (parede esquerda)
@@ -302,12 +302,12 @@ marc_fundo += [contorno_marc(-1, 1, 76, 42), contorno_marc(77, -3, 97, 22)]
 furos_fundo = furos_chapa("baixo")
 COSTELAS_X = [cx + s * (CANAL / 2 + T / 2) for cx in SELA_X for s in (-1, 1)]   # plano médio de cada costela
 # os rasgos das costelas não podem encostar nos rasgos das paredes laterais, e a cabeça dos parafusos de baixo
-# (Ø5,5) tem que ficar entre os canais, fora das costelas e da cinta, com 0,5 mm de sobra
+# (Ø5,5) não pode ficar em cima de uma costela (0,5 mm de sobra). Dentro do canal pode: a cinta passa por cima.
 assert min(COSTELAS_X) - T / 2 >= IN_X0 + 1.5 and max(COSTELAS_X) + T / 2 <= IN_X1 - 1.5, "costela em cima do rasgo da lateral"
 for _nome in ("frente", "fundo"):
     for _u in BORDAS[_nome]["baixo"][1]:
         _x = PAREDES[_nome][3][0] + PAREDES[_nome][4][0] * _u
-        assert SELA_X[0] + CANAL / 2 + T + 3.25 <= _x <= SELA_X[1] - CANAL / 2 - T - 3.25, f"parafuso de baixo em u={_u} ({_nome}) cai na sela"
+        assert all(abs(_x - xc) >= T / 2 + 3.25 for xc in COSTELAS_X), f"parafuso de baixo em u={_u} ({_nome}) em cima de uma costela"
 for xc in COSTELAS_X:
     for ut in SELA_TABS:
         yt = OUT_Y0 + ut
