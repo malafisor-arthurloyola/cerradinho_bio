@@ -119,6 +119,11 @@ export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState)
     const s = withEnvio(raw, state.envios?.[raw.id]);
     const e = state.assets.find(x => x.id === s.id);
     if (!e) return s;
+    // Encerramento forçado pelo painel ainda não confirmado pela placa: mantém o ativo encerrado e a pendência
+    // (forcedCloseAt) até o broker informar o ciclo encerrado. Um sinal mais recente, por si só, não confirma.
+    if (e.forcedCloseAt && e.stage === 'encerrado' && s.stage !== 'encerrado') {
+      return { ...s, stage: 'encerrado' as const, closedAt: e.closedAt, forcedCloseAt: e.forcedCloseAt, history: uniqHistory([...e.history.filter(h => h.who !== 'Dispositivo'), ...s.history]) };
+    }
     // Novo ciclo depois de um ciclo encerrado: recomeça do que o broker informa, sem o que a cerca decidiu antes.
     if (e.stage === 'encerrado' && s.stage !== 'encerrado') return s;
     // Entradas do histórico que o broker não conhece: as da automação da cerca, dos prazos e do sinal do dispositivo.
@@ -136,7 +141,10 @@ export function mergeFromBroker(state: PortfolioState, incoming: PortfolioState)
       ? { stage: e.stage, position: e.position, departedAt: e.departedAt ?? s.departedAt, arrivedSupplierAt: e.arrivedSupplierAt, dueAt: e.dueAt ?? s.dueAt, returnStartedAt: e.returnStartedAt, arrivedPlantAt: e.arrivedPlantAt ?? s.arrivedPlantAt }
       : {};
     // O broker não conhece os pedidos feitos no painel (acionar a logística, pedir NF): sem isso, cada leitura apagava o clique.
-    return { ...s, ...auto, history, fenceState: e.fenceState, geoAlerts: e.geoAlerts, pickupRequestedAt: e.pickupRequestedAt ?? s.pickupRequestedAt, nfRequestedAt: e.nfRequestedAt ?? s.nfRequestedAt };
+    // Encerramento forçado: a pendência (forcedCloseAt) fica até o broker informar o ciclo encerrado. Um sinal mais
+    // recente, por si só, não confirma o fechamento; só o status com o ciclo encerrado limpa a pendência.
+    const forcedCloseAt = s.stage === 'encerrado' ? s.forcedCloseAt : (e.forcedCloseAt ?? s.forcedCloseAt);
+    return { ...s, ...auto, forcedCloseAt, history, fenceState: e.fenceState, geoAlerts: e.geoAlerts, pickupRequestedAt: e.pickupRequestedAt ?? s.pickupRequestedAt, nfRequestedAt: e.nfRequestedAt ?? s.nfRequestedAt };
   });
   return { ...state, now: incoming.now, assets };
 }

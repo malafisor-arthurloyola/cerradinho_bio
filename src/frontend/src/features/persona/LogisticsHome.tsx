@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Legend, Line, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell } from 'recharts';
 import { PlayCircle, Truck, Timer, Target, Landmark, Hourglass, Download, Trash2 } from 'lucide-react';
-import { deleteSuppliers, remoteEnabled } from '@/portfolio/remote';
+import { deleteSuppliers, remoteEnabled, upsertSuppliers } from '@/portfolio/remote';
 import { isObserver } from '@/portfolio/observer';
 import { removeSupplier } from '@/portfolio/removeSupplier';
+import { defaultFenceStore } from '@/portfolio/fenceStore';
 import { usePortfolio } from '@/portfolio/store';
 import { AssetThumb, Avatar, StageLabel, Figure } from '@/portfolio/ui';
 import { handoffStuckDays, ownerOf, personaName, sortByAttention, icmsAtRisk, isOpen, isOutside, moneyShort, personaLabel, STAGES, stageDwell, stageIndex, supplierOf, supplierStats } from '@/portfolio/logic';
@@ -126,8 +127,17 @@ export function LogisticsOficinas() {
     const linked = fences.filter(f => f.supplierId === id);
     const extra = linked.length ? ` e ${linked.length === 1 ? 'a cerca ligada a ela' : `as ${linked.length} cercas ligadas a ela`}` : '';
     if (!window.confirm(`Remover a oficina ${name}${extra}? Isso não pode ser desfeito.`)) return;
-    void removeSupplier(id, { remoteEnabled, isObserver, deleteSuppliers, dispatchRemove: (i) => dispatch({ type: 'remove_supplier', id: i }), setFences, fences }).then(r => {
-      if (!r.done && r.reason === 'remote_failed') window.alert('Não foi possível remover a oficina no banco. Nada foi alterado; tente de novo.');
+    const supplier = state.suppliers.find(s => s.id === id)!;
+    void removeSupplier(id, {
+      remoteEnabled, isObserver, deleteSuppliers, restoreSuppliers: upsertSuppliers,
+      deleteFencesRemote: (ids) => defaultFenceStore.save(fences.filter(f => !ids.includes(f.id)), fences),
+      supplier, dispatchRemove: (i) => dispatch({ type: 'remove_supplier', id: i }),
+      setFencesLocal: setFences, fences,
+    }).then(r => {
+      if (r.done) return;
+      if (r.reason === 'remote_failed') window.alert('Não foi possível remover a oficina no banco. Nada foi alterado; tente de novo.');
+      else if (r.reason === 'fences_failed_recovered') window.alert('A oficina não saiu: falhou ao remover as cercas e a oficina foi restaurada. Tente de novo.');
+      else if (r.reason === 'fences_failed_orphan') window.alert('Falha ao remover as cercas e ao restaurar a oficina. Recarregue e confira o cadastro antes de repetir.');
     });
   };
   return (
