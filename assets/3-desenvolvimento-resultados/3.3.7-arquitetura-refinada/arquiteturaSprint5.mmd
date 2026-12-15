@@ -11,7 +11,7 @@ flowchart TB
 
     subgraph FRONT["Front end"]
         direction LR
-        WEB["12 · Painel GuaráTracking<br/>React / TypeScript · MQTT.js<br/>Estado, posição, eventos e comandos"]
+        WEB["12 · Painel GuaráTracking<br/>React / TypeScript · MQTT.js<br/>Estado, posição, eventos e comandos<br/>Evidências no IndexedDB local"]
         CERCA["16 · Cerca virtual no painel<br/>Todas as placas do broker · margem de 20 m<br/>leituras seguidas decidem a etapa (3; 2 em dados reais)"]
         AVISOS["17 · Central de avisos<br/>Por persona: PCM, Fiscal e Logística<br/>Lacre, etapa, oficina sem NF e posição"]
         EXP["13 · MQTT Explorer<br/>Inspeção de tópicos<br/>Simulação do lacre no CT71"]
@@ -21,7 +21,7 @@ flowchart TB
         direction TB
         BROKER["11 · EMQX Cloud Serverless<br/>Distribui mensagens por tópico"]
         DB["18 · Supabase · PostgreSQL com Realtime<br/>Ativos (com o envio de cada placa), cercas, avisos e oficinas<br/>Protótipo com RLS aberta e dados fictícios"]
-        SERV["19 · Serviço de aplicação e login (previsto)<br/>Perfis por persona e auditoria<br/>Ainda não implementado"]
+        SERV["19 · Serviço de aplicação e login (previsto)<br/>Perfis por persona<br/>Auditoria compartilhada com autenticação"]
         WIFI["10 · Ponto de acesso Wi-Fi<br/>Rede de bancada · 2,4 GHz"]
     end
 

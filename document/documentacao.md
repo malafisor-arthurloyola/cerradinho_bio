@@ -1269,6 +1269,7 @@ A arquitetura refinada parte da arquitetura do protótipo da seção 3.3.6, que 
 - **Central de avisos.** Cada mudança de etapa, violação ou retorno do lacre vira um aviso por persona (PCM, Fiscal e Logística). A regra do lacre aberto na oficina sem NF de remessa gera um aviso de alta prioridade e o alarme para a placa do próprio ativo (RN24, ligada ao RF037 e ao RF006).
 - **Alarme remoto.** Quando a cerca indica alerta, o painel publica o comando `alarme` em `guaratracking/<device_id>/cmd` da placa do próprio ativo, e o ESP32 aciona o buzzer por 1 a 30 s (RF037). O envio automático tem intervalo mínimo de 2 min entre alarmes de uma mesma placa, contado depois que a placa confirma o comando; sem confirmação, o painel tenta de novo. Com mais de um painel aberto, cada painel envia o comando com uma chave (ativo e motivo), e a própria placa descarta o repetido dentro de 2 min, respondendo "duplicado".
 - **Banco compartilhado.** O painel grava ativos, cercas, avisos e oficinas no Supabase (PostgreSQL com Realtime), de modo que a mudança feita num computador aparece nos outros. No modo de dados reais, o envio de cada placa é gravado na tabela `ativos` e se junta ao `status` vindo do broker. A NF de remessa e a criação do envio só avançam depois que a placa confirma o comando. Uma placa ligada sem envio aparece em amarelo no mapa, com atalho para criar o envio.
+- **Auditoria local de evidências.** O painel registra e consulta evidências por ciclo, caso de teste e origem. Os metadados ficam no IndexedDB, vinculados ao navegador e ao endereço do painel. Em bancada, o registro de telemetria da ESP32 foi recuperado após o reinício da placa, a retomada do status MQTT e a recarga da página. [Captura da consulta](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/auditoria-esp32-mqtt.png) · [Horários do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/resultado-reconexao-esp32.txt).
 - **Placas v18 e v19, adições da Sprint 5.** A v18 passa o divisor da bateria para a placa (R2, R3, C3 e J12) e não tem o J5. A v19 parte da v18 e afasta os furos do J7 (5,14 mm) para soldar o anel do lacre. A v18 é a placa que o grupo usa atualmente: foi usinada e a soldagem está sendo feita nela. A v19 também foi usinada e conferida, mas não foi soldada. Nenhuma das duas foi ensaiada, e por isso não fazem parte da arquitetura verificada da Sprint 4.
 
 A Figura 3.3.7-1 mostra o conjunto. Blocos e ligações tracejados em âmbar são provisórios, simulados ou previstos: o serviço de aplicação com login e as placas v18 e v19. A numeração de 01 a 15 é a da Tabela 3.3.6-1; os blocos 16 a 21 são novos.
@@ -1287,7 +1288,7 @@ flowchart TB
 
     subgraph FRONT["Front end"]
         direction LR
-        WEB["12 · Painel GuaráTracking<br/>React / TypeScript · MQTT.js<br/>Estado, posição, eventos e comandos"]
+        WEB["12 · Painel GuaráTracking<br/>React / TypeScript · MQTT.js<br/>Estado, posição, eventos e comandos<br/>Evidências no IndexedDB local"]
         CERCA["16 · Cerca virtual no painel<br/>Todas as placas do broker · margem de 20 m<br/>leituras seguidas decidem a etapa (3; 2 em dados reais)"]
         AVISOS["17 · Central de avisos<br/>Por persona: PCM, Fiscal e Logística<br/>Lacre, etapa, oficina sem NF e posição"]
         EXP["13 · MQTT Explorer<br/>Inspeção de tópicos<br/>Simulação do lacre no CT71"]
@@ -1297,7 +1298,7 @@ flowchart TB
         direction TB
         BROKER["11 · EMQX Cloud Serverless<br/>Distribui mensagens por tópico"]
         DB["18 · Supabase · PostgreSQL com Realtime<br/>Ativos (com o envio de cada placa), cercas, avisos e oficinas<br/>Protótipo com RLS aberta e dados fictícios"]
-        SERV["19 · Serviço de aplicação e login (previsto)<br/>Perfis por persona e auditoria<br/>Ainda não implementado"]
+        SERV["19 · Serviço de aplicação e login (previsto)<br/>Perfis por persona<br/>Auditoria compartilhada com autenticação"]
         WIFI["10 · Ponto de acesso Wi-Fi<br/>Rede de bancada · 2,4 GHz"]
     end
 
@@ -1389,16 +1390,17 @@ flowchart TB
 
 *Figura 3.3.7-1 — Arquitetura refinada da solução. Parte da Figura 3.3.6-1 (placa v17) e acrescenta a cerca virtual, a central de avisos, o banco Supabase e o comando de alarme. As placas v18 e v19 e o serviço de aplicação aparecem tracejados por não estarem montados ou implementados. Fonte: [arquiteturaSprint5.mmd](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaSprint5.mmd).*
 
-#### Blocos acrescentados
+#### Blocos acrescentados e atualização do painel
 
-**Tabela 3.3.7-1 — Blocos novos em relação à Tabela 3.3.6-1.**
+**Tabela 3.3.7-1 — Blocos novos e atualização do painel em relação à Tabela 3.3.6-1.**
 
 | Bloco | Componente | Função | Ligação e situação |
 |---|---|---|---|
+| 12 | Painel web, auditoria local | Registra a origem, o horário da coleta, o ciclo ou caso de teste, o tipo e a referência de cada evidência. | Implementado no dashboard. A consulta usa o IndexedDB do navegador. |
 | 16 | Cerca virtual no painel | Funções puras em `geofence.ts` decidem se a posição está dentro ou fora de cada cerca, com folga de 20 m e confirmação em leituras seguidas: 3 por padrão e 2 no modo dados reais (RN23). | Recebe a posição do bloco 12. Em fase de testes de campo; CT100 (simulação de trajeto no painel) aprovado em simulação, sem ensaio de campo. |
 | 17 | Central de avisos | Reúne avisos de etapa, lacre e oficina sem NF, separados por persona. | Alimentada pelo bloco 16 e pelo `evento` do dispositivo. Gravada no bloco 18. |
 | 18 | Supabase, PostgreSQL com Realtime | Guarda `ativos`, `cercas`, `avisos` e `oficinas` e propaga mudanças entre computadores. | HTTPS e WebSocket a partir do painel. Protótipo com acesso aberto ao anon e dados fictícios; não tem login nem perfis. |
-| 19 | Serviço de aplicação e login | Autenticação, perfis por persona e auditoria, hoje previstos. | Não implementado. Não há autenticação de usuário nem permissões. |
+| 19 | Serviço de aplicação e login | Autenticação, perfis por persona e auditoria compartilhada com armazenamento no servidor. | Previsto. |
 | 20 | Placa v18 | Divisor da bateria na própria placa; sem o J5. | Adição da Sprint 5 e placa em uso: usinada, em soldagem. O CT91 depende da montagem concluída. |
 | 21 | Placa v19 | v18 com o J7 de furos afastados. | Adição da Sprint 5. Usinada e conferida, não soldada; não é a placa em uso. |
 
