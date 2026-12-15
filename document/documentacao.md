@@ -1,18 +1,20 @@
-# Documentação IoTDoc - Módulo 4 - Inteli
+# GuaráTracking — rastreamento de equipamentos em manutenção externa
+
+**Documentação IoTDoc - Módulo 4 - Inteli**
 
 ## Grupo G01 — GuaráTracking
 
-#### Nomes dos integrantes do grupo
+### Nomes dos integrantes do grupo
 
-- Arthur Dantas Pereira Loyola
-- Bruno Fernandes Ramos
-- Guilherme Nunes Fernandes e Silva
-- Heloísa Noda Kadota
-- Luiz Gustavo Campos Cazelatto
-- Pablo Marchina
-- Rachel Durante Silvestre
+- [Arthur Dantas Pereira Loyola](https://www.linkedin.com/in/arthur-loyola/)
+- [Bruno Fernandes Ramos](https://www.linkedin.com/in/brunoframos/)
+- [Guilherme Nunes Fernandes e Silva](https://www.linkedin.com/in/guilhermenunesfernandesesilva/)
+- [Heloísa Noda Kadota](https://www.linkedin.com/in/heloisa-kadota/)
+- [Luiz Gustavo Campos Cazelatto](https://www.linkedin.com/in/luiz-cazelatto/)
+- [Pablo Marchina](https://www.linkedin.com/in/pablo-marchina/)
+- [Rachel Durante Silvestre](https://www.linkedin.com/in/racheldurantesilvestre/)
 
-**Orientadora:** Camila Naves Arantes
+**Orientadora:** [Camila Naves Arantes](https://www.linkedin.com/in/camilanarantes/)
 
 <img src="../assets/inteli.png">
 
