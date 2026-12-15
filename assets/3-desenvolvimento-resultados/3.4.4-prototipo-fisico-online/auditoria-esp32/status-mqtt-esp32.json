@@ -1,0 +1,21 @@
+{
+  "coletado_em": "2026-12-14T15:34:34.073-03:00",
+  "tipo": "status MQTT não retido da ESP32",
+  "campos": [
+    "bateria_origem",
+    "bateria_pct",
+    "bateria_sensor_ok",
+    "ciclo_ativo",
+    "device_id",
+    "dias_fora",
+    "fila",
+    "gnss_fix",
+    "gnss_idade_s",
+    "lacre",
+    "latitude",
+    "longitude",
+    "nf"
+  ],
+  "lacre": "integro",
+  "bateria_pct": null
+}

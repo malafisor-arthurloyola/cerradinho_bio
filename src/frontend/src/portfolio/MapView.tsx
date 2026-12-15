@@ -40,7 +40,7 @@ const saveView = (v: SavedView) => {
  * Os tiles vêm da internet; sem rede ou sem WebGL, a tela mostra um aviso e a lista continua valendo.
  * As posições dos ativos são fictícias.
  */
-export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; height?: number }) {
+export function MapView({ assets, height = 420, focusedAsset }: { assets: PortfolioAsset[]; height?: number; focusedAsset?: PortfolioAsset }) {
   const { state, fences, setFences, fenceError, dispatch } = usePortfolio();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
@@ -50,6 +50,10 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
   const nav = useNavigate();
   const navRef = useRef(nav);
   const fitted = useRef(false);
+  const focusId = focusedAsset?.id;
+  const focusName = focusedAsset?.name;
+  const focusLng = focusedAsset?.position?.lng;
+  const focusLat = focusedAsset?.position?.lat;
   navRef.current = nav;
   // Quem está dentro de cada cerca, pela posição atual de cada ativo.
   const inFence = useMemo(() => {
@@ -178,6 +182,18 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
     }
     add(plant, PLANT.lng, PLANT.lat, `<strong>${PLANT.label}</strong><br>${assets.filter(a => a.stage === 'na_usina').length} aguardando baixa fiscal`);
   }, [assets, state.suppliers, state.now]);
+
+  useEffect(() => {
+    if (!mapObj || !focusId || focusLng === undefined || focusLat === undefined) return;
+    const name = focusName ?? focusId;
+    const pin = new maplibregl.Marker({ color: '#c8232c' })
+      .setLngLat([focusLng, focusLat])
+      .setPopup(new maplibregl.Popup({ offset: 24 }).setText(`Última posição válida · ${name}`))
+      .addTo(mapObj);
+    pin.getElement().setAttribute('aria-label', `Última posição válida de ${name}`);
+    mapObj.jumpTo({ center: [focusLng, focusLat], zoom: Math.max(mapObj.getZoom(), 12) });
+    return () => { pin.remove(); };
+  }, [mapObj, focusId, focusName, focusLng, focusLat]);
 
   return (
     <>

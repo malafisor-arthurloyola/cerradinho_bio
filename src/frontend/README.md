@@ -104,6 +104,12 @@ Para uma publicação estática de demonstração no Vercel, use o diretório ra
 | `/dispositivos` | Seletor TAG/ativo, telemetria, comandos e laboratório de cenários |
 | `/relatorios` | Recharts por fornecedor/faixa de permanência, contagem de alertas e CSV fictício |
 
+## Auditoria de evidências
+
+Abra **Consulta → Auditoria** ou use **Auditar evidências** no histórico do ativo. Registre a origem do dado, a data e a hora da coleta em ISO 8601 com fuso, o ID do ciclo ou do caso de teste, o tipo e a referência do arquivo. Quando o ativo ou evento tiver um ciclo identificado, o formulário já sugere esse ID.
+
+Para testar, registre uma evidência fictícia com o ciclo `CICLO-DEMO-001` e a referência `captura-lacre-demo-001.png`. Consulte pelo ciclo e recarregue a página para conferir se o registro permanece. Os metadados ficam no IndexedDB do navegador, vinculados ao endereço e à porta do dashboard. Para compartilhar o material, use um link que os revisores consigam abrir.
+
 ## Demonstração sugerida
 
 1. Abra a visão geral: identifique a violação em GT-0042 e o atraso em GT-0017; veja que GT-0060 tem permanência prolongada mas não está atrasado.
