@@ -42,6 +42,7 @@ Este manual orienta a montagem, a instalação, a configuração e a operação 
 | 04/12/2026 | 2.14 | Grupo G01 | Seção 6: destaque dos materiais tóxicos e de risco ambiental imediato; cobertura das placas v17 e v18, incluindo R2, R3, C3 e J12; distinção entre capacitores cerâmicos e o C2 eletrolítico opcional; inclusão da PNRS, da Resolução CONAMA 401/2008 e de fontes sobre os riscos das células de íon-lítio. |
 | 08/12/2026 | 3.0 | Pablo Marchina | Seção 7 organizada por tipo de falha e indicação das capturas do gabinete e do painel nas seções 3 e 5. |
 | 09/12/2026 | 3.1 | Pablo Marchina | Criação do broker no EMQX Cloud, ordem da gravação do firmware no primeiro teste e navegação do painel atualizada nas seções 3 a 5, com a operação escrita para quem usa o dispositivo. |
+| 10/12/2026 | 3.2 | Pablo Marchina | Seção 7 preenchida com as falhas observadas nos testes, separadas em comunicação, posição e alimentação, cada uma com a ação de recuperação e a forma de conferir o resultado. |
 
 ---
 
@@ -791,24 +792,45 @@ Os sistemas de logística reversa recebem os eletroeletrônicos em pontos de ent
 
 ## 7. Troubleshooting
 
-Esta seção ajuda você a reconhecer as falhas mais comuns do dispositivo e a fazê-lo voltar a funcionar. Para cada falha, ela mostra o que você vê no dispositivo ou no painel, o que causa a falha, o que fazer e como conferir que o problema foi resolvido. Quando a solução exigir abrir a montagem, mudar a fiação, regravar o programa ou trocar senhas, chame a pessoa técnica responsável.
+Esta seção ajuda você a reconhecer as falhas mais comuns do dispositivo e a fazê-lo voltar a funcionar. As falhas estão separadas em comunicação (7.1), posição (7.2) e alimentação (7.3). Para cada uma, as tabelas mostram o que você vê no dispositivo ou no painel, o que causa a falha, o que fazer e como conferir que o problema foi resolvido. Todas foram observadas nos testes do protótipo.
 
-### 7.1. Comunicação com o broker
+Quando a solução exigir abrir a montagem, mexer nos fios, gravar o programa de novo ou trocar senhas, a ação está marcada como **pessoa técnica**: chame a pessoa responsável pela montagem e pela configuração (seções 2 e 4) e não abra o dispositivo por conta própria.
 
-<!-- Entradas previstas (confirmar evidência antes de publicar): senha do broker errada (CT95), queda de energia e Last Will (CT73), rede indisponível e fila (CT72), comando recusado (CT76, CT87). -->
+### 7.1. Comunicação
 
-### 7.2. Posição do GNSS
+A Tabela 11 reúne as falhas de comunicação entre o dispositivo, o servidor de mensagens (broker) e o painel. Enquanto está sem comunicação, o dispositivo continua lendo o lacre e guarda até 8 eventos na memória para enviar depois (seção 5.5).
 
-<!-- Entradas previstas: perda de sinal com a última posição mantida (CT93); contato frágil do conector de 4 vias do módulo GNSS (seção 3.4.3 da documentação). -->
+**Tabela 11 — Falhas de comunicação.**
 
-### 7.3. Alimentação e reinícios
+| # | O que você vê | Causa | O que fazer | Como conferir que resolveu |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | No LCD, a tela **Conexão** mostra "MQTT: sem sinal" e "Fila: N eventos" aumentando. No painel, **Comunicação** mostra "Conexão perdida (LWT)". | A rede Wi-Fi do local ou o broker ficou fora do ar. | Não desligue o dispositivo: ele tenta reconectar sozinho a cada 10 s ao broker e a cada 30 s ao Wi-Fi. Confira com um celular, no mesmo ponto, se a rede Wi-Fi está funcionando e tem internet. Se a rede não voltar, avise a pessoa técnica. | Quando a rede volta, o LCD mostra "MQTT: conectado" e a fila volta a "Fila: 0 eventos", porque os eventos guardados são enviados na ordem em que aconteceram. No painel, **Comunicação** volta a "Conectado ao broker" e o **Último contato** é atualizado. |
+| **2** | O LCD mostra "MQTT: sem sinal" o tempo todo, mesmo com a rede Wi-Fi funcionando no celular. O painel nunca recebe mensagens do dispositivo. | O usuário ou a senha do broker gravados no dispositivo não são aceitos pelo broker. | **Pessoa técnica:** confira o usuário e a senha do dispositivo no broker (seção 4.2), corrija-os no arquivo de parâmetros e grave o programa de novo (seção 4.3). | Depois de gravar, o LCD mostra "MQTT: conectado", e o painel mostra "Conectado ao broker" para o dispositivo. |
+| **3** | No painel, **Comunicação** mostra "Conexão perdida (LWT)", e o LCD está apagado ou não responde aos botões. | O dispositivo ficou sem energia. O broker avisa o painel em até 45 s depois da queda. | Confira se o cabo ou a fonte de energia está bem encaixado. Se o LCD continuar apagado, avise a pessoa técnica. | Ao receber energia, o LCD acende, e em poucos segundos o painel volta a mostrar "Conectado ao broker". |
+| **4** | O painel mostra a faixa "Dashboard sem conexão com o broker MQTT" e marca os valores como desatualizados. | O computador ou o navegador perdeu a conexão com a internet. O problema está no painel, não no dispositivo. | Confira a internet do computador. Não é preciso recarregar a página: o painel reconecta sozinho e mantém os últimos valores na tela. | A faixa muda para "Aguardando telemetria após reconexão" e some quando chega uma nova mensagem do dispositivo. |
+| **5** | Na **Central de comandos**, o registro do comando mostra "Recusado pelo ESP32". | O dispositivo recusou o comando por uma regra do ciclo, como lacre aberto ou ciclo já aberto. | Leia o motivo exibido e siga a lista "Quando o comando não é executado", na seção 5.4. | O registro do novo pedido mostra "Executado pelo ESP32". |
 
-<!-- Entradas previstas: reinício em loop na partida do Wi-Fi com o USB do notebook (seção 3.4.3 da documentação); reinício na primeira violação com o buzzer (limite observado no CT87); leitura de 0 mV da bateria (seção 4.3); porta serial não reconhecida (seção 4.1, evidência a confirmar). -->
+### 7.2. Posição
 
-<!-- Formato de cada entrada (tabela numerada, citada no texto):
-| # | Sintoma | Causa verificada | O que fazer | Como confirmar a recuperação |
-Cada linha cita a falha real e o teste que alguém consegue repetir. -->
+A Tabela 12 reúne as falhas de posição. O dispositivo guarda sempre a última posição válida: uma falha de sinal não apaga a posição anterior nem a troca por uma posição errada.
 
-Para leituras desatualizadas ou indisponíveis no uso do dia a dia, veja também a seção 5.5.
+**Tabela 12 — Falhas de posição.**
+
+| # | O que você vê | Causa | O que fazer | Como conferir que resolveu |
+| :---: | :--- | :--- | :--- | :--- |
+| **6** | No LCD, a tela **Última posição** mostra a idade crescendo ("ha 25 s", "ha 35 s"...). No painel, a última posição aparece com o aviso "GNSS sem fix". | A antena de posição está sem visada do céu, por exemplo dentro de um galpão ou embaixo de metal. | Posicione o equipamento ou a antena com a face voltada para o céu, sem metal por cima (seção 3.1). A última posição válida continua no painel enquanto isso. | Com visada do céu, a tela **Última posição** volta a "ha 0 s" e a idade passa a ser renovada a cada nova leitura. |
+| **7** | Mesmo ao ar livre, a tela **Última posição** continua em "sem fix ainda", ou só mostra posição quando alguém mexe nos fios. | Mau contato no conector de 4 vias do módulo de posição (GNSS). | **Pessoa técnica:** com o dispositivo sem energia, reencaixe os fios do módulo no conector J4, confira a continuidade de cada fio com o multímetro e troque o fio que falhar (seção 2.3). | Ao ar livre, sem tocar nos fios, a tela **Última posição** passa a mostrar a idade da posição em alguns minutos. |
+
+### 7.3. Alimentação
+
+A Tabela 13 reúne as falhas de alimentação observadas com o dispositivo ligado pelo cabo USB.
+
+**Tabela 13 — Falhas de alimentação.**
+
+| # | O que você vê | Causa | O que fazer | Como conferir que resolveu |
+| :---: | :--- | :--- | :--- | :--- |
+| **8** | O dispositivo reinicia sozinho, várias vezes seguidas, logo depois de ligar: o LCD apaga e acende de novo. No monitor serial, aparece `Brownout detector was triggered`. | Queda de tensão: a porta USB não fornece corrente suficiente quando o Wi-Fi liga junto com o LCD e o módulo de posição. | **Pessoa técnica:** ligue o cabo direto numa porta do computador, sem hub, ou troque o cabo USB (seção 4.3). Se continuar, desligue o cabo e confira o encaixe do fio de 5 V do módulo de posição. | O dispositivo passa da inicialização e o LCD mostra "MQTT: conectado" sem reiniciar por pelo menos 5 minutos. |
+
+Para leituras desatualizadas ou indisponíveis no uso do dia a dia, como a bateria sem leitura e o tempo acelerado do protótipo, veja a seção 5.5.
 
 <br><br>
