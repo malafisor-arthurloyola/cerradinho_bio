@@ -1,9 +1,5 @@
 // Encerramento forçado pelo painel ainda sem confirmação da placa.
 // A placa pode ter executado o comando e a resposta ter se perdido; por isso não afirmamos o estado.
-// Enquanto o último sinal da placa for anterior ao encerramento forçado, mostramos o aviso de pendência.
-// O próximo status do broker corrige o estado (ver mergeFromBroker).
-export function forcedCloseUnconfirmed(a: { forcedCloseAt?: string; lastSignalAt?: string | null }): boolean {
-  if (!a.forcedCloseAt) return false;
-  if (!a.lastSignalAt) return true; // nenhum sinal após o encerramento
-  return Date.parse(a.lastSignalAt) < Date.parse(a.forcedCloseAt);
-}
+// A pendência é o próprio `forcedCloseAt`: o mergeFromBroker o mantém enquanto o status cru do broker ainda mostra o ciclo
+// ativo e o remove quando a placa confirma o encerramento. Um status qualquer da placa, com o ciclo ainda ativo, não confirma.
+export const forcedCloseUnconfirmed = (a: { forcedCloseAt?: string }): boolean => !!a.forcedCloseAt;

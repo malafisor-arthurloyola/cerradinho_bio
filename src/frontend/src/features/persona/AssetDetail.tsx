@@ -52,9 +52,9 @@ export function AssetDetail() {
   if (telemetry && telemetry.cycleId) auditParams.set('ciclo', telemetry.cycleId);
   const legal = legalRemaining(a, state.now, state.suppliers);
   const since = daysSinceNf(a, state.now);
-  // Encerramento forçado ainda sem confirmação: a placa não mandou status depois do forcedCloseAt.
+  // Encerramento forçado ainda sem confirmação da placa.
   // O próximo status do broker corrige o estado (mergeFromBroker); até lá, avisamos que está pendente.
-  const forcedClosePending = forcedCloseUnconfirmed(a);
+  const forcedClosePending = isMqttMode && forcedCloseUnconfirmed(a); // só há placa a confirmar nos dados reais
   return (
     <div className="pp">
       <div className="row-between detail-top">
