@@ -103,7 +103,7 @@ npx playwright install chromium
 $env:VITE_DATA_SOURCE = 'demo'
 $env:VITE_MQTT_SOURCE = 'simulator'
 $env:VITE_MQTT_URL = 'ws://127.0.0.1:8083/mqtt'
-$env:VITE_MQTT_DEVICE_ID = 'prototipo-paridade'
+$env:VITE_MQTT_DEVICE_ID = 'prototipo-244'
 npm run build
 $env:PARIDADE_CENARIO = 'demo'
 npx playwright test --config playwright.paridade.config.ts
@@ -115,7 +115,7 @@ Depois do cenário vazio, inicie o simulador em outro terminal, no mesmo diretó
 
 ```powershell
 $env:MQTT_URL = 'mqtt://127.0.0.1:1883'
-$env:MQTT_DEVICE_ID = 'prototipo-paridade'
+$env:MQTT_DEVICE_ID = 'prototipo-244'
 npm run simulate:mqtt
 ```
 
