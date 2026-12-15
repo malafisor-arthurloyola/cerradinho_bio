@@ -201,10 +201,14 @@ DECK_FOLGA = 0.3                # folga EXTRA (total) do andar nas paredes, soma
 # ---------------------------------------------------------------- componentes (mundo)
 # posições do layout interno -- todas em mm, coordenadas de mundo
 ESP_USB_X = (32 + 57.4) / 2      # 44,7: centro do DevKitC
-Z_ESP_PCB = Z_PCB + PCB_T + 8.5 + 2.5     # placa do DevKitC sobre o soquete fêmea + plástico do pino macho
+ESP_SOQUETE = 0.0               # altura do soquete fêmea sob o DevKitC: 0 = soldado direto nos pinos (montagem real;
+                                # com soquete eram 8,5 mm e o USB ficava alto demais para o furo)
+Z_ESP_PCB = Z_PCB + PCB_T + ESP_SOQUETE + 2.5   # placa do DevKitC sobre o plástico do pino macho
 Z_ESP_USB = Z_ESP_PCB + PCB_T + 1.6       # centro do conector USB
 IP2326 = (74.5, 95.5, 25.0, 20.0)  # carregador no andar da placa, canto da frente à direita (x0, y0, comprimento, largura)
-IP_USB = (IP2326[1] + IP2326[3] / 2, Z_DECK + T + 4 + 1.6 + 1.6)   # centro do USB-C (y, z), na parede DIREITA
+IP_FITA = 1.0                    # fita dupla face fina sob o IP2326: o USB-C fica rente ao andar da placa
+IP_USB = (IP2326[1] + IP2326[3] / 2, Z_DECK + T + IP_FITA + 1.6 + 1.6)   # centro do USB-C (y, z), na parede DIREITA
+ESP_USB_FURO = (13.0, 12.0)      # recorte do USB do ESP32 (largura, altura): o plugue do cabo tem ~10 mm de altura
 SW4 = (76.0, 63.0)               # centro da chave KCD11-101 soldada na placa (pads em x 73,2 e 78,8; y 63)
 # BMS 2S e LM2596 no MESMO andar da placa v18, na faixa da frente (x0, y0, largura, profundidade)
 LM2596 = (-3.5, 76.0, 43.0, 21.0)     # colado com fita dupla face sobre 2 espaçadores (sem furo: ficaria rente à borda)
@@ -411,8 +415,8 @@ gr = {k: [] for k in PAREDES}
 fp = {k: furos_parede(k) for k in PAREDES}
 # fundo: USB do ESP32 (gravar o firmware sem abrir)
 u = PAREDES["fundo"][2](ESP_USB_X, 0)
-fp["fundo"].append(rect(u - 6.5, Z_ESP_USB - 5, u + 6.5, Z_ESP_USB + 5))
-gr["fundo"].append({"txt": "USB ESP32", "p": (u, Z_ESP_USB + 8), "h": 3.2})
+fp["fundo"].append(rect(u - ESP_USB_FURO[0] / 2, Z_ESP_USB - ESP_USB_FURO[1] / 2, u + ESP_USB_FURO[0] / 2, Z_ESP_USB + ESP_USB_FURO[1] / 2))
+gr["fundo"].append({"txt": "USB ESP32", "p": (u, Z_ESP_USB + ESP_USB_FURO[1] / 2 + 3), "h": 3.2})
 # direita: USB-C de carga do IP2326, que agora fica no andar da placa
 u = PAREDES["direita"][2](0, IP_USB[0])
 fp["direita"].append(rect(u - 6.25, IP_USB[1] - 3.5, u + 6.25, IP_USB[1] + 3.5))
@@ -641,8 +645,8 @@ caixa("Proteção BMS 2S", G_ENE, bx_, by_, zd + 1, bw_, bd_, 3.5, "#2b6a3a",
       "45 x 18 x 3,5 mm (estimado: medir o módulo comprado), colado com fita dupla face no andar da placa; fios curtos até o J8", True)
 ix, iy, il, iw = IP2326
 for fx in (ix + 3, ix + il - 13):
-    caixa("Fita espumada 4 mm (IP2326)", G_ENE, fx, iy + 2, zd, 6, iw - 4, 4, "#e8e4d8", "")
-caixa("Carregador IP2326", G_ENE, ix, iy, zd + 4, il, iw, 1.6, "#2b2b6a",
+    caixa("Fita dupla face %.0f mm (IP2326)" % IP_FITA, G_ENE, fx, iy + 2, zd, 6, iw - 4, IP_FITA, "#e8e4d8", "")
+caixa("Carregador IP2326", G_ENE, ix, iy, zd + IP_FITA, il, iw, 1.6, "#2b2b6a",
       "25 x 20 mm (estimado), no andar da placa com o USB-C encostado no recorte CARGA da parede direita", True)
 caixa("USB-C do IP2326", G_ENE, IN_X1 - 7.5, IP_USB[0] - 4.5, IP_USB[1] - 1.6, 7.4, 9, 3.2, "#bfc3c9", "")
 # fios de potência: sobem do andar da bateria pelo rasgo da frente do andar até o BMS
@@ -672,8 +676,10 @@ comps.append({"nome": "Antena Wi-Fi: cabo IPEX até o ESP32", "grupo": G_WIFI, "
 zp = Z_PCB
 caixa("Placa v18", G_PCB, 0, 0, zp, 96, 74, PCB_T, "#c07a3a", "96 x 74 x 1,6 mm, face única")
 zt = zp + PCB_T
-for nome, x in (("J1 (soquete ESP32)", 32), ("J2 (soquete ESP32)", 57.4)):
-    caixa(nome, G_PCB, x - 1.27, 9 - 1.27, zt, 2.54, 19 * 2.54, 8.5, "#151515", "barra fêmea 1x19")
+for nome, x in (("J1 (ESP32)", 32), ("J2 (ESP32)", 57.4)):
+    # pinos do DevKitC: plástico de 2,5 mm (mais o soquete fêmea, se houver) entre a placa v18 e o DevKitC
+    caixa(nome, G_PCB, x - 1.27, 9 - 1.27, zt, 2.54, 19 * 2.54, ESP_SOQUETE + 2.5, "#151515",
+          "barra fêmea 1x19 + pinos do DevKitC" if ESP_SOQUETE else "pinos do DevKitC soldados direto na placa, sem soquete")
 caixa("ESP32 DevKitC 38 pinos", G_PCB, ESP_USB_X - 14, 2, Z_ESP_PCB, 28, 55, PCB_T, "#16161a", "55 x 28 mm, USB para a parede do fundo")
 caixa("Módulo ESP32-WROOM", G_PCB, ESP_USB_X - 9, 31, Z_ESP_PCB + PCB_T, 18, 25.5, 3.1, "#b8bcc2", "")
 caixa("USB do ESP32", G_PCB, ESP_USB_X - 4, 1, Z_ESP_PCB + PCB_T, 8, 6, 3, "#c9ccd1", "")
