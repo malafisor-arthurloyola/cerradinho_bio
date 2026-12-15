@@ -10,30 +10,33 @@
 
 ## 👨‍🎓 Integrantes
 
-<!-- PENDENTE: adicionar o link do LinkedIn de cada integrante no formato [Nome](https://www.linkedin.com/in/...). -->
-- Arthur Dantas Pereira Loyola
-- Bruno Fernandes Ramos
-- Guilherme Nunes Fernandes e Silva
-- Heloísa Noda Kadota
-- Luiz Gustavo Campos Cazelatto
-- Pablo Marchina
-- Rachel Durante Silvestre
+- [Arthur Dantas Pereira Loyola](https://www.linkedin.com/in/arthur-loyola/)
+- [Bruno Fernandes Ramos](https://www.linkedin.com/in/brunoframos/)
+- [Guilherme Nunes Fernandes e Silva](https://www.linkedin.com/in/guilhermenunesfernandesesilva/)
+- [Heloísa Noda Kadota](https://www.linkedin.com/in/heloisa-kadota/)
+- [Luiz Gustavo Campos Cazelatto](https://www.linkedin.com/in/luiz-cazelatto/)
+- [Pablo Marchina](https://www.linkedin.com/in/pablo-marchina/)
+- [Rachel Durante Silvestre](https://www.linkedin.com/in/racheldurantesilvestre/)
 
 ## 👩‍🏫 Professores
 
 ### Orientadora
 
-- Camila Naves Arantes
+- [Camila Naves Arantes](https://www.linkedin.com/in/camilanarantes/)
 
 ### Instrutores
 
-<!-- PENDENTE: listar os instrutores do módulo com o link do LinkedIn. -->
+- [Bruna Mayer](https://www.linkedin.com/in/bruna-mayer/)
+- [Egon Daxbacher](https://www.linkedin.com/in/egondaxbacher/)
+- [Fernando Pizzo](https://www.linkedin.com/in/fernandopizzo/)
+- [Laiza Ribeiro](https://www.linkedin.com/in/laizaribeiro/)
+- [Ovídio Netto](https://www.linkedin.com/in/ovidio-netto/)
 
 ## 📜 Descrição
 
 O GuaráTracking é uma solução IoT desenvolvida com a **CerradinhoBio** para acompanhar equipamentos enviados à manutenção externa. Cada ciclo de manutenção recebe um dispositivo reutilizável, fixado ao equipamento com um lacre e vinculado à nota fiscal de remessa, ao fornecedor, ao responsável e ao prazo previsto. O dispositivo informa periodicamente a última localização GNSS válida e registra eventos de lacre; o fluxo de manutenção prevê cálculo de dias fora, avisos de atraso e permanência (referência inicial de 150 dias) e histórico por ciclo quando a TAG é reutilizada. O projeto prevê uma API para consulta dos dados por ferramentas de BI. A proposta reduz consultas dispersas e cobranças manuais entre PCM, Fiscal e Logística.
 
-O protótipo evoluiu da simulação e da bancada offline para o ESP32 conectado por MQTT sobre TLS ao EMQX Cloud. O dashboard React recebe a telemetria por WebSocket. No Artefato 12, o CT89 registra a violação física do lacre e o alerta no dashboard. O CT87 registra a recusa de encerramento com lacre aberto e a aceitação depois de fechá-lo, com a NF de retorno registrada. O ambiente integrado do CT102 passou em computador. A demonstração física reúne os dois LEDs, as entradas, o LCD e o dashboard e ainda aguarda execução. [Artefato 12 — evidências por critério](document/documentacao.md#artefato-12-evidencias) · [CT87 — encerramento](document/documentacao.md#artefato-12-ct87) · [CT89 — violação do lacre](document/documentacao.md#artefato-12-ct89) · [CT102](document/documentacao.md#artefato-12-ct102).
+O dispositivo usa um ESP32 com receptor GNSS, LCD, botões, buzzer e um lacre em anel condutivo. Ele publica o estado e os eventos do lacre por MQTT sobre TLS no EMQX Cloud, e o dashboard web, em React, recebe essa telemetria por WebSocket seguro, mostra o estado do lacre, a bateria e os alertas, e envia comandos ao dispositivo. Nos ensaios com a placa física, a violação do lacre durante um ciclo ativo chegou ao dashboard como alerta (CT89), e o encerramento de um ciclo com o lacre aberto foi recusado até o lacre ser fechado e a NF de retorno registrada (CT87). Os detalhes estão na [documentação do projeto](document/documentacao.md).
 
 Projeto no Wokwi: https://wokwi.com/projects/478276108359405569.
 
@@ -126,6 +129,15 @@ As verificações em computador, a auditoria da documentação e a compilação 
 
 ## 🗃 Histórico de lançamentos
 
+* 0.5.0 - 15/12/2026
+    * Sprint 5: arquitetura refinada da solução, protótipo final com a placa do grupo soldada, manual de instruções final e vídeo de demonstração.
+
+* 0.4.0 - 05/12/2026
+    * Sprint 4: arquitetura do protótipo, placa do grupo em KiCad, ESP32 físico conectado ao EMQX Cloud por MQTT sobre TLS, dashboard recebendo a telemetria por WebSocket seguro, lacre em anel condutivo, violação do lacre com alerta no dashboard (CT89) e recusa de encerramento com o lacre aberto (CT87).
+
+* 0.3.0 - 21/11/2026
+    * Sprint 3: metodologia RM-ODP, arquitetura da solução, protótipo com MQTT e I2C publicando o estado e os eventos do lacre num broker e recebendo comandos do dashboard, e primeira versão do dashboard web.
+
 * 0.2.0 - 05/11/2026
     * Sprint 2: jornadas atual e futura e storyboard de Geraldo, oito requisitos não funcionais, matriz de rastreabilidade atualizada, testes no Wokwi V2 e protótipo físico offline com ESP32, GPS, LCD e alerta de violação do lacre.
 
@@ -134,5 +146,4 @@ As verificações em computador, a auditoria da documentação e a compilação 
 
 ## 📋 Licença
 
-<!-- PENDENTE: aplicar a licença Creative Commons Attribution 4.0 International citando o Inteli e o grupo G01, conforme os critérios da disciplina, após aprovação do grupo. -->
-A definição da licença de redistribuição deste repositório deve ser aprovada pelos titulares do projeto. Nenhuma licença é presumida.
+<p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/"><span property="dct:title">GuaráTracking</span> by <span property="cc:attributionName">Inteli, <a href="https://www.linkedin.com/in/arthur-loyola/">Arthur Dantas Pereira Loyola</a>, <a href="https://www.linkedin.com/in/brunoframos/">Bruno Fernandes Ramos</a>, <a href="https://www.linkedin.com/in/guilhermenunesfernandesesilva/">Guilherme Nunes Fernandes e Silva</a>, <a href="https://www.linkedin.com/in/heloisa-kadota/">Heloísa Noda Kadota</a>, <a href="https://www.linkedin.com/in/luiz-cazelatto/">Luiz Gustavo Campos Cazelatto</a>, <a href="https://www.linkedin.com/in/pablo-marchina/">Pablo Marchina</a> e <a href="https://www.linkedin.com/in/racheldurantesilvestre/">Rachel Durante Silvestre</a> (Grupo G01)</span> is licensed under <a href="https://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">Creative Commons Attribution 4.0 International<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1" alt="CC"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1" alt="BY"></a></p>
