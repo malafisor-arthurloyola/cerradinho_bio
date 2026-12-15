@@ -142,8 +142,10 @@ function NewAssetWizard({ onDiscard }: { onDiscard: () => void }) {
   const supplier = state.suppliers.find(s => s.id === f.supplierId) ?? null;
   const stats = useMemo(() => supplierStats(state), [state]);
   const promised = f.days ? new Date(Date.now() + (Number(f.days) + 2) * 86400000).toISOString() : null;
-  // Dados reais: as conectadas primeiro; as desligadas (mensagem antiga guardada no broker) ficam no fim, sem poder ser escolhidas.
-  const available = state.assets.filter(a => (real ? awaitingShipment(a) : a.stage === 'encerrado')).sort((x, y) => Number(!!y.online) - Number(!!x.online));
+  // Dados reais: só as placas conectadas entram na lista; as desligadas (mensagem antiga guardada no broker) ficam só citadas abaixo.
+  const candidates = state.assets.filter(a => (real ? awaitingShipment(a) : a.stage === 'encerrado'));
+  const available = real ? candidates.filter(a => a.online) : candidates;
+  const offline = real ? candidates.filter(a => !a.online) : [];
   const pickList = available.filter(a => [a.name, a.id, a.om, a.tag ?? ''].some(v => v.toLowerCase().includes(q.toLowerCase())));
   const listLimit = real ? pickList.length : 6;
   const tagOptions = real ? (f.tag ? [f.tag] : []) : state.freeTags;
@@ -290,17 +292,18 @@ function NewAssetWizard({ onDiscard }: { onDiscard: () => void }) {
                   <ul>
                     {pickList.slice(0, listLimit).map(a => (
                       <li key={a.id}>
-                        <button type="button" className={f.sourceId === a.id ? 'on' : ''} aria-pressed={f.sourceId === a.id} disabled={real && !a.online} onClick={() => setF(x => ({ ...x, sourceId: a.id, name: a.name, om: a.om === '—' || a.om === 'Sem ciclo' || a.om === 'Aguardando status' || (real && /^\d+$/.test(a.om)) ? '' : a.om, area: a.area === '—' ? x.area : a.area, code: '', photo: a.photo, ...(real ? { tag: a.tag ?? '' } : {}) }))}>
+                        <button type="button" className={f.sourceId === a.id ? 'on' : ''} aria-pressed={f.sourceId === a.id} onClick={() => setF(x => ({ ...x, sourceId: a.id, name: a.name, om: a.om === '—' || a.om === 'Sem ciclo' || a.om === 'Aguardando status' || (real && /^\d+$/.test(a.om)) ? '' : a.om, area: a.area === '—' ? x.area : a.area, code: '', photo: a.photo, ...(real ? { tag: a.tag ?? '' } : {}) }))}>
                           <AssetThumb asset={a} size={40} />
                           {real
-                            ? <span className="grow"><b className="mono">{a.tag}</b><span className="muted">{a.name} · {!a.online ? 'desligada ou sem conexão com o broker' : a.lastSignalAt ? `conectada, último sinal ${ago(a.lastSignalAt, state.now)}` : 'conectada, aguardando o primeiro status'}{a.online && a.battery !== null ? ` · bateria ${a.battery}%` : ''}</span></span>
+                            ? <span className="grow"><b className="mono">{a.tag}</b><span className="muted">{a.name} · {a.lastSignalAt ? `conectada, último sinal ${ago(a.lastSignalAt, state.now)}` : 'conectada, aguardando o primeiro status'}{a.battery !== null ? ` · bateria ${a.battery}%` : ''}</span></span>
                             : <span className="grow"><b>{a.name}</b><span className="muted mono">{`${a.id} · ${a.area} · último retorno ${dateBr(a.closedAt)}`}</span></span>}
                           {f.sourceId === a.id && <Check size={20} />}
                         </button>
                       </li>
                     ))}
                   </ul>
-                  {real && !available.length && <p className="muted">Nenhum protótipo disponível. Ligue a placa e espere o primeiro sinal.</p>}
+                  {real && !available.length && <p className="muted">Nenhum protótipo conectado. Ligue a placa e espere o primeiro sinal.</p>}
+                  {offline.length > 0 && <p className="muted small">Desligadas ou sem conexão com o broker, por isso fora da lista: {offline.map(a => a.tag).join(', ')}.</p>}
                   {f.sourceId && (
                     <div className="form-grid">
                       {real && <label>Nome do ativo<input className="input" value={f.name} onChange={e => set('name', e.target.value)} placeholder="Ex.: Bomba centrífuga da moenda" /></label>}
