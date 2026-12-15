@@ -1499,7 +1499,7 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 
 #### Pontos levantados nas revisões e ajustes feitos
 
-**Pontos dos professores e do orientador.** O feedback de grupo da Sprint 4 e o comentário sobre a 3.3.5 estão nas duas primeiras linhas da tabela. Há também registros da Sprint 2 (validação da arquitetura do V2 pelo professor Ovídio e a orientação sobre o LED, depois substituída pela dispensa) e uma resposta sobre a ISO 25010. As demais linhas vieram da revisão entre colegas do grupo nos MRs.
+**Pontos dos professores e do orientador.** O feedback de grupo da Sprint 4 e o comentário sobre a 3.3.5 estão nas duas primeiras linhas da tabela. Há também registros da Sprint 2 (validação da arquitetura do V2 pelo professor Ovídio e a orientação sobre o LED, depois substituída pela dispensa) e uma resposta sobre a ISO 25010. Não houve pedido de mudança específico sobre a cerca virtual.
 
 **Tabela 3.3.7-4 — Pontos levantados, ajuste feito e onde está.**
 
@@ -1511,15 +1511,6 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 | Professor (Sprint 4) | Dispensar os LEDs externos de sinalização, o que substituiu a orientação anterior. | Removidos do dispositivo; o LCD informa conexão, bateria e lacre e o buzzer sinaliza a violação. | RF032 (3.3.1); 3.3.6, interface local |
 | Professor (Ovídio, Sprint 2) | Validação da arquitetura do V2 (ESP32, LCD, botões, GNSS, lacre, buzzer e bateria). | A arquitetura do V2 foi validada, sem pedido de mudança. Nas sprints seguintes ela evoluiu sem ser contestada (3.3.5 e 3.3.6). | Registro no card #65; 3.3.5 |
 | Professor (Ovidio) | Usar as oito características da ISO/IEC 25010 no lugar do FURPS+ e ter coluna de RNF na RTM. | RNFs organizados pelas oito características; Tabela 3.3.7-3 segue o mesmo critério. | 3.3.3 e 3.3.4 |
-| Revisão (Luiz, #137) | A 3.3.5 ainda trazia LED e buzzer no pino errado. | LED retirado e buzzer corrigido. | 3.3.5 |
-| Revisão (Guilherme, !101) | A 3.3.5 tratava o painel como MSW sem ligação com o ESP32. | Painel passou ao caminho WebSocket até o EMQX; serviço, banco e autenticação ficaram como previstos. | 3.3.5, Figura 1 |
-| Revisão (Rachel, !109) | Separar a mensagem do LCD (2 s) do buzzer (até 30 s). | Os dois comportamentos foram descritos separadamente. | 3.3.6, interface local |
-| Revisão (Guilherme, !117) | Duas figuras com o mesmo número; ligações sem protocolo, porta e segurança. | Figuras renumeradas; tabela de ligações sem fio com protocolo, porta e proteção. | 3.3.6 |
-| Revisão (Heloisa, !121) | Módulo GNSS era o NEO-6M; campos do `status` e lacre no J7. | Troca para o ATGM336H-5N, campos `latitude`, `longitude` e `gnss_idade_s`, e lacre no J7 descritos. | 3.3.6, bloco GNSS |
-| Revisão (Pablo, !150 e !158) | Bloco 15 contradizia o escopo da v17; `gnss_idade_s` e `idade_s` confundidos. | Divisor marcado como projetado e não montado; v18 separada da v17; nomes dos campos esclarecidos. | 3.3.6, escopo da versão da placa |
-| Revisão (Guilherme, !168) | Legenda do divisor, seta do GNSS e alarme remoto. | Legenda e bloco 07 corrigidos. Pendente: a figura não foi reexportada. | 3.3.6, legenda |
-| Revisão (Bruno, !131) | Conferir comandos, eventos e recusas com o firmware. | Tabela de comandos conferida e aprovada. | 3.3.6, Tabela 3.3.6-3 |
-| Sprint 5 | Cerca, alarme, banco e v18/v19 não estavam na figura. | Figura 3.3.7-1 e Tabela 3.3.7-1. | Esta seção |
 
 #### Limitações
 
