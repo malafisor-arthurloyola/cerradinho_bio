@@ -3626,7 +3626,7 @@ O painel da versão final é o mesmo da 3.4.4, mais as telas da Sprint 5. As Fig
 
 ![Mapa do painel com a cerca da usina, a cerca da Oficina Alfa Motores e o trajeto entre elas; o ponto em vermelho perto da usina marca o alarme do ativo sem NF](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/painel-cerca-trajeto-mapa.png)
 
-*Figura 3.4.5-4 — Mapa "Onde estão" depois do teste de trajeto: cercas virtuais da usina e da oficina, trajeto percorrido e ponto do alarme na saída da usina. Dados fictícios do modo Demonstração. Fonte: captura do painel, 15/12/2026.*
+*Figura 3.4.5-4 — Mapa "Onde estão" depois do teste de trajeto: cercas virtuais da usina e da oficina, trajeto percorrido e ponto do alarme na saída da usina. Dados reais. Fonte: captura do painel, 15/12/2026.*
 
 ![Linha do tempo do teste de trajeto com cinco eventos: saída da usina e entrada na oficina do ativo com NF, alarme de saída sem NF e passagens pelas cercas sem mudança de etapa do ativo sem NF](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/painel-cerca-linha-do-tempo.png)
 
