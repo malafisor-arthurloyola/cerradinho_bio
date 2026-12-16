@@ -62,7 +62,7 @@ block('v18',420,880,260,110,'08 · 20','PLACA FINAL','Placa do grupo v18',['divi
 block('ap',790,210,280,70,'10','REDE','Ponto de acesso Wi-Fi',['2,4 GHz · TCP/IP'])
 block('mq',790,380,280,90,'11','BROKER MQTT','EMQX Cloud',['guaratracking/<id>/status','cmd · cmd/resposta · evento'],emph=True)
 # aplicação
-block('pn',1200,210,400,96,'12','INTERFACE DO USUÁRIO','Painel GuaráTracking',['React + TypeScript · MQTT.js','src/frontend/src/services/mqtt.ts'],emph=True)
+block('pn',1200,210,400,112,'12','INTERFACE DO USUÁRIO','Painel GuaráTracking',['React + TypeScript · MQTT.js','src/frontend/src/services/mqtt.ts','evidências no IndexedDB local'],emph=True)
 block('cerca',1200,350,400,84,'16','REGRA DE NEGÓCIO','Cerca virtual',['geofence.ts · 20 m e leituras seguidas','decidem a etapa (RN23)'])
 block('av',1200,462,400,66,'17','AVISOS','Central de avisos',['por persona: PCM, Fiscal e Logística'])
 block('gest',1200,556,400,84,'22','GESTÃO','Gestão do ativo',['ficha, oficinas, Minha localização,','encerrar à força (RN25)'])
@@ -89,7 +89,7 @@ edge([pt('mq','l',0.78),(740,450),(740,560),(680,560)],red=True)
 # broker ↔ painel
 edge([pt('mq','r',0.3),(1150,407),(1150,250),pt('pn','l',0.42)],'WSS 8084',(1150,234),dashed=True,red=True,both=True,num=4,npos=(1150,330))
 edge([pt('pn','l',0.85),(1110,292),(1110,445),pt('mq','r',0.72)],'',None,red=True,num=8,npos=(1110,420))
-edge([pt('pn','b',0.3),pt('cerca','t',0.3)],red=True,num=5,npos=(1360,328))
+edge([pt('pn','b',0.3),pt('cerca','t',0.3)],red=True,num=5,npos=(1360,336))
 edge([pt('cerca','b',0.3),pt('av','t',0.3)])
 edge([(1000,470),(1000,713),pt('outro','l')],dashed=True)
 edge([pt('mqx','l'),(1040,833),(1040,470)],'MQTT/TLS',(1040,770),dashed=True)
