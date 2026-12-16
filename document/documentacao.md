@@ -1373,6 +1373,8 @@ Para acompanhar a mesma arquitetura em movimento, o vídeo abaixo (2 min 13 s) s
 
 *Vídeo 3.3.7-1 — Percurso da mensagem na arquitetura refinada. Clique na imagem para assistir no Google Drive: [link do vídeo](https://drive.google.com/file/d/1pubXRcJf98uofbaO09UqBbOXXxuS8ybI/view?usp=sharing).*
 
+> **Nota (16/12/2026).** O vídeo foi feito antes do login (#273). Ele mostra o painel e o banco sem a etapa de entrada; hoje o painel pede usuário e senha, e o banco só entrega e grava dados para contas com papel (bloco 19, [CT105](#ct105)).
+
 #### Blocos acrescentados e atualização do painel
 
 **Tabela 3.3.7-1 — Blocos novos e atualização do painel em relação à Tabela 3.3.6-1.**
