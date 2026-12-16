@@ -8,7 +8,9 @@
 
 ## Versão e ambientes
 
-O cadastro do envio foi feito no modo **Dispositivo real (MQTT)** com a TAG do protótipo físico de bancada. A leitura do LCD foi feita no próprio protótipo, visto pela câmera do celular. A tarefa de localização também usou o modo **Dispositivo real (MQTT)**, com o celular publicando a posição da TAG simulada. As demais tarefas usaram o modo **Demonstração**. O registro não informa o commit ou endereço do painel usado nem se o acesso já exigia login.
+**Endereço do painel testado:** `http://localhost:5173`.
+
+O cadastro do envio foi feito no modo **Dispositivo real (MQTT)** com a TAG do protótipo físico de bancada. A leitura do LCD foi feita no próprio protótipo, visto pela câmera do celular. A tarefa de localização também usou o modo **Dispositivo real (MQTT)**, com o celular publicando a posição da TAG simulada. As demais tarefas usaram o modo **Demonstração**. O registro não informa se o acesso já exigia login.
 
 Para a próxima rodada, anotar o commit ou endereço em cada sessão. Na versão com login, iniciar com o usuário do perfil (Geraldo, Clarice ou Izidio), registrar eventual ajuda e seguir com as tarefas. A autenticação não foi registrada nas sessões aqui descritas.
 
