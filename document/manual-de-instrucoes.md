@@ -158,7 +158,7 @@ O protótipo de bancada conecta-se a uma rede Wi-Fi de 2,4 GHz com acesso à int
 | Alternativa de desenvolvimento | EMQX 5.8.9 local com Docker, porta 1883 para o ESP32 e WebSocket sem TLS (WS) na porta 8083 para o painel, sem TLS e sem autenticação; não usar para dados reais. |
 | Interface do usuário | Painel GuaráTracking ou MQTT Explorer, ambos configurados com o mesmo `device_id` do ESP32. |
 
-Os comandos aceitos e as respostas do dispositivo estão na seção 5.4. A operação do painel em modo MQTT não substitui autenticação de usuário, serviço de aplicação ou histórico persistente; esses elementos ainda estão previstos.
+Os comandos aceitos e as respostas do dispositivo estão na seção 5.4. O login do painel identifica quem entra nele, mas o comando enviado ao dispositivo não leva essa identificação. Serviço de aplicação e histórico persistente ainda estão previstos.
 
 ---
 
