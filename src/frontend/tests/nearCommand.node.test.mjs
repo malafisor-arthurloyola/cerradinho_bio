@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { enclosingCircle, nearBody, rateText, shouldPublish, tripOf } from '../src/portfolio/nearCommand.ts';
+import { enclosingCircle, isOnTrip, nearBody, rateText, shouldPublish, tripOf } from '../src/portfolio/nearCommand.ts';
 import { distanceM } from '../src/portfolio/geofence.ts';
 
 const plant = { id: 'u', name: 'Usina', kind: 'usina', shape: { type: 'circle', center: { lat: -23.5557, lng: -46.7293 }, radiusM: 500 } };
@@ -57,4 +57,10 @@ test('com várias usinas vai a da origem da viagem, e ela não muda no caminho',
   assert.equal(nearBody(at(-23.5557, -46.7293, 'retorno'), [plant, far], true, ended).usina, '-18.470000,-52.600000,1000');
   assert.equal(nearBody(at(-23.5557, -46.7293), [plant, far], true, ended).usina, '-23.555700,-46.729300,500'); // saída nova
   assert.equal(nearBody({ stage: 'ida', supplierId: null }, [plant, far], true).usina, '-23.555700,-46.729300,500'); // sem posição
+});
+
+test('a placa em viagem é reconhecida mesmo com a TAG em outra caixa ou com espaço', () => {
+  assert.equal(isOnTrip(['Prototipo-002-arthur'], ' prototipo-002-ARTHUR '), true);
+  assert.equal(isOnTrip(['prototipo-001'], 'prototipo-002'), false);
+  assert.equal(isOnTrip([''], 'prototipo-001'), false);
 });

@@ -63,6 +63,12 @@ export function nearBody(asset: TripAsset, fences: Fence[], trip: boolean, last?
   return { ...(plant ? { usina: field(plant) } : {}), ...(shop ? { oficina: field(shop) } : {}), viagem: trip };
 }
 
+/** TAG para comparar: a cadastrada no painel pode diferir da do status em caixa ou em espaço. */
+export const tagKey = (tag: string) => tag.trim().toLowerCase();
+
+/** Se a placa desta TAG está na lista das que ainda dizem estar em viagem. */
+export const isOnTrip = (boardsOnTrip: string[], tag: string) => boardsOnTrip.some(b => tagKey(b) === tagKey(tag));
+
 /**
  * Se o comando deve sair. `last` é o último corpo publicado por este navegador; `boardOnTrip`, se o status da placa traz
  * `zona` (viagem ligada nela): assim a chegada registrada em outro computador também desliga a viagem. `repeated` evita

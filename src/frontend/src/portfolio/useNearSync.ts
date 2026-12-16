@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { isMqttMode } from '@/services/runtime';
 import { makeCommandId, MAX_PAYLOAD_BYTES, payloadBytes } from '@/services/cmdContract';
 import { isObserver } from './observer';
-import { nearBody, shouldPublish, tripOf } from './nearCommand';
+import { isOnTrip, nearBody, shouldPublish, tripOf } from './nearCommand';
 import type { Fence } from './geofence';
 import type { PortfolioAsset } from './types';
 
@@ -35,12 +35,12 @@ export function useNearSync(assets: PortfolioAsset[], fences: Fence[], ready: bo
   const ended = useRef(new Set<string>()); // fim de viagem já mandado nesta sessão a uma placa que ainda dizia estar em viagem
   useEffect(() => {
     if (!isMqttMode || isObserver || !ready || !fences.length) return;
-    const onTrip = new Set(boardsOnTrip.split('\n'));
+    const onTrip = boardsOnTrip.split('\n');
     for (const asset of assets) {
       const deviceId = asset.tag;
       const trip = tripOf(asset);
       if (!deviceId || trip === null || sending.current.has(deviceId)) continue;
-      const boardOnTrip = onTrip.has(deviceId);
+      const boardOnTrip = isOnTrip(onTrip, deviceId);
       if (trip || !boardOnTrip) ended.current.delete(deviceId);
       const last = read()[deviceId];
       const body = nearBody(asset, fences, trip, last);
