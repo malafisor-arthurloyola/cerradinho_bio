@@ -1323,11 +1323,27 @@ A **v17**, usinada, soldada e conferida pino a pino com multímetro na Sprint 4,
 
 As duas células 18650 em série passam pelo BMS 2S e pela chave SW4 e chegam ao LM2596, que entrega 5,0 V à placa pelo J10. Nas revisões v18 e v19, o divisor de 100 kΩ e 33 kΩ leva a tensão do pack ao GPIO34 (ADC1), e o ambiente `bancada-3botoes-bateria-real` converte essa tensão em porcentagem. A conversão está coberta por teste de host; a calibração com o pack real é o CT91, não executado, porque a v17 montada não tem o divisor.
 
+**Leitura da bateria: o que está pronto e o que falta.** A leitura está resolvida no projeto da placa e no firmware; o que não foi feito é a montagem.
+
+**Tabela 3.3.7-7 — Situação da leitura da bateria.**
+
+| Parte | Situação |
+|---|---|
+| Circuito do divisor (R2, R3, C3 e J12) | Projetado na placa v19, usinada e não soldada |
+| Firmware | Ambiente `bancada-3botoes-bateria-real` implementado |
+| Conversão da tensão e alerta de bateria baixa | Cobertos por testes em computador |
+| Leitura no protótipo montado (v17) | Não disponível |
+| Próximos passos | Soldar a v19 e executar os CT90 e CT91 |
+
+<p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/placaV19Cobre.png" alt="Prévia do cobre da placa v19, com o conector J12, os resistores R2 e R3 e o capacitor C3 do divisor da bateria à esquerda" width="560"></p>
+
+*Figura 3.3.7-6 — Prévia do cobre da placa v19, com o divisor da bateria (J12, R2, R3 e C3). Fonte: arquivo KiCad do grupo. A placa foi usinada e não foi soldada.*
+
 ##### LCD com sete telas
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/lcdSeteTelas.jpg" alt="LCD 16 por 2 mostrando LACRE INTEGRO, ao lado da lista das sete telas" width="720"></p>
 
-*Figura 3.3.7-6 — As sete telas do LCD; a sétima, Identificação, mostra o nome da placa no broker.*
+*Figura 3.3.7-7 — As sete telas do LCD; a sétima, Identificação, mostra o nome da placa no broker.*
 
 O dispositivo ganhou a tela **Identificação**, com o nome da placa no broker (`MQTT_DEVICE_ID`) e a conexão. Ela abre ao ligar, para a pessoa saber qual nome procurar no painel ao cadastrar o envio. Só foi verificada em teste de host (CT104).
 
@@ -1335,7 +1351,7 @@ O dispositivo ganhou a tela **Identificação**, com o nome da placa no broker (
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/painelFichaAtivo.jpg" alt="Notebook com a ficha de um ativo no painel: etapas do ciclo, NF, prazo e TAG" width="720"></p>
 
-*Figura 3.3.7-7 — Ficha de um ativo no painel, recebida do broker por WSS 8084. Captura anterior ao login: hoje cada conta vê só o próprio perfil no topo, com o botão Sair.*
+*Figura 3.3.7-8 — Ficha de um ativo no painel, recebida do broker por WSS 8084. Captura anterior ao login: hoje cada conta vê só o próprio perfil no topo, com o botão Sair.*
 
 O painel agora reúne a gestão do ativo (bloco 22). O botão Minha localização centra o mapa na posição do usuário. A aba Oficinas do PCM lista todas as oficinas e remove uma com as cercas ligadas: o banco apaga a oficina primeiro e, se a exclusão das cercas falhar, o painel tenta reinserir a oficina e avisa que nada mudou. Se a reinserção também falhar, as cercas ficam no banco sem a oficina (`fences_failed_orphan`), e o painel avisa a falha parcial e pede para recarregar e conferir o cadastro antes de repetir. O estado local só muda depois que o banco conclui, e o modo observador não grava nada. O ciclo de um ativo pode ser encerrado à força, com motivo e confirmação (RN25): o painel envia `ciclo_encerrar` com `valor` `forcado`, a placa fecha o ciclo mesmo com lacre aberto ou sem NF de retorno e registra `forcado` no evento `CICLO_ENCERRADO`. No modo dados reais, o painel só encerra o ativo depois de a placa responder ou de o PCM confirmar que quer encerrar só no painel. O ativo aparece encerrado com um selo de pendência, que só sai quando um `status` mostrar o ciclo inativo na placa, porque a resposta pode se perder ou a placa pode estar desligada. Registrar à mão a saída de um ativo que o GNSS ainda mostra dentro da usina pede confirmação. O novo envio separa as placas conectadas das desligadas, e "Onde estão" lista as placas do broker, também as sem GNSS.
 
@@ -1347,7 +1363,7 @@ O painel registra a origem, a data e hora com fuso, o ciclo ou caso de teste, o 
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/cercaVirtualPainel.jpg" alt="Mapa do painel com as cercas da usina e da oficina, três leituras seguidas além de 20 metros da borda e a etapa Indo para a oficina" width="820"></p>
 
-*Figura 3.3.7-8 — A cerca virtual na tela real do painel: leituras seguidas além de 20 m da borda mudam a etapa. Captura anterior ao login: hoje cada conta vê só o próprio perfil no topo, com o botão Sair.*
+*Figura 3.3.7-9 — A cerca virtual na tela real do painel: leituras seguidas além de 20 m da borda mudam a etapa. Captura anterior ao login: hoje cada conta vê só o próprio perfil no topo, com o botão Sair.*
 
 O painel compara a posição que chega no `status` com as cercas cadastradas (polígono ou círculo) e decide a etapa do ativo: na usina, a caminho, na oficina e de volta (RF036 e RN23). A mudança só vale além de 20 m da borda e com leituras seguidas do mesmo lado (3 por padrão e 2 no modo dados reais, RN23). Uma posição com mais de 2 min não conta como leitura: sem fix a placa repete a última posição válida, e isso confirmava uma saída que não aconteceu. O motor roda para todas as placas que publicam no broker, não só para a do `VITE_MQTT_DEVICE_ID`. Cada mudança de etapa, violação ou retorno do lacre vira um aviso por persona (PCM, Fiscal e Logística).
 
@@ -1355,7 +1371,7 @@ O painel compara a posição que chega no `status` com as cercas cadastradas (po
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/supabaseModelagem.jpg" alt="Banco Supabase com o quadro da modelagem de dados: tabelas ativos, cercas, avisos e oficinas, e um segundo computador ligado ao banco" width="820"></p>
 
-*Figura 3.3.7-9 — Supabase e a modelagem de dados; o segundo computador recebe as mudanças pelo Realtime.*
+*Figura 3.3.7-10 — Supabase e a modelagem de dados; o segundo computador recebe as mudanças pelo Realtime.*
 
 O painel grava no Supabase (PostgreSQL com Realtime), de modo que a mudança feita num computador aparece nos outros. A modelagem tem quatro tabelas: `ativos` (`id`, `stage`, `data` em jsonb, `updated_at`), `cercas` (`id`, `name`, `kind` usina, oficina ou autorizada, `shape` em jsonb), `avisos` (`id`, `to_persona` PCM, Fiscal ou Logística, `asset_id`, `text`, `read`, `at`) e `oficinas` (`id`, `data` em jsonb). No modo de dados reais, o envio de cada placa é gravado em `ativos` e se junta ao `status` vindo do broker. A NF de remessa e a criação do envio só avançam depois que a placa confirma o comando, e uma placa ligada sem envio aparece em amarelo no mapa, com atalho para criar o envio.
 
@@ -1363,7 +1379,7 @@ O painel grava no Supabase (PostgreSQL com Realtime), de modo que a mudança fei
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/alarmeRemoto.jpg" alt="Case sobre a motobomba com o buzzer tocando depois de receber o comando alarme, que voltou do painel pelo broker e pelo Wi-Fi" width="720"></p>
 
-*Figura 3.3.7-10 — O comando `alarme` volta pelo mesmo caminho até o buzzer, e a placa confirma em `cmd/resposta`.*
+*Figura 3.3.7-11 — O comando `alarme` volta pelo mesmo caminho até o buzzer, e a placa confirma em `cmd/resposta`.*
 
 Quando a cerca indica alerta, o painel publica `alarme` em `guaratracking/<device_id>/cmd` da placa do próprio ativo, e o ESP32 aciona o buzzer por 1 a 30 s (RF037). A regra do lacre aberto na oficina sem NF de remessa gera um aviso de alta prioridade e esse alarme (RN24). O envio automático tem intervalo mínimo de 2 min entre alarmes de uma mesma placa, contado depois que a placa confirma o comando; sem confirmação, o painel tenta de novo. Com mais de um painel aberto, cada painel envia o comando com uma chave (ativo e motivo), e a própria placa descarta o repetido dentro de 2 min, respondendo "duplicado".
 
@@ -1412,7 +1428,7 @@ sequenceDiagram
     E->>B: cmd/resposta com o mesmo id
 ```
 
-*Figura 3.3.7-11 — Caminho da posição até a etapa do ativo e o alarme remoto. A confirmação em `cmd/resposta` mostra que o ESP32 respondeu ao comando; não prova que o alarme foi ouvido por alguém.*
+*Figura 3.3.7-12 — Caminho da posição até a etapa do ativo e o alarme remoto. A confirmação em `cmd/resposta` mostra que o ESP32 respondeu ao comando; não prova que o alarme foi ouvido por alguém.*
 
 ```mermaid
 sequenceDiagram
@@ -1439,7 +1455,7 @@ sequenceDiagram
     U->>U: o selo de pendência some na interface
 ```
 
-*Figura 3.3.7-12 — Encerramento forçado do ciclo (RN25), com o caminho em que a placa não responde. Exceção à RN11, registrada no histórico do ativo e, quando a placa responde, no evento `CICLO_ENCERRADO`. Quando chega o status de ciclo inativo, o selo some na interface, sem uma nova gravação no banco.*
+*Figura 3.3.7-13 — Encerramento forçado do ciclo (RN25), com o caminho em que a placa não responde. Exceção à RN11, registrada no histórico do ativo e, quando a placa responde, no evento `CICLO_ENCERRADO`. Quando chega o status de ciclo inativo, o selo some na interface, sem uma nova gravação no banco.*
 
 #### Envio mais frequente durante a viagem
 
@@ -1479,7 +1495,7 @@ sequenceDiagram
     E->>E: grava a viagem desligada e passa a dormir 24 h
 ```
 
-*Figura 3.3.7-13 — Envio das cercas e da viagem à placa e escolha do intervalo (RN26). Na chegada, a placa só volta às 24 h depois de acordar e ler o `cercas` com `viagem` falsa. Fluxo implementado em código; não ensaiado na placa.*
+*Figura 3.3.7-14 — Envio das cercas e da viagem à placa e escolha do intervalo (RN26). Na chegada, a placa só volta às 24 h depois de acordar e ler o `cercas` com `viagem` falsa. Fluxo implementado em código; não ensaiado na placa.*
 
 Três pontos de operação:
 
@@ -1508,7 +1524,7 @@ O firmware tem ambientes de compilação (PlatformIO) que mudam a pinagem, o sen
 
 O quadro registra as três escolhas que mais condicionam a arquitetura, o que ficou de fora e o preço de cada uma.
 
-**Tabela 3.3.7-6 — Decisões de arquitetura, alternativas e consequências.**
+**Tabela 3.3.7-7 — Decisões de arquitetura, alternativas e consequências.**
 
 | Decisão | Alternativa não adotada | Motivo | Consequência |
 |---|---|---|---|
