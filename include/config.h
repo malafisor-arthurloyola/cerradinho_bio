@@ -116,6 +116,15 @@
 #define GNSS_POWER_PIN -1
 #endif
 
+// Modo normal: intervalo do `status` periodico e da leitura do GNSS no ciclo acelerado (DEMO_MODE=1).
+// O MODO DE TESTE (ambiente `teste-rapido`) usa 10000 nos dois.
+#ifndef MQTT_STATUS_INTERVAL_MS
+#define MQTT_STATUS_INTERVAL_MS 60000
+#endif
+#ifndef DEMO_SAMPLE_INTERVAL_MS
+#define DEMO_SAMPLE_INTERVAL_MS 30000
+#endif
+
 // Padrao: broker local (EMQX no Docker), porta 1883, sem TLS. MQTT_TLS 1 = EMQX Cloud (8883).
 #ifndef MQTT_TLS
 #define MQTT_TLS 0
@@ -232,7 +241,7 @@ constexpr bool SealIsButton = SEAL_INPUT_ENABLED && SEAL_INPUT_BUTTON && !POWER_
 constexpr uint32_t GpsBaud = 9600;
 constexpr uint32_t ConsoleBaud = 115200;
 constexpr uint32_t WeekMs = 7UL * 24UL * 60UL * 60UL * 1000UL;
-constexpr uint32_t SampleIntervalMs = DEMO_MODE ? 30000UL : WeekMs;
+constexpr uint32_t SampleIntervalMs = DEMO_MODE ? DEMO_SAMPLE_INTERVAL_MS : WeekMs;
 constexpr uint32_t FixMaxAgeMs = 3000;
 constexpr uint32_t GpsWaitMs = 10000;
 constexpr uint32_t HeartbeatMs = 2000;

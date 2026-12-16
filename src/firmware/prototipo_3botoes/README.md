@@ -41,6 +41,16 @@ Os GND dos três pares são unidos por jumpers. Na placa real os trilhos são di
 
 Nesta montagem, lacre, rede, autorização e ciclo são simulados pelos comandos MQTT descritos na seção 3.4.3 da documentação. Os três botões físicos são somente ON/OFF, AVANÇAR e VOLTAR: não há botão de lacre, componente físico de debounce nem LED. O debounce existente é uma regra de software aplicada às entradas que realmente usam contato. A violação é indicada no LCD e pelo buzzer no GPIO13; o resistor de 100 Ω do buzzer foi retirado na Sprint 3. Esses comandos permitem exercitar as regras do protótipo, mas não validam um sensor de lacre definitivo nem a autenticação do operador.
 
+## Modo de teste e modo economia
+
+São dois modos separados, escolhidos na gravação (`pio run -e <ambiente> -t upload`):
+
+| Modo | Ambiente | Quando usar | Envio |
+|---|---|---|---|
+| **Teste** | `teste-rapido` | Vídeo e ensaios | Sempre ligado; `status` e GNSS a cada 10 s; sem regra de cercas; alarme funciona |
+| **Economia** | `economia-3botoes-diario` | Uso real | Deep sleep; 24 h longe, 5 min perto, 1 h em trânsito por 6 h |
+| Economia, ensaio | `economia-3botoes-cerca` | Ensaiar a economia na bancada | Deep sleep; 10 min longe, 30 s perto, 2 min em trânsito |
+
 ## Modo economia (deep sleep entre janelas)
 
 O firmware tem dois modos de energia, escolhidos **na hora de gravar**, pelo ambiente do PlatformIO:

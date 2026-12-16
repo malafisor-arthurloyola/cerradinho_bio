@@ -1516,7 +1516,7 @@ constexpr const char *TopicCmd = MQTT_TOPIC_PREFIX "cmd";
 constexpr const char *TopicCmdResposta = MQTT_TOPIC_PREFIX "cmd/resposta";
 constexpr const char *TopicEvento = MQTT_TOPIC_PREFIX "evento";
 constexpr uint32_t MqttRetryMs = 10000;
-constexpr uint32_t MqttStatusMs = 60000;
+constexpr uint32_t MqttStatusMs = MQTT_STATUS_INTERVAL_MS;
 constexpr uint32_t MqttStatusMinMs = 1000;  // intervalo minimo entre dois `status` por evento
 #if MQTT_TLS
 WiFiClientSecure mqttNet;
