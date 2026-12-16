@@ -89,6 +89,20 @@
 #ifndef ECONOMY_CHECK_INTERVAL_S
 #define ECONOMY_CHECK_INTERVAL_S 0
 #endif
+// Intervalo por proximidade das cercas (card #269), so com viagem em andamento (comando `cercas`).
+// Os intervalos nunca passam do intervalo padrao acima. PENDENTE DE VALIDACAO (consumo nao medido).
+#ifndef ECONOMY_NEAR_INTERVAL_S
+#define ECONOMY_NEAR_INTERVAL_S 300
+#endif
+#ifndef ECONOMY_NEAR_MARGIN_M
+#define ECONOMY_NEAR_MARGIN_M 1000
+#endif
+#ifndef ECONOMY_TRANSIT_INTERVAL_S
+#define ECONOMY_TRANSIT_INTERVAL_S 3600
+#endif
+#ifndef ECONOMY_TRANSIT_HOLD_S
+#define ECONOMY_TRANSIT_HOLD_S 21600
+#endif
 // Limites da janela (PENDENTE DE VALIDACAO com o parceiro e no CT26/CT28).
 #ifndef ECONOMY_GNSS_TIMEOUT_S
 #define ECONOMY_GNSS_TIMEOUT_S 90
@@ -235,6 +249,10 @@ constexpr bool EconomyMode = POWER_MODE_ECONOMY;
 constexpr uint32_t EconomyIntervalS =
     ECONOMY_WAKE_INTERVAL_S > 0 ? ECONOMY_WAKE_INTERVAL_S : 86400UL / ECONOMY_WINDOWS_PER_DAY;
 constexpr uint32_t EconomyCheckIntervalS = ECONOMY_CHECK_INTERVAL_S;
+constexpr uint32_t EconomyNearIntervalS = ECONOMY_NEAR_INTERVAL_S;
+constexpr uint32_t EconomyNearMarginM = ECONOMY_NEAR_MARGIN_M;
+constexpr uint32_t EconomyTransitIntervalS = ECONOMY_TRANSIT_INTERVAL_S;
+constexpr uint32_t EconomyTransitHoldS = ECONOMY_TRANSIT_HOLD_S;
 constexpr uint32_t EconomyGnssTimeoutMs = ECONOMY_GNSS_TIMEOUT_S * 1000UL;
 constexpr uint32_t EconomyNetworkTimeoutMs = ECONOMY_NETWORK_TIMEOUT_S * 1000UL;
 constexpr uint32_t EconomyWifiAttemptMs = 15000;   // espera por tentativa de Wi-Fi

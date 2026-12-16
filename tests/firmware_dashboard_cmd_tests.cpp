@@ -323,6 +323,24 @@ int main() {
   latestLat = -22.9; latestLon = -47.1; haveLatest = true; latestAt = fakeMs - 5000;
   out = cmd("{\"acao\":\"posicao\"}");
   assert(contains(out, "\"posicao\":\"atual\",\"latitude\":-22.900000,\"longitude\":-47.100000,\"idade_s\":5"));
+  // ---- `cercas` (#269): grava circulos e viagem na NVS; erro nao altera o que ja estava ----
+  out = cmd("{\"id\":\"g1\",\"acao\":\"cercas\",\"usina\":\"-23.555700,-46.729300,500\","
+            "\"oficina\":\"-23.556600,-46.730900,300\",\"viagem\":true}");
+  assert(contains(out, "\"ok\":true") && contains(out, "\"cercas\":2,\"viagem\":true"));
+  assert(nearActive(&nearConfig) && nearConfig.circle[1].radiusM == 300.0 && nearState.zone == ZONE_NEAR);
+  expectError("{\"acao\":\"cercas\",\"usina\":\"-23.5,-46.7\"}", "cerca_invalida");
+  expectError("{\"acao\":\"cercas\",\"viagem\":\"talvez\"}", "viagem_invalida");
+  assert(nearConfig.count == 2 && nearConfig.trip);
+  nearConfig = {};
+  restoreNearConfig();
+  assert(nearConfig.count == 2 && nearConfig.trip);
+  FakeNVS::failNextWrite = true;
+  expectError("{\"acao\":\"cercas\",\"viagem\":false}", "persistencia_falhou");
+  assert(nearConfig.trip);
+  restoreNearConfig();
+  expectOk("{\"id\":\"g2\",\"acao\":\"cercas\",\"usina\":\"-23.555700,-46.729300,500\",\"viagem\":false}",
+           "g2", "cercas");
+  assert(!nearActive(&nearConfig) && nearState.zone == ZONE_FAR);
   std::puts("PASS: comandos do dashboard (cmd) e leitor de JSON");
   return 0;
 }
