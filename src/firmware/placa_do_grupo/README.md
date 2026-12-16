@@ -2,15 +2,15 @@
 
 Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo de 3 botões. Tem uma face de cobre e foi projetada para usinagem na prototipadora do laboratório.
 
-> **Situação:** a versão **v17** já foi usinada, soldada e conferida pino a pino com multímetro. Os botões AVANÇAR e VOLTAR são chaves push button R13-507 vermelhas, de 2 terminais, no lugar dos botões táteis 6x6 mm; o ON/OFF continua sendo o botão tátil 6x6 mm. O potenciômetro (J5) foi removido do projeto na Sprint 4, porque não tinha mais uso. Na v17 usinada o J5 ficou vazio e sem solda. A placa que o grupo usa atualmente é a **v18**, que retira o J5 e acrescenta o divisor de tensão da bateria: ela já foi usinada e a soldagem está sendo feita nela, ainda sem registro de ensaio. A **v19** também foi usinada, mas não foi soldada e não é a placa em uso. A v18 e a v19 são adiantamentos da Sprint 5: a placa e a arquitetura da Sprint 4 seguem a v17.
+> **Situação:** a versão **v17** já foi usinada, soldada e conferida pino a pino com multímetro. Os botões AVANÇAR e VOLTAR são chaves push button R13-507 vermelhas, de 2 terminais, no lugar dos botões táteis 6x6 mm; o ON/OFF continua sendo o botão tátil 6x6 mm. O potenciômetro (J5) foi removido do projeto na Sprint 4, porque não tinha mais uso. Na v17 usinada o J5 ficou vazio e sem solda. A **v17** é também a placa do protótipo final: foi ela que o grupo montou na case da Sprint 5. A **v18**, que retira o J5 e acrescenta o divisor de tensão da bateria, e a **v19** foram usinadas, mas não foram soldadas; ficaram como reserva. Por isso, a placa final não lê a tensão da bateria.
 
 ## O que tem nesta pasta
 
 | Item | Para que serve |
 |---|---|
-| [`versoes/v17/`](versoes/v17/) | **Versão da Sprint 4**, usinada e soldada. Zip para usinagem (Gerber, furação e instruções) e projeto no KiCad 10 |
-| [`versoes/v18/`](versoes/v18/) | **Versão em uso pelo grupo (adiantamento da Sprint 5): usinada, em soldagem.** A v17 sem o J5 e com o divisor da bateria no GPIO34. Zip espelhado usado na usinagem |
-| [`versoes/v19/`](versoes/v19/) | **Versão usinada, mas não soldada (adiantamento da Sprint 5).** A v18 com os furos do lacre (J7) afastados, para soldar o anel. Não é a placa em uso. Ver a seção "Versão v19" |
+| [`versoes/v17/`](versoes/v17/) | **Versão da Sprint 4 e do protótipo final**, usinada, soldada e montada na case. Zip para usinagem (Gerber, furação e instruções) e projeto no KiCad 10 |
+| [`versoes/v18/`](versoes/v18/) | **Versão reserva (adiantamento da Sprint 5): usinada, não soldada.** A v17 sem o J5 e com o divisor da bateria no GPIO34. Zip espelhado usado na usinagem |
+| [`versoes/v19/`](versoes/v19/) | **Versão usinada, mas não soldada (adiantamento da Sprint 5).** A v18 com os furos do lacre (J7) afastados, para soldar o anel. Ver a seção "Versão v19" |
 | [`versoes/v15/`](versoes/v15/) | Versão anterior, sem o espaço do módulo 4G, guardada como referência |
 | [`previas/`](previas/) | Imagem do cobre de cada versão |
 | [`visualizacao-3d.html`](visualizacao-3d.html) | Modelo 3D interativo da v18 (baixar e abrir no navegador, com internet) |
@@ -22,7 +22,7 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 
 ## Versão v19
 
-> Adiantamento da Sprint 5. A v19 foi usinada, mas não foi soldada: o grupo segue com a v18, e é nela que a soldagem está sendo feita. Os arquivos da v17 e da v18 não foram alterados.
+> Adiantamento da Sprint 5. A v19 foi usinada, mas não foi soldada. Os arquivos da v17 e da v18 não foram alterados.
 
 Igual à v18, com uma única mudança: os dois furos do lacre (J7) ficaram mais distantes. O lacre é um anel de fio (GPIO27 até o GND) e as duas pontas são soldadas direto nos furos; com o passo de 2,54 mm sobravam só 0,54 mm de cobre entre eles.
 
@@ -42,11 +42,11 @@ A trilha do LACRE_IN (0,8 mm) sai do R1, segue em y = 63 até x = 50,4 e sobe at
 
 ## Versão v18
 
-> Adiantamento da Sprint 5 e placa em uso pelo grupo: usinada, com a soldagem em andamento. A arquitetura e a documentação da Sprint 4 correspondem à v17.
+> Adiantamento da Sprint 5: usinada, mas não soldada. A placa soldada e montada na case é a v17.
 
 Igual à v17, sem o conector J5 (potenciômetro) e sem as trilhas dele, e com o divisor de tensão da bateria no GPIO34. Tem 96 × 74 mm (chapa de pelo menos 106 × 84 mm) e 94 furos: 90 de 1,2 mm e 4 de 3,2 mm. O DRC não aponta pad desconectado nem violação de isolamento; resta só um aviso de contorno (courtyard) entre o J12 e o R2, que não afeta a usinagem. Os pads do SW1 (ON/OFF) passaram de 2,4 para 2,8 mm e a trilha do GPIO19 entre os pinos dele, de 0,8 para 1,2 mm, para reduzir o risco de mau contato. O esquemático é o da v17: na v18, ignore o J5 e acrescente o divisor descrito abaixo.
 
-**Divisor da bateria (R2, R3, C3 e J12).** Fica à esquerda, onde ficava o J5. O J12 é um pad de 1 pino onde se solda **um fio vindo do J9 pino 1** (positivo depois da chave SW4, até 8,4 V). O R2 (100 kΩ, 1%) liga o J12 ao GPIO34, o R3 (33 kΩ, 1%) liga o GPIO34 ao GND, e o C3 (100 nF, sem polaridade) filtra o sinal. Com 8,4 V no J12, o GPIO34 recebe cerca de 2,1 V. Monte primeiro o R2, o R3 e o C3 e só depois o fio do J9 ao J12; esses componentes fazem parte da v18, cuja soldagem está em andamento. O fio é necessário porque, numa face só, não há caminho de cobre entre o J9 e o GPIO34. Se o fio soltar, o GPIO34 cai a 0 V e o firmware reporta falha do sensor em vez de uma bateria falsa. Os ambientes `bancada-3botoes-bateria-real` e `bancada-artefato12-bateria-real` interpretam o sinal do divisor como tensão da bateria; antes de gravá-lo, confira com o multímetro que o GPIO34 fica abaixo de 3,3 V em toda a faixa.
+**Divisor da bateria (R2, R3, C3 e J12).** Fica à esquerda, onde ficava o J5. O J12 é um pad de 1 pino onde se solda **um fio vindo do J9 pino 1** (positivo depois da chave SW4, até 8,4 V). O R2 (100 kΩ, 1%) liga o J12 ao GPIO34, o R3 (33 kΩ, 1%) liga o GPIO34 ao GND, e o C3 (100 nF, sem polaridade) filtra o sinal. Com 8,4 V no J12, o GPIO34 recebe cerca de 2,1 V. Monte primeiro o R2, o R3 e o C3 e só depois o fio do J9 ao J12; esses componentes fazem parte da v18, que não foi soldada. O fio é necessário porque, numa face só, não há caminho de cobre entre o J9 e o GPIO34. Se o fio soltar, o GPIO34 cai a 0 V e o firmware reporta falha do sensor em vez de uma bateria falsa. Os ambientes `bancada-3botoes-bateria-real` e `bancada-artefato12-bateria-real` interpretam o sinal do divisor como tensão da bateria; antes de gravá-lo, confira com o multímetro que o GPIO34 fica abaixo de 3,3 V em toda a faixa.
 
 O potenciômetro foi removido na Sprint 4 porque não tinha mais uso no dispositivo. Os casos de teste que o usaram (CT12, CT13, CT23, CT51, CT55 e CT60) seguem válidos como registro da bancada e do simulador. Para um ensaio com potenciômetro, solde um fio na ilha do GPIO34 em J1 (pino 15), pelo lado do cobre, e use o ambiente `bancada-3botoes-pot`: cursor no GPIO34, uma ponta no 3,3 V (J4 pino 1) e a outra no GND (J6 pino 2 ou J7 pino 2).
 
@@ -113,6 +113,6 @@ Sem 4G, testar a carga real nos pontos de 8,4 V, 7,4 V, 6,5 V e 6,0 V. Com o A76
 - Confirmar o encaixe da chave SW4 (terminais a 5,6 mm) e os 4 furos de 3,2 mm, acima do limite de furo da máquina.
 - O firmware ainda não usa o módulo 4G. Os picos de corrente dele (2 A) com o regulador LM2596 precisam ser testados.
 - O HW-411 ainda precisa do ensaio de regulação e temperatura; não operar perto do limite anunciado de 3 A sem essa validação.
-- O divisor da bateria existe a partir da v18, já usinada e em soldagem, e ainda não foi ensaiado (CT91). Na v17 usinada ele não existe e a bateria não é lida. O J5 (potenciômetro) foi removido do projeto; na v17 ele segue vazio e sem solda, e a v18 não o tem.
+- O divisor da bateria existe a partir da v18, usinada e não soldada, e nunca foi ensaiado (CT91). Na v17, a placa montada na case, ele não existe e a bateria não é lida. O J5 (potenciômetro) foi removido do projeto; na v17 ele segue vazio e sem solda, e a v18 não o tem.
 - O módulo GNSS fica sempre alimentado: não há circuito para desligá-lo durante o sono.
 - O lacre está desativado nos ambientes de economia (`SEAL_INPUT_ENABLED=0`).
