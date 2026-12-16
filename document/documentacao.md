@@ -1295,7 +1295,7 @@ A arquitetura refinada é a do GuaráTracking como ele fica ao fim da Sprint 5: 
 
 #### O que mudou nesta sprint
 
-Cada mudança aparece abaixo com a imagem correspondente, no mesmo traço da Figura 3.3.7-1.
+As mudanças aparecem abaixo, com a imagem correspondente quando há, no mesmo traço da Figura 3.3.7-1.
 
 ##### Placa final v18
 
@@ -1335,6 +1335,10 @@ O dispositivo ganhou a tela **Identificação**, com o nome da placa no broker (
 
 O painel agora reúne a gestão do ativo (bloco 22). O botão Minha localização centra o mapa na posição do usuário. A aba Oficinas do PCM lista todas as oficinas e remove uma com as cercas ligadas: o banco apaga a oficina primeiro e, se a exclusão das cercas falhar, o painel tenta reinserir a oficina e avisa que nada mudou. Se a reinserção também falhar, as cercas ficam no banco sem a oficina (`fences_failed_orphan`), e o painel avisa a falha parcial e pede para recarregar e conferir o cadastro antes de repetir. O estado local só muda depois que o banco conclui, e o modo observador não grava nada. O ciclo de um ativo pode ser encerrado à força, com motivo e confirmação (RN25): o painel envia `ciclo_encerrar` com `valor` `forcado`, a placa fecha o ciclo mesmo com lacre aberto ou sem NF de retorno e registra `forcado` no evento `CICLO_ENCERRADO`. No modo dados reais, o painel só encerra o ativo depois de a placa responder ou de o PCM confirmar que quer encerrar só no painel. O ativo aparece encerrado com um selo de pendência, que só sai quando um `status` mostrar o ciclo inativo na placa, porque a resposta pode se perder ou a placa pode estar desligada. Registrar à mão a saída de um ativo que o GNSS ainda mostra dentro da usina pede confirmação. O novo envio separa as placas conectadas das desligadas, e "Onde estão" lista as placas do broker, também as sem GNSS.
 
+##### Auditoria local de evidências
+
+O painel registra a origem, a data e hora com fuso, o ciclo ou caso de teste, o tipo e a referência de cada evidência. O IndexedDB guarda os metadados no navegador e no endereço do painel. O arquivo é acessado pela referência informada. Em 14/12/2026, o ensaio [AUD-ESP32-MQTT](#artefato-12-aud-esp32-mqtt) confirmou a recuperação do registro após o reinício da ESP32, a chegada de um novo status MQTT e a recarga da página.
+
 ##### Cerca virtual e central de avisos
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/cercaVirtualPainel.jpg" alt="Mapa do painel com as cercas da usina e da oficina, três leituras seguidas além de 20 metros da borda e a etapa Indo para a oficina" width="820"></p>
@@ -1367,16 +1371,17 @@ Para acompanhar a mesma arquitetura em movimento, o vídeo abaixo (2 min 13 s) s
 
 *Vídeo 3.3.7-1 — Percurso da mensagem na arquitetura refinada. Clique na imagem para assistir no Google Drive: [link do vídeo](https://drive.google.com/file/d/1pubXRcJf98uofbaO09UqBbOXXxuS8ybI/view?usp=sharing).*
 
-#### Blocos acrescentados
+#### Blocos acrescentados e atualização do painel
 
-**Tabela 3.3.7-1 — Blocos novos em relação à Tabela 3.3.6-1.**
+**Tabela 3.3.7-1 — Blocos novos e atualização do painel em relação à Tabela 3.3.6-1.**
 
 | Bloco | Componente | Função | Ligação e situação |
 |---|---|---|---|
+| 12 | Painel web, auditoria local | Registra a origem, o horário da coleta, o ciclo ou caso de teste, o tipo e a referência de cada evidência. | Implementado no dashboard. A consulta usa o IndexedDB do navegador. |
 | 16 | Cerca virtual no painel | Funções puras em `geofence.ts` decidem se a posição está dentro ou fora de cada cerca, com folga de 20 m e confirmação em leituras seguidas: 3 por padrão e 2 no modo dados reais; posição com mais de 2 min é ignorada (RN23). | Recebe a posição do bloco 12. Em fase de testes de campo; CT100 (simulação de trajeto no painel) aprovado em simulação, sem ensaio de campo. |
 | 17 | Central de avisos | Reúne avisos de etapa, lacre e oficina sem NF, separados por persona. | Alimentada pelo bloco 16 e pelo `evento` do dispositivo. Gravada no bloco 18. |
 | 18 | Supabase, PostgreSQL com Realtime | Guarda `ativos`, `cercas`, `avisos` e `oficinas` e propaga mudanças entre computadores. | HTTPS e WebSocket a partir do painel. Protótipo com acesso aberto ao anon e dados fictícios; não tem login nem perfis. |
-| 19 | Serviço de aplicação e login | Autenticação, perfis por persona e auditoria, hoje previstos. | Não implementado. Não há autenticação de usuário nem permissões. |
+| 19 | Serviço de aplicação e login | Autenticação, perfis por persona e auditoria compartilhada com armazenamento no servidor. | Previsto. Não há autenticação de usuário nem permissões no painel atual. |
 | 20 | Placa v18 (placa final; ocupa o lugar do bloco 08) | Divisor da bateria na própria placa (R2, R3, C3 e J12); sem o J5. | Usinada; solda em conclusão no case MDF. O CT91 (calibração do divisor) vem depois da solda. |
 | 21 | Placa v19 | v18 com o J7 de furos afastados. | Usinada e conferida; não será usada por falta de tempo. |
 | 22 | Gestão do ativo no painel | Minha localização, aba Oficinas com remoção consistente com as cercas e encerramento forçado do ciclo (RN25), enviado como `ciclo_encerrar` com `valor` `forcado`. | Parte do bloco 12, ligada aos blocos 11 e 18. Testes automatizados no computador (CT104); sem ensaio com a placa. |
@@ -1500,7 +1505,8 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 | RF006, RF007, RF032 (lacre e sinalização local) | Anel de fio no J7, LCD e buzzer sinalizam a violação sem LED externo. | Anel ensaiado na bancada (CT81, CT87, CT89); sensor definitivo não existe. A v19 só afasta os furos do J7; foi usinada e conferida, mas não soldada. |
 | RF008–RF010 (comunicação e fila) | Wi-Fi, MQTT/TLS e fila na NVS separam conexão, transporte e armazenamento. | Publicação com QoS 0 não confirma gravação remota. |
 | RF011–RF014, RF019, RF027 (periodicidade, prazo e bateria) | Temporizadores e regras de prazo no firmware; divisor da bateria no GPIO34 (v18). | A leitura real da bateria espera a solda da v18 e a calibração do CT91. |
-| RF015, RF021–RF023, RF033–RF035 (interface e comandos) | Painel em MQTT por WebSocket (com Minha localização e lista das placas do broker) e interface local com LCD de sete telas e botões. | Evidência do painel em dados reais é parcial. |
+| RF015, RF021–RF022, RF033–RF035 (interface e comandos) | Painel em MQTT por WebSocket (com Minha localização e lista das placas do broker) e interface local com LCD de sete telas e botões. | Evidência do painel em dados reais é parcial. |
+| RF023 (tratamento de alertas por responsável autenticado) | A trilha de tratamento autenticado depende do serviço de aplicação e login (bloco 19). | A auditoria local do bloco 12 fica restrita ao navegador e não identifica o usuário. RF023 e CT-F23 permanecem pendentes. |
 | RF036 (etapa pela cerca) | Blocos 16 e 17 decidem a etapa pela posição e registram o aviso (RN23). No modo economia, o painel envia `cercas` e a placa envia mais vezes perto da usina e da oficina (RN26). | Em teste de campo; CT100 em simulação e CT104 em host (fix velho ignorado, confirmação da saída). O ensaio de campo com placa real e GNSS é o CT103, planejado para a Sprint 5. Cerca, margem e confirmação são decisão de produto, pendente de validação. |
 | RF037 (alarme remoto) | O painel publica `alarme` para a placa do ativo, também pela RN24; o firmware limita o buzzer a 30 s. | CT101 mostrou o comando enviado; o buzzer da placa não foi registrado nesse ensaio. |
 | RF018, RF024–RF026, RF028, RF030 (API para BI, notificações e escalonamento) | Previstos no serviço de aplicação (bloco 19). | Não implementados. |
@@ -1515,7 +1521,7 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 | RNF04 — Usabilidade | LCD com sete telas (a sétima mostra o nome da placa); painel por persona, central de avisos e mapa com a etapa e o envio. | Sem ensaio com usuários. |
 | RNF05 — Confiabilidade | NVS e fila no dispositivo; no painel, cache local das cercas para abrir sem rede e Realtime para sincronizar; remoção de oficina que tenta desfazer o que gravou se a segunda exclusão falhar e avisa quando a recuperação também falha; o encerramento forçado espera a resposta da placa e, sem ela, só vale no painel com nova confirmação; o ativo mantém o selo de pendência até um `status` mostrar o ciclo inativo. | Falha real de rede e corte na gravação não ensaiados. Na falha dupla da remoção de oficina, a cerca pode ficar sem a oficina no banco até alguém corrigir o cadastro. |
 | RNF06 — Segurança | MQTT/TLS com usuário e senha; chave `service_role` fora do frontend. | O banco do protótipo tem acesso aberto ao anon e o painel não autentica usuário; o comando `alarme` e os botões não comprovam identidade. Não usar dados reais antes de login e perfis (bloco 19). |
-| RNF07 — Manutenibilidade | Regras do firmware em cabeçalhos testáveis no computador; regras da cerca em funções puras com testes. | Testes isolados não substituem a integração. |
+| RNF07 — Manutenibilidade | Regras do firmware em cabeçalhos testáveis e regras da cerca em funções puras com testes. A auditoria local do bloco 12 apoia o diagnóstico reproduzível (RNF07.1) ao permitir localizar o registro e a referência de um ensaio por origem, ciclo ou CT. | O ensaio AUD-ESP32-MQTT verificou a recuperação de um registro. A cobertura de todos os campos de diagnóstico e a meta de completude da RNF07.1 ainda não foram verificadas. Testes isolados não substituem a integração. |
 | RNF08 — Portabilidade | Troca de módulo GNSS ou de transporte concentrada nos adaptadores; case em MDF com a antena no invólucro e fixação por abraçadeiras no equipamento (RNF08.4 a RNF08.6). | Não verificada; NEO-6M e ATGM336H-5N não foram comparados, e fixação, vibração e aquisição GNSS com o case montado ainda serão ensaiadas. |
 
 #### Pontos levantados nas revisões e ajustes feitos
@@ -3070,6 +3076,20 @@ Esta subseção registra um **planejamento**, e não um protótipo construído: 
 ### 3.4.4. Protótipo Físico do Projeto (online) (sprint 4)	
 
 Esta seção apresenta os ensaios do GuaráTracking com ESP32 físico, broker MQTT e dashboard. O protótipo registrou a violação de um lacre durante um ciclo ativo (CT89) e recusou o encerramento de um ciclo com o lacre aberto (CT87). O ambiente com dois LEDs informacionais passou em teste em computador e aguarda demonstração na placa física.
+
+<a name="artefato-12-aud-esp32-mqtt"></a>
+
+#### AUD-ESP32-MQTT — Recuperação de uma evidência após reconexão
+
+Em 14/12/2026, o grupo registrou uma evidência de status MQTT da ESP32 física no painel em modo observador, com o firmware de bancada de três botões e o broker EMQX Cloud. Na auditoria, o registro recebeu a origem **ESP32 físico**, o identificador **AUD-ESP32-MQTT**, o tipo **Log MQTT** e a referência da amostra.
+
+O boot foi confirmado pela serial às **15:35:36.746** e o broker recebeu um novo status às **15:35:40.787**, em horário de Brasília (UTC−3). O registro permaneceu consultável durante o reinício e foi recuperado pelos filtros de caso de teste e origem após a recarga da página, no mesmo navegador e endereço do painel.
+
+**Alcance do ensaio.** A persistência foi verificada para esse registro local. A trilha compartilhada com identificação do usuário (RF023 e CT-F23) e o ensaio de campo da cerca virtual (CT103) permanecem pendentes.
+
+**Verificação automatizada com dados fictícios.** Os testes Playwright exercitam o registro no IndexedDB pela tela de auditoria. O roteiro de [cadastro e consulta](../src/frontend/e2e/dashboard.spec.ts) verifica o registro com fuso, a rejeição de duplicatas e a recuperação por ciclo ou caso de teste após recarregar a página. O roteiro de [reconexão MQTT](../src/frontend/e2e/mqtt-desconexao.spec.ts) verifica que uma evidência vinculada a um caso de teste permanece acessível após reconectar ao broker simulado.
+
+[Amostra anonimizada do status MQTT](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/status-mqtt-esp32.json) · [Captura da consulta](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/auditoria-esp32-mqtt.png) · [Log do reinício e da reconexão](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/resultado-reconexao-esp32.txt).
 
 <a name="artefato-12-evidencias"></a>
 
