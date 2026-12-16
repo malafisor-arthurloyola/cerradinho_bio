@@ -7,13 +7,20 @@ async function clickOutsideLinkText(page: Page, cell: Locator) {
   await page.mouse.click(box!.x+box!.width/2, box!.y+box!.height/2);
 }
 
-async function expectDemoSource(page: Page){
-  const menu=page.getByRole('button',{name:'Abrir menu',exact:true});
-  if(await menu.isVisible()){
-    await menu.click();
-    await expect(page.locator('.sidebar-source').getByRole('button',{name:/Demonstração/})).toBeVisible();
-    await page.locator('#sidebar').getByRole('button',{name:'Fechar menu',exact:true}).click();
-  }else await expect(page.getByRole('button',{name:/Demonstração/})).toBeVisible();
+async function openMobileMenu(page: Page) {
+  const menu = page.getByRole('button', { name: 'Abrir menu', exact: true });
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+}
+
+async function expectDemoSource(page: Page, isMobile: boolean) {
+  if (isMobile) {
+    await openMobileMenu(page);
+    await expect(page.locator('.sidebar-source').getByRole('button', { name: /Demonstração/, pressed: true })).toBeVisible();
+    await page.locator('#sidebar').getByRole('button', { name: 'Fechar menu', exact: true }).click();
+  } else {
+    await expect(page.getByRole('button', { name: /Demonstração/, pressed: true })).toBeVisible();
+  }
 }
 
 test('auditoria recebe o ciclo do dashboard e persiste evidências após recarga', async ({ page }) => {
@@ -61,10 +68,10 @@ test('auditoria recebe o ciclo do dashboard e persiste evidências após recarga
   await expect(row).toHaveCount(0);
 });
 
-test('visão geral, pesquisa e detalhe',async({page})=>{await page.goto('/telemetria');await expect(page.getByRole('heading',{name:'Visão geral'})).toBeVisible();await expectDemoSource(page);await page.goto('/equipamentos?q=GT-0042');await expect(page.locator('a:visible').filter({hasText:'Motor trifásico'}).first()).toBeVisible();await page.locator('a:visible').filter({hasText:'Motor trifásico'}).first().click();await expect(page.getByRole('heading',{name:'Motor trifásico'})).toBeVisible();await expect(page.getByRole('heading',{name:'Última posição válida'})).toBeVisible();});
+test('visão geral, pesquisa e detalhe',async({page,isMobile})=>{await page.goto('/telemetria');await expect(page.getByRole('heading',{name:'Visão geral'})).toBeVisible();await expectDemoSource(page, isMobile);await page.goto('/equipamentos?q=GT-0042');await expect(page.locator('a:visible').filter({hasText:'Motor trifásico'}).first()).toBeVisible();await page.locator('a:visible').filter({hasText:'Motor trifásico'}).first().click();await expect(page.getByRole('heading',{name:'Motor trifásico'})).toBeVisible();await expect(page.getByRole('heading',{name:'Última posição válida'})).toBeVisible();});
 test('comando sem resposta não apresenta execução',async({page})=>{await page.goto('/dispositivos');await expect(page.getByRole('heading',{name:'Central de comandos'})).toBeVisible();await page.locator('.gt-form select').first().selectOption('authorize');await page.getByLabel('Resposta de teste').selectOption('timeout');await page.getByLabel('Justificativa').fill('Teste de ausência de resposta');await page.getByRole('checkbox',{name:/Confirmo/}).check();await page.getByRole('button',{name:'Enviar comando simulado'}).click();await expect(page.getByText('Nenhuma resposta simulada; nenhuma alteração aplicada.')).toBeVisible({timeout:12000});await expect(page.getByText('Executado (simulado)',{exact:true})).toHaveCount(0);});
 test('GNSS sem fix preserva posição válida',async({page})=>{await page.goto('/dispositivos');await expect(page.getByText('Ponto A (simulado)')).toBeVisible();await page.getByLabel('Estímulo').selectOption('no_fix');await page.getByRole('button',{name:'Aplicar estímulo'}).click();await expect(page.locator('.status').getByText('GNSS sem fix',{exact:true})).toBeVisible();await expect(page.getByText('Ponto A (simulado)')).toBeVisible();});
-test('layout sem overflow global nas sete rotas',async({page})=>{for(const path of ['/','/fiscal','/logistica','/ativos/novo','/telemetria','/equipamentos','/alertas','/mapa','/ciclos','/dispositivos','/relatorios']){await page.goto(path);await expect(page.locator('main h1')).toBeVisible();await expectDemoSource(page);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();}});
+test('layout sem overflow global nas sete rotas',async({page,isMobile})=>{for(const path of ['/','/fiscal','/logistica','/ativos/novo','/telemetria','/equipamentos','/alertas','/mapa','/ciclos','/dispositivos','/relatorios']){await page.goto(path);await expect(page.locator('main h1')).toBeVisible();await expectDemoSource(page, isMobile);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();}});
 
 test('bateria na lista e gráfico de alertas com dados textuais',async({page},testInfo)=>{
   await page.goto('/equipamentos');
@@ -105,10 +112,9 @@ test('cadastro sem ciclo não aparece entre ciclos encerrados',async({page})=>{
   await expect(asset).toBeVisible();
 });
 
-test('Geraldo consulta ativos e oficinas com os atalhos técnicos fora do menu', async ({page}) => {
+test('Geraldo consulta ativos e oficinas com os atalhos técnicos fora do menu', async ({page,isMobile}) => {
   await page.goto('/');
-  const menu=page.getByRole('button',{name:'Abrir menu',exact:true});
-  if(await menu.isVisible())await menu.click();
+  if (isMobile) await openMobileMenu(page);
   const sidebar=page.getByRole('navigation',{name:'Menu principal'});
   await expect(sidebar.getByRole('link')).toHaveText([
     'Painel','Ativos','Novo envio','Calendário de prazos','Onde estão','Oficinas','Relatórios','Auditoria',
@@ -137,12 +143,11 @@ test('Geraldo consulta ativos e oficinas com os atalhos técnicos fora do menu',
   await expect(page).toHaveURL(url=>url.pathname===firstAsset);
 });
 
-test('Clarice e Izidio mantêm seu perfil em Ativos, no mapa e nos avisos', async ({page}) => {
+test('Clarice e Izidio mantêm seu perfil em Ativos, no mapa e nos avisos', async ({page,isMobile}) => {
   const cases = [
     { home: '/fiscal', person: /CLARICE/, menu: ['Painel','Pendências','Ativos','Prazos fiscais','Onde estão','Oficinas','Relatórios','Auditoria'] },
     { home: '/logistica', person: /IZIDIO/, menu: ['Painel','Ativos','Calendário de prazos','Onde estão','Atrasos por etapa','Oficinas','Relatórios','Auditoria'] },
   ];
-  const menu = page.getByRole('button',{name:'Abrir menu',exact:true});
   const sidebar = page.getByRole('navigation',{name:'Menu principal'});
   for (const item of cases) {
     await page.goto(item.home);
@@ -152,11 +157,11 @@ test('Clarice e Izidio mantêm seu perfil em Ativos, no mapa e nos avisos', asyn
       await expect(page.getByRole('tab',{name:/NF de remessa a emitir/})).toBeVisible();
       await expect(page.getByRole('tab',{name:/Voltaram sem NF de retorno/})).toHaveAttribute('aria-selected','true');
     } else await expect(page.getByRole('heading',{name:'Coletas e ativos na estrada'})).toBeVisible();
-    if (await menu.isVisible()) await menu.click();
+    if (isMobile) await openMobileMenu(page);
     await expect(sidebar.getByRole('link')).toHaveText(item.menu);
     await sidebar.getByRole('link',{name:'Ativos',exact:true}).click();
     await expect(page.locator('main h1')).toHaveText('Acompanhe cada ativo do envio ao retorno');
-    if (await menu.isVisible()) await menu.click();
+    if (isMobile) await openMobileMenu(page);
     await expect(sidebar.getByText(item.person)).toBeVisible();
     await sidebar.getByRole('link',{name:'Onde estão',exact:true}).click();
     await expect(page.getByRole('heading',{name:'Mapa dos ativos fora da usina'})).toBeVisible();
@@ -174,10 +179,9 @@ test('o topo cabe no desktop estreito e retrai com a janela', async ({page}) => 
   }
 });
 
-test('Ativos acompanha apenas o perfil selecionado no topo', async ({page}) => {
+test('Ativos acompanha apenas o perfil selecionado no topo', async ({page,isMobile}) => {
   await page.goto('/logistica');
-  const menu=page.getByRole('button',{name:'Abrir menu',exact:true});
-  if(await menu.isVisible())await menu.click();
+  if (isMobile) await openMobileMenu(page);
   await page.getByRole('navigation',{name:'Menu principal'}).getByRole('link',{name:'Ativos',exact:true}).click();
   await expect(page).toHaveURL(/\/ativos$/);
   const profiles=page.getByRole('navigation',{name:'Visão por pessoa'});
