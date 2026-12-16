@@ -21,4 +21,7 @@ create policy "equipe_oficinas_all" on public.oficinas for all to authenticated
   using ((select auth.jwt()) -> 'app_metadata' ->> 'papel' in ('pcm', 'fiscal', 'logistica'))
   with check ((select auth.jwt()) -> 'app_metadata' ->> 'papel' in ('pcm', 'fiscal', 'logistica'));
 
+-- Projetos novos do Supabase podem não liberar tabelas novas para a API; o acesso às linhas continua limitado pelas políticas.
+grant select, insert, update, delete on public.ativos, public.cercas, public.avisos, public.oficinas to authenticated, service_role;
+
 commit;
