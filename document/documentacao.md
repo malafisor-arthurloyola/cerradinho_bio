@@ -3599,7 +3599,7 @@ Esta seção apresenta a versão final do protótipo do GuaráTracking: a placa 
 | Alimentação | USB do computador | Duas células 18650 em série, proteção BMS 2S, chave SW4, regulador LM2596 (5,0 V medidos na saída, sem carga, no ensaio registrado no README da placa) e carregador IP2326 | Ligada na montagem: a placa funciona pela bateria (Figura 3.4.5-1). O teste da proteção BMS e as tensões medidas não foram registrados; a regulação sob carga e a autonomia não foram ensaiadas |
 | Lacre | Anel de fio no J7 da v17 (CT89) | Entrada do lacre no J7 da v17 (R1 e C1), para o anel de fio | Sem ensaio registrado na case |
 | Botões | AVANÇAR e VOLTAR na placa ou na protoboard | AVANÇAR e VOLTAR trocados por botões de painel maiores, na tampa da case, ligados à placa por jumpers; ON/OFF (SW1) soldado na placa | Ligados na montagem da case |
-| Case | Prévia 3D, sem fabricação (3.4.3) | MDF de 3 mm cortado a laser, em três andares (células; placa e energia; LCD e botões na tampa), com sela para abraçadeiras (proposta A da 3.4.3) | Cortada e montada com a placa dentro (Figura 3.4.5-2). [Arquivos de corte e modelo 3D](outros/3-desenvolvimento-resultados/3.4.5-prototipo-final/case-mdf-v18/), desenhados sobre a v18, que tem as mesmas medidas da v17 |
+| Case | Prévia 3D, sem fabricação (3.4.3) | MDF de 3 mm cortado a laser, em três andares (células; placa e energia; LCD e botões na tampa), com sela para abraçadeiras (proposta A da 3.4.3) | Cortada e montada com a placa dentro (Figura 3.4.5-3). [Arquivos de corte e modelo 3D](outros/3-desenvolvimento-resultados/3.4.5-prototipo-final/case-mdf-v18/), desenhados sobre a v18, que tem as mesmas medidas da v17 |
 | LCD | Seis telas (CT97) | Sete telas: a nova mostra o nome da placa no broker e abre ao ligar | Verificado nos testes em computador |
 | Comandos no firmware | Comandos da 3.4.3 e `alarme` | `alarme` repetido pelo mesmo ativo e motivo em até 2 min responde `duplicado` sem reiniciar o buzzer; `ciclo_encerrar` com valor `forcado` fecha o ciclo mesmo com lacre aberto ou sem NF de retorno | Verificado nos testes em computador |
 | Painel | Telemetria, comandos e alertas em MQTT | Cerca virtual com troca automática da etapa (RF036, RN23), central de avisos e `alarme` para a placa (RF037, RN24), navegação por perfil, auditoria de evidências, localização do usuário no mapa e encerramento forçado do ciclo | Cerca e alarme aprovados em simulação (CT100 e CT101). Auditoria verificada com ESP32 físico |
@@ -3608,37 +3608,41 @@ Esta seção apresenta a versão final do protótipo do GuaráTracking: a placa 
 
 #### Figuras da versão final
 
-A Figura 3.4.5-1 mostra a placa v17 fora da case, com todos os módulos ligados e alimentada pela bateria, sem o cabo USB. A Figura 3.4.5-2 mostra o protótipo fechado na case.
+A Figura 3.4.5-1 mostra a placa v17 fora da case, com todos os módulos ligados e alimentada pela bateria, sem o cabo USB. A Figura 3.4.5-2 mostra a fiação da tampa durante a montagem, e a Figura 3.4.5-3, o protótipo fechado na case.
 
 ![Placa v17 vista de cima, ligada pela bateria e sem cabo USB: ESP32 com antena Wi-Fi externa, módulo GNSS, regulador LM2596, proteção BMS, carregador, suporte com as duas células 18650 e a tampa da case com o LCD e os botões VOLTAR e AVANÇAR ligados por jumpers](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/placa-v17-montada.jpg)
 
 *Figura 3.4.5-1 — Placa v17 fora da case, com os módulos ligados e alimentada pela bateria. Fonte: foto do grupo.*
 
+![Montagem da case com a tampa aberta: por trás da tampa, os botões VOLTAR e AVANÇAR e o LCD ligados à placa v17 por jumpers; a placa, o regulador LM2596, a proteção BMS, o suporte das células 18650 e a parede lateral com a passagem dos cabos ficam sobre a bancada](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/tampa-case-fiacao.jpg)
+
+*Figura 3.4.5-2 — Fiação da tampa da case durante a montagem: botões e LCD ligados à placa v17 por jumpers. Fonte: foto do grupo.*
+
 ![Protótipo fechado na case de MDF, com o LCD, os botões VOLTAR e AVANÇAR, a gravação GuaraTracking e os furos do buzzer na tampa e a antena Wi-Fi na lateral](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/prototipo-na-case.jpg)
 
-*Figura 3.4.5-2 — Protótipo montado na case de MDF. Fonte: foto do grupo.*
+*Figura 3.4.5-3 — Protótipo montado na case de MDF. Fonte: foto do grupo.*
 
-O painel da versão final é o mesmo da 3.4.4, mais as telas da Sprint 5. As Figuras 3.4.5-3 e 3.4.5-4 mostram a cerca virtual no teste de trajeto do painel, em Demonstração: um ativo com NF e outro sem NF percorrem o mesmo trajeto entre a cerca da usina e a cerca de uma oficina fictícia. O ativo com NF muda de etapa ao sair da usina e ao entrar na oficina. O ativo sem NF não muda de etapa e gera o alarme de saída sem NF. O mesmo teste aparece no [vídeo da Sprint Review de 04/12/2026](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct100CercaTrajetoSimulado.mp4) (CT100 e CT101).
+O painel da versão final é o mesmo da 3.4.4, mais as telas da Sprint 5. As Figuras 3.4.5-4 e 3.4.5-5 mostram a cerca virtual no teste de trajeto do painel, em Demonstração: um ativo com NF e outro sem NF percorrem o mesmo trajeto entre a cerca da usina e a cerca de uma oficina fictícia. O ativo com NF muda de etapa ao sair da usina e ao entrar na oficina. O ativo sem NF não muda de etapa e gera o alarme de saída sem NF. O mesmo teste aparece no [vídeo da Sprint Review de 04/12/2026](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct100CercaTrajetoSimulado.mp4) (CT100 e CT101).
 
 ![Mapa do painel com a cerca da usina, a cerca da Oficina Alfa Motores e o trajeto entre elas; o ponto em vermelho perto da usina marca o alarme do ativo sem NF](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/painel-cerca-trajeto-mapa.png)
 
-*Figura 3.4.5-3 — Mapa "Onde estão" depois do teste de trajeto: cercas virtuais da usina e da oficina, trajeto percorrido e ponto do alarme na saída da usina. Dados fictícios do modo Demonstração. Fonte: captura do painel, 15/12/2026.*
+*Figura 3.4.5-4 — Mapa "Onde estão" depois do teste de trajeto: cercas virtuais da usina e da oficina, trajeto percorrido e ponto do alarme na saída da usina. Dados fictícios do modo Demonstração. Fonte: captura do painel, 15/12/2026.*
 
 ![Linha do tempo do teste de trajeto com cinco eventos: saída da usina e entrada na oficina do ativo com NF, alarme de saída sem NF e passagens pelas cercas sem mudança de etapa do ativo sem NF](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/painel-cerca-linha-do-tempo.png)
 
-*Figura 3.4.5-4 — Linha do tempo do mesmo teste. O ativo com NF muda de etapa pelas cercas; o ativo sem NF gera o alarme de alta prioridade e não muda de etapa. Fonte: captura do painel, 15/12/2026.*
+*Figura 3.4.5-5 — Linha do tempo do mesmo teste. O ativo com NF muda de etapa pelas cercas; o ativo sem NF gera o alarme de alta prioridade e não muda de etapa. Fonte: captura do painel, 15/12/2026.*
 
-A Figura 3.4.5-5 mostra a auditoria de evidências com um registro de telemetria da ESP32 física.
+A Figura 3.4.5-6 mostra a auditoria de evidências com um registro de telemetria da ESP32 física.
 
 ![Tela de auditoria do painel com o registro AUD-ESP32-MQTT, de origem ESP32 físico e tipo Log MQTT, encontrado pelos filtros de caso de teste e origem após recarregar a página](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/auditoria-esp32-mqtt.png)
 
-*Figura 3.4.5-5 — Auditoria de evidências no painel: o registro da telemetria da ESP32 física continuou disponível depois do reinício da placa e da recarga da página. Fonte: captura do painel, 14/12/2026.*
+*Figura 3.4.5-6 — Auditoria de evidências no painel: o registro da telemetria da ESP32 física continuou disponível depois do reinício da placa e da recarga da página. Fonte: captura do painel, 14/12/2026.*
 
 <a name="prototipo-final-fluxo"></a>
 
 #### Fluxo alterado: cerca virtual e alarme remoto
 
-O fluxo que mudou na Sprint 5 é o da cerca virtual. Antes, a etapa do ativo era registrada à mão no painel. Agora o painel decide a etapa pela posição recebida e, na situação de risco, envia o `alarme` para a placa. A Figura 3.4.5-6 descreve esse fluxo, ensaiado em simulação nos CT100 e CT101 e com uma observação em campo em 07/12/2026.
+O fluxo que mudou na Sprint 5 é o da cerca virtual. Antes, a etapa do ativo era registrada à mão no painel. Agora o painel decide a etapa pela posição recebida e, na situação de risco, envia o `alarme` para a placa. A Figura 3.4.5-7 descreve esse fluxo, ensaiado em simulação nos CT100 e CT101 e com uma observação em campo em 07/12/2026.
 
 ```mermaid
 sequenceDiagram
@@ -3669,7 +3673,7 @@ sequenceDiagram
     end
 ```
 
-*Figura 3.4.5-6 — Diagrama de sequência da cerca virtual e do alarme remoto. Uma posição sem fix atual não conta como leitura para a troca de etapa. Fonte: elaboração do grupo com base no firmware (`src/firmware/main.cpp`) e nas regras da cerca no painel.*
+*Figura 3.4.5-7 — Diagrama de sequência da cerca virtual e do alarme remoto. Uma posição sem fix atual não conta como leitura para a troca de etapa. Fonte: elaboração do grupo com base no firmware (`src/firmware/main.cpp`) e nas regras da cerca no painel.*
 
 <a name="prototipo-final-testes"></a>
 
@@ -3681,10 +3685,10 @@ sequenceDiagram
 |---|---|---|---|---|
 | Testes do firmware em computador | RF037, RN25 | Aprovados em 15/12/2026 | [`scripts/verify-host.sh`](../scripts/verify-host.sh) passou, incluindo a tela com o nome da placa, o encerramento forçado e o descarte do alarme repetido | Sem hardware: GPIO, Wi-Fi e MQTT são substitutos de teste |
 | [CT104](#ct104) — testes automatizados da Sprint 5 | RF011, RF016, RF036; RN11, RN23, RN25, RN26 | Aprovado em host em 15/12 e 16/12/2026 | Testes do painel e do firmware no computador: encerramento forçado, posição sem fix atual, confirmação da saída, remoção de oficina, tela de identificação e intervalo por proximidade | Sem a placa e sem medição de consumo |
-| Auditoria com ESP32 física (AUD-ESP32-MQTT) | — | Aprovado em 14/12/2026 | Registro de origem **ESP32 físico** cadastrado, mantido durante o reinício da placa e recuperado após recarregar o painel ([horários](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/resultado-reconexao-esp32.txt) · Figura 3.4.5-5) | Persistência no mesmo navegador e endereço; sem identificação do usuário |
+| Auditoria com ESP32 física (AUD-ESP32-MQTT) | — | Aprovado em 14/12/2026 | Registro de origem **ESP32 físico** cadastrado, mantido durante o reinício da placa e recuperado após recarregar o painel ([horários](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/resultado-reconexao-esp32.txt) · Figura 3.4.5-6) | Persistência no mesmo navegador e endereço; sem identificação do usuário |
 | Paridade do painel entre Demonstração e MQTT | — | Executado em 08/12/2026 | As telas têm estrutura comum; os relatórios seguem indisponíveis no modo MQTT ([roteiro de reprodução](../src/frontend/README.md#paridade-do-dashboard-sem-hardware)) | Simulador MQTT e broker local, sem ESP32 física |
-| CT100 — cerca no trajeto | RF036; RN23 | Aprovado em simulação | O ativo com NF muda de etapa pelas cercas (Figuras 3.4.5-3 e 3.4.5-4) | Posições simuladas pelo painel; o GNSS não se moveu |
-| CT101 — alarme na saída sem NF | RF037; RN23 | Aprovado em simulação | O painel envia o `alarme` ao dispositivo na saída sem NF (Figura 3.4.5-4) | O buzzer da placa não foi registrado nesse ensaio |
+| CT100 — cerca no trajeto | RF036; RN23 | Aprovado em simulação | O ativo com NF muda de etapa pelas cercas (Figuras 3.4.5-4 e 3.4.5-5) | Posições simuladas pelo painel; o GNSS não se moveu |
+| CT101 — alarme na saída sem NF | RF037; RN23 | Aprovado em simulação | O painel envia o `alarme` ao dispositivo na saída sem NF (Figura 3.4.5-5) | O buzzer da placa não foi registrado nesse ensaio |
 | Observação em campo de 07/12/2026 | RF036; RN23 | Não é caso de teste | Troca automática para "Em reparo" e "Na usina sem baixa" com o protótipo em protoboard (ver "Cerca virtual em campo", abaixo) | Sem ensaio de campo formal; o lacre na oficina sem NF e o buzzer não foram observados |
 | CT88 e CT96 | RF006–RF010, RF032; RN05, RN06, RN09 | Sem nova execução registrada | Seguem como na Tabela de resultados da 3.4.4 | Não executados na placa montada na case |
 | CT90 e CT91 | RF009, RF019, RF027, RF034; RN10 | Não executados | A v17 não tem o divisor da bateria, então a placa não lê a tensão | A leitura e a calibração dependem de uma placa com o divisor |
