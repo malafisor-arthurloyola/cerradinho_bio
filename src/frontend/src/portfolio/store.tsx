@@ -12,6 +12,7 @@ import { isObserver, observePosition } from './observer';
 import { useDevicePosition } from './devicePosition';
 import type { SealState } from './types';
 import { useFences } from './fenceStore';
+import { useNearSync } from './useNearSync';
 import type { Fence } from './geofence';
 import { deleteAssets, deleteNotices, deleteSuppliers, fetchPortfolio, remoteEnabled, subscribePortfolio, upsertAssets, upsertNotices, upsertSuppliers } from './remote';
 import { makeCommandId } from '@/services/cmdContract';
@@ -443,6 +444,8 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   }, [state.assets, state.notices, state.suppliers]);
 
   useDevicePosition(state.assets, fences, dispatch);
+  const boardsOnTrip = (snapshot.data?.assets ?? []).filter(a => a.zona).map(a => a.tag).join('\n');
+  useNearSync(state.assets, fences, sync === 'online' || sync === 'local', boardsOnTrip);
 
   // Pedidos de alarme gerados pelas cercas: publica no cmd (se houver MQTT) e tira da fila.
   useEffect(() => {

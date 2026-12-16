@@ -41,6 +41,16 @@ Os GND dos três pares são unidos por jumpers. Na placa real os trilhos são di
 
 Nesta montagem, lacre, rede, autorização e ciclo são simulados pelos comandos MQTT descritos na seção 3.4.3 da documentação. Os três botões físicos são somente ON/OFF, AVANÇAR e VOLTAR: não há botão de lacre, componente físico de debounce nem LED. O debounce existente é uma regra de software aplicada às entradas que realmente usam contato. A violação é indicada no LCD e pelo buzzer no GPIO13; o resistor de 100 Ω do buzzer foi retirado na Sprint 3. Esses comandos permitem exercitar as regras do protótipo, mas não validam um sensor de lacre definitivo nem a autenticação do operador.
 
+## Modo de teste e modo economia
+
+São dois modos separados, escolhidos na gravação (`pio run -e <ambiente> -t upload`):
+
+| Modo | Ambiente | Quando usar | Envio |
+|---|---|---|---|
+| **Teste** | `teste-rapido` | Vídeo e ensaios | Sempre ligado; `status` e GNSS a cada 10 s; sem regra de cercas; alarme funciona |
+| **Economia** | `economia-3botoes-diario` | Uso real | Deep sleep; 24 h longe, 5 min perto, 1 h em trânsito por 6 h |
+| Economia, ensaio | `economia-3botoes-cerca` | Ensaiar a economia na bancada | Deep sleep; 10 min longe, 30 s perto, 2 min em trânsito |
+
 ## Modo economia (deep sleep entre janelas)
 
 O firmware tem dois modos de energia, escolhidos **na hora de gravar**, pelo ambiente do PlatformIO:
@@ -74,7 +84,9 @@ Use os ambientes acima para que o modo de energia, a escala real do ciclo (`DEMO
 - Os botões **não** acordam o dispositivo e o ON/OFF é ignorado (ele dorme sozinho). O LCD só acende dentro da janela.
 - Sem chave de alimentação do GNSS (`GNSS_POWER_PIN`, -1 por padrão), o módulo fica alimentado durante o sono: só o ESP32 dorme. A chave externa ainda precisa ser definida na placa.
 
-**Envio mais frequente durante a viagem (RN26, #269):** o painel publica retido o comando `cercas` (usina, oficina e viagem). Em viagem e a até 1 km de uma cerca, a placa envia a cada 5 min; ao sair, a cada 1 h por 6 h; nos demais casos, a cada 24 h. Depois de registrar a coleta no painel, reinicie a placa (botão EN) para ela ler o aviso na hora. O protótipo só envia onde há Wi-Fi conhecido. Religada no meio da viagem, a placa parte como perto. Consumo não medido e modo perto ainda não visto na placa.
+**Envio mais frequente durante a viagem (RN26, #269):** o painel publica retido o comando `cercas` (usina, oficina e viagem). Com várias usinas cadastradas, vai a mais próxima do ativo na saída. Em viagem e a até 1 km de uma cerca, a placa envia a cada 5 min; ao sair, a cada 1 h por 6 h; nos demais casos, a cada 24 h. Depois de registrar a coleta no painel, reinicie a placa (botão EN) para ela ler o aviso na hora. O protótipo só envia onde há Wi-Fi conhecido. Religada no meio da viagem, a placa parte como perto. Consumo não medido e modo perto ainda não visto na placa.
+
+Fora do modo economia (`teste-rapido` e `bancada-*`), a placa ignora o `cercas` e não apaga o retido. Antes de trocar para um `economia-*`, publique uma mensagem vazia retida em `cmd` para não receber uma viagem antiga.
 
 **Pedir posição na hora:** o dashboard publica um comando **retido** em `guaratracking/<id>/cmd`, por exemplo `{"id":"p1","acao":"posicao"}`. A tag responde em `cmd/resposta` na próxima janela (campo `posicao`: `atual`, `historica` ou `ausente`) e limpa o retido. Comando não retido só é visto se a tag estiver acordada.
 
