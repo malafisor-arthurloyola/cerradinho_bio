@@ -1275,7 +1275,7 @@ O modo de economia é uma configuração adicional do firmware. O ESP32 acorda p
 
 #### Visão geral
 
-O protótipo final foi montado com a placa **v17**, soldada e conferida pino a pino. O projeto da solução evoluiu até a **v19**, que leva o divisor da bateria para a própria placa e afasta os furos do lacre. Como a v19 foi usinada, mas não soldada, a leitura da bateria não está disponível no protótipo; soldar a v19 e executar o CT91 ficam como próximos passos.
+O protótipo final foi montado com a placa **v17**, soldada e conferida pino a pino. O divisor de tensão da bateria não faz parte do traçado da v17, na qual dependeria de ligação por fio. O projeto da solução evoluiu até a **v19**, projetada para ler a bateria com o divisor na própria placa, sem ligação externa, e com os furos do lacre afastados. Como a v19 foi usinada, mas não soldada, a leitura da bateria não está disponível no protótipo; soldar a v19 e executar o CT91 ficam como próximos passos.
 
 A arquitetura refinada é a do GuaráTracking como ele fica ao fim da Sprint 5: a **placa final v17** dentro do case em MDF, presa ao equipamento, conversando com o EMQX Cloud, e o painel com cerca virtual, central de avisos e banco compartilhado. Ela parte da arquitetura do protótipo da seção 3.3.6 (placa v17, Sprint 4) e mantém a mesma numeração de blocos: de 01 a 15 são os da Tabela 3.3.6-1, e de 16 a 22 são os que entraram nesta sprint. A Tabela 3.3.7-1 lista os blocos novos e os que mudaram (08 e 12). A Figura 3.3.7-1 resume o caminho de uma mensagem, e a Figura 3.3.7-2 detalha cada bloco e cada ligação.
 
