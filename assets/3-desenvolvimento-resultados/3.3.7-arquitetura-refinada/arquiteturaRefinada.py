@@ -41,7 +41,7 @@ def edge(pts,label='',lpos=None,dashed=False,red=False,arrow=True,both=False,num
         out.append(f'<circle cx="{nx}" cy="{ny}" r="14" fill="{RED}"/>')
         text(nx,ny+5,str(num),15,'#fff',600,'middle')
 # ----- grupos
-group(30,170,680,840,'MÓDULO IoT','placa final v18 (KiCad) no case MDF')
+group(30,170,680,840,'MÓDULO IoT','protótipo: placa v17 no case MDF · projeto final: v19')
 group(760,170,340,840,'REDE')
 group(1160,170,480,840,'APLICAÇÃO (PAINEL)')
 group(1690,170,380,840,'DADOS')
@@ -56,8 +56,8 @@ block('esp',420,210,260,412,'04','MICROCONTROLADOR','ESP32 DevKitC V4',['firmwar
 block('lcd',60,660,290,84,'06','DISPLAY','LCD 16×2 · I²C 0x27',['7 telas: NF, prazo, posição,','bateria, lacre, conexão, nome'])
 block('buz',60,770,290,66,'07','ATUADOR','Buzzer · PWM GPIO13',['violação ou alarme, até 30 s'])
 block('nvs',490,660,190,66,'05','MEMÓRIA','Flash NVS',['contexto, posição, fila'])
-block('v19',60,890,290,84,'21','VARIANTE','Placa v19',['usinada; não será usada','(J7 com furos afastados)'],dashed=True)
-block('v18',420,880,260,110,'08 · 20','PLACA FINAL','Placa do grupo v18',['divisor R2, R3, C3 e J12','sem o J5 · solda em','conclusão no case MDF'])
+block('v19',60,890,290,84,'21','PROJETO FINAL','Placa v19',['usinada, sem solda','(v18 com J7 de furos afastados)'],dashed=True)
+block('v18',420,880,260,110,'08 · 20','PLACA','Placa do grupo v17',['no case MDF, sem o divisor','v18: divisor R2, R3, C3, J12','usinada, sem solda'])
 # rede
 block('ap',790,210,280,70,'10','REDE','Ponto de acesso Wi-Fi',['2,4 GHz · TCP/IP'])
 block('mq',790,380,280,90,'11','BROKER MQTT','EMQX Cloud',['guaratracking/<id>/status','cmd · cmd/resposta · evento'],emph=True)

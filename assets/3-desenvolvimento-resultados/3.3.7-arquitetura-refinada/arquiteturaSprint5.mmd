@@ -30,14 +30,14 @@ flowchart TB
         ANT["01 · Antena GPS cerâmica<br/>Recepção sem fio · L1"]
         GNSS["02 · ATGM336H-5N<br/>Latitude, longitude e fix"]
         BTN["03 · Três botões<br/>Avançar, voltar e ON/OFF"]
-        USB["08 · Placa final v18 (KiCad)<br/>Divisor R2, R3, C3 e J12 · sem o J5<br/>18650 2S, BMS e LM2596 5 V · solda em conclusão"]
+        USB["08 · Placa do grupo v17 no case MDF<br/>Sem o divisor da bateria · v18 com R2, R3, C3 e J12 usinada, sem solda<br/>18650 2S, BMS e LM2596 5 V"]
         ANEL["14 · Anel de fio do lacre<br/>GPIO27 ao GND · usado no CT87"]
         BAT["15 · Bateria 18650 2S e divisor<br/>Pack 7,0 a 8,4 V → BMS 2S → SW4<br/>Divisor 100 kΩ / 33 kΩ · % e alerta abaixo de 20%"]
         ESP["04 · ESP32 DevKitC V4<br/>Firmware Arduino<br/>Posição, ciclo, alertas e comandos<br/>Coleta GNSS a cada 30 s na bancada"]
         NVS["05 · Flash NVS / Preferences<br/>Contexto, posição e fila"]
         LCD["06 · LCD 16×2 / I²C 0x27<br/>NF, prazo, posição, bateria,<br/>lacre, MQTT/fila e nome da placa (7 telas)"]
         BUZ["07 · Buzzer<br/>Alarme de violação"]
-        V19["21 · Placa v19 (variante)<br/>J7 com furos a 5,14 mm para soldar o anel<br/>Usinada · não será usada"]
+        V19["21 · Placa v19 (projeto final)<br/>J7 com furos a 5,14 mm para soldar o anel<br/>Usinada · sem solda"]
         SERIAL["09 · Monitor Serial<br/>JSON e diagnóstico"]
     end
 
