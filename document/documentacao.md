@@ -1466,11 +1466,13 @@ sequenceDiagram
         B->>L: ficha mostra o intervalo em uso
         E->>E: dorme 5 min (perto), 1 h (trânsito) ou 24 h (longe)
     end
-    L->>B: chegada registrada: cercas com viagem desligada
-    B->>E: volta ao intervalo de 24 h
+    L->>B: chegada registrada: cercas retido com viagem=false
+    Note over E: se estiver dormindo, só lê quando acordar
+    B->>E: entrega o comando retido
+    E->>E: grava a viagem desligada e passa a dormir 24 h
 ```
 
-*Figura 3.3.7-13 — Envio das cercas e da viagem à placa e escolha do intervalo (RN26). Fluxo implementado em código; não ensaiado na placa.*
+*Figura 3.3.7-13 — Envio das cercas e da viagem à placa e escolha do intervalo (RN26). Na chegada, a placa só volta às 24 h depois de acordar e ler o `cercas` com `viagem` falsa. Fluxo implementado em código; não ensaiado na placa.*
 
 Três pontos de operação:
 
@@ -1490,9 +1492,10 @@ O firmware tem ambientes de compilação (PlatformIO) que mudam a pinagem, o sen
 | `bancada` e `bancada-alternada` | Entrada física com debounce | Potenciômetro | Contínuo; GNSS a cada 30 s | Montagem em protoboard (CT46–CT69) |
 | `bancada-3botoes` (padrão) | Comando MQTT `lacre`, sem contato físico | Não lida (`bateria_pct` nulo) | Contínuo; GNSS a cada 30 s | Montagem de três botões; base do painel online (CT70–CT95) |
 | `bancada-3botoes-anel` | Anel de fio no GPIO27 (J7); o comando `lacre` é recusado | Não lida | Igual ao padrão | CT81, CT87 e CT89 |
+| `teste-rapido` (#269, !194), para a demonstração | Como o `bancada-3botoes-anel` | Não lida | Sempre ligada, sem deep sleep; envia o `status` e lê o GNSS a cada 10 s; sem regra de cercas | Compila; sem CT registrado |
 | `bancada-3botoes-bateria-real` | Como o padrão | Divisor 100 kΩ / 33 kΩ no GPIO34 | Igual ao padrão | Divisor na placa v18 (R2, R3, C3); conversão coberta em host, calibração no CT91 |
 | `economia-3botoes` e `economia-3botoes-diario` | Simulado pelo painel; contato no GPIO27 previsto | Como o padrão | Deep sleep entre janelas (120 s no teste, uma por dia no diário) | Sem validação física nem consumo medido |
-| `economia-3botoes-cerca` (#269) | Como o `economia-3botoes` | Como o padrão | Deep sleep com o intervalo da RN26 (10 min, 30 s perto da cerca, 2 min em trânsito) | Compila; sem ensaio na placa |
+| `economia-3botoes-cerca` (#269), ensaio do modo economia | Como o `economia-3botoes` | Como o padrão | Deep sleep com o intervalo da RN26 (10 min, 30 s perto da cerca, 2 min em trânsito) | Compila; sem ensaio na placa |
 
 #### Suporte aos requisitos
 
