@@ -3034,6 +3034,8 @@ O boot foi confirmado pela serial às **15:35:36.746** e o broker recebeu um nov
 
 **Alcance do ensaio.** A persistência foi verificada para esse registro local. A trilha compartilhada com identificação do usuário (RF023 e CT-F23) e o ensaio de campo da cerca virtual (CT103) permanecem pendentes.
 
+**Verificação automatizada com dados fictícios.** Os testes Playwright exercitam o registro no IndexedDB pela tela de auditoria. O roteiro de [cadastro e consulta](../src/frontend/e2e/dashboard.spec.ts) verifica o registro com fuso, a rejeição de duplicatas e a recuperação por ciclo ou caso de teste após recarregar a página. O roteiro de [reconexão MQTT](../src/frontend/e2e/mqtt-desconexao.spec.ts) verifica que uma evidência vinculada a um caso de teste permanece acessível após reconectar ao broker simulado.
+
 [Amostra anonimizada do status MQTT](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/status-mqtt-esp32.json) · [Captura da consulta](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/auditoria-esp32-mqtt.png) · [Log do reinício e da reconexão](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/resultado-reconexao-esp32.txt).
 
 <a name="artefato-12-evidencias"></a>
