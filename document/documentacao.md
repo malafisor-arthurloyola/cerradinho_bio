@@ -3520,7 +3520,7 @@ Esta seção apresenta a versão final do protótipo do GuaráTracking: a placa 
 
 | Parte | Na seção 3.4.4 | Na versão final | Situação |
 |---|---|---|---|
-| Placa | v17 em bancada, com módulos ligados por cabos (Figura 3.4.4-26) | [Placa v18](../src/firmware/placa_do_grupo/README.md#versão-v18), sem o J5, com o lacre (J7, R1 de 1 kΩ e C1 de 100 nF), a energia (J8, SW4, J9 e J10) e o C2 reservado ao módulo 4G. Os espaços do divisor da bateria (R2, R3, C3 e J12) ficaram sem componentes. A v19, que só afasta os furos do J7, foi usinada e ficou como reserva, sem solda | Usinada e montada em bancada com os módulos ligados. Sem o divisor montado, a placa não lê a tensão da bateria |
+| Placa | v17 em bancada, com módulos ligados por cabos (Figura 3.4.4-26) | [Placa v18](../src/firmware/placa_do_grupo/README.md#versão-v18), sem o J5, com o lacre (J7, R1 de 1 kΩ e C1 de 100 nF), a energia (J8, SW4, J9 e J10) e o C2 reservado ao módulo 4G. Com o divisor da bateria (R2 de 100 kΩ, R3 de 33 kΩ, C3 de 100 nF e o fio do J12) no GPIO34. A v19, que só afasta os furos do J7, foi usinada e ficou como reserva, sem solda | Usinada e montada em bancada com os módulos ligados. A leitura da bateria pelo divisor não foi medida nem calibrada (CT90 e CT91) |
 | Microcontrolador | ESP32 DevKitC | ESP32 DevKitC com módulo ESP32-32U e antena Wi-Fi externa, que sai pela parede da case | Montado na v18 |
 | Alimentação | USB do computador | Duas células 18650 em série, proteção BMS 2S, chave SW4, regulador LM2596 (5,0 V medidos na saída, sem carga, no ensaio registrado no README da placa) e carregador IP2326 | Ligada na montagem. A proteção BMS, a regulação sob carga e a autonomia não foram ensaiadas |
 | Lacre | Anel de fio no J7 da v17 (CT89) | Anel de fio no J7 da v18, passando pelo olhal do equipamento | Ligado na montagem da case. Sem ensaio registrado na v18 |
@@ -3603,10 +3603,10 @@ sequenceDiagram
 | Paridade do painel entre Demonstração e MQTT | Executado em 08/12/2026 | As telas têm estrutura comum; os relatórios seguem indisponíveis no modo MQTT ([roteiro de reprodução](../src/frontend/README.md#paridade-do-dashboard-sem-hardware)) | Simulador MQTT e broker local, sem ESP32 física |
 | [CT103](#ct103) — cerca em campo | Planejado | Registro preliminar de 07/12/2026 com troca automática para "Em reparo" e "Na usina sem baixa" | O lacre na oficina sem NF e o buzzer não foram observados |
 | CT88 e CT96 | Sem nova execução registrada | Seguem como na Tabela de resultados da 3.4.4 | Dependem da placa alimentada pela bateria, com o anel do lacre |
-| CT90 e CT91 | Não executáveis na versão final | Os componentes do divisor da bateria não foram montados na v18, então não há leitura da tensão do pack | A leitura real da bateria fica como melhoria futura |
+| CT90 e CT91 | Sem nova execução registrada | O divisor da bateria está montado na v18 | A leitura da tensão das baterias ainda não foi medida nem calibrada |
 | [CT102](#artefato-12-ct102) | Encerrado | Os LEDs foram dispensados pelo professor (Tabela 3.3.7-4). A lógica dos botões, do lacre, da reconexão e da bateria continua coberta pelos testes em computador | Sem ensaio físico com LEDs |
 
-**O que esta seção não comprova.** A v18 foi montada, mas não há ensaio registrado nela: o lacre pelo anel, a proteção BMS e a autonomia continuam sem medição física, e a placa não mede a bateria, porque o divisor não foi montado. A cerca virtual e o alarme remoto têm resultado em simulação e registro preliminar em campo, e o CT103 continua planejado.
+**O que esta seção não comprova.** A v18 foi montada, mas não há ensaio registrado nela: o lacre pelo anel, a leitura da bateria pelo divisor, a proteção BMS e a autonomia continuam sem medição física. A cerca virtual e o alarme remoto têm resultado em simulação e registro preliminar em campo, e o CT103 continua planejado.
 
 <a name="ct103"></a>
 
