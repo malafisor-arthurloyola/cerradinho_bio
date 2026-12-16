@@ -74,7 +74,7 @@ Use os ambientes acima para que o modo de energia, a escala real do ciclo (`DEMO
 - Os botões **não** acordam o dispositivo e o ON/OFF é ignorado (ele dorme sozinho). O LCD só acende dentro da janela.
 - Sem chave de alimentação do GNSS (`GNSS_POWER_PIN`, -1 por padrão), o módulo fica alimentado durante o sono: só o ESP32 dorme. A chave externa ainda precisa ser definida na placa.
 
-**Envio mais frequente durante a viagem (RN26, #269):** o painel publica retido o comando `cercas` (usina, oficina e viagem). Em viagem e a até 1 km de uma cerca, a placa envia a cada 5 min; ao sair, a cada 1 h por 6 h; nos demais casos, a cada 24 h. Depois de registrar a coleta no painel, reinicie a placa (botão EN) para ela ler o aviso na hora. O protótipo só envia onde há Wi-Fi conhecido. Regra coberta em host; sem ensaio na placa nem consumo medido.
+**Envio mais frequente durante a viagem (RN26, #269):** o painel publica retido o comando `cercas` (usina, oficina e viagem). Em viagem e a até 1 km de uma cerca, a placa envia a cada 5 min; ao sair, a cada 1 h por 6 h; nos demais casos, a cada 24 h. Depois de registrar a coleta no painel, reinicie a placa (botão EN) para ela ler o aviso na hora. O protótipo só envia onde há Wi-Fi conhecido. Religada no meio da viagem, a placa parte como perto. Consumo não medido e modo perto ainda não visto na placa.
 
 **Pedir posição na hora:** o dashboard publica um comando **retido** em `guaratracking/<id>/cmd`, por exemplo `{"id":"p1","acao":"posicao"}`. A tag responde em `cmd/resposta` na próxima janela (campo `posicao`: `atual`, `historica` ou `ausente`) e limpa o retido. Comando não retido só é visto se a tag estiver acordada.
 
