@@ -1264,6 +1264,10 @@ O modo de economia é uma configuração adicional do firmware. O ESP32 acorda p
 
 ### 3.3.7. Arquitetura Refinada da Solução (sprint 5)
 
+![Ilustração em estilo solarpunk do cenário da solução: o case do GuaráTracking preso a uma motobomba numa usina de bioenergia no cerrado, a torre Wi-Fi, a nuvem do broker sobre um pequeno data center, a oficina com o painel, o pavilhão do banco de dados e um segundo escritório, ligados por linhas tracejadas vermelhas numeradas de 1 a 8 e agrupadas em módulo IoT, rede, aplicação e dados](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/cenarioSolarpunkArquitetura.jpg)
+
+*Ilustração conceitual do cenário de uso, gerada com IA (ElevenLabs) e anotada pelo grupo: os números seguem o caminho da mensagem das Figuras 3.3.7-1 e 3.3.7-2, agrupados em módulo IoT, rede, aplicação e dados. Os detalhes técnicos estão nas figuras a seguir.*
+
 #### Visão geral
 
 A arquitetura refinada é a do GuaráTracking como ele fica ao fim da Sprint 5: a **placa final v18** dentro do case em MDF, presa ao equipamento, conversando com o EMQX Cloud, e o painel com cerca virtual, central de avisos e banco compartilhado. Ela parte da arquitetura do protótipo da seção 3.3.6 (placa v17, Sprint 4) e mantém a mesma numeração de blocos: de 01 a 15 são os da Tabela 3.3.6-1, e de 16 a 22 são os que entraram nesta sprint. A Figura 3.3.7-1 resume o caminho de uma mensagem, e a Figura 3.3.7-2 detalha cada bloco e cada ligação.
