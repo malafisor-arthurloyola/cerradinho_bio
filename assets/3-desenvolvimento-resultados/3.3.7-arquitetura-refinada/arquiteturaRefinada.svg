@@ -10,7 +10,7 @@
 <rect width="2100" height="1300" fill="#f7f4f1"/>
 <rect x="30" y="170" width="680" height="840" rx="10" fill="none" stroke="#8a8580" stroke-width="1.2" stroke-dasharray="2 4"/>
 <text x="44" y="194" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="1.5">MÓDULO IoT</text>
-<text x="165.0" y="194" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">protótipo: placa v17 no case MDF · projeto final: v19</text>
+<text x="165.0" y="194" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">placa final v18 (KiCad) no case MDF</text>
 <rect x="760" y="170" width="340" height="840" rx="10" fill="none" stroke="#8a8580" stroke-width="1.2" stroke-dasharray="2 4"/>
 <text x="774" y="194" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="1.5">REDE</text>
 <rect x="1160" y="170" width="480" height="840" rx="10" fill="none" stroke="#8a8580" stroke-width="1.2" stroke-dasharray="2 4"/>
@@ -70,16 +70,16 @@
 <text x="502" y="702" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Flash NVS</text>
 <text x="502" y="722" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">contexto, posição, fila</text>
 <rect x="60" y="890" width="290" height="84" rx="6" fill="#f7f4f1" stroke="#6b6460" stroke-width="1.6" stroke-dasharray="7 5"/>
-<text x="72" y="910" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">21 · PROJETO FINAL</text>
+<text x="72" y="910" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">21 · VARIANTE</text>
 <text x="72" y="932" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#6b6460" text-anchor="start" letter-spacing="0">Placa v19</text>
-<text x="72" y="952" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">usinada, sem solda</text>
-<text x="72" y="970" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">(v18 com J7 de furos afastados)</text>
+<text x="72" y="952" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">usinada; não será usada</text>
+<text x="72" y="970" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">(J7 com furos afastados)</text>
 <rect x="420" y="880" width="260" height="110" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
-<text x="432" y="900" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">08 · 20 · PLACA</text>
-<text x="432" y="922" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Placa do grupo v17</text>
-<text x="432" y="942" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">no case MDF, sem o divisor</text>
-<text x="432" y="960" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">v18: divisor R2, R3, C3, J12</text>
-<text x="432" y="978" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">usinada, sem solda</text>
+<text x="432" y="900" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">08 · 20 · PLACA FINAL</text>
+<text x="432" y="922" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Placa do grupo v18</text>
+<text x="432" y="942" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">divisor R2, R3, C3 e J12</text>
+<text x="432" y="960" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">sem o J5 · solda em</text>
+<text x="432" y="978" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">conclusão no case MDF</text>
 <rect x="790" y="210" width="280" height="70" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
 <text x="802" y="230" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">10 · REDE</text>
 <text x="802" y="252" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Ponto de acesso Wi-Fi</text>
