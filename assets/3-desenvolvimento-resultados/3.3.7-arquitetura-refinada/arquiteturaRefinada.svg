@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 1300" width="2100" height="1300" role="img" aria-labelledby="t d">
 <title id="t">GuaráTracking — arquitetura refinada da solução (Sprint 5)</title>
-<desc id="d">Blocos numerados em quatro grupos (módulo IoT, rede, aplicação e dados), com as ligações rotuladas e o caminho da mensagem numerado de 1 a 8: GPS ao ESP32 pela UART, Wi-Fi até o ponto de acesso, MQTT/TLS até o EMQX, WSS até o painel, cerca virtual, Supabase por HTTPS e Realtime, outros computadores pelo Realtime e o comando alarme de volta até o buzzer.</desc>
+<desc id="d">Blocos numerados em quatro grupos (módulo IoT, rede, aplicação e dados), com as ligações rotuladas e o caminho da mensagem numerado de 1 a 8: GPS ao ESP32 pela UART, Wi-Fi até o ponto de acesso, MQTT/TLS até o EMQX, WSS até o painel, que pede usuário e senha ao login, cerca virtual, Supabase por HTTPS e Realtime, outros computadores pelo Realtime e o comando alarme de volta até o buzzer.</desc>
 <defs>
 <marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#161414"/></marker>
 <marker id="ais" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#161414"/></marker>
@@ -177,7 +177,9 @@
 <text x="1750" y="600" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12.5" font-weight="500" fill="#c8232c" text-anchor="middle" letter-spacing="0">Realtime</text>
 <circle cx="1750" cy="520" r="14" fill="#c8232c"/>
 <text x="1750" y="525" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">7</text>
-<path d="M1915,420 L1915,520" fill="none" stroke="#161414" stroke-width="1.5" stroke-dasharray="8 6" marker-end="url(#ai)"/>
+<path d="M1600,294.0 L1655,294 L1655,630 L1855,630 L1855,604" fill="none" stroke="#161414" stroke-width="1.5" stroke-dasharray="8 6" marker-end="url(#ai)"/>
+<rect x="1860.8" y="641" width="168.4" height="17" fill="#f7f4f1"/>
+<text x="1945" y="654" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12.5" font-weight="400" fill="#6b6460" text-anchor="middle" letter-spacing="0">HTTPS: usuário e senha</text>
 <path d="M1410.0,110 L1410.0,210" fill="none" stroke="#161414" stroke-width="1.5" marker-end="url(#ai)"/>
 <rect x="1445" y="147" width="67.6" height="17" fill="#f7f4f1"/>
 <text x="1450" y="160" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12.5" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">lê e age</text>

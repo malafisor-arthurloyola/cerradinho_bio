@@ -96,7 +96,8 @@ edge([pt('mqx','l'),(1040,833),(1040,470)],'MQTT/TLS',(1040,770),dashed=True)
 # painel ↔ dados
 edge([pt('pn','r',0.4),(1670,248),(1670,360),pt('db','l')],'HTTPS',(1670,232),dashed=True,red=True,both=True,num=6,npos=(1670,300))
 edge([(1750,420),(1750,713),pt('outro','r')],'Realtime',(1750,600),dashed=True,red=True,num=7,npos=(1750,520))
-edge([(1915,420),(1915,520)],dashed=True)
+# o painel pede usuário e senha ao Supabase Auth
+edge([pt('pn','r',0.75),(1655,294),(1655,630),(1855,630),(1855,604)],'HTTPS: usuário e senha',(1945,654),dashed=True)
 edge([pt('oper','b',0.5),pt('pn','t',0.525)],'lê e age',(1450,160),lanchor='start')
 # ----- quadro com o caminho da mensagem (o que cada número quer dizer)
 px,py=30,1040
@@ -132,7 +133,7 @@ for i,(k,c,l) in enumerate(rows):
 text(lx+14,ly+212,'nº do bloco = Tabelas 3.3.6-1 e 3.3.7-1',12,GR,400,mono=True)
 svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t d">
 <title id="t">GuaráTracking — arquitetura refinada da solução (Sprint 5)</title>
-<desc id="d">Blocos numerados em quatro grupos (módulo IoT, rede, aplicação e dados), com as ligações rotuladas e o caminho da mensagem numerado de 1 a 8: GPS ao ESP32 pela UART, Wi-Fi até o ponto de acesso, MQTT/TLS até o EMQX, WSS até o painel, cerca virtual, Supabase por HTTPS e Realtime, outros computadores pelo Realtime e o comando alarme de volta até o buzzer.</desc>
+<desc id="d">Blocos numerados em quatro grupos (módulo IoT, rede, aplicação e dados), com as ligações rotuladas e o caminho da mensagem numerado de 1 a 8: GPS ao ESP32 pela UART, Wi-Fi até o ponto de acesso, MQTT/TLS até o EMQX, WSS até o painel, que pede usuário e senha ao login, cerca virtual, Supabase por HTTPS e Realtime, outros computadores pelo Realtime e o comando alarme de volta até o buzzer.</desc>
 <defs>
 <marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{INK}"/></marker>
 <marker id="ais" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="{INK}"/></marker>
