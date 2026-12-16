@@ -70,7 +70,7 @@ block('outro',1200,680,400,66,'12′','OUTRO COMPUTADOR','Mesmo painel, outra pe
 block('mqx',1200,800,400,66,'13','DIAGNÓSTICO','MQTT Explorer',['inspeção de tópicos (CT71)'],dashed=True)
 # dados
 block('db',1730,300,310,120,'18','BANCO DE DADOS','Supabase',['PostgreSQL + Realtime','tabelas: ativos, cercas,','avisos e oficinas'],emph=True)
-block('login',1790,520,250,84,'19','PREVISTO','Login e perfis',['serviço de aplicação','não implementado'],dashed=True)
+block('login',1790,520,250,84,'19','ACESSO','Login e perfis',['Supabase Auth','PCM, Fiscal, Logística'])
 # ----- ligações do módulo IoT (com fio; o protocolo está no próprio bloco)
 edge([pt('gps','r'),(420,252)],red=True,num=1,npos=(385,252))
 edge([pt('lacre','r'),(420,362)])

@@ -123,11 +123,11 @@
 <text x="1742" y="362" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">PostgreSQL + Realtime</text>
 <text x="1742" y="380" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">tabelas: ativos, cercas,</text>
 <text x="1742" y="398" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">avisos e oficinas</text>
-<rect x="1790" y="520" width="250" height="84" rx="6" fill="#f7f4f1" stroke="#6b6460" stroke-width="1.6" stroke-dasharray="7 5"/>
-<text x="1802" y="540" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">19 · PREVISTO</text>
-<text x="1802" y="562" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#6b6460" text-anchor="start" letter-spacing="0">Login e perfis</text>
-<text x="1802" y="582" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">serviço de aplicação</text>
-<text x="1802" y="600" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">não implementado</text>
+<rect x="1790" y="520" width="250" height="84" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="1802" y="540" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">19 · ACESSO</text>
+<text x="1802" y="562" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Login e perfis</text>
+<text x="1802" y="582" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">Supabase Auth</text>
+<text x="1802" y="600" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">PCM, Fiscal, Logística</text>
 <path d="M350,252.0 L420,252" fill="none" stroke="#c8232c" stroke-width="2.8" marker-end="url(#ar)"/>
 <circle cx="385" cy="252" r="14" fill="#c8232c"/>
 <text x="385" y="257" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">1</text>
