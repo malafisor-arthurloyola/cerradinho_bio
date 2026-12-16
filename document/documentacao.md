@@ -3616,13 +3616,15 @@ Também inclua figuras da versão final do protótipo físico e dashboards, alé
 
 **Resultado esperado.** Só a tela de login, mensagem de recusa, nenhuma linha devolvida e gravação negada.
 
-**Resultado (16/12/2026, branch do !197): aprovado.** As quatro rotas mostraram só a tela de login, sem nenhuma leitura da carteira antes da entrada. O usuário inexistente recebeu "Usuário ou senha incorretos". Sem sessão, as quatro tabelas devolveram zero linhas (havia dados gravados nelas) e as quatro gravações foram recusadas com HTTP 401; o token falsificado também recebeu 401.
+**Resultado (16/12/2026): aprovado.** As quatro rotas mostraram só a tela de login, sem nenhuma leitura da carteira antes da entrada. O usuário inexistente recebeu "Usuário ou senha incorretos". Sem sessão, as quatro tabelas devolveram zero linhas (havia dados gravados nelas) e as quatro gravações foram recusadas com HTTP 401; o token falsificado também recebeu 401.
 
 ![Tela de login do painel recusando um usuário inexistente, com a mensagem "Usuário ou senha incorretos"](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/ct105-acesso-recusado.png)
 
 *Figura 3.4.5-1 — Credencial inválida recusada no CT105. Fonte: captura do painel pelo grupo.*
 
-**Limite.** A entrada com as três contas foi conferida à parte, por um integrante, no painel local; a volta de cada papel à própria área foi verificada com um Supabase simulado. O ensaio não cobre o broker, a permissão por operação (no banco as três contas têm o mesmo acesso, RNF06.7) nem uma conta criada por cadastro sem papel contra o banco real.
+**Complemento (16/12/2026): aprovado no painel local ligado a um Supabase simulado.** Uma conta autenticada sem papel permaneceu na tela de entrada em `/`, `/fiscal`, `/ativos` e `/logistica`, sem nenhuma leitura ou gravação. Com cada uma das três contas, o painel abriu em modo Demonstração, os itens do menu funcionaram e os endereços de outro papel, inclusive com maiúsculas, voltaram à área da conta. O build de publicação exigiu login mesmo com `VITE_SEM_LOGIN=1`.
+
+**Limite.** A entrada com as três contas no banco real foi conferida à parte, por um integrante, no painel local. O ensaio não cobre o broker, a permissão por operação (no banco as três contas têm o mesmo acesso, RNF06.7) nem a recusa de leitura e gravação a uma conta sem papel no banco real.
 
 ## <a name="c4"></a>4. Conclusões e Recomendações
 
