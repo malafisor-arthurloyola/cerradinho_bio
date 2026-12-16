@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { enclosingCircle, nearBody, rateText, tripOf } from '../src/portfolio/nearCommand.ts';
+import { enclosingCircle, nearBody, rateText, shouldPublish, tripOf } from '../src/portfolio/nearCommand.ts';
 import { distanceM } from '../src/portfolio/geofence.ts';
 
 const plant = { id: 'u', name: 'Usina', kind: 'usina', shape: { type: 'circle', center: { lat: -23.5557, lng: -46.7293 }, radiusM: 500 } };
@@ -35,4 +35,14 @@ test('texto da ficha', () => {
   assert.equal(rateText(300, 'perto'), 'Placa enviando a cada 5 min (perto da cerca)');
   assert.equal(rateText(3600, 'transito'), 'Placa enviando a cada 60 min (em trânsito)');
   assert.equal(rateText(86400), 'Placa enviando a cada 24 h (modo economia)');
+});
+
+test('o fim da viagem sai também de um navegador que não registrou o começo, uma vez só', () => {
+  const end = '{"usina":"x","viagem":false}';
+  assert.equal(shouldPublish(false, end, undefined, true, false), true); // a placa ainda diz estar em viagem
+  assert.equal(shouldPublish(false, end, end, true, false), true); // corpo igual ao de um ciclo anterior
+  assert.equal(shouldPublish(false, end, end, true, true), false); // já mandado; a placa só está dormindo
+  assert.equal(shouldPublish(false, end, undefined, false, false), false);
+  assert.equal(shouldPublish(false, end, '{"viagem":true}', false, false), true);
+  assert.equal(shouldPublish(true, '{"viagem":true}', '{"viagem":true}', true, false), false);
 });

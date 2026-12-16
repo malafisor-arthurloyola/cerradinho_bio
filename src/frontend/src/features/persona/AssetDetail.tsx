@@ -15,7 +15,7 @@ import { MiniMap } from '@/portfolio/MiniMap';
 import { ExpectationNote } from '@/portfolio/ExpectationNote';
 import { RepairSimulator } from '@/portfolio/RepairSimulator';
 import { whereIs } from '@/portfolio/whereIs';
-import { rateText, tripOf } from '@/portfolio/nearCommand';
+import { nearBody, rateText, tripOf } from '@/portfolio/nearCommand';
 import { ShareDialog } from '@/portfolio/ShareDialog';
 import { sendForcedClose } from '@/portfolio/deviceCommand';
 import type { CmdOutcome } from '@/portfolio/deviceCommand';
@@ -191,7 +191,7 @@ export function AssetDetail() {
             </dl>
           ) : <p className="muted">Sem TAG vinculada{a.stage === 'encerrado' ? ': liberada no encerramento.' : '.'}</p>}
           {board?.janelaS ? <p>{rateText(board.janelaS, board.zona)}.</p> : null}
-          {board?.janelaS && !board.zona && tripOf(a) ? <p className="muted">A placa ainda não leu o aviso de viagem: reinicie a placa no carregamento.</p> : null}
+          {board?.janelaS && !board.zona && tripOf(a) && nearBody(a, fences, true) ? <p className="muted">A placa ainda não leu o aviso de viagem: reinicie a placa no carregamento.</p> : null}
           {telemetry && <Link className="small link" to={`/equipamentos/${encodeURIComponent(telemetry.id)}`}>Ver telemetria e comandos de {a.tag}</Link>}
           {a.tag && isMqttMode && !telemetry && <p className="small muted">Telemetria deste vínculo indisponível.</p>}
         </section>

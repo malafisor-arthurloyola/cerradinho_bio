@@ -44,6 +44,17 @@ export function nearBody(asset: TripAsset, fences: Fence[], trip: boolean): { us
   return { ...(plant ? { usina: field(plant) } : {}), ...(shop ? { oficina: field(shop) } : {}), viagem: trip };
 }
 
+/**
+ * Se o comando deve sair. `last` é o último corpo publicado por este navegador; `boardOnTrip`, se o status da placa traz
+ * `zona` (viagem ligada nela): assim a chegada registrada em outro computador também desliga a viagem. `repeated` evita
+ * publicar de novo enquanto a placa dorme e o status antigo continua no broker.
+ */
+export function shouldPublish(trip: boolean, signature: string, last: string | undefined, boardOnTrip: boolean, repeated: boolean): boolean {
+  if (trip) return signature !== last;
+  if (boardOnTrip && !repeated) return true;
+  return signature !== last && !!last?.includes('"viagem":true');
+}
+
 const every = (s: number) => (s < 90 ? `${s} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${Math.round(s / 3600)} h`);
 const WHY: Record<string, string> = { perto: 'perto da cerca', transito: 'em trânsito', longe: 'longe das cercas' };
 

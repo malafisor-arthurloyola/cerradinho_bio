@@ -444,7 +444,8 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   }, [state.assets, state.notices, state.suppliers]);
 
   useDevicePosition(state.assets, fences, dispatch);
-  useNearSync(state.assets, fences, sync === 'online' || sync === 'local');
+  const boardsOnTrip = (snapshot.data?.assets ?? []).filter(a => a.zona).map(a => a.tag).join('\n');
+  useNearSync(state.assets, fences, sync === 'online' || sync === 'local', boardsOnTrip);
 
   // Pedidos de alarme gerados pelas cercas: publica no cmd (se houver MQTT) e tira da fila.
   useEffect(() => {
