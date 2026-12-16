@@ -1429,10 +1429,10 @@ sequenceDiagram
     end
     Note over U,E: o selo só sai quando um status do broker mostrar o ciclo inativo
     B->>U: status com o ciclo inativo
-    U->>D: retira o selo de pendência
+    U->>U: o selo de pendência some na interface
 ```
 
-*Figura 3.3.7-12 — Encerramento forçado do ciclo (RN25), com o caminho em que a placa não responde. Exceção à RN11, registrada no histórico do ativo e, quando a placa responde, no evento `CICLO_ENCERRADO`.*
+*Figura 3.3.7-12 — Encerramento forçado do ciclo (RN25), com o caminho em que a placa não responde. Exceção à RN11, registrada no histórico do ativo e, quando a placa responde, no evento `CICLO_ENCERRADO`. Quando chega o status de ciclo inativo, o selo some na interface, sem uma nova gravação no banco.*
 
 #### Envio mais frequente durante a viagem
 
