@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/portfolio/supabase';
 import type { Persona } from '@/portfolio/types';
-import { opensWithoutLogin, roleOf } from './access';
+import { opensWithoutLogin, roleOf, skipsLogin } from './access';
 import { Login } from './Login';
 
 type Account = { role: Persona; email: string; signOut: () => void };
@@ -28,7 +28,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  if (opensWithoutLogin(supabase !== null, import.meta.env.DEV, import.meta.env.VITE_SEM_LOGIN as string | undefined)) return <>{children}</>;
+  const skip = skipsLogin(import.meta.env.VITE_SEM_LOGIN as string | undefined, import.meta.env.DEV, import.meta.env.MODE);
+  if (opensWithoutLogin(supabase !== null, import.meta.env.DEV, skip)) return <>{children}</>;
   if (session === undefined) return <main className="login-page"><p role="status">Verificando o acesso…</p></main>;
 
   const role = roleOf(session?.user);

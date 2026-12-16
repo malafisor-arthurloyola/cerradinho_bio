@@ -129,8 +129,8 @@ $env:VITE_DATA_SOURCE = 'demo'
 $env:VITE_MQTT_SOURCE = 'simulator'
 $env:VITE_MQTT_URL = 'ws://127.0.0.1:8083/mqtt'
 $env:VITE_MQTT_DEVICE_ID = 'prototipo-244'
-$env:VITE_SEM_LOGIN = '1'   # build de teste: sem login e sem banco. Não use em publicação.
-npm run build
+$env:VITE_SEM_LOGIN = '1'   # sem login e sem banco
+npm run build:teste         # o `npm run build` normal ignora a variável e exige login
 $env:PARIDADE_CENARIO = 'demo'
 npx playwright test --config playwright.paridade.config.ts
 $env:PARIDADE_CENARIO = 'mqtt-vazio'

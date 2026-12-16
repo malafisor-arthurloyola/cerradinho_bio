@@ -16,5 +16,8 @@ export const emailOf = (login: string) => {
 
 export const homeOf = (role: Persona) => (role === 'pcm' ? '/' : `/${role}`);
 
-/** Sem banco configurado não há quem proteger só no desenvolvimento; um build publicado fica fechado. */
-export const opensWithoutLogin = (hasDatabase: boolean, dev: boolean, flag: string | undefined) => !hasDatabase && (dev || flag === '1');
+/** `VITE_SEM_LOGIN=1` só vale no `npm run dev` e no `npm run build:teste`. O `npm run build` publicado exige login mesmo com ela. */
+export const skipsLogin = (flag: string | undefined, dev: boolean, mode: string) => flag === '1' && (dev || mode === 'teste');
+
+/** Sem banco configurado não há quem proteger no desenvolvimento e nos testes; um build publicado fica fechado. */
+export const opensWithoutLogin = (hasDatabase: boolean, dev: boolean, skip: boolean) => !hasDatabase && (dev || skip);

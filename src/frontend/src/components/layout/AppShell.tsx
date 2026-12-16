@@ -4,8 +4,7 @@ import {DeviceChip} from '@/portfolio/DeviceChip';
 import {useEffect,useRef,useState} from 'react';
 import {LogOut,Menu,Search,WifiOff} from 'lucide-react';
 import {useAccount} from '@/auth/Session';
-import {homeOf} from '@/auth/access';
-import {Link,Navigate,Outlet,useNavigate,useLocation} from 'react-router-dom';
+import {Link,Outlet,useNavigate,useLocation} from 'react-router-dom';
 import {useSnapshot} from '@/services/useSnapshot';
 import {formatDate} from '@/services/domain';
 import {isMqttMode} from '@/services/runtime';
@@ -21,8 +20,6 @@ export function AppShell(){
   const {persona,setPersona}=usePortfolio();
   const routePersona=personaForPath(location.pathname);
   const account=useAccount();
-  // Rota de outro papel: volta para a área da conta.
-  const forbidden=Boolean(account&&routePersona&&routePersona!==account.role);
   const inAssetDetail=/^\/(?:ativos\/(?!novo$)[^/]+|equipamentos\/[^/]+)$/.test(location.pathname);
   const nextPersona=account?.role??routePersona;
   useEffect(()=>{if(nextPersona&&nextPersona!==persona)setPersona(nextPersona);},[nextPersona,persona,setPersona]);
@@ -55,6 +52,6 @@ export function AppShell(){
       </div>}
       {q.data&&!(location.pathname==='/'||/^\/(fiscal|logistica|ativos|prazos|onde-estao)/.test(location.pathname))&&<p className="small muted">{isMqttMode?'Horário da última atualização do painel':'Relógio do cenário'}: {formatDate(isMqttMode ? mqtt?.lastUpdateAt ?? null : q.data.asOf)} · Brasília (UTC−3){!isMqttMode&&' · Alterações locais, perdidas ao recarregar.'}</p>}
       {q.isRefetchError&&<div role="alert" className="critical-strip">Falha ao atualizar; dados anteriormente carregados podem estar desatualizados. <button className="btn btn-secondary" onClick={()=>void q.refetch()}>Tentar novamente</button></div>}
-      {forbidden&&account?<Navigate to={homeOf(account.role)} replace/>:<Outlet/>}
+      <Outlet/>
     </main></div><BottomNav/></div>;
 }
