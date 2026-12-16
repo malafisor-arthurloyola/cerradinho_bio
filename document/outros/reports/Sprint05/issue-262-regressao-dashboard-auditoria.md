@@ -30,6 +30,30 @@ Dos seis casos pulados na suíte padrão, quatro são as execuções da paridade
 
 Na revisão do !187, Kadota testou uma cópia temporária com a branch integrada à `develop` em `81a188a4`, que já continha as mudanças do #243. Passaram a build, 181 testes de domínio, 20 Vitest e 34 testes Playwright, incluindo a troca de perfil em desktop e celular. Seis casos Playwright foram pulados. Os números da primeira rodada permanecem associados ao SHA que gerou a build local acima.
 
-## Fechamento
+## Encaminhamento da rodada preliminar
 
 Quando o Luiz registrar o SHA da submissão no #249, comparar com o SHA acima e repetir os testes afetados por mudanças na versão de entrega. O ensaio não usou uma ESP32 física nem o broker de produção. O teste físico anterior está nas evidências do #254.
+
+## Fechamento da regressão — #270
+
+Rodada de 16/12/2026 no commit `8bf59a6e1a65c0b0a1b6975152655d4f6bc5496a` da `develop`, que inclui as mudanças do #243. Desde a rodada preliminar, mudaram os fluxos de novo envio, confirmação da saída, oficinas, mapa e encerramento forçado. O código de produção da auditoria não mudou nesse intervalo. Os testes repetiram o vínculo da evidência com o ciclo, a consulta por ciclo ou CT e a persistência após recarga e reconexão.
+
+| Verificação | Resultado |
+| --- | --- |
+| TypeScript e build Vite | Aprovados. O Vite registrou avisos de importações estáticas e dinâmicas e de tamanho do bundle. |
+| Domínio e Vitest | 181 testes de domínio e 20 unitários aprovados. |
+| Paridade no Chromium desktop | Seis testes aprovados, dois por cenário: Demonstração, MQTT conectado antes da primeira publicação e MQTT com telemetria do simulador. |
+| Auditoria e CT99 | Aprovados em desktop e celular. Evidências fictícias permaneceram disponíveis no mesmo navegador após recarga e após a reconexão simulada do MQTT. |
+
+A primeira rodada Playwright teve 33 testes aprovados, seis pulados e uma falha no teste de Oficinas no celular. Os traces mostraram que a checagem imediata da visibilidade podia pular a abertura do menu. Após o primeiro ajuste, houve timeouts de navegação durante um reteste no servidor de desenvolvimento. A suíte foi então repetida na build compilada, com dois workers. Nessa rodada, Oficinas passou, e Ativos revelou a mesma corrida no menu móvel. Os dois testes passaram a aguardar o botão no perfil móvel e a confirmar que o menu expandiu antes de consultar os links.
+
+Na rodada completa da build compilada, 33 testes passaram, um falhou e seis foram pulados. Após o ajuste final, Oficinas e Ativos passaram duas vezes cada em desktop e celular, somando oito execuções aprovadas. Combinando a rodada completa com o reteste focalizado, os 34 casos habilitados têm execução aprovada. Dos seis pulados na suíte padrão, quatro são execuções da paridade, coberta separadamente em desktop nos três cenários, e dois são do teste MQTT opcional de telemetria e comando.
+
+### Identificação da build de ensaio
+
+- Ambiente Windows, Node 24.24.0 para TypeScript, Vite, Vitest e o executor Playwright. Chromium em desktop e perfil de celular.
+- Dados fictícios e broker Aedes em localhost (`ws://127.0.0.1:18083/mqtt`), com a TAG fictícia `prototipo-270` no roteiro de paridade. O CT99 mantém o WebSocket controlado pelo teste.
+- SHA-256 de `dist/index.html`: `708dbc3247f6e0c30dd772bd825836ef7f82fc9fa06eadc396b2d7ac2436041b`.
+- SHA-256 de `dist/assets/index-BhCxvRV1.js`: `ffac376d0cee709604e542d972b8f8a53d6610b9a4a4f0098233ea111965d218`.
+
+O registro vale para a build de ensaio acima. A execução usou o simulador e o perfil móvel do Playwright. ESP32 física, broker de produção e versão publicada ficaram fora desta rodada.
