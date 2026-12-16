@@ -179,11 +179,13 @@ test('Ativos acompanha apenas o perfil selecionado no topo', async ({page}) => {
   const menu=page.getByRole('button',{name:'Abrir menu',exact:true});
   if(await menu.isVisible())await menu.click();
   await page.getByRole('navigation',{name:'Menu principal'}).getByRole('link',{name:'Ativos',exact:true}).click();
+  await expect(page).toHaveURL(/\/ativos$/);
   const profiles=page.getByRole('navigation',{name:'Visão por pessoa'});
   await expect(profiles).toHaveCount(1);
   await expect(page.getByRole('group',{name:'Com quem'})).toHaveCount(0);
   for (const name of ['Izidio', 'Clarice', 'Geraldo']) {
     const profile = profiles.getByRole('link',{name:new RegExp(name)});
+    await expect(profile).toHaveAttribute('href', '/ativos');
     await profile.click();
     await expect(page).toHaveURL(/\/ativos$/);
     await expect(profile).toHaveAttribute('aria-current', 'page');
