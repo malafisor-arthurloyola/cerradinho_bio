@@ -23,7 +23,7 @@ Nunca coloque a chave `service_role` no frontend nem no repositório. Sem as dua
 
 ## Recompor as cercas das usinas
 
-Se o banco for apagado, rode as migrations (acima) e depois `seed/cercas_usinas.sql` no SQL Editor. Ele recria as cercas das usinas de Chapadão do Céu (GO) e de Maracaju (MS). Rodar de novo não altera o que já existe. Oficinas e cercas de teste não entram: são fictícias ou de ensaio.
+Se o banco for apagado, rode as migrations (acima) e depois `seed/cercas_usinas.sql` no SQL Editor. Ele recria as cercas das usinas de Chapadão do Céu (GO) e de Maracaju (MS) e do terminal de logística de Chapadão do Sul (MS). Rodar de novo não altera o que já existe. Oficinas e cercas de teste não entram: são fictícias ou de ensaio.
 
 ## Onde ficam as cercas
 
