@@ -3624,7 +3624,9 @@ Também inclua figuras da versão final do protótipo físico e dashboards, alé
 
 **Complemento (16/12/2026): aprovado no painel local ligado a um Supabase simulado.** Uma conta autenticada sem papel permaneceu na tela de entrada em `/`, `/fiscal`, `/ativos` e `/logistica`, sem nenhuma leitura ou gravação. Com cada uma das três contas, o painel abriu em modo Demonstração, os itens do menu funcionaram e os endereços de outro papel, inclusive com maiúsculas, voltaram à área da conta. O build de publicação exigiu login mesmo com `VITE_SEM_LOGIN=1`.
 
-**Limite.** A entrada com as três contas no banco real foi conferida à parte, por um integrante, no painel local. O ensaio não cobre o broker, a permissão por operação (no banco as três contas têm o mesmo acesso, RNF06.7) nem a recusa de leitura e gravação a uma conta sem papel no banco real.
+**Conta sem papel no banco real (16/12/2026): aprovado.** Um integrante entrou pela API do banco do grupo com uma conta autenticada sem papel. Nas tabelas `ativos`, `cercas`, `avisos` e `oficinas`, a leitura respondeu HTTP 200 sem nenhuma linha e a gravação foi recusada com HTTP 403.
+
+**Limite.** A entrada com as três contas no banco real foi conferida à parte, por um integrante, no painel local. O ensaio não cobre o broker nem a permissão por operação (no banco as três contas têm o mesmo acesso, RNF06.7).
 
 ## <a name="c4"></a>4. Conclusões e Recomendações
 
