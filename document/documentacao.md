@@ -1274,7 +1274,7 @@ O modo de economia é uma configuração adicional do firmware. O ESP32 acorda p
 
 #### Visão geral
 
-A arquitetura refinada é a do GuaráTracking como ele fica ao fim da Sprint 5: a **placa final v17** dentro do case em MDF, presa ao equipamento, conversando com o EMQX Cloud, e o painel com cerca virtual, central de avisos e banco compartilhado. Ela parte da arquitetura do protótipo da seção 3.3.6 (placa v17, Sprint 4) e mantém a mesma numeração de blocos: de 01 a 15 são os da Tabela 3.3.6-1, e de 16 a 22 são os que entraram nesta sprint. A Figura 3.3.7-1 resume o caminho de uma mensagem, e a Figura 3.3.7-2 detalha cada bloco e cada ligação.
+A arquitetura refinada é a do GuaráTracking como ele fica ao fim da Sprint 5: a **placa final v17** dentro do case em MDF, presa ao equipamento, conversando com o EMQX Cloud, e o painel com cerca virtual, central de avisos e banco compartilhado. Ela parte da arquitetura do protótipo da seção 3.3.6 (placa v17, Sprint 4) e mantém a mesma numeração de blocos: de 01 a 15 são os da Tabela 3.3.6-1, e de 16 a 22 são os que entraram nesta sprint. A Tabela 3.3.7-1 lista os blocos novos e os que mudaram (08 e 12). A Figura 3.3.7-1 resume o caminho de uma mensagem, e a Figura 3.3.7-2 detalha cada bloco e cada ligação.
 
 ![Ilustração em traço técnico da arquitetura refinada: o case do GuaráTracking sobre a motobomba, o ponto de acesso Wi-Fi, o EMQX Cloud, dois computadores com o painel, o banco Supabase e o login, ligados por linhas tracejadas, com o caminho da mensagem em vermelho numerado de 1 a 8](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaRefinadaVisaoGeral.jpg)
 
@@ -1377,7 +1377,7 @@ Para acompanhar a mesma arquitetura em movimento, o vídeo abaixo (2 min 13 s) s
 
 #### Blocos acrescentados e atualização do painel
 
-**Tabela 3.3.7-1 — Blocos novos e atualização do painel em relação à Tabela 3.3.6-1.**
+**Tabela 3.3.7-1 — Blocos novos e atualização do painel em relação à Tabela 3.3.6-1.** O bloco 12 é o painel como um todo; a auditoria local é uma atualização dele, e a gestão do ativo (bloco 22) é uma função nova dentro dele.
 
 | Bloco | Componente | Função | Ligação e situação |
 |---|---|---|---|
@@ -1389,7 +1389,7 @@ Para acompanhar a mesma arquitetura em movimento, o vídeo abaixo (2 min 13 s) s
 | 08 | Placa v17 (placa final do protótipo) | A mesma da Sprint 4, agora dentro do case em MDF; sem o divisor da bateria. | Usinada, soldada e conferida pino a pino. |
 | 20 | Placa v18 | Divisor da bateria na própria placa (R2, R3, C3 e J12); sem o J5. | Usinada; não soldada. |
 | 21 | Placa v19 (revisão mais atual) | v18 com o J7 de furos afastados. | Usinada e conferida; não soldada. Indicada para a próxima montagem. |
-| 22 | Gestão do ativo no painel | Minha localização, aba Oficinas com remoção consistente com as cercas e encerramento forçado do ciclo (RN25), enviado como `ciclo_encerrar` com `valor` `forcado`. | Parte do bloco 12, ligada aos blocos 11 e 18. Testes automatizados no computador (CT104); sem ensaio com a placa. |
+| 22 | Gestão do ativo no painel | Minha localização, aba Oficinas com remoção consistente com as cercas e encerramento forçado do ciclo (RN25), enviado como `ciclo_encerrar` com `valor` `forcado`. | Função do painel (bloco 12), numerada à parte por ser nova; ligada aos blocos 11 e 18. Testes automatizados no computador (CT104); sem ensaio com a placa. |
 
 #### Fluxo da cerca e do alarme
 
@@ -1502,6 +1502,18 @@ O firmware tem ambientes de compilação (PlatformIO) que mudam a pinagem, o sen
 | `economia-3botoes` e `economia-3botoes-diario` | Simulado pelo painel; contato no GPIO27 previsto | Como o padrão | Deep sleep entre janelas (120 s no teste, uma por dia no diário) | Sem validação física nem consumo medido |
 | `economia-3botoes-cerca` (#269), ensaio do modo economia | Como o `economia-3botoes` | Como o padrão | Deep sleep com o intervalo da RN26 (10 min, 30 s perto da cerca, 2 min em trânsito) | Compila; sem ensaio na placa |
 
+#### Decisões de arquitetura
+
+O quadro registra as três escolhas que mais condicionam a arquitetura, o que ficou de fora e o preço de cada uma.
+
+**Tabela 3.3.7-6 — Decisões de arquitetura, alternativas e consequências.**
+
+| Decisão | Alternativa não adotada | Motivo | Consequência |
+|---|---|---|---|
+| Banco, login e sincronização no Supabase, com políticas por linha (RLS) | Serviço de aplicação próprio, com banco e autenticação à parte | PostgreSQL, autenticação e Realtime prontos, sem servidor para manter no prazo do protótipo | As regras de negócio ficam no painel; o banco só distingue conta com papel de conta sem papel, sem permissão por operação |
+| Cerca virtual decidida no painel | Decisão de etapa no firmware | O painel vê todas as placas e cercas, gera os avisos por persona e muda a regra sem regravar o dispositivo | A etapa só muda com um painel aberto; sem rede, a placa não decide a etapa. No modo economia, ela recebe as cercas só para ajustar o intervalo (RN26) |
+| MQTT com publicação em QoS 0 | QoS 1, com confirmação de entrega | A biblioteca do firmware (PubSubClient) só publica em QoS 0; a fila na NVS guarda os eventos enquanto não há conexão | Uma mensagem pode se perder no caminho sem que a placa saiba; a publicação não comprova a gravação no painel ou no banco |
+
 #### Suporte aos requisitos
 
 As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte** significa que há um componente responsável; a situação de atendimento continua sendo a da RTM (seção 3.3.4).
@@ -1536,7 +1548,7 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 
 #### Pontos levantados nas revisões e ajustes feitos
 
-**Pontos dos professores e do orientador.** O feedback de grupo da Sprint 4 e o comentário sobre a 3.3.5 estão nas duas primeiras linhas da tabela. Há também registros da Sprint 2 (validação da arquitetura do V2 pelo professor Ovídio e a orientação sobre o LED, depois substituída pela dispensa) e uma resposta sobre a ISO 25010. Não houve pedido de mudança específico sobre a cerca virtual.
+**Pontos dos professores e do orientador.** O feedback de grupo da Sprint 4 e o comentário sobre a 3.3.5 estão nas duas primeiras linhas da tabela. Há também registros da Sprint 2 (validação da arquitetura do V2 pelo professor Ovídio e a orientação sobre o LED, depois substituída pela dispensa) e uma resposta sobre a ISO 25010. Nos registros do grupo, não há pedido de mudança específico sobre a cerca virtual, o banco compartilhado ou o login.
 
 **Tabela 3.3.7-4 — Pontos levantados, ajuste feito e onde está.**
 
