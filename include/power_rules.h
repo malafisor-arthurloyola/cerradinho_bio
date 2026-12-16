@@ -195,6 +195,14 @@ static inline NearState nearNext(const NearConfig *config, NearState state, cons
   return next;
 }
 
+// Estado ao religar (energia cortada, botao EN ou gravacao): o RTC se perde, mas a viagem fica na
+// NVS. Com viagem em andamento a placa parte como "perto", para nao dormir o intervalo padrao so
+// porque ficou sem fix logo depois de religar.
+static inline NearState nearAfterReset(const NearConfig *config) {
+  NearState state = {nearActive(config) ? ZONE_NEAR : ZONE_FAR, 0};
+  return state;
+}
+
 // Intervalo ate a proxima janela; nunca maior que o padrao.
 static inline uint32_t nearIntervalS(NearZone zone, const NearParams *params, uint32_t baseS) {
   const uint32_t wanted = zone == ZONE_NEAR      ? params->nearS

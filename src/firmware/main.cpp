@@ -1804,6 +1804,7 @@ void economyBegin() {
     default: economyWake = POWER_WAKE_RESET; break;
   }
   powerPrepareWake(&powerRtc, economyWake);
+  if (economyWake == POWER_WAKE_RESET) nearState = nearAfterReset(&nearConfig);
   const uint64_t nowUs = esp_clk_rtc_time();
   economyKind = powerKind(&powerRtc, economyWake, nowUs, Config::EconomyToleranceMs * 1000ULL,
                           Config::EconomyCheckIntervalS > 0);

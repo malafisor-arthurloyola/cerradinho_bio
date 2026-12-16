@@ -335,6 +335,14 @@ int main(void) {
       config.trip = true;
       config.count = 0;
       assert(nearNext(&config, state, &np, true, -23.555700, -46.729300, 0).zone == ZONE_FAR);
+      // Religou no meio da viagem: parte como perto e, sem fix, vai para o transito, nao para 24 h.
+      config.count = 1;
+      state = nearAfterReset(&config);
+      assert(state.zone == ZONE_NEAR);
+      assert(nearNext(&config, state, &np, false, 0, 0, 0).zone == ZONE_TRANSIT);
+      config.trip = false;
+      assert(nearAfterReset(&config).zone == ZONE_FAR);
+      config.trip = true;
       // O intervalo curto nunca passa do padrao (ambiente de teste com janela pequena).
       assert(nearIntervalS(ZONE_TRANSIT, &np, 120) == 120);
       // Viagem recebida numa janela sem posicao: adianta o periodico, nunca atrasa.
