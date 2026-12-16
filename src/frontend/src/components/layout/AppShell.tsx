@@ -2,8 +2,10 @@ import {RealDataBanner} from '@/portfolio/RealDataBanner';
 import {ObserverAlerts} from '@/portfolio/ObserverAlerts';
 import {DeviceChip} from '@/portfolio/DeviceChip';
 import {useEffect,useRef,useState} from 'react';
-import {Menu,Search,WifiOff} from 'lucide-react';
-import {Link,Outlet,useNavigate,useLocation} from 'react-router-dom';
+import {LogOut,Menu,Search,WifiOff} from 'lucide-react';
+import {useAccount} from '@/auth/Session';
+import {homeOf} from '@/auth/access';
+import {Link,Navigate,Outlet,useNavigate,useLocation} from 'react-router-dom';
 import {useSnapshot} from '@/services/useSnapshot';
 import {formatDate} from '@/services/domain';
 import {isMqttMode} from '@/services/runtime';
@@ -18,8 +20,12 @@ export function AppShell(){
   const nav=useNavigate(),location=useLocation(),trigger=useRef<HTMLButtonElement>(null);
   const {persona,setPersona}=usePortfolio();
   const routePersona=personaForPath(location.pathname);
+  const account=useAccount();
+  // Rota de outro papel: volta para a área da conta.
+  const forbidden=Boolean(account&&routePersona&&routePersona!==account.role);
   const inAssetDetail=/^\/(?:ativos\/(?!novo$)[^/]+|equipamentos\/[^/]+)$/.test(location.pathname);
-  useEffect(()=>{if(routePersona&&routePersona!==persona)setPersona(routePersona);},[routePersona,persona,setPersona]);
+  const nextPersona=account?.role??routePersona;
+  useEffect(()=>{if(nextPersona&&nextPersona!==persona)setPersona(nextPersona);},[nextPersona,persona,setPersona]);
   useEffect(()=>{setOpen(false);},[location.pathname]);
   useEffect(()=>{if(!open)return;const cb=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);trigger.current?.focus();}};window.addEventListener('keydown',cb);return()=>window.removeEventListener('keydown',cb);},[open]);
   const mqtt = q.data?.mqtt;
@@ -32,7 +38,7 @@ export function AppShell(){
       </form>
       <PortfolioLed/>
       <PersonaSwitcher/>
-      <div className="top-meta"><SourceToggle/></div>
+      <div className="top-meta"><SourceToggle/>{account&&<div className="account"><button type="button" className="btn btn-secondary" onClick={account.signOut} title={`Sair da conta ${account.email}`}><LogOut size={20} aria-hidden="true"/><span>Sair</span></button></div>}</div>
     </header>
     <main id="main-content" tabIndex={-1} className="content">
       <RealDataBanner/><ObserverAlerts/>
@@ -49,6 +55,6 @@ export function AppShell(){
       </div>}
       {q.data&&!(location.pathname==='/'||/^\/(fiscal|logistica|ativos|prazos|onde-estao)/.test(location.pathname))&&<p className="small muted">{isMqttMode?'Horário da última atualização do painel':'Relógio do cenário'}: {formatDate(isMqttMode ? mqtt?.lastUpdateAt ?? null : q.data.asOf)} · Brasília (UTC−3){!isMqttMode&&' · Alterações locais, perdidas ao recarregar.'}</p>}
       {q.isRefetchError&&<div role="alert" className="critical-strip">Falha ao atualizar; dados anteriormente carregados podem estar desatualizados. <button className="btn btn-secondary" onClick={()=>void q.refetch()}>Tentar novamente</button></div>}
-      <Outlet/>
+      {forbidden&&account?<Navigate to={homeOf(account.role)} replace/>:<Outlet/>}
     </main></div><BottomNav/></div>;
 }
