@@ -21,7 +21,7 @@ const field = (fence: Fence): string => {
   return `${center.lat.toFixed(6)},${center.lng.toFixed(6)},${radius}`;
 };
 
-export type TripAsset = { stage: Stage; supplierId: string | null; forcedCloseAt?: string };
+export type TripAsset = { stage: Stage; supplierId: string | null; forcedCloseAt?: string; position?: LatLng | null };
 
 /**
  * `true` com o ativo na estrada, `false` quando chegou ou o ciclo acabou, `null` quando ainda não há o que avisar
@@ -33,9 +33,28 @@ export function tripOf(asset: TripAsset): boolean | null {
   return asset.stage === 'oficina' || asset.stage === 'na_usina' || asset.stage === 'encerrado' ? false : null;
 }
 
-/** Corpo do comando sem o `id`. `null` sem cerca de usina nem de oficina: não há o que mandar. */
-export function nearBody(asset: TripAsset, fences: Fence[], trip: boolean): { usina?: string; oficina?: string; viagem: boolean } | null {
-  const plant = fences.find(f => f.kind === 'usina');
+/**
+ * A usina desta viagem. A placa só guarda uma, então: durante a viagem (e na volta) vale a que já foi mandada, para não
+ * trocar de usina no caminho; numa saída nova, a mais próxima da posição do ativo, que ainda está na origem.
+ */
+function plantOf(asset: TripAsset, fences: Fence[], last?: string): Fence | undefined {
+  const plants = fences.filter(f => f.kind === 'usina');
+  if (last && (last.includes('"viagem":true') || asset.stage === 'retorno')) {
+    const sent = plants.find(f => last.includes(`"usina":"${field(f)}"`));
+    if (sent) return sent;
+  }
+  const at = asset.position;
+  if (!at) return plants[0];
+  const away = (f: Fence) => {
+    const { center, radiusM } = enclosingCircle(f.shape);
+    return distanceM(at, center) - radiusM;
+  };
+  return [...plants].sort((a, b) => away(a) - away(b))[0];
+}
+
+/** Corpo do comando sem o `id`. `null` sem cerca de usina nem de oficina: não há o que mandar. `last`: o último corpo mandado. */
+export function nearBody(asset: TripAsset, fences: Fence[], trip: boolean, last?: string): { usina?: string; oficina?: string; viagem: boolean } | null {
+  const plant = plantOf(asset, fences, last);
   const shops = fences.filter(f => f.kind === 'oficina');
   // A cerca da oficina deste envio; sem vínculo, só vale quando existe uma única oficina sem dono.
   const unlinked = shops.filter(f => !f.supplierId);

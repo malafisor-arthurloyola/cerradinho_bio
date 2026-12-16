@@ -2621,7 +2621,7 @@ Duas observações de montagem: o USB do notebook pode não sustentar o pico de 
 
 **Retido** quer dizer que o broker guarda a última mensagem e a entrega a quem assinar depois. Por isso o dashboard já abre com o `status` e o `online` mais recentes. No modo economia, `posicao` fica retido em `cmd` até ser tratado; o firmware tenta publicar um payload vazio para apagar o retido e repete a tentativa enquanto o cliente MQTT recusar o envio. Como o transporte usa QoS 0, o retorno de `mqtt.publish()` não confirma persistência no broker. O `evento` e a `cmd/resposta` **não** são guardados: quem não estava assinando na hora perde a mensagem.
 
-**Comando `cercas` (Sprint 5, RN26).** O painel, no modo dados reais, publica retido em `cmd` as cercas e o estado da viagem. Cada cerca vai como texto `lat,lon,raio_m`; a cerca em polígono vira o círculo que a envolve. O raio aceito vai de 10 a 50.000 m. `viagem` é opcional: quando ausente, vale o que estava gravado (sem valor anterior, `false`). O comando substitui o que estava gravado; sem `usina` e sem `oficina`, apaga as cercas.
+**Comando `cercas` (Sprint 5, RN26).** O painel, no modo dados reais, publica retido em `cmd` as cercas e o estado da viagem. Cada cerca vai como texto `lat,lon,raio_m`; a cerca em polígono vira o círculo que a envolve. O raio aceito vai de 10 a 50.000 m. Vai uma cerca de usina por vez: com várias cadastradas, a mais próxima da posição do ativo na saída, mantida até o fim da volta. `viagem` é opcional: quando ausente, vale o que estava gravado (sem valor anterior, `false`). O comando substitui o que estava gravado; sem `usina` e sem `oficina`, apaga as cercas.
 
 ```json
 {"id":"c1","acao":"cercas","usina":"-23.555700,-46.729300,500","oficina":"-23.556600,-46.730900,300","viagem":true}

@@ -84,7 +84,7 @@ Use os ambientes acima para que o modo de energia, a escala real do ciclo (`DEMO
 - Os botões **não** acordam o dispositivo e o ON/OFF é ignorado (ele dorme sozinho). O LCD só acende dentro da janela.
 - Sem chave de alimentação do GNSS (`GNSS_POWER_PIN`, -1 por padrão), o módulo fica alimentado durante o sono: só o ESP32 dorme. A chave externa ainda precisa ser definida na placa.
 
-**Envio mais frequente durante a viagem (RN26, #269):** o painel publica retido o comando `cercas` (usina, oficina e viagem). Em viagem e a até 1 km de uma cerca, a placa envia a cada 5 min; ao sair, a cada 1 h por 6 h; nos demais casos, a cada 24 h. Depois de registrar a coleta no painel, reinicie a placa (botão EN) para ela ler o aviso na hora. O protótipo só envia onde há Wi-Fi conhecido. Religada no meio da viagem, a placa parte como perto. Consumo não medido e modo perto ainda não visto na placa.
+**Envio mais frequente durante a viagem (RN26, #269):** o painel publica retido o comando `cercas` (usina, oficina e viagem). Com várias usinas cadastradas, vai a mais próxima do ativo na saída. Em viagem e a até 1 km de uma cerca, a placa envia a cada 5 min; ao sair, a cada 1 h por 6 h; nos demais casos, a cada 24 h. Depois de registrar a coleta no painel, reinicie a placa (botão EN) para ela ler o aviso na hora. O protótipo só envia onde há Wi-Fi conhecido. Religada no meio da viagem, a placa parte como perto. Consumo não medido e modo perto ainda não visto na placa.
 
 Fora do modo economia (`teste-rapido` e `bancada-*`), a placa ignora o `cercas` e não apaga o retido. Antes de trocar para um `economia-*`, publique uma mensagem vazia retida em `cmd` para não receber uma viagem antiga.
 

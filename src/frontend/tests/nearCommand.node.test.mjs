@@ -46,3 +46,15 @@ test('o fim da viagem sai também de um navegador que não registrou o começo, 
   assert.equal(shouldPublish(false, end, '{"viagem":true}', false, false), true);
   assert.equal(shouldPublish(true, '{"viagem":true}', '{"viagem":true}', true, false), false);
 });
+
+test('com várias usinas vai a da origem da viagem, e ela não muda no caminho', () => {
+  const far = { id: 'u2', name: 'Outra usina', kind: 'usina', shape: { type: 'circle', center: { lat: -18.47, lng: -52.6 }, radiusM: 1000 } };
+  const at = (lat, lng, stage = 'ida') => ({ stage, supplierId: null, position: { lat, lng } });
+  assert.equal(nearBody(at(-18.471, -52.601), [plant, far], true).usina, '-18.470000,-52.600000,1000'); // não a primeira da lista
+  const sent = JSON.stringify(nearBody(at(-18.471, -52.601), [plant, far], true));
+  assert.equal(nearBody(at(-23.5557, -46.7293), [plant, far], true, sent).usina, '-18.470000,-52.600000,1000');
+  const ended = JSON.stringify(nearBody(at(-23.5557, -46.7293, 'oficina'), [plant, far], false, sent));
+  assert.equal(nearBody(at(-23.5557, -46.7293, 'retorno'), [plant, far], true, ended).usina, '-18.470000,-52.600000,1000');
+  assert.equal(nearBody(at(-23.5557, -46.7293), [plant, far], true, ended).usina, '-23.555700,-46.729300,500'); // saída nova
+  assert.equal(nearBody({ stage: 'ida', supplierId: null }, [plant, far], true).usina, '-23.555700,-46.729300,500'); // sem posição
+});

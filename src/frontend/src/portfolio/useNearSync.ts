@@ -42,10 +42,11 @@ export function useNearSync(assets: PortfolioAsset[], fences: Fence[], ready: bo
       if (!deviceId || trip === null || sending.current.has(deviceId)) continue;
       const boardOnTrip = onTrip.has(deviceId);
       if (trip || !boardOnTrip) ended.current.delete(deviceId);
-      const body = nearBody(asset, fences, trip);
+      const last = read()[deviceId];
+      const body = nearBody(asset, fences, trip, last);
       if (!body) continue;
       const signature = JSON.stringify(body);
-      if (!shouldPublish(trip, signature, read()[deviceId], boardOnTrip, ended.current.has(deviceId))) continue;
+      if (!shouldPublish(trip, signature, last, boardOnTrip, ended.current.has(deviceId))) continue;
       const text = JSON.stringify({ id: makeCommandId('ce', Date.now(), ++seq), acao: 'cercas', ...body });
       if (payloadBytes(text) > MAX_PAYLOAD_BYTES) continue;
       sending.current.add(deviceId);
