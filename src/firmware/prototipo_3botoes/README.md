@@ -61,6 +61,7 @@ O firmware tem dois modos de energia, escolhidos **na hora de gravar**, pelo amb
 | Normal, com potenciômetro | `bancada-3botoes-pot` | Igual ao anterior, lendo o potenciômetro no GPIO34. Use no Wokwi e na placa só com o potenciômetro soldado no J5. |
 | Economia, teste | `economia-3botoes` | Deep sleep; janela a cada 120 s (GNSS até 45 s, rede até 45 s). |
 | Economia, produção | `economia-3botoes-diario` | Deep sleep; 1 janela por dia (GNSS até 90 s, rede até 60 s). |
+| Economia, ensaio das cercas | `economia-3botoes-cerca` | Deep sleep; janela a cada 10 min, 30 s perto da cerca e 2 min em trânsito (#269, RN26). |
 
 A [auditoria técnica de 30/11/2026](../../../document/outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/auditoria-modo-economia.md) classifica o modo como **implementado em software, mas ainda dependente de ajustes e validação física**. No início de cada janela, a Serial informa `corte_gnss` e `despertar_lacre`; esses campos devem ser conferidos antes de atribuir economia ao conjunto completo.
 
@@ -82,6 +83,8 @@ Use os ambientes acima para que o modo de energia, a escala real do ciclo (`DEMO
 - **Suporte futuro ao lacre no GPIO27:** ligado ao GND = íntegro; solto = violação e acorda o ESP32. Essa ligação não existe no protótipo atual, está desabilitada nos ambientes acima e ainda precisa ser ensaiada na placa nova.
 - Os botões **não** acordam o dispositivo e o ON/OFF é ignorado (ele dorme sozinho). O LCD só acende dentro da janela.
 - Sem chave de alimentação do GNSS (`GNSS_POWER_PIN`, -1 por padrão), o módulo fica alimentado durante o sono: só o ESP32 dorme. A chave externa ainda precisa ser definida na placa.
+
+**Envio mais frequente durante a viagem (RN26, #269):** o painel publica retido o comando `cercas` (usina, oficina e viagem). Em viagem e a até 1 km de uma cerca, a placa envia a cada 5 min; ao sair, a cada 1 h por 6 h; nos demais casos, a cada 24 h. Depois de registrar a coleta no painel, reinicie a placa (botão EN) para ela ler o aviso na hora. O protótipo só envia onde há Wi-Fi conhecido. Religada no meio da viagem, a placa parte como perto. Consumo não medido e modo perto ainda não visto na placa.
 
 **Pedir posição na hora:** o dashboard publica um comando **retido** em `guaratracking/<id>/cmd`, por exemplo `{"id":"p1","acao":"posicao"}`. A tag responde em `cmd/resposta` na próxima janela (campo `posicao`: `atual`, `historica` ou `ausente`) e limpa o retido. Comando não retido só é visto se a tag estiver acordada.
 

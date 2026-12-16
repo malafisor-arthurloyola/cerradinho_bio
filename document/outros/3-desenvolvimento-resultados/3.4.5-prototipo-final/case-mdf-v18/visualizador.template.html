@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case MDF v18</title>
+<meta name="claude:search" content="Modelo 3D interativo da case em MDF cortada a laser para a placa v18, com camadas de chapas e componentes que podem ser ligadas, desligadas, explodidas e cortadas em altura. Inclui o plano de corte DXF com kerf compensado, o arranjo da chapa e as decisões de projeto para fabricação. Parecido com um visualizador de CAD ou uma vista explodida de montagem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap">
+<style>
+/* VOICE: bancada de fabricação, direto e técnico, como uma folha de montagem.
+   IDEA: a chapa de MDF saindo da cortadora a laser: peças marrons, linha de corte vermelha, gravação azul.
+   PICTURE: a case em 3D, grande, que gira, explode e se corta em fatias.
+   COLOUR and TYPE: MDF #b98a5a dominante, carvão #1e2023 de apoio, vermelho laser #e0362c de destaque; Archivo.
+   LAYOUT: palco 3D com o painel de camadas ao lado; abaixo, a chapa de corte, os downloads e as notas de DFx. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f5f1,#141517);--ink:light-dark(#1c1d1f,#ecebe7);--mut:light-dark(#5d5a55,#a7a39b);
+--line:light-dark(#ddd6cb,#2c2e31);--card:light-dark(#ffffff,#1c1e21);--mdf:#b98a5a;--laser:#e0362c;--grav:#2f5fe0;
+--stage:light-dark(#e9e3d9,#0e0f11);--chip:light-dark(#f1ece4,#25272a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-weight:800;font-size:28px;line-height:1.1;margin:0 0 12px}
+h3{font-weight:600;font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.lede{color:var(--mut)}
+.figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin:14px 0 0}
+.figs div{display:flex;flex-direction:column}
+.figs b{font-size:22px;font-weight:800;white-space:nowrap}.figs span{font-size:13px;color:var(--mut)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:18px}
+.stage{position:relative;height:min(72vh,640px);min-height:380px;background:var(--stage);border-radius:12px;overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.tools{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.tools>*{pointer-events:auto}
+.btn{font:500 14px Archivo,sans-serif;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn[aria-pressed=true]{background:var(--laser);border-color:var(--laser);color:#fff}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--laser);outline-offset:2px}
+.sliders{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px 18px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;max-width:calc(100% - 20px)}
+.sliders label{display:flex;gap:8px;align-items:center;font-size:14px;white-space:nowrap}
+.sliders output{font-variant-numeric:tabular-nums;width:4.5em;color:var(--mut)}
+input[type=range]{width:140px;accent-color:var(--laser)}
+.info{position:absolute;right:10px;top:60px;width:min(260px,calc(100% - 20px));background:var(--card);border:1px solid var(--laser);border-radius:10px;padding:10px 12px;font-size:14px;display:none}
+.info b{display:block;font-size:15px}.info span{display:block;color:var(--mut)}
+.est{display:inline-block;font-size:12px;color:var(--laser);border:1px solid var(--laser);border-radius:999px;padding:0 8px;margin-top:4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;max-height:min(72vh,640px);overflow:auto}
+.panel details{border-bottom:1px solid var(--line);padding:6px 0}
+.panel summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;min-height:36px}
+.panel summary::-webkit-details-marker{display:none}
+.panel summary .n{margin-left:auto;font-size:13px;color:var(--mut)}
+.sw{width:14px;height:14px;border-radius:3px;flex:none;border:1px solid #0003}
+.it{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 0 3px 22px;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--laser);flex:none}
+.sheet{background:#f1e2cb;border-radius:12px;padding:10px;margin-top:10px}
+.sheet svg{width:100%;height:auto;display:block}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.msg{font-size:14px;color:var(--mut);min-height:1.4em}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px 28px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ol{padding-left:22px;margin:0}ol li{margin-bottom:7px}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut)}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+pre,.scroll{overflow-x:auto}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.panel{max-height:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}input[type=range]{width:110px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>Case em MDF 3 mm para a placa v18</h1>
+<p class="lede">Caixa de sete chapas cortadas a laser, em três andares: células embaixo, placa v18 no meio junto com o BMS 2S, o LM2596 e o carregador IP2326, LCD e botões na tampa. O fundo e a tampa são presos por parafusos M3 em rasgos em T; as paredes e o andar da placa são colados. Gire o modelo, ligue e desligue camadas, explode as peças ou corte em altura para ver cada andar.</p>
+<div class="figs" id="figs"></div>
+<div class="main">
+  <div class="stage" id="stage">
+    <div class="tools">
+      <button class="btn" data-v="iso" aria-pressed="true">3D</button>
+      <button class="btn" data-v="topo">Topo</button>
+      <button class="btn" data-v="frente">Frente</button>
+      <button class="btn" data-v="lado">Lado</button>
+      <button class="btn" data-v="bomba">Motobomba</button>
+      <button class="btn" data-v="lacre">Lacre no anel</button>
+      <button class="btn" id="raiox" aria-pressed="false">Raio-X do MDF</button>
+    </div>
+    <div class="info" id="info"></div>
+    <div class="sliders">
+      <label>Explodir <input type="range" id="exp" min="0" max="1" step="0.01" value="0"><output id="expo">0%</output></label>
+      <label>Cortar em z <input type="range" id="cut" min="0" max="82" step="0.5" value="82"><output id="cuto">inteiro</output></label>
+    </div>
+  </div>
+  <aside class="panel" id="panel" aria-label="Camadas"><h3>Camadas</h3></aside>
+</div>
+<p class="msg" id="carga">Carregando o motor 3D…</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>A chapa de corte</h2>
+<p>Tudo cabe numa chapa de <span id="folha"></span> mm, com o gabarito de encaixe ao lado. O DXF tem kerf de <span id="kerf"></span> mm já compensado: contornos crescem meio kerf e furos encolhem meio kerf, então as medidas finais saem nominais.</p>
+<div class="leg"><span><i style="background:#e02020"></i>CORTE (vermelho)</span><span><i style="background:#1f4fe0"></i>GRAVACAO (azul, baixa potência)</span><span><i style="background:#11a04a"></i>MARCACAO (verde, só riscar)</span></div>
+<div class="dl">
+  <button class="btn" id="bdxf">Baixar DXF de corte</button>
+  <button class="btn" id="bsvg">Baixar SVG</button>
+  <button class="btn" id="bstl">Baixar STL das camadas visíveis</button>
+</div>
+<p class="msg" id="dlmsg" aria-live="polite"></p>
+<div class="sheet" id="sheet"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid2">
+<div>
+<h2>Decisões de DFx</h2>
+<table class="stack"><thead><tr><th>Ponto</th><th>Como ficou</th></tr></thead><tbody>
+<tr><td>Espessura real</td><td>Slots e dedos usam a espessura medida. Meça a chapa com paquímetro e gere de novo com <code>--mdf</code>; o gabarito traz rasgos de T−0,2 a T+0,3 mm.</td></tr>
+<tr><td>Kerf</td><td>Corte primeiro o gabarito e a lingueta. O rasgo marcado “3,0” deve prender a lingueta firme na mão. Se ficar folgado, aumente <code>--kerf</code> 0,02 mm por vez.</td></tr>
+<tr><td>Quinas</td><td>Dedos de 10 mm (7 por quina) nas paredes, colados com cola branca PVA.</td></tr>
+<tr><td>Fixação no equipamento</td><td>Base em sela (proposta A da 3.4.3): quatro costelas de MDF coladas sob o fundo formam dois canais de 26 mm. Em cada canal passa uma volta da cinta de 25 mm em torno do motor da motobomba (a volta tem cerca de 560 mm). O arco das costelas (raio 80 mm) assenta no topo liso da carcaça do motor (Ø160 mm), com EVA de 2 mm por baixo. Os parafusos do fundo ficam virados para o equipamento, três deles dentro dos canais, sob a cinta: só dá para soltar a case afrouxando a cinta.</td></tr>
+<tr><td>Lacre no anel</td><td>O cabo de aço do lacre sai por um furo “LACRE” da parede esquerda, passa por dentro do olhal de içamento do motor e volta pelo outro furo até o J7. Um selo numerado prende as pontas. Para tirar a case, é preciso cortar o cabo, e o rastreador registra a abertura.</td></tr>
+<tr><td>USB do ESP32</td><td>Recorte de 13 × 12 mm na parede do fundo, alinhado ao conector do DevKitC soldado direto na placa (sem soquete), para gravar o firmware sem abrir a caixa. O plugue do cabo tem cerca de 10 mm de altura.</td></tr>
+<tr><td>Desmontagem</td><td>Parafusos M3 × 12 em rasgo em T: o parafuso passa pela tampa ou pelo fundo e entra num rasgo aberto na borda da parede, onde a porca fica presa num alojamento atravessado, a 4 mm da borda. São 4 na tampa (um por parede) e 4 sob o fundo (frente e fundo, entre as costelas; nas laterais o motor fica a 3 mm do fundo). Nada que precise de manutenção fica colado.</td></tr>
+<tr><td>Andar da placa</td><td>Preso por espigas nas quatro paredes: entra na colagem das paredes e fica travado sem cola.</td></tr>
+<tr><td>Pontes mínimas</td><td>Todo recorte fica a pelo menos 3,5 mm de uma borda ou de outro furo, para o MDF não quebrar.</td></tr>
+<tr><td>Ordem de corte</td><td>Gravação, marcação, furos internos e por último o contorno, para a peça não se mexer antes da hora.</td></tr>
+<tr><td>Sinal GNSS</td><td>Antena GNSS (20,17 × 6,06 × 6,13 mm, medida) colada sob a tampa no retângulo marcado, com a face cerâmica para cima: 3 mm de MDF não bloqueiam o GPS. Nada metálico acima dela, e ela fica longe do ESP32 e do LM2596, que geram ruído.</td></tr>
+<tr><td>Parafusos</td><td>Cabeça cilíndrica com sextavado interno (Allen). Embaixo, a cabeça fica a cerca de 29 mm do motor: uma chave Allen em L de 2,5 mm alcança sem tirar a caixa do equipamento. Não aperte demais: o MDF esmaga e a porca gira no alojamento.</td></tr>
+<tr><td>Antena Wi-Fi</td><td>Antena externa de pé na parede esquerda, do lado oposto à antena GNSS, para o rádio Wi-Fi não atrapalhar o GPS. Furo de 6,5 mm para um conector SMA de painel, com cabo IPEX até o ESP32. A antena medida (118,22 × 9,33 × 39,07 mm) fica dobrada em L: sai 39 mm da parede e sobe cerca de 88 mm, a 8 mm do olhal do motor, sem encostar nele.</td></tr>
+<tr><td>Fiação</td><td>Cada conector dupont tem pelo menos 10 mm livres acima para o fio dobrar (camada “Fiação” no 3D); o gerador acusa se faltar. O LCD foi para a direita para o módulo I2C não ficar sobre o J6. BMS 2S, LM2596 e carregador IP2326 ficam no mesmo andar da placa v18, numa faixa de 42 mm na frente: os fios até J8, J9 e J10 e do IP2326 ao BMS ficam curtos e não passam entre andares. A chave da bateria (KCD11-101) vai soldada no SW4 da placa. O corpo dela, de 13 mm, invade cerca de 0,8 mm o lugar da barra de pinos do J8 e do J9: esses dois ficam sem barra, com os fios soldados direto nos pads pelo lado do cobre e passando pelo vão de 6 mm sob a placa até a faixa da frente. Só os fios das células sobem, por uma passagem de 40 × 6 mm na frente do BMS.</td></tr>
+<tr><td>Conferência com o KiCad</td><td>Posições, rotações, furos e contorno (96 × 74 mm) conferidos com o arquivo da v18. O C2 (1000 µF, Ø10 × 20 mm) e o J11 do módulo 4G opcional ficam vazios na montagem, mas o espaço deles foi reservado e conferido: se forem montados, cabem sem bater em nada.</td></tr>
+<tr><td>Desenhos</td><td>A parede da frente, a única sem furos ou textos acima da ventilação, leva o guará do logo do projeto e um caranguejo, gravados com preenchimento. As áreas não se sobrepõem, para o preenchimento par-ímpar do laser não deixar buracos.</td></tr>
+<tr><td>Calor</td><td>Ventilação na parede esquerda na altura do LM2596, que agora fica no andar da placa, e na direita, na altura do ESP32. A grade da frente continua ventilando as células.</td></tr>
+</tbody></table>
+</div>
+<div>
+<h2>Montagem</h2>
+<ol>
+<li>Corte o gabarito e ajuste o kerf antes da chapa inteira.</li>
+<li>Cole as quatro paredes em volta do andar da placa, conferindo o esquadro. Não cole nada nas abas compridas com furo: são as travas da tampa e do fundo.</li>
+<li>Na placa v18, solde a chave KCD11-101 no SW4. Não coloque barra de pinos no J8 nem no J9: solde dois fios em cada um direto nos pads, pelo lado do cobre, já com o comprimento até o BMS (J8) e até a entrada do LM2596 (J9). Depois prenda a placa no andar com espaçadores de nylon M3 × 6, parafusando por baixo, e passe esses fios pelo vão sob a placa até a faixa da frente. A chave fica dentro da caixa: para ligar ou desligar, tire a tampa.</li>
+<li>No fundo, cole o suporte 2×18650 na marca verde com fita dupla face ou cola quente. Passe os fios B−, B+ e BM das células pela passagem “FIOS” do andar da placa. O USB do ESP32 fica alinhado ao recorte “USB ESP32” da parede do fundo.</li>
+<li>Na faixa da frente do andar da placa, siga as marcas verdes: LM2596 sobre duas tiras de fita espumada de 4 mm, IP2326 com fita dupla face fina (1 mm) e BMS 2S com fita dupla face. O USB-C do IP2326 fica rente ao andar e encosta no recorte “CARGA” da parede direita. Ligue a saída do IP2326 ao BMS, o BMS ao J8 e o LM2596 ao J9 e ao J10 com fios curtos. Os fios do J8 e do J9 saem por baixo da placa (veja o próximo passo).</li>
+<li>Aperte o conector SMA da antena Wi-Fi no furo “WI-FI” da parede esquerda e ligue o cabo IPEX no ESP32.</li>
+<li>Na tampa: LCD com espaçadores de 4 mm (a moldura fica rente e o trapézio do backlight entra no recorte da ponta direita da janela), os push buttons VOLTAR e AVANÇAR do lado esquerdo, presos pela porca, com fio nos pads do SW3 e do SW2 (em paralelo com os botões táteis da placa), buzzer sob a grade da direita e a antena GNSS no retângulo marcado (face cerâmica para cima). Cole o ATGM336H atrás do LCD e ligue a antena pelo cabo IPEX.</li>
+<li>Solde os 4 fios do LCD direto nos pinos do módulo I2C: um dupont reto não cabe até a parede. Use jumpers de 20 cm para tudo o que vai na tampa (LCD, botões, buzzer, GNSS), para dar para abrir a tampa e apoiá-la ao lado sem soltar nada.</li>
+<li>Cole as quatro costelas da sela nos rasgos do fundo (cola PVA) e a tira de EVA no arco de cada uma.</li>
+<li>Antes de fechar, ponha uma porca M3 em cada alojamento das paredes (4 em cima, 4 embaixo). Encaixe o fundo e a tampa nas espigas e aperte os parafusos M3 × 12 até encostar, sem forçar.</li>
+<li>Encoste a sela no topo do motor, com o lado dos furos do lacre virado para o olhal. Em cada canal, passe a cinta de 25 mm em volta do motor, entre o fundo e a carcaça, com a fivela na lateral do motor. Aperte bem.</li>
+<li>Passe o cabo do lacre: sai por um furo LACRE, atravessa o olhal do motor e volta pelo outro furo. Prenda as pontas no J7 por dentro e feche o selo numerado do lado de fora.</li>
+</ol>
+<h3 style="margin-top:18px">Folgas conferidas pelo gerador</h3>
+<table><tbody id="folgas"></tbody></table>
+<p class="msg" id="inter"></p>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid2">
+<div>
+<h2>Parafusos e espaçadores</h2>
+<table class="stack"><thead><tr><th>Qtd</th><th>Item</th><th>Uso</th></tr></thead><tbody>
+<tr><td class="num">8</td><td>Parafuso M3 × 12 Allen + porca M3</td><td>Tampa (4) e fundo (4), em rasgo em T nas paredes</td></tr>
+<tr><td class="num">4</td><td>Espaçador de nylon M3 × 6 + 2 parafusos M3 × 6 cada</td><td>Placa v18 no andar</td></tr>
+<tr><td class="num">4</td><td>Espaçador M3 × 4 + parafuso M3 × 12 + porca</td><td>LCD na tampa</td></tr>
+<tr><td class="num">2</td><td>Push button de painel com anel de 14,4 mm (furo de 16 mm)</td><td>VOLTAR e AVANÇAR na tampa</td></tr>
+<tr><td class="num">1</td><td>Botão tátil 6×6 (SW1)</td><td>ON/OFF, soldado na placa, dentro da caixa</td></tr>
+<tr><td class="num">1</td><td>Chave KCD11-101</td><td>Liga/desliga da bateria, soldada no SW4 da placa, dentro da caixa</td></tr>
+<tr><td class="num">1</td><td>Antena Wi-Fi 2,4 GHz com SMA de painel e cabo IPEX</td><td>Parede esquerda, dobrada em L</td></tr>
+<tr><td class="num">2</td><td>Cinta de 25 mm com fivela (volta de ~560 mm)</td><td>Uma por canal, em volta do motor</td></tr>
+<tr><td class="num">1</td><td>Cabo de aço revestido Ø1,5 mm (~40 cm) + selo numerado</td><td>Lacre: furos da parede esquerda e olhal do motor</td></tr>
+<tr><td class="num">4</td><td>Tira de EVA de 2 mm × 6 mm × 85 mm</td><td>No arco de cada costela da sela</td></tr>
+</tbody></table>
+</div>
+<div>
+<h2>Confira antes de cortar</h2>
+<p>As medidas marcadas como estimadas no modelo vieram de módulos genéricos. Meça os que vocês têm e ajuste as constantes no topo do <code>gerar_case.py</code>:</p>
+<ol>
+<li>Suporte 2×18650 (77 × 41 × 21 mm) e a altura livre de 24 mm no andar da bateria.</li>
+<li>BMS 2S e IP2326: tamanho e a altura do USB-C do IP2326 em relação à placa dele (o recorte CARGA da parede direita foi feito para 25 × 20 mm, sobre fita de 1 mm).</li>
+<li>GNSS: plaquinha do ATGM336H-5N (16,13 × 13,24 × 5,55 mm) e antena (20,17 × 6,06 × 6,13 mm) já com as medidas reais, com 1 mm de margem. Falta só conferir se o cabo IPEX alcança (cerca de 70 mm de trajeto).</li>
+<li>Motobomba: todas as medidas são estimadas (motor de Ø160 × 230 mm, caracol de Ø210 mm, olhal M10 com furo de cerca de 22 mm). Meça o diâmetro da carcaça e ajuste <code>SELA_R</code>; as outras ficam no dicionário <code>BOMBA</code>. Confira a posição do olhal: ele tem de ficar do lado da parede esquerda, a até cerca de 20 cm dos furos do lacre.</li>
+<li>Antena Wi-Fi: medidas reais aplicadas. Confira a rosca do conector de painel (SMA, furo de 6,5 mm) e se o cabo adaptador u.FL–SMA de 14 a 15 cm alcança o ESP32. O ESP32 precisa ter conector de antena (ex.: WROOM-32U); o WROOM-32 comum usa a antena impressa no módulo.</li>
+<li>Push button: o furo é de 16 mm, definido na montagem (com 12,3 e 13,2 mm o botão não passava). Para mudar, ajuste <code>BOTAO_FURO</code> e gere de novo.</li>
+<li>VOLTAR e AVANÇAR ficariam 35 mm abaixo da tampa se soldados na placa, por isso vão na tampa com fio até o SW3 e o SW2. Os botões táteis da placa continuam soldados e funcionam em paralelo, o que ajuda no teste com a tampa aberta. O ON/OFF (SW1) continua soldado na placa, dentro da caixa: para apertá-lo, tire a tampa.</li>
+</ol>
+</div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/STLExporter.js"></script>
+<script>
+{
+const M=/*MODELO*/null, DXF=/*DXF*/"", SVG=/*SVG*/"";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>String(v).replace('.',',');
+const P=M.param;
+$('figs').innerHTML=[[`${P.externo.join(' × ')} mm`,'medida externa'],[`${P.interno.map(v=>Math.round(v)).join(' × ')} mm`,'espaço interno'],[`${fmt(P.mdf)} mm`,'MDF'],[`${P.folha.join(' × ')} mm`,'chapa usada'],[`${fmt(P.corte_m)} m`,'de corte']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+$('folha').textContent=P.folha.join(' × ');$('kerf').textContent=fmt(P.kerf);
+$('sheet').innerHTML=SVG;
+$('folgas').innerHTML=M.folgas.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="num">${esc(fmt(v))} mm</td></tr>`).join('');
+$('inter').textContent=M.interferencias.length?M.interferencias.join(' · '):'Nenhuma interferência entre componentes e peças de MDF.';
+
+// downloads: capacidade do artefato ou link local
+let dlcap=null;
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{dlcap=d}).catch(()=>{});
+async function salvar(nome,dados,tipo){
+  const msg=$('dlmsg');
+  try{
+    if(dlcap){await dlcap.save({filename:nome,data:dados});msg.textContent=`${nome} enviado para salvar.`;return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dados],{type:tipo}));a.download=nome;document.body.appendChild(a);a.click();a.remove();
+    msg.textContent=`${nome} baixado.`;
+  }catch(e){msg.textContent=`Não deu para salvar ${nome} aqui. Use o arquivo local da pasta case-v18.`}
+}
+$('bdxf').onclick=()=>salvar('case-v18-corte.dxf',DXF,'application/dxf');
+$('bsvg').onclick=()=>salvar('case-v18-corte.svg',SVG,'image/svg+xml');
+
+if(!window.THREE){$('carga').textContent='O motor 3D não carregou (precisa de internet). A chapa e as notas abaixo continuam valendo.';}
+else{
+$('carga').textContent='Arraste para girar, role para aproximar, clique numa peça para ver o que é.';
+const st=$('stage');
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;st.prepend(R.domElement);
+const S=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(35,1,1,3000);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.target.set(0,52,0);
+S.add(new THREE.HemisphereLight(0xffffff,0x6b5a48,0.85));
+const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(120,220,160);S.add(dl);
+const dl2=new THREE.DirectionalLight(0xffffff,0.25);dl2.position.set(-150,80,-120);S.add(dl2);
+const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),999);
+const CX=48,CY=41;
+const V=(x,y,z)=>new THREE.Vector3(x-CX,z,y-CY), D=(x,y,z)=>new THREE.Vector3(x,z,y);
+const objs=[];  // {obj, grupo, chave, base, exp, mdf}
+const EXP_G={'Andar da bateria':[0,0,-22],'Placa v18':[0,0,14],'Tampa':[0,0,55],'Fixação':[0,0,0]};
+function mat(cor,mdf){return new THREE.MeshStandardMaterial({color:cor,roughness:mdf?0.85:0.55,metalness:0,side:THREE.DoubleSide,clippingPlanes:[clip],transparent:true,opacity:1})}
+function add(obj,grupo,chave,exp,mdf,info){obj.userData={grupo,chave,info,mdf};S.add(obj);objs.push({obj,grupo,chave,base:obj.position.clone(),exp:D(...exp),mdf})}
+// texto gravado: canvas transparente com a cor da queima do laser
+const QUEIMA=0x3a2412;
+function decal(txt,h,cor){
+  const F=64,cv=document.createElement('canvas'),cx=cv.getContext('2d');cx.font=`700 ${F}px Archivo, Arial, sans-serif`;
+  const w=Math.ceil(cx.measureText(txt).width)+12;cv.width=w;cv.height=Math.round(F*1.25);
+  const c2=cv.getContext('2d');c2.font=`700 ${F}px Archivo, Arial, sans-serif`;c2.fillStyle=cor||'#3a2412';c2.textAlign='center';c2.textBaseline='middle';c2.fillText(txt,w/2,cv.height/2+2);
+  const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;
+  const H=h*1.3*1.25;
+  return new THREE.Mesh(new THREE.PlaneGeometry(H*w/cv.height,H),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:[clip]}));
+}
+// chapas de MDF
+for(const p of M.pecas){
+  const sh=new THREE.Shape();p.contorno.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));sh.closePath();
+  for(const f of p.furos){const h=new THREE.Path();
+    if(f.t==='circ')h.absarc(f.cx,f.cy,f.r,0,Math.PI*2,true);
+    else if(f.t==='poly')f.pts.forEach(([x,y],i)=>i?h.lineTo(x,y):h.moveTo(x,y));
+    else{h.moveTo(f.x0,f.y0);h.lineTo(f.x0,f.y1);h.lineTo(f.x1,f.y1);h.lineTo(f.x1,f.y0);h.closePath()}
+    sh.holes.push(h)}
+  const g=new THREE.ExtrudeGeometry(sh,{depth:P.mdf,bevelEnabled:false,curveSegments:20});
+  const pl=p.place, m4=new THREE.Matrix4().makeBasis(D(...pl.ex),D(...pl.ey),D(...pl.en)).setPosition(V(...pl.o));
+  g.applyMatrix4(m4);g.computeBoundingBox();const c=new THREE.Vector3();g.boundingBox.getCenter(c);g.translate(-c.x,-c.y,-c.z);
+  const ms=new THREE.Mesh(g,mat(p.cor,true));ms.position.copy(c);
+  const ed=new THREE.LineSegments(new THREE.EdgesGeometry(g,20),new THREE.LineBasicMaterial({color:0x5a3a1c,clippingPlanes:[clip],transparent:true}));ms.add(ed);
+  // gravações (texto, setas, anéis) e marcações na face de fora, como o laser vai deixar
+  const exT=D(...pl.ex),eyT=D(...pl.ey),enT=D(...pl.en),o0=V(...pl.o);
+  const naFace=(pp,qq)=>o0.clone().addScaledVector(exT,pp).addScaledVector(eyT,qq).addScaledVector(enT,-0.08).sub(c);
+  const qd=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(exT,eyT,new THREE.Vector3().crossVectors(exT,eyT)));
+  for(const t of p.grav){const dm=decal(t.txt,t.h);dm.quaternion.copy(qd);dm.position.copy(naFace(t.p[0],t.p[1]));ms.add(dm)}
+  for(const gp of (p.gpoly||[])){
+    const sh2=new THREE.Shape(gp[0].map(([x,y])=>new THREE.Vector2(x,y)));
+    for(const lp of gp.slice(1))sh2.holes.push(new THREE.Path(lp.map(([x,y])=>new THREE.Vector2(x,y))));
+    const gm=new THREE.Mesh(new THREE.ShapeGeometry(sh2),new THREE.MeshBasicMaterial({color:QUEIMA,side:THREE.DoubleSide,clippingPlanes:[clip],transparent:true,depthWrite:false}));
+    gm.quaternion.copy(qd);gm.position.copy(naFace(0,0));ms.add(gm)}
+  for(const mk of (p.marc||[])){
+    const ln=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(mk.map(([x,y])=>new THREE.Vector3(x,y,0))),new THREE.LineBasicMaterial({color:QUEIMA,clippingPlanes:[clip],transparent:true,opacity:.55}));
+    ln.quaternion.copy(qd);ln.position.copy(naFace(0,0));ms.add(ln)}
+  const bb=g.boundingBox,sz=new THREE.Vector3();bb.getSize(sz);
+  add(ms,'Chapas de MDF',p.nome,p.explode,true,`MDF ${fmt(P.mdf)} mm · ${Math.round(sz.x)} × ${Math.round(sz.z)} × ${Math.round(sz.y)} mm`);
+}
+// componentes
+for(const c of M.comps){
+  let g;
+  if(c.k==='tubo'){const cv=new THREE.CatmullRomCurve3(c.pts.map(q=>V(...q)),!!c.fechado);const ms=new THREE.Mesh(new THREE.TubeGeometry(cv,40,c.d/2,8,false),mat(c.cor,false));add(ms,c.grupo,c.nome,c.exp||EXP_G[c.grupo]||[0,0,0],false,c.info||'');continue}
+  if(c.k==='box')g=new THREE.BoxGeometry(c.s[0],c.s[2],c.s[1]);
+  else{g=new THREE.CylinderGeometry(c.d/2,c.d/2,c.h,28);if(c.eixo==='x')g.rotateZ(Math.PI/2);if(c.eixo==='y')g.rotateX(Math.PI/2)}
+  const mm=mat(c.cor,false);if(c.alpha){mm.opacity=c.alpha;mm.depthWrite=false}
+  const ms=new THREE.Mesh(g,mm);ms.position.copy(V(...c.c));
+  const chave=c.nome.split(' (')[0];
+  add(ms,c.grupo,chave,c.exp||EXP_G[c.grupo]||[0,0,0],false,(c.info||'')+(c.est?'|est':''));
+}
+// identificadores da serigrafia (J1, J6, SW1...) presos na face de cima da placa
+{const pcb=objs.find(o=>o.chave==='Placa v18');
+ if(pcb&&M.rotulos_pcb){const up=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,-1),new THREE.Vector3(0,1,0)));
+  for(const [t,x,y] of M.rotulos_pcb){const dm=decal(t,2.8,'#101010');dm.quaternion.copy(up);dm.position.copy(V(x,y,M.z_pcb_topo+0.06)).sub(pcb.obj.position);pcb.obj.add(dm)}}}
+// painel de camadas
+const grupos=[...new Set(objs.map(o=>o.grupo))];
+const cores={'Motobomba e fixação':'#3c6f9e','Fiação':'#e0362c','BMS, regulador e chave (andar da placa)':'#2b6a3a','Antena Wi-Fi':'#3fb0ff','Chapas de MDF':'#b98a5a','Andar da bateria':'#2f6fd0','Placa v18':'#c07a3a','Tampa':'#1f6b3a','Fixação':'#9aa0a6'};
+const vis={};
+$('panel').insertAdjacentHTML('beforeend',grupos.map((g,gi)=>{
+  const ch=[...new Set(objs.filter(o=>o.grupo===g).map(o=>o.chave))];ch.forEach(k=>vis[g+'|'+k]=true);
+  return `<details ${gi<2?'open':''}><summary><input type="checkbox" checked data-g="${gi}" aria-label="Mostrar ${esc(g)}"><span class="sw" style="background:${cores[g]||'#888'}"></span>${esc(g)}<span class="n">${ch.length}</span></summary>`+
+   ch.map(k=>`<label class="it"><input type="checkbox" checked data-g="${gi}" data-k="${esc(k)}">${esc(k)}</label>`).join('')+`</details>`}).join(''));
+function aplicaVis(){for(const o of objs)o.obj.visible=!!vis[o.grupo+'|'+o.chave]}
+$('panel').addEventListener('change',e=>{
+  const t=e.target;if(t.type!=='checkbox')return;const g=grupos[+t.dataset.g];
+  if(t.dataset.k===undefined){t.closest('details').querySelectorAll('.it input').forEach(i=>{i.checked=t.checked;vis[g+'|'+i.dataset.k]=t.checked})}
+  else{vis[g+'|'+t.dataset.k]=t.checked;const all=[...t.closest('details').querySelectorAll('.it input')];const top=t.closest('details').querySelector('summary input');top.checked=all.some(i=>i.checked);top.indeterminate=top.checked&&!all.every(i=>i.checked)}
+  aplicaVis();
+});
+$('panel').addEventListener('click',e=>{if(e.target.matches('summary input'))e.stopPropagation()});
+// controles
+$('exp').oninput=e=>{const k=+e.target.value;$('expo').textContent=Math.round(k*100)+'%';for(const o of objs)o.obj.position.copy(o.base).addScaledVector(o.exp,k)};
+$('cut').oninput=e=>{const z=+e.target.value;clip.constant=z>=82?999:z;$('cuto').textContent=z>=82?'inteiro':fmt(z)+' mm'};
+let rx=false;$('raiox').onclick=e=>{rx=!rx;e.currentTarget.setAttribute('aria-pressed',rx);for(const o of objs)if(o.mdf){o.obj.material.opacity=rx?0.18:1;o.obj.material.depthWrite=!rx}};
+const vistas={iso:[230,230,300],topo:[0,360,0.1],frente:[0,60,380],lado:[380,60,0],bomba:[520,260,640],lacre:[-250,110,190]};
+const alvos={bomba:[60,-60,0],lacre:[-70,20,15]};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));cam.position.set(...vistas[b.dataset.v]);ctl.target.set(...(alvos[b.dataset.v]||[0,52,0]))});
+cam.position.set(...vistas.iso);
+// clique para identificar
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+  const r=R.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+  const hits=ray.intersectObjects(objs.filter(o=>o.obj.visible).map(o=>o.obj),false).filter(h=>clip.distanceToPoint(h.point)>=0&&!(rx&&h.object.userData.mdf));
+  const box=$('info');if(!hits.length){box.style.display='none';return}
+  const u=hits[0].object.userData,[inf,est]=String(u.info).split('|');
+  box.innerHTML=`<b>${esc(u.chave)}</b><span>${esc(u.grupo)}</span>${inf?`<span>${esc(inf)}</span>`:''}${est?'<span class="est">medida estimada</span>':''}`;box.style.display='block';
+});
+// STL
+$('bstl').onclick=()=>{const ex=new THREE.STLExporter(),g=new THREE.Group();
+  for(const o of objs)if(o.obj.visible){const m=new THREE.Mesh(o.obj.geometry.clone().applyMatrix4(o.obj.matrixWorld));g.add(m)}
+  salvar('case-v18-camadas.stl',ex.parse(g,{binary:false}),'model/stl')};
+function size(){const w=st.clientWidth,h=st.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(st);size();
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(S,cam)})();
+}
+}
+</script>
+</body>
+</html>
