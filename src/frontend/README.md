@@ -18,7 +18,7 @@ Abra `http://localhost:5173` ou a URL exibida pelo Vite. Em um clone sem configu
 
 ## Acesso
 
-Com `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` preenchidas, o painel pede e-mail e senha (Supabase Auth) antes de mostrar qualquer tela. Cada conta tem um papel e abre só a área dele, além das telas comuns de consulta:
+Com `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` preenchidas, o painel pede usuário e senha (Supabase Auth; o nome vira `nome@guaratracking.test`) antes de mostrar qualquer tela. Cada conta tem um papel e abre só a área dele, além das telas comuns de consulta:
 
 | Papel (`app_metadata.papel`) | Pessoa | Área |
 |---|---|---|

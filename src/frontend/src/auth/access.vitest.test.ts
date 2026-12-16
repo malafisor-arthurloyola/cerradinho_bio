@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { homeOf, opensWithoutLogin, roleOf } from './access';
+import { emailOf, homeOf, opensWithoutLogin, roleOf } from './access';
 
 describe('acesso ao painel', () => {
   it('aceita só os três papéis, vindos de app_metadata', () => {
@@ -8,6 +8,10 @@ describe('acesso ao painel', () => {
     expect(roleOf({ app_metadata: {} })).toBeNull();
     expect(roleOf({ user_metadata: { papel: 'pcm' } } as never)).toBeNull();
     expect(roleOf(null)).toBeNull();
+  });
+  it('completa o nome com o domínio do painel e mantém e-mail inteiro', () => {
+    expect(emailOf(' Geraldo ')).toBe('geraldo@guaratracking.test');
+    expect(emailOf('pessoa@exemplo.com')).toBe('pessoa@exemplo.com');
   });
   it('leva cada papel à sua área', () => {
     expect(homeOf('pcm')).toBe('/');

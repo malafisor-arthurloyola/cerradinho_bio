@@ -24,15 +24,15 @@ Nunca coloque a chave `service_role` no frontend nem no repositório. Sem as dua
 
 ## Contas
 
-Em **Authentication > Users > Add user > Create new user**, crie uma conta por pessoa, com **Auto Confirm User** marcado. A senha é definida ali e não vai para o repositório. Depois, grave o papel de cada conta no SQL Editor, trocando os e-mails:
+Em **Authentication > Users > Add user > Create new user**, crie uma conta por pessoa (`geraldo@guaratracking.test`, `clarice@guaratracking.test` e `izidio@guaratracking.test`; no painel basta digitar o nome), com **Auto Confirm User** marcado. A senha é definida ali e não vai para o repositório. Depois, grave o papel de cada conta no SQL Editor, conferindo os e-mails:
 
 ```sql
 update auth.users
 set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || jsonb_build_object('papel', p.papel)
 from (values
-  ('geraldo@exemplo.com', 'pcm'),
-  ('clarice@exemplo.com', 'fiscal'),
-  ('izidio@exemplo.com', 'logistica')
+  ('geraldo@guaratracking.test', 'pcm'),
+  ('clarice@guaratracking.test', 'fiscal'),
+  ('izidio@guaratracking.test', 'logistica')
 ) as p(email, papel)
 where auth.users.email = p.email;
 ```

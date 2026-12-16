@@ -1,17 +1,18 @@
 import { useState, type FormEvent } from 'react';
-import { CircleAlert, Eye, EyeOff, Lock, LogIn, LogOut, Mail } from 'lucide-react';
+import { CircleAlert, Eye, EyeOff, Lock, LogIn, LogOut, User } from 'lucide-react';
 import { supabase } from '@/portfolio/supabase';
 import { Button, Card } from '@/components/ui/primitives';
+import { emailOf } from './access';
 
 const message = (code: string | undefined, status: number | undefined) => {
-  if (code === 'invalid_credentials') return 'E-mail ou senha incorretos.';
+  if (code === 'invalid_credentials') return 'Usuário ou senha incorretos.';
   if (code === 'email_not_confirmed') return 'Este e-mail ainda não foi confirmado.';
   if (status === 429) return 'Muitas tentativas. Espere um minuto e tente de novo.';
   return 'Não foi possível entrar. Confira a conexão e tente de novo.';
 };
 
 export function Login({ noRole, onSignOut }: { noRole: boolean; onSignOut: () => void }) {
-  const [email, setEmail] = useState(''), [password, setPassword] = useState('');
+  const [user, setUser] = useState(''), [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
 
   async function submit(event: FormEvent) {
@@ -19,7 +20,7 @@ export function Login({ noRole, onSignOut }: { noRole: boolean; onSignOut: () =>
     if (!supabase) return;
     setBusy(true);
     setError('');
-    const { error: failure } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    const { error: failure } = await supabase.auth.signInWithPassword({ email: emailOf(user), password });
     setBusy(false);
     if (failure) setError(message(failure.code, failure.status));
   }
@@ -41,10 +42,10 @@ export function Login({ noRole, onSignOut }: { noRole: boolean; onSignOut: () =>
           <Button variant="primary" onClick={onSignOut}><LogOut size={20} aria-hidden="true" />Sair e usar outra conta</Button>
         ) : (
           <form className="login-form" onSubmit={event => void submit(event)}>
-            <label htmlFor="login-email">E-mail</label>
+            <label htmlFor="login-user">Usuário</label>
             <div className="login-field">
-              <Mail size={20} aria-hidden="true" />
-              <input id="login-email" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} />
+              <User size={20} aria-hidden="true" />
+              <input id="login-user" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={user} onChange={e => setUser(e.target.value)} />
             </div>
             <label htmlFor="login-password">Senha</label>
             <div className="login-field">
