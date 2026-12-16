@@ -1333,7 +1333,7 @@ O dispositivo ganhou a tela **Identificação**, com o nome da placa no broker (
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/painelFichaAtivo.jpg" alt="Notebook com a ficha de um ativo no painel: etapas do ciclo, NF, prazo e TAG" width="720"></p>
 
-*Figura 3.3.7-7 — Ficha de um ativo no painel, recebida do broker por WSS 8084.*
+*Figura 3.3.7-7 — Ficha de um ativo no painel, recebida do broker por WSS 8084. Captura anterior ao login: hoje cada conta vê só o próprio perfil no topo, com o botão Sair.*
 
 O painel agora reúne a gestão do ativo (bloco 22). O botão Minha localização centra o mapa na posição do usuário. A aba Oficinas do PCM lista todas as oficinas e remove uma com as cercas ligadas: o banco apaga a oficina primeiro e, se a exclusão das cercas falhar, o painel tenta reinserir a oficina e avisa que nada mudou. Se a reinserção também falhar, as cercas ficam no banco sem a oficina (`fences_failed_orphan`), e o painel avisa a falha parcial e pede para recarregar e conferir o cadastro antes de repetir. O estado local só muda depois que o banco conclui, e o modo observador não grava nada. O ciclo de um ativo pode ser encerrado à força, com motivo e confirmação (RN25): o painel envia `ciclo_encerrar` com `valor` `forcado`, a placa fecha o ciclo mesmo com lacre aberto ou sem NF de retorno e registra `forcado` no evento `CICLO_ENCERRADO`. No modo dados reais, o painel só encerra o ativo depois de a placa responder ou de o PCM confirmar que quer encerrar só no painel. O ativo aparece encerrado com um selo de pendência, que só sai quando um `status` mostrar o ciclo inativo na placa, porque a resposta pode se perder ou a placa pode estar desligada. Registrar à mão a saída de um ativo que o GNSS ainda mostra dentro da usina pede confirmação. O novo envio separa as placas conectadas das desligadas, e "Onde estão" lista as placas do broker, também as sem GNSS.
 
@@ -1345,7 +1345,7 @@ O painel registra a origem, a data e hora com fuso, o ciclo ou caso de teste, o 
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/cercaVirtualPainel.jpg" alt="Mapa do painel com as cercas da usina e da oficina, três leituras seguidas além de 20 metros da borda e a etapa Indo para a oficina" width="820"></p>
 
-*Figura 3.3.7-8 — A cerca virtual na tela real do painel: leituras seguidas além de 20 m da borda mudam a etapa.*
+*Figura 3.3.7-8 — A cerca virtual na tela real do painel: leituras seguidas além de 20 m da borda mudam a etapa. Captura anterior ao login: hoje cada conta vê só o próprio perfil no topo, com o botão Sair.*
 
 O painel compara a posição que chega no `status` com as cercas cadastradas (polígono ou círculo) e decide a etapa do ativo: na usina, a caminho, na oficina e de volta (RF036 e RN23). A mudança só vale além de 20 m da borda e com leituras seguidas do mesmo lado (3 por padrão e 2 no modo dados reais, RN23). Uma posição com mais de 2 min não conta como leitura: sem fix a placa repete a última posição válida, e isso confirmava uma saída que não aconteceu. O motor roda para todas as placas que publicam no broker, não só para a do `VITE_MQTT_DEVICE_ID`. Cada mudança de etapa, violação ou retorno do lacre vira um aviso por persona (PCM, Fiscal e Logística).
 

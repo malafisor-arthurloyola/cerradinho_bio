@@ -1,7 +1,7 @@
 %%{init: {"theme":"base","htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"linear","nodeSpacing":20,"rankSpacing":38,"padding":10,"wrappingWidth":280,"subGraphTitleMargin":{"top":6,"bottom":10}},"themeCSS":"text, .label, .nodeLabel, .edgeLabel { font-family: Arial, sans-serif !important; } .edgeLabel rect { opacity: 1 !important; } .cluster-label text { font-weight: bold; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"16px","primaryTextColor":"#183729","lineColor":"#536478","edgeLabelBackground":"#ffffff","background":"#ffffff","clusterBkg":"#fbfcfd","clusterBorder":"#8a99a8"}}}%%
 flowchart TB
     accTitle: GuaráTracking — arquitetura refinada da solução (Sprint 5)
-    accDescr: Os blocos estão agrupados em usuário, front end, backend e módulo IoT. O módulo IoT é o da placa v17 (Sprint 4): GPS ATGM336H-5N por UART, três botões, LCD por I2C, buzzer por PWM, NVS, anel do lacre no GPIO27 e bateria 18650 2S com divisor. O ESP32 fala com o EMQX Cloud por Wi-Fi e MQTT sobre TLS. No front end, o painel recebe posição, lacre e bateria do broker, aplica a cerca virtual para decidir a etapa do ativo, registra avisos na central de avisos, envia o comando alarme ao dispositivo e oferece a gestão do ativo (minha localização, remoção de oficina e encerramento forçado do ciclo). No backend, o banco Supabase guarda ativos, cercas, avisos e oficinas, com Realtime entre computadores. Em tracejado âmbar aparecem os acréscimos da Sprint 5 que ainda não foram montados ou ensaiados: as placas v18 (em soldagem) e v19 (não soldada). O login do painel, com três papéis, aparece como implementado. Uma legenda explica os tipos de conexão e de bloco.
+    accDescr: Os blocos estão agrupados em usuário, front end, backend e módulo IoT. O módulo IoT é o da placa final v18: GPS ATGM336H-5N por UART, três botões, LCD por I2C, buzzer por PWM, NVS, anel do lacre no GPIO27 e bateria 18650 2S com divisor. O ESP32 fala com o EMQX Cloud por Wi-Fi e MQTT sobre TLS. No front end, o painel recebe posição, lacre e bateria do broker, aplica a cerca virtual para decidir a etapa do ativo, registra avisos na central de avisos, envia o comando alarme ao dispositivo e oferece a gestão do ativo (minha localização, remoção de oficina e encerramento forçado do ciclo). No backend, o banco Supabase guarda ativos, cercas, avisos e oficinas, com Realtime entre computadores. Em tracejado âmbar aparecem os acréscimos da Sprint 5 que ainda não foram montados ou ensaiados: as placas v18 (em soldagem) e v19 (não soldada). O login do painel, com três papéis, aparece como implementado. Uma legenda explica os tipos de conexão e de bloco.
 
     subgraph USUARIO["Usuário"]
         direction LR
@@ -21,7 +21,7 @@ flowchart TB
     subgraph BACK["Backend"]
         direction TB
         BROKER["11 · EMQX Cloud Serverless<br/>Distribui mensagens por tópico"]
-        DB["18 · Supabase · PostgreSQL com Realtime<br/>Ativos (com o envio de cada placa), cercas, avisos e oficinas<br/>Protótipo com RLS aberta e dados fictícios"]
+        DB["18 · Supabase · PostgreSQL com Realtime<br/>Ativos (com o envio de cada placa), cercas, avisos e oficinas<br/>Só contas com papel leem e gravam (RLS) · dados fictícios"]
         SERV["19 · Login e perfis<br/>Supabase Auth, e-mail e senha<br/>PCM, Fiscal e Logística"]
         WIFI["10 · Ponto de acesso Wi-Fi<br/>Rede de bancada · 2,4 GHz"]
     end
