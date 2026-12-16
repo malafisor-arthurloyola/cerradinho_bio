@@ -82,8 +82,8 @@ conferido com multímetro, o ESP32 e o LCD no mesmo ensaio gravado.
 
 Sem a placa, o celular faz o papel dela: a página `simulador.html` lê o GPS do aparelho e publica no mesmo broker do painel.
 
-1. Em `src/frontend`, com o `.env.local` apontando para o broker, execute `npm run celular`. O terminal mostra um endereço `Network`, como `https://192.168.0.10:5180/`.
-2. No celular, na mesma rede Wi-Fi, abra esse endereço com `simulador.html` no fim. Aceite o aviso de certificado (ele é gerado no próprio computador) e permita a localização. No Windows, permita o Node no aviso do firewall.
+1. Em `src/frontend`, com o `.env.local` apontando para o broker, execute `npm run celular`. O terminal já mostra os endereços com `simulador.html` no fim, como `Network: https://192.168.0.10:5180/simulador.html`. Pode haver mais de um `Network` (um por placa de rede); use o da mesma rede Wi-Fi do celular.
+2. No celular, na mesma rede Wi-Fi, abra o endereço `Network` mostrado. Aceite o aviso de certificado (ele é gerado no próprio computador) e permita a localização. No Windows, permita o Node no aviso do firewall.
 3. Toque em **Ligar**. No painel, em **Dispositivo real**, o protótipo `celular-…` aparece em **Novo envio**.
 4. Para testar a cerca sem caminhar, use os botões **Norte**, **Sul**, **Leste** e **Oeste**.
 5. Ao terminar, toque em **Desligar e remover**, para o simulador não ficar nos painéis da equipe.
