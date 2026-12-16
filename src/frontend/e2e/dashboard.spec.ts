@@ -7,6 +7,12 @@ async function clickOutsideLinkText(page: Page, cell: Locator) {
   await page.mouse.click(box!.x+box!.width/2, box!.y+box!.height/2);
 }
 
+async function openMobileMenu(page: Page) {
+  const menu = page.getByRole('button', { name: 'Abrir menu', exact: true });
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+}
+
 async function expectDemoSource(page: Page){
   const menu=page.getByRole('button',{name:'Abrir menu',exact:true});
   if(await menu.isVisible()){
@@ -105,10 +111,9 @@ test('cadastro sem ciclo não aparece entre ciclos encerrados',async({page})=>{
   await expect(asset).toBeVisible();
 });
 
-test('Geraldo consulta ativos e oficinas com os atalhos técnicos fora do menu', async ({page}) => {
+test('Geraldo consulta ativos e oficinas com os atalhos técnicos fora do menu', async ({page,isMobile}) => {
   await page.goto('/');
-  const menu=page.getByRole('button',{name:'Abrir menu',exact:true});
-  if(await menu.isVisible())await menu.click();
+  if (isMobile) await openMobileMenu(page);
   const sidebar=page.getByRole('navigation',{name:'Menu principal'});
   await expect(sidebar.getByRole('link')).toHaveText([
     'Painel','Ativos','Novo envio','Calendário de prazos','Onde estão','Oficinas','Relatórios','Auditoria',
@@ -174,10 +179,9 @@ test('o topo cabe no desktop estreito e retrai com a janela', async ({page}) => 
   }
 });
 
-test('Ativos acompanha apenas o perfil selecionado no topo', async ({page}) => {
+test('Ativos acompanha apenas o perfil selecionado no topo', async ({page,isMobile}) => {
   await page.goto('/logistica');
-  const menu=page.getByRole('button',{name:'Abrir menu',exact:true});
-  if(await menu.isVisible())await menu.click();
+  if (isMobile) await openMobileMenu(page);
   await page.getByRole('navigation',{name:'Menu principal'}).getByRole('link',{name:'Ativos',exact:true}).click();
   await expect(page).toHaveURL(/\/ativos$/);
   const profiles=page.getByRole('navigation',{name:'Visão por pessoa'});
