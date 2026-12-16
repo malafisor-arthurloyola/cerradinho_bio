@@ -1278,7 +1278,7 @@ A arquitetura refinada é a do GuaráTracking como ele fica ao fim da Sprint 5: 
 
 ![Ilustração em traço técnico da arquitetura refinada: o case do GuaráTracking sobre a motobomba, o ponto de acesso Wi-Fi, o EMQX Cloud, dois computadores com o painel, o banco Supabase e o login, ligados por linhas tracejadas, com o caminho da mensagem em vermelho numerado de 1 a 8](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaRefinadaVisaoGeral.jpg)
 
-*Figura 3.3.7-1 — O caminho da mensagem na arquitetura refinada. Fonte: elaborada pelo grupo, com a placa desenhada a partir do arquivo KiCad da v18 e o painel em capturas da aplicação. A ilustração foi desenhada antes do login (#273) e ainda o marca como previsto.*
+*Figura 3.3.7-1 — O caminho da mensagem na arquitetura refinada. Fonte: elaborada pelo grupo, com a placa desenhada a partir do arquivo KiCad da v18 e o painel em capturas da aplicação.*
 
 1. **GPS → ESP32.** O ATGM336H-5N envia frases NMEA pela UART2, a 9.600 bps. O ESP32 valida o fix a cada 30 s e guarda a posição na flash, junto com o estado do lacre (GPIO27) e a tensão da bateria (GPIO34).
 2. **Wi-Fi.** O `status` em JSON sai pela antena do case até o ponto de acesso, em 2,4 GHz.

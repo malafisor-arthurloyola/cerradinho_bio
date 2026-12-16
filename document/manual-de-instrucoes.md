@@ -44,6 +44,7 @@ Este manual orienta a montagem, a instalação, a configuração e a operação 
 | 08/12/2026 | 3.0 | Pablo Marchina | Seção 7 organizada por tipo de falha e indicação das capturas do gabinete e do painel nas seções 3 e 5. |
 | 09/12/2026 | 3.1 | Pablo Marchina | Criação do broker no EMQX Cloud, ordem da gravação do firmware no primeiro teste e navegação do painel atualizada nas seções 3 a 5, com a operação escrita para quem usa o dispositivo. |
 | 10/12/2026 | 3.2 | Pablo Marchina | Seção 7 preenchida com as falhas observadas nos testes, separadas em comunicação, posição e alimentação, cada uma com a ação de recuperação e a forma de conferir o resultado. |
+| 16/12/2026 | 3.4 | Arthur Loyola | Entrada no painel com usuário e senha nas seções 3.2 e 5.4. |
 
 ---
 
@@ -387,6 +388,18 @@ Mantenha o terminal aberto e acesse `http://localhost:5173` ou o endereço infor
 
 *Figura 17 — Painel aberto no modo **Demonstração**, na visão do PCM. Todos os ativos e oficinas são fictícios. Fonte: captura do painel pelo grupo G01, 15/12/2026.*
 
+**Entrar com usuário e senha.** O painel ligado ao banco compartilhado pede usuário e senha antes de mostrar qualquer tela. Isso acontece no painel publicado e, no computador, quando o arquivo `.env.local` tem `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY`, fornecidas por quem administra o banco. Sem essas duas variáveis, o painel aberto com `npm run dev` entra direto, como descrito acima, e os dados ficam só no navegador.
+
+1. Em **Usuário**, digite `geraldo` (PCM), `clarice` (Fiscal) ou `izidio` (Logística), em minúsculas e sem acento.
+2. Em **Senha**, digite a senha recebida de quem administra o banco. Ela não está neste manual nem no projeto. O ícone de olho mostra o que foi digitado.
+3. Clique em **Entrar**. O painel abre na área da conta, e os botões no alto mostram só essa visão.
+4. Para trocar de pessoa, clique em **Sair** e entre com a outra conta.
+
+Se aparecer "Usuário ou senha incorretos", confira o que foi digitado. Se aparecer que a conta ainda não tem um papel, peça a liberação a quem administra o banco.
+
+![Tela de entrada do painel, com os campos Usuário e Senha, o botão Entrar e a mensagem de credencial recusada](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/ct105-acesso-recusado.png)
+
+*Tela de entrada do painel, mostrando a recusa de um usuário que não existe. Fonte: captura do painel pelo grupo G01, 16/12/2026.*
 
 ### 3.3. Conectar o dashboard à ESP32 em bancada
 
@@ -635,7 +648,7 @@ Sem conexão com o broker, o LCD e o buzzer funcionam da mesma forma. O evento f
 
 <!-- Capturas previstas: navegação por perfil, Ativos, Onde estão (mapa e cerca virtual) e Auditoria, conforme as telas finais do painel. -->
 
-Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo de manutenção: abrir o ciclo, registrar as NFs, autorizar a retirada e encerrar o ciclo. Antes de começar, instale o painel e conecte-o à ESP32 conforme a [seção 3.3](#33-conectar-o-dashboard-à-esp32-em-bancada). A ESP32 precisa estar ligada e com a área **Comunicação** indicando "Conectado ao broker".
+Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo de manutenção: abrir o ciclo, registrar as NFs, autorizar a retirada e encerrar o ciclo. Antes de começar, instale o painel e conecte-o à ESP32 conforme a [seção 3.3](#33-conectar-o-dashboard-à-esp32-em-bancada). A ESP32 precisa estar ligada e com a área **Comunicação** indicando "Conectado ao broker". Se o painel pedir usuário e senha, entre como na [seção 3.2](#32-instalar-e-abrir-o-dashboard); cada conta vê só a própria área.
 
 **Consultar o estado do dispositivo**
 
