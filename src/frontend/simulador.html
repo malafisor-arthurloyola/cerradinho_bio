@@ -16,12 +16,25 @@
     .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
     dd { margin: 0; font-weight: 700; }
+    .placa { position: sticky; top: 0; z-index: 1; }
+    #lcd { background: #1d4fd8; color: #fff; border: 8px solid #161414; border-radius: 8px; padding: 10px 8px; display: flex; flex-direction: column; gap: 3px; font: 700 clamp(14px, 4.6vw, 20px)/1 ui-monospace, "Courier New", monospace; }
+    #lcd > div { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; }
+    #lcd span { height: 1.5em; display: flex; align-items: center; justify-content: center; background: #ffffff1f; white-space: pre; }
+    #lcd.apagado { background: #101c45; }
+    #lcd.apagado span { background: #ffffff0d; }
+    #lcd-aviso { margin: 0; font-size: 14px; color: #555; }
+    #lcd-aviso:empty { display: none; }
     ul { margin: 0; padding-left: 18px; font-size: 15px; color: #555; }
   </style>
 </head>
 <body>
   <main>
     <h1>Simulador de protótipo</h1>
+    <section class="placa" aria-label="LCD da placa">
+      <div id="lcd" role="img" class="apagado"><div></div><div></div></div>
+      <p id="lcd-aviso"></p>
+      <div class="linha"><button id="lcd-voltar">◀ Voltar</button><button id="lcd-avancar">Avançar ▶</button></div>
+    </section>
     <section>
       <label for="nome">Nome do protótipo</label>
       <input id="nome" autocapitalize="none" autocomplete="off" />

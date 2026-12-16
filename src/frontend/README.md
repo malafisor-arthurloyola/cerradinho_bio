@@ -85,8 +85,9 @@ Sem a placa, o celular faz o papel dela: a página `simulador.html` lê o GPS do
 1. Em `src/frontend`, com o `.env.local` apontando para o broker, execute `npm run celular`. O terminal já mostra os endereços com `simulador.html` no fim, como `Network: https://192.168.0.10:5180/simulador.html`. Pode haver mais de um `Network` (um por placa de rede); use o da mesma rede Wi-Fi do celular.
 2. No celular, na mesma rede Wi-Fi, abra o endereço `Network` mostrado. Aceite o aviso de certificado (ele é gerado no próprio computador) e permita a localização. No Windows, permita o Node no aviso do firewall.
 3. Toque em **Ligar**. No painel, em **Dispositivo real**, o protótipo `celular-…` aparece em **Novo envio**.
-4. Para testar a cerca sem caminhar, use os botões **Norte**, **Sul**, **Leste** e **Oeste**.
-5. Ao terminar, toque em **Desligar e remover**, para o simulador não ficar nos painéis da equipe.
+4. O LCD 16x2 no alto da página mostra o mesmo que o da placa. **Voltar** e **Avançar** percorrem as telas (NF, prazo, posição, bateria, lacre, conexão e nome), os comandos do painel e o botão do lacre mostram a mensagem curta, e a luz apaga após 15 s sem uso. O prazo fica sempre no dia 0, porque o simulador não conta os dias.
+5. Para testar a cerca sem caminhar, use os botões **Norte**, **Sul**, **Leste** e **Oeste**.
+6. Ao terminar, toque em **Desligar e remover**, para o simulador não ficar nos painéis da equipe.
 
 A página só existe no servidor de desenvolvimento e não entra no build.
 
