@@ -8,7 +8,7 @@
 
 ## Versão e ambientes
 
-As tarefas de cadastro e leitura do LCD usaram o protótipo de bancada. A tarefa de localização usou o simulador no celular para mudar a posição da TAG e avaliar a interpretação do mapa e do horário. As demais tarefas usaram o modo Demonstração. O registro não informa o commit ou endereço do painel usado nem se o acesso já exigia login.
+O cadastro do envio foi feito no modo **Dispositivo real (MQTT)** com a TAG do protótipo físico de bancada. A leitura do LCD foi feita no próprio protótipo, visto pela câmera do celular. A tarefa de localização também usou o modo **Dispositivo real (MQTT)**, com o celular publicando a posição da TAG simulada. As demais tarefas usaram o modo **Demonstração**. O registro não informa o commit ou endereço do painel usado nem se o acesso já exigia login.
 
 Para a próxima rodada, anotar o commit ou endereço em cada sessão. Na versão com login, iniciar com o usuário do perfil (Geraldo, Clarice ou Izidio), registrar eventual ajuda e seguir com as tarefas. A autenticação não foi registrada nas sessões aqui descritas.
 
@@ -16,10 +16,10 @@ Para a próxima rodada, anotar o commit ou endereço em cada sessão. Na versão
 
 | Tarefa                                        | Ambiente                                                           | Tempo      | Resultado          | Como fez                                                                                                                                                      | Facilidade |
 | --------------------------------------------- | ------------------------------------------------------------------ | ---------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| Cadastrar o envio e associar a TAG            | Protótipo de bancada                               | 3 min 10 s | Concluiu sem ajuda | Abriu Novo envio, preencheu os dados, escolheu a oficina e associou a TAG. Conferiu o vínculo e a etapa na ficha.                                             | 4/5        |
+| Cadastrar o envio e associar a TAG            | Dispositivo real (MQTT) · protótipo físico de bancada             | 3 min 10 s | Concluiu sem ajuda | Abriu Novo envio, preencheu os dados, escolheu a oficina e associou a TAG. Conferiu o vínculo e a etapa na ficha.                                             | 4/5        |
 | Conferir o lacre e a posição no LCD           | LCD do protótipo de bancada, visto pela câmera do celular | 1 min 15 s | Concluiu sem ajuda | Pediu para avançar as telas. Viu que o lacre estava íntegro e leu “sem fix ainda” na tela de posição.                                                         | 4/5        |
 | Solicitar a coleta                            | Demonstração                                                       | 1 min 05 s | Concluiu sem ajuda | Abriu um ativo com a nota de remessa já vinculada, pediu a coleta e conferiu que passou para a Logística.                                                     | 5/5        |
-| Consultar a posição do mesmo ativo duas vezes | Simulador no celular                                    | 2 min 40 s | Concluiu com ajuda | Percebeu que o ponto mudou, mas leu o último sinal da TAG como se fosse o horário da posição. Depois de uma pergunta da moderação, encontrou o horário certo. | 3/5        |
+| Consultar a posição do mesmo ativo duas vezes | Dispositivo real (MQTT) · simulador no celular                    | 2 min 40 s | Concluiu com ajuda | Percebeu que o ponto mudou, mas leu o último sinal da TAG como se fosse o horário da posição. Depois de uma pergunta da moderação, encontrou o horário certo. | 3/5        |
 | Registrar a previsão de um reparo atrasado    | Demonstração                                                       | 1 min 20 s | Concluiu sem ajuda | Encontrou um reparo atrasado, registrou a previsão de sexta-feira e conferiu o histórico.                                                                     | 5/5        |
 
 **Tempo total:** 9 min 30 s.
