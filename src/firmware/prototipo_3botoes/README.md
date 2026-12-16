@@ -86,6 +86,8 @@ Use os ambientes acima para que o modo de energia, a escala real do ciclo (`DEMO
 
 **Envio mais frequente durante a viagem (RN26, #269):** o painel publica retido o comando `cercas` (usina, oficina e viagem). Em viagem e a até 1 km de uma cerca, a placa envia a cada 5 min; ao sair, a cada 1 h por 6 h; nos demais casos, a cada 24 h. Depois de registrar a coleta no painel, reinicie a placa (botão EN) para ela ler o aviso na hora. O protótipo só envia onde há Wi-Fi conhecido. Religada no meio da viagem, a placa parte como perto. Consumo não medido e modo perto ainda não visto na placa.
 
+Fora do modo economia (`teste-rapido` e `bancada-*`), a placa ignora o `cercas` e não apaga o retido. Antes de trocar para um `economia-*`, publique uma mensagem vazia retida em `cmd` para não receber uma viagem antiga.
+
 **Pedir posição na hora:** o dashboard publica um comando **retido** em `guaratracking/<id>/cmd`, por exemplo `{"id":"p1","acao":"posicao"}`. A tag responde em `cmd/resposta` na próxima janela (campo `posicao`: `atual`, `historica` ou `ausente`) e limpa o retido. Comando não retido só é visto se a tag estiver acordada.
 
 **Opcional, desligado por padrão:** `-DECONOMY_CHECK_INTERVAL_S=14400` acorda a cada ~4 h só para checar Wi-Fi/MQTT e ler um comando, sem GNSS.

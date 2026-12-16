@@ -1274,7 +1274,8 @@ String positionExtra() {
     }
     ++next.count;
   }
-  next.trip = true;  // sem `viagem` no comando vale so a posicao
+  // Sem a chave `viagem` vale o que estava gravado: um comando so com posicoes nao comeca uma viagem.
+  next.trip = nearConfig.magic == NEAR_CONFIG_MAGIC && nearConfig.trip;
   if (std::strstr(payload, "\"viagem\"") != nullptr) {
     char trip[8] = "";
     if (!DashboardCmd::textValue(payload, length, "viagem", trip, sizeof(trip)) ||
@@ -1407,14 +1408,18 @@ void restoreNearConfig() {
     if (const char *error = registerReturnInvoice()) return fail(error);
     requiresContextPersistence = true;
   } else if (is("cercas")) {
-    if (const char *error = applyNearCommand(payload, length)) return fail(error);
+    if (!Config::EconomyMode) {  // a regra so existe na economia: nada e gravado fora dela
+      responseExtra = ",\"ignorado\":\"fora_do_modo_economia\"";
+    } else {
+      if (const char *error = applyNearCommand(payload, length)) return fail(error);
 #if MQTT_ENABLED
-    mqttStatusDirty = true;
+      mqttStatusDirty = true;
 #endif
-    responseExtra = ",\"cercas\":";
-    responseExtra += nearConfig.count;
-    responseExtra += ",\"viagem\":";
-    responseExtra += nearConfig.trip ? "true" : "false";
+      responseExtra = ",\"cercas\":";
+      responseExtra += nearConfig.count;
+      responseExtra += ",\"viagem\":";
+      responseExtra += nearConfig.trip ? "true" : "false";
+    }
   } else if (is("posicao")) {
     // "Pedir posicao na hora": responde com a melhor posicao que o dispositivo tem agora. No modo
     // economia o comando e retido no cmd e a resposta sai na proxima janela, logo depois da coleta.
