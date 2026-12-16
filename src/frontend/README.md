@@ -2,7 +2,7 @@
 
 Painel operacional de equipamentos remetidos à manutenção externa. A identidade segue o guia Guarátracking v2. A aplicação oferece dois modos separados: demonstração com dados sintéticos e integração MQTT por WebSocket com o protótipo.
 
-O painel opera sem backend, banco de dados, emissão de NF ou autenticação de usuários. A demonstração usa dados fictícios, e a integração MQTT mantém telemetria e comandos na sessão do navegador.
+O painel não tem backend próprio nem emite NF. A carteira, as cercas, os avisos e as oficinas ficam num banco Supabase, com login (veja [Acesso](#acesso)). A demonstração usa dados fictícios, e a integração MQTT mantém telemetria e comandos na sessão do navegador.
 
 ## Executar
 
@@ -15,6 +15,18 @@ npm run dev
 ```
 
 Abra `http://localhost:5173` ou a URL exibida pelo Vite. Em um clone sem configuração MQTT, o painel começa em **Demonstração**. Nesse modo, o Service Worker do MSW intercepta as chamadas à API de demonstração. O `postinstall` gera `public/mockServiceWorker.js`. Se os scripts de instalação estiverem desabilitados, execute `npx msw init public --save` em `src/frontend`. Use `localhost` ou HTTPS para permitir o Service Worker.
+
+## Acesso
+
+Com `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` preenchidas, o painel pede usuário e senha (Supabase Auth; o nome vira `nome@guaratracking.test`) antes de mostrar qualquer tela. Cada conta tem um papel e abre só a área dele, além das telas comuns de consulta:
+
+| Papel (`app_metadata.papel`) | Pessoa | Área |
+|---|---|---|
+| `pcm` | Geraldo | `/` e `/ativos/novo` |
+| `fiscal` | Clarice | `/fiscal` |
+| `logistica` | Izidio | `/logistica` |
+
+A separação por papel vale na navegação. No banco, as três contas leem e gravam as mesmas tabelas; sem papel, nenhuma linha é visível. A criação das contas está no [README do banco](supabase/README.md). Sem as variáveis do banco, o `npm run dev` abre direto, sem login, e um build publicado fica fechado.
 
 ## Configurar MQTT
 
@@ -102,7 +114,7 @@ npm run test:e2e          # desktop e mobile, após instalar
 npm run preview           # serve o build estático
 ```
 
-Para uma publicação estática de demonstração no Vercel, use o diretório raiz `src/frontend`, framework Vite, instalação `npm ci`, build `npm run build` e saída `dist`.
+Para uma publicação estática de demonstração no Vercel, use o diretório raiz `src/frontend`, framework Vite, instalação `npm ci`, build `npm run build` e saída `dist`. Cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` no projeto do Vercel; sem elas o painel publicado não abre.
 
 ### Paridade do dashboard sem hardware
 
@@ -117,7 +129,8 @@ $env:VITE_DATA_SOURCE = 'demo'
 $env:VITE_MQTT_SOURCE = 'simulator'
 $env:VITE_MQTT_URL = 'ws://127.0.0.1:8083/mqtt'
 $env:VITE_MQTT_DEVICE_ID = 'prototipo-244'
-npm run build
+$env:VITE_SEM_LOGIN = '1'   # sem login e sem banco
+npm run build:teste         # o `npm run build` normal ignora a variável e exige login
 $env:PARIDADE_CENARIO = 'demo'
 npx playwright test --config playwright.paridade.config.ts
 $env:PARIDADE_CENARIO = 'mqtt-vazio'

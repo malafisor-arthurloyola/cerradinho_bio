@@ -1,6 +1,6 @@
 # Banco compartilhado (Supabase)
 
-Protótipo: **RLS aberta ao anon, dados fictícios**. Para produção, trocar por login e regras por persona.
+Protótipo com dados fictícios. O acesso exige login: as políticas RLS liberam as tabelas só para contas com papel (`pcm`, `fiscal` ou `logistica`). Não há regra diferente por papel no banco.
 
 Tabelas do dashboard (issue #223):
 
@@ -16,10 +16,30 @@ As quatro têm Realtime ligado, então a mudança feita num computador aparece n
 ## Como reproduzir o banco
 
 1. Crie um projeto no Supabase.
-2. Rode, na ordem, `migrations/20261203_carteira_cercas_avisos.sql` e `migrations/20261203_oficinas_compartilhadas.sql` no SQL Editor.
-3. Em `src/frontend/.env.local` (ignorado pelo Git), preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` com a URL e a chave **publishable**. Veja `.env.example`.
+2. Rode, na ordem, `migrations/20261203_carteira_cercas_avisos.sql`, `migrations/20261203_oficinas_compartilhadas.sql` e `migrations/20261216_login_por_papel.sql` no SQL Editor.
+3. Crie as contas (seção abaixo).
+4. Em `src/frontend/.env.local` (ignorado pelo Git), preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` com a URL e a chave **publishable**. Veja `.env.example`.
 
 Nunca coloque a chave `service_role` no frontend nem no repositório. Sem as duas variáveis o dashboard segue só com o `localStorage`. No modo MQTT a carteira vem do broker e não usa as tabelas `ativos`, `avisos` e `oficinas` (as cercas continuam no banco).
+
+## Contas
+
+Em **Authentication > Users > Add user > Create new user**, crie uma conta por pessoa (`geraldo@guaratracking.test`, `clarice@guaratracking.test` e `izidio@guaratracking.test`; no painel basta digitar o nome), com **Auto Confirm User** marcado. A senha é definida ali e não vai para o repositório. Depois, grave o papel de cada conta no SQL Editor, conferindo os e-mails:
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || jsonb_build_object('papel', p.papel)
+from (values
+  ('geraldo@guaratracking.test', 'pcm'),
+  ('clarice@guaratracking.test', 'fiscal'),
+  ('izidio@guaratracking.test', 'logistica')
+) as p(email, papel)
+where auth.users.email = p.email;
+```
+
+O papel fica em `app_metadata`, que o próprio usuário não altera. Quem já estava conectado precisa sair e entrar de novo para o papel valer. Também vale desligar **Allow new users to sign up** em Authentication > Sign In / Providers: uma conta criada por fora não tem papel e não lê nada, mas não há motivo para aceitar cadastros.
+
+Ao aplicar a migration de login num banco já em uso, publique antes o painel com a tela de login: a versão antiga, sem login, para de ler e gravar.
 
 ## Recompor as cercas das usinas
 

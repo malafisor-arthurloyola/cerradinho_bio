@@ -10,7 +10,7 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 |---|---|
 | [`versoes/v17/`](versoes/v17/) | **Versão da Sprint 4 e do protótipo final**, usinada, soldada e montada na case. Zip para usinagem (Gerber, furação e instruções) e projeto no KiCad 10 |
 | [`versoes/v18/`](versoes/v18/) | **Versão intermediária da Sprint 5: usinada, não soldada.** A v17 sem o J5 e com o divisor da bateria no GPIO34. Zip espelhado usado na usinagem |
-| [`versoes/v19/`](versoes/v19/) | **Versão final do projeto da placa (Sprint 5): usinada, mas não soldada.** A v18 com os furos do lacre (J7) afastados, para soldar o anel. Ver a seção "Versão v19" |
+| [`versoes/v19/`](versoes/v19/) | **Versão final do projeto da placa (Sprint 5): usinada, mas não soldada; soldá-la fica como próximo passo.** A v18 com os furos do lacre (J7) afastados, para soldar o anel. Ver a seção "Versão v19" |
 | [`versoes/v15/`](versoes/v15/) | Versão anterior, sem o espaço do módulo 4G, guardada como referência |
 | [`previas/`](previas/) | Imagem do cobre de cada versão |
 | [`visualizacao-3d.html`](visualizacao-3d.html) | Modelo 3D interativo da v18 (baixar e abrir no navegador, com internet) |
@@ -22,7 +22,7 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 
 ## Versão v19
 
-> Versão final do projeto da placa, da Sprint 5. A v19 foi usinada, mas não foi soldada; o protótipo usa a v17. Os arquivos da v17 e da v18 não foram alterados.
+> Versão final do projeto da placa, da Sprint 5. A v19 foi usinada, mas não foi soldada: a placa soldada e montada no case é a v17. Soldar a v19 fica como próximo passo. Os arquivos da v17 e da v18 não foram alterados.
 
 Igual à v18, com uma única mudança: os dois furos do lacre (J7) ficaram mais distantes. O lacre é um anel de fio (GPIO27 até o GND) e as duas pontas são soldadas direto nos furos; com o passo de 2,54 mm sobravam só 0,54 mm de cobre entre eles.
 
