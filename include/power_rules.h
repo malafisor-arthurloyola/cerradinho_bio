@@ -1,6 +1,8 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdlib.h>
+#include "tracking_math.h"
 
 // Regras portaveis do modo economia (card #153): quando acordar, que tipo de janela abrir,
 // quanto dormir e quando encerrar a janela. Sem ESP32 aqui: o main.cpp so traduz o hardware
@@ -109,6 +111,107 @@ static inline uint64_t powerSchedule(PowerRtc *rtc, PowerKind kind, uint64_t now
   rtc->sleepPending = true;
   rtc->wakeCount++;
   return sleepUs;
+}
+
+// ---- Intervalo por proximidade das cercas (card #269) ------------------------------------------
+// So vale com cercas gravadas e viagem em andamento (o painel manda as duas coisas no comando
+// `cercas`). Perto de uma cerca: intervalo curto. Depois de sair de perto: intervalo de transito
+// por um tempo limitado. Nos demais casos: o intervalo padrao do modo economia.
+
+#define NEAR_CONFIG_MAGIC 0x43455231UL  // "CER1": muda quando o formato gravado na NVS muda
+#define NEAR_MAX_CIRCLES 2              // usina e oficina
+#define NEAR_MIN_RADIUS_M 10.0
+#define NEAR_MAX_RADIUS_M 50000.0
+
+typedef struct {
+  double lat, lon, radiusM;
+} NearCircle;
+
+typedef struct {
+  uint32_t magic;
+  uint8_t count;
+  bool trip;  // ativo enviado pela logistica e ainda nao recebido
+  NearCircle circle[NEAR_MAX_CIRCLES];
+} NearConfig;
+
+typedef enum { ZONE_FAR = 0, ZONE_NEAR, ZONE_TRANSIT } NearZone;
+
+typedef struct {
+  NearZone zone;
+  uint64_t holdUntilUs;  // fim do intervalo de transito (relogio RTC)
+} NearState;
+
+typedef struct {
+  double marginM;
+  uint32_t nearS, transitS;
+  uint64_t transitHoldUs;
+} NearParams;
+
+// Le "lat,lon,raio_m". false = formato, coordenada ou raio invalido.
+static inline bool nearParseCircle(const char *text, NearCircle *out) {
+  double value[3];
+  const char *p = text;
+  for (int i = 0; i < 3; ++i) {
+    char *end = NULL;
+    value[i] = strtod(p, &end);
+    if (end == p || *end != (i < 2 ? ',' : '\0')) return false;
+    p = end + 1;
+  }
+  if (!validCoordinates(value[0], value[1])) return false;
+  if (!(value[2] >= NEAR_MIN_RADIUS_M && value[2] <= NEAR_MAX_RADIUS_M)) return false;
+  out->lat = value[0];
+  out->lon = value[1];
+  out->radiusM = value[2];
+  return true;
+}
+
+static inline bool nearActive(const NearConfig *config) {
+  return config->magic == NEAR_CONFIG_MAGIC && config->trip && config->count > 0 &&
+         config->count <= NEAR_MAX_CIRCLES;
+}
+
+// Proximo estado. Sem cercas ou sem viagem: longe. Com fix: perto se a distancia ao centro for ate
+// raio + margem. Ao deixar de estar perto (ou perder o fix estando perto) comeca o transito, que
+// dura transitHoldUs; a falta de fix durante o transito nao o cancela.
+static inline NearState nearNext(const NearConfig *config, NearState state, const NearParams *params,
+                                 bool hasFix, double lat, double lon, uint64_t nowUs) {
+  NearState next = {ZONE_FAR, 0};
+  if (!nearActive(config)) return next;
+  if (hasFix) {
+    for (int i = 0; i < config->count; ++i) {
+      if (distanceM(lat, lon, config->circle[i].lat, config->circle[i].lon) <=
+          config->circle[i].radiusM + params->marginM) {
+        next.zone = ZONE_NEAR;
+        return next;
+      }
+    }
+  }
+  if (state.zone == ZONE_NEAR) {
+    next.zone = ZONE_TRANSIT;
+    next.holdUntilUs = nowUs + params->transitHoldUs;
+    return next;
+  }
+  if (state.zone == ZONE_TRANSIT && nowUs < state.holdUntilUs) return state;
+  return next;
+}
+
+// Intervalo ate a proxima janela; nunca maior que o padrao.
+static inline uint32_t nearIntervalS(NearZone zone, const NearParams *params, uint32_t baseS) {
+  const uint32_t wanted = zone == ZONE_NEAR      ? params->nearS
+                          : zone == ZONE_TRANSIT ? params->transitS
+                                                 : baseS;
+  return wanted > 0 && wanted < baseS ? wanted : baseS;
+}
+
+static inline const char *nearZoneName(NearZone zone) {
+  return zone == ZONE_NEAR ? "perto" : zone == ZONE_TRANSIT ? "transito" : "longe";
+}
+
+// Adianta o proximo periodico (nunca o atrasa): viagem recebida numa janela que nao mediu posicao.
+static inline void powerPullPeriodic(PowerRtc *rtc, uint64_t nowUs, uint64_t withinUs) {
+  if (powerRtcValid(rtc) && rtc->nextPeriodicUs > nowUs + withinUs) {
+    rtc->nextPeriodicUs = nowUs + withinUs;
+  }
 }
 
 // ---- Limpeza do comando retido ---------------------------------------------------------------
