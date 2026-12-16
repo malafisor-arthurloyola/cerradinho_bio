@@ -22,7 +22,7 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 
 ## Versão v19
 
-> Adiantamento da Sprint 5. A v19 foi usinada, mas não foi soldada: a placa soldada e montada no case é a v17. A v19 é a revisão mais atual e a indicada para a próxima montagem. Os arquivos da v17 e da v18 não foram alterados.
+> Adiantamento da Sprint 5. A v19 foi usinada, mas não foi soldada: a placa soldada e montada no case é a v17. A v19 é a revisão mais atual, e soldá-la fica como próximo passo. Os arquivos da v17 e da v18 não foram alterados.
 
 Igual à v18, com uma única mudança: os dois furos do lacre (J7) ficaram mais distantes. O lacre é um anel de fio (GPIO27 até o GND) e as duas pontas são soldadas direto nos furos; com o passo de 2,54 mm sobravam só 0,54 mm de cobre entre eles.
 

@@ -1274,6 +1274,8 @@ O modo de economia é uma configuração adicional do firmware. O ESP32 acorda p
 
 #### Visão geral
 
+O protótipo final foi montado com a placa **v17**, soldada e conferida pino a pino. O projeto da solução evoluiu até a **v19**, que leva o divisor da bateria para a própria placa e afasta os furos do lacre. Como a v19 foi usinada, mas não soldada, a leitura da bateria não está disponível no protótipo; soldar a v19 e executar o CT91 ficam como próximos passos.
+
 A arquitetura refinada é a do GuaráTracking como ele fica ao fim da Sprint 5: a **placa final v17** dentro do case em MDF, presa ao equipamento, conversando com o EMQX Cloud, e o painel com cerca virtual, central de avisos e banco compartilhado. Ela parte da arquitetura do protótipo da seção 3.3.6 (placa v17, Sprint 4) e mantém a mesma numeração de blocos: de 01 a 15 são os da Tabela 3.3.6-1, e de 16 a 22 são os que entraram nesta sprint. A Tabela 3.3.7-1 lista os blocos novos e os que mudaram (08 e 12). A Figura 3.3.7-1 resume o caminho de uma mensagem, e a Figura 3.3.7-2 detalha cada bloco e cada ligação.
 
 ![Ilustração em traço técnico da arquitetura refinada: o case do GuaráTracking sobre a motobomba, o ponto de acesso Wi-Fi, o EMQX Cloud, dois computadores com o painel, o banco Supabase e o login, ligados por linhas tracejadas, com o caminho da mensagem em vermelho numerado de 1 a 8](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaRefinadaVisaoGeral.jpg)
@@ -1305,7 +1307,7 @@ As mudanças aparecem abaixo, com a imagem correspondente quando há, no mesmo t
 
 *Figura 3.3.7-3 — Placa v18 em vista explodida, com o ESP32 e os módulos externos. A placa montada no case é a v17, com os mesmos módulos e sem o divisor da bateria.*
 
-A **v17**, usinada, soldada e conferida pino a pino com multímetro na Sprint 4, é a placa montada no protótipo final, dentro do case em MDF. Ela não tem o divisor da bateria, então a tensão do pack não é lida nessa montagem. A **v19** é a revisão mais atual do projeto e a indicada para a próxima montagem: traz o divisor na própria placa (R2 de 100 kΩ, R3 de 33 kΩ, C3 e o pad J12), não tem o J5 e afasta os furos do J7 para soldar o anel do lacre. A v18, que introduziu o divisor, e a v19 foram usinadas, mas não foram soldadas.
+A **v17**, usinada, soldada e conferida pino a pino com multímetro na Sprint 4, é a placa montada no protótipo final, dentro do case em MDF. Ela não tem o divisor da bateria, então a tensão do pack não é lida nessa montagem. A **v19** é a revisão mais atual do projeto, e soldá-la é um dos próximos passos: traz o divisor na própria placa (R2 de 100 kΩ, R3 de 33 kΩ, C3 e o pad J12), não tem o J5 e afasta os furos do J7 para soldar o anel do lacre. A v18, que introduziu o divisor, e a v19 foram usinadas, mas não foram soldadas.
 
 ##### O caminho do GPS na placa
 
@@ -1388,7 +1390,7 @@ Para acompanhar a mesma arquitetura em movimento, o vídeo abaixo (2 min 13 s) s
 | 19 | Login e perfis | Autenticação por Supabase Auth e três papéis no painel (PCM, Fiscal e Logística). | Implementado (#273, CT105). Serviço de aplicação, permissões por operação e auditoria compartilhada no servidor seguem previstos. |
 | 08 | Placa v17 (placa final do protótipo) | A mesma da Sprint 4, agora dentro do case em MDF; sem o divisor da bateria. | Usinada, soldada e conferida pino a pino. |
 | 20 | Placa v18 | Divisor da bateria na própria placa (R2, R3, C3 e J12); sem o J5. | Usinada; não soldada. |
-| 21 | Placa v19 (revisão mais atual) | v18 com o J7 de furos afastados. | Usinada e conferida; não soldada. Indicada para a próxima montagem. |
+| 21 | Placa v19 (revisão mais atual) | v18 com o J7 de furos afastados. | Usinada e conferida; não soldada. Soldagem nos próximos passos. |
 | 22 | Gestão do ativo no painel | Minha localização, aba Oficinas com remoção consistente com as cercas e encerramento forçado do ciclo (RN25), enviado como `ciclo_encerrar` com `valor` `forcado`. | Função do painel (bloco 12), numerada à parte por ser nova; ligada aos blocos 11 e 18. Testes automatizados no computador (CT104); sem ensaio com a placa. |
 
 #### Fluxo da cerca e do alarme
