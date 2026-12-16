@@ -9,7 +9,7 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 | Item | Para que serve |
 |---|---|
 | [`versoes/v17/`](versoes/v17/) | **Versão da Sprint 4**, usinada e soldada. Zip para usinagem (Gerber, furação e instruções) e projeto no KiCad 10 |
-| [`versoes/v18/`](versoes/v18/) | **Versão em uso pelo grupo (adiantamento da Sprint 5): usinada, em soldagem.** A v17 sem o J5 e com o divisor da bateria no GPIO34. Zip espelhado usado na usinagem |
+| [`versoes/v18/`](versoes/v18/) | **Usinada, mas não soldada (adiantamento da Sprint 5).** A v17 sem o J5 e com o divisor da bateria no GPIO34. Zip espelhado usado na usinagem |
 | [`versoes/v19/`](versoes/v19/) | **Versão usinada, mas não soldada (adiantamento da Sprint 5).** A v18 com os furos do lacre (J7) afastados, para soldar o anel. Não é a placa em uso. Ver a seção "Versão v19" |
 | [`versoes/v15/`](versoes/v15/) | Versão anterior, sem o espaço do módulo 4G, guardada como referência |
 | [`previas/`](previas/) | Imagem do cobre de cada versão |
@@ -22,7 +22,7 @@ Placa-base do ESP32 DevKitC de 38 pinos que substitui a protoboard no protótipo
 
 ## Versão v19
 
-> Adiantamento da Sprint 5. A v19 foi usinada, mas não foi soldada: o grupo segue com a v18, e é nela que a soldagem está sendo feita. Os arquivos da v17 e da v18 não foram alterados.
+> Adiantamento da Sprint 5. A v19 foi usinada, mas não foi soldada: a placa soldada e montada no case é a v17. A v19 é a revisão mais atual e a indicada para a próxima montagem. Os arquivos da v17 e da v18 não foram alterados.
 
 Igual à v18, com uma única mudança: os dois furos do lacre (J7) ficaram mais distantes. O lacre é um anel de fio (GPIO27 até o GND) e as duas pontas são soldadas direto nos furos; com o passo de 2,54 mm sobravam só 0,54 mm de cobre entre eles.
 
@@ -113,6 +113,6 @@ Sem 4G, testar a carga real nos pontos de 8,4 V, 7,4 V, 6,5 V e 6,0 V. Com o A76
 - Confirmar o encaixe da chave SW4 (terminais a 5,6 mm) e os 4 furos de 3,2 mm, acima do limite de furo da máquina.
 - O firmware ainda não usa o módulo 4G. Os picos de corrente dele (2 A) com o regulador LM2596 precisam ser testados.
 - O HW-411 ainda precisa do ensaio de regulação e temperatura; não operar perto do limite anunciado de 3 A sem essa validação.
-- O divisor da bateria existe a partir da v18, já usinada e em soldagem, e ainda não foi ensaiado (CT91). Na v17 usinada ele não existe e a bateria não é lida. O J5 (potenciômetro) foi removido do projeto; na v17 ele segue vazio e sem solda, e a v18 não o tem.
+- O divisor da bateria existe a partir da v18, usinada e não soldada, e não foi ensaiado (CT91). Na v17 usinada ele não existe e a bateria não é lida. O J5 (potenciômetro) foi removido do projeto; na v17 ele segue vazio e sem solda, e a v18 não o tem.
 - O módulo GNSS fica sempre alimentado: não há circuito para desligá-lo durante o sono.
 - O lacre está desativado nos ambientes de economia (`SEAL_INPUT_ENABLED=0`).

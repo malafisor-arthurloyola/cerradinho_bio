@@ -41,7 +41,7 @@ def edge(pts,label='',lpos=None,dashed=False,red=False,arrow=True,both=False,num
         out.append(f'<circle cx="{nx}" cy="{ny}" r="14" fill="{RED}"/>')
         text(nx,ny+5,str(num),15,'#fff',600,'middle')
 # ----- grupos
-group(30,170,680,840,'MÓDULO IoT','placa final v18 (KiCad) no case MDF')
+group(30,170,680,840,'MÓDULO IoT','placa final v17 (KiCad) no case MDF')
 group(760,170,340,840,'REDE')
 group(1160,170,480,840,'APLICAÇÃO (PAINEL)')
 group(1690,170,380,840,'DADOS')
@@ -50,14 +50,14 @@ block('oper',1260,40,300,70,'U','OPERADOR','Navegador web',['PCM, Fiscal, Logís
 # módulo IoT
 block('gps',60,210,290,84,'01 · 02','SENSOR · GNSS','ATGM336H-5N + antena',['latitude, longitude, fix','UART2 · 9.600 bps'])
 block('lacre',60,320,290,84,'14','SENSOR · LACRE','Anel de fio no J7',['GPIO27 · pull-up','1 kΩ + 100 nF'])
-block('bat',60,430,290,100,'15','ENERGIA · TENSÃO','2 × 18650 · BMS 2S',['LM2596 → 5,0 V','divisor 100 k / 33 k','GPIO34 (ADC1)'])
+block('bat',60,430,290,100,'15','ENERGIA · TENSÃO','2 × 18650 · BMS 2S',['LM2596 → 5,0 V','divisor só na v18/v19','(a v17 não lê a tensão)'])
 block('btn',60,556,290,66,'03','ENTRADA','Três botões',['GPIO25, 4 e 19 · pull-up'])
 block('esp',420,210,260,412,'04','MICROCONTROLADOR','ESP32 DevKitC V4',['firmware Arduino','','lê o GPS a cada 30 s','monta o status em JSON','guarda contexto e fila','executa os comandos','','src/firmware/main.cpp'],emph=True)
 block('lcd',60,660,290,84,'06','DISPLAY','LCD 16×2 · I²C 0x27',['7 telas: NF, prazo, posição,','bateria, lacre, conexão, nome'])
 block('buz',60,770,290,66,'07','ATUADOR','Buzzer · PWM GPIO13',['violação ou alarme, até 30 s'])
 block('nvs',490,660,190,66,'05','MEMÓRIA','Flash NVS',['contexto, posição, fila'])
-block('v19',60,890,290,84,'21','VARIANTE','Placa v19',['usinada; não será usada','(J7 com furos afastados)'],dashed=True)
-block('v18',420,880,260,110,'08 · 20','PLACA FINAL','Placa do grupo v18',['divisor R2, R3, C3 e J12','sem o J5 · solda em','conclusão no case MDF'])
+block('v19',60,890,290,84,'20 · 21','REVISÕES','Placas v18 e v19',['usinadas, não soldadas;','v19 é a mais atual'],dashed=True)
+block('v18',420,880,260,110,'08','PLACA FINAL','Placa do grupo v17',['soldada e conferida,','montada no case MDF;','sem divisor da bateria'])
 # rede
 block('ap',790,210,280,70,'10','REDE','Ponto de acesso Wi-Fi',['2,4 GHz · TCP/IP'])
 block('mq',790,380,280,90,'11','BROKER MQTT','EMQX Cloud',['guaratracking/<id>/status','cmd · cmd/resposta · evento'],emph=True)
