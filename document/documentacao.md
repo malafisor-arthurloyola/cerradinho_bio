@@ -514,7 +514,7 @@ As regras abaixo restringem o comportamento descrito nos RFs da seção 3.3.1 e 
 | RN21 — boot sem ciclo e vínculo por 3 s | Implementada no firmware V2. O `STATUS` de boot informa `ciclo_ativo=false`, e o ciclo 1 só começa com CICLO segurado por 3 s. CT44 aprovado no simulador na rodada de 02 e 03/11/2026; a rodada V2 de 30/10/2026 foi anterior a esse comportamento. |
 | RN22 — eventos de falha do GNSS | Implementada no firmware V2 (`GNSS_SEM_FIX` e `GNSS_RECUPERADO`, não críticos). CT45 aprovado no simulador para o motivo `sem_fix` (rodada de 02 e 03/11/2026). No simulador, o chip GPS só alterna entre fix e sem fix, então os motivos `sem_dados` e `sinal_fraco` só podem ser verificados no protótipo físico. |
 | RN25 — encerramento forçado | Implementada no painel e no firmware (`ciclo_encerrar` com `forcado`). Há teste automatizado do painel e do firmware no computador (CT104); sem ensaio com a placa. |
-| RN26 — intervalo por proximidade | Implementada no firmware e no painel na branch da #269, ainda não integrada. Há testes automatizados no computador, sem caso de teste registrado, sem ensaio com a placa e sem medição de consumo. |
+| RN26 — intervalo por proximidade | Implementada no firmware e no painel (#269). Testes automatizados no computador (`model_tests.c`, `firmware_dashboard_cmd_tests.cpp` e `nearCommand.node.test.mjs`), sem caso de teste registrado, sem ensaio com a placa e sem medição de consumo. |
 
 ### 3.3.3. Requisitos Não Funcionais — ISO/IEC 25010:2011 (sprints 2 a 5)
 
@@ -1475,7 +1475,7 @@ sequenceDiagram
 
 Três pontos de operação:
 
-- **Reinício no carregamento.** Com intervalo de 24 h, a placa só saberia do envio na janela seguinte. Na demonstração, ela é reiniciada depois de registrar a coleta (e na oficina, depois de registrar a saída). Acordar de 1 em 1 h só para ler comando, sem GNSS (`ECONOMY_CHECK_INTERVAL_S`), já existe no firmware, mas fica desligado; é trabalho futuro que depende de medir a bateria.
+- **Reinício no carregamento.** Com intervalo de 24 h, a placa só saberia do envio na janela seguinte. Na demonstração, ela é reiniciada depois de registrar a coleta (e na oficina, depois de registrar a saída). A volta também atrasa: com a viagem desligada, a placa fica em 24 h na oficina, e a etapa só vira "Voltando" depois de duas leituras fora da cerca (até cerca de 48 h) ou do registro manual, quando a viagem é ligada de novo. Acordar de 1 em 1 h só para ler comando, sem GNSS (`ECONOMY_CHECK_INTERVAL_S`), já existe no firmware, mas fica desligado; é trabalho futuro que depende de medir a bateria.
 - **Só Wi-Fi.** O protótipo só envia onde há uma rede conhecida; na estrada, o status não chega ao painel sem ela. Rede móvel (4G) é evolução futura.
 - **Um comando retido por vez.** O tópico `cmd` guarda só a última mensagem retida. O painel envia `cercas` retido e o `alarme` sem retenção, então um não apaga o outro, mas um comando retido publicado à mão substitui o `cercas`. Em economia, o `alarme` não alcança a placa dormindo.
 
@@ -2621,13 +2621,13 @@ Duas observações de montagem: o USB do notebook pode não sustentar o pico de 
 
 **Retido** quer dizer que o broker guarda a última mensagem e a entrega a quem assinar depois. Por isso o dashboard já abre com o `status` e o `online` mais recentes. No modo economia, `posicao` fica retido em `cmd` até ser tratado; o firmware tenta publicar um payload vazio para apagar o retido e repete a tentativa enquanto o cliente MQTT recusar o envio. Como o transporte usa QoS 0, o retorno de `mqtt.publish()` não confirma persistência no broker. O `evento` e a `cmd/resposta` **não** são guardados: quem não estava assinando na hora perde a mensagem.
 
-**Comando `cercas` (Sprint 5, RN26).** O painel, no modo dados reais, publica retido em `cmd` as cercas e o estado da viagem. Cada cerca vai como texto `lat,lon,raio_m`; a cerca em polígono vira o círculo que a envolve. O raio aceito vai de 10 a 50.000 m. `viagem` é opcional e vale `true` quando ausente. O comando substitui o que estava gravado; sem `usina` e sem `oficina`, apaga as cercas.
+**Comando `cercas` (Sprint 5, RN26).** O painel, no modo dados reais, publica retido em `cmd` as cercas e o estado da viagem. Cada cerca vai como texto `lat,lon,raio_m`; a cerca em polígono vira o círculo que a envolve. O raio aceito vai de 10 a 50.000 m. `viagem` é opcional: quando ausente, vale o que estava gravado (sem valor anterior, `false`). O comando substitui o que estava gravado; sem `usina` e sem `oficina`, apaga as cercas.
 
 ```json
 {"id":"c1","acao":"cercas","usina":"-23.555700,-46.729300,500","oficina":"-23.556600,-46.730900,300","viagem":true}
 ```
 
-A placa grava na NVS e responde em `cmd/resposta` com `cercas` (quantas) e `viagem`, ou com o erro `cerca_invalida`, `viagem_invalida` ou `persistencia_falhou`. Como o tópico guarda uma só mensagem retida, outro comando retido substitui o `cercas`.
+A placa grava na NVS e responde em `cmd/resposta` com `cercas` (quantas) e `viagem`, ou com o erro `cerca_invalida`, `viagem_invalida` ou `persistencia_falhou`. Fora do modo economia, a placa não grava nada e responde com `ignorado`. Como o tópico guarda uma só mensagem retida, outro comando retido substitui o `cercas`.
 
 **Exemplo de um comando do começo ao fim.**
 
