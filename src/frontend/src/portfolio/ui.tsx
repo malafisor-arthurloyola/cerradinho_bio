@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { ClipboardList, FileText, PackageCheck, Truck, Wrench, Undo2, Factory, CircleCheck, Cog } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { useAccount } from '@/auth/Session';
 import {
   STAGES, dateBr, deskCount, dueRemaining, flagsOf, isOverdue, legalRemaining, ownerOf, personaLabel, personaName, stageIndex,
 } from './logic';
@@ -67,7 +68,9 @@ export function PersonaSwitcher() {
   const { setPersona, state } = usePortfolio();
   const persona = useCurrentPersona();
   const { pathname } = useLocation();
-  const items: Persona[] = ['pcm', 'fiscal', 'logistica'];
+  const account = useAccount();
+  // Com login, só a visão do papel da conta.
+  const items: Persona[] = account ? [account.role] : ['pcm', 'fiscal', 'logistica'];
   return (
     <nav className="persona-switch" aria-label="Visão por pessoa">
       {items.map(p => (
