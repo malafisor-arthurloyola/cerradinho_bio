@@ -300,6 +300,60 @@ int main(void) {
     // Nivel de despertar pelo lacre: o oposto do nivel atual, para nao acordar em loop.
     assert(powerSealWakeLevel(false) == 1 && powerSealWakeLevel(true) == 0);
 
+    // Intervalo por proximidade das cercas (#269): raio + 1000 m, transito por tempo limitado.
+    {
+      const NearParams np = {1000.0, 300, 3600, 6 * 3600 * S};
+      NearCircle plant;
+      assert(nearParseCircle("-23.555700,-46.729300,500", &plant) && plant.radiusM == 500.0);
+      assert(!nearParseCircle("-23.5557,-46.7293", &plant));
+      assert(!nearParseCircle("-23.5557,-46.7293,5", &plant));
+      assert(!nearParseCircle("91,0,500", &plant));
+      assert(!nearParseCircle("-23.5557,-46.7293,500x", &plant));
+      assert(!nearParseCircle("", &plant));
+      nearParseCircle("-23.555700,-46.729300,500", &plant);
+      NearConfig config = {NEAR_CONFIG_MAGIC, 1, true, {plant, {0, 0, 0}}};
+      NearState state = {ZONE_FAR, 0};
+      // 0,0125 grau de latitude = ~1390 m (dentro de 500 + 1000); 0,0145 = ~1612 m (fora).
+      state = nearNext(&config, state, &np, true, -23.555700 + 0.0125, -46.729300, 0);
+      assert(state.zone == ZONE_NEAR && nearIntervalS(state.zone, &np, 86400) == 300);
+      state = nearNext(&config, state, &np, true, -23.555700 + 0.0145, -46.729300, 100 * S);
+      assert(state.zone == ZONE_TRANSIT && state.holdUntilUs == 100 * S + 6 * 3600 * S);
+      assert(nearIntervalS(state.zone, &np, 86400) == 3600);
+      // Sem fix no transito nao cancela; no fim do prazo volta ao padrao.
+      state = nearNext(&config, state, &np, false, 0, 0, 3600 * S);
+      assert(state.zone == ZONE_TRANSIT);
+      state = nearNext(&config, state, &np, true, -20.0, -46.0, 7 * 3600 * S);
+      assert(state.zone == ZONE_FAR && nearIntervalS(state.zone, &np, 86400) == 86400);
+      // Longe e sem fix continua longe; perto e sem fix vira transito, nao 24 h.
+      state = nearNext(&config, state, &np, false, 0, 0, 8 * 3600 * S);
+      assert(state.zone == ZONE_FAR);
+      state.zone = ZONE_NEAR;
+      assert(nearNext(&config, state, &np, false, 0, 0, 0).zone == ZONE_TRANSIT);
+      // Sem viagem ou sem cercas: padrao, mesmo dentro da cerca.
+      config.trip = false;
+      assert(nearNext(&config, state, &np, true, -23.555700, -46.729300, 0).zone == ZONE_FAR);
+      config.trip = true;
+      config.count = 0;
+      assert(nearNext(&config, state, &np, true, -23.555700, -46.729300, 0).zone == ZONE_FAR);
+      // Religou no meio da viagem: parte como perto e, sem fix, vai para o transito, nao para 24 h.
+      config.count = 1;
+      state = nearAfterReset(&config);
+      assert(state.zone == ZONE_NEAR);
+      assert(nearNext(&config, state, &np, false, 0, 0, 0).zone == ZONE_TRANSIT);
+      config.trip = false;
+      assert(nearAfterReset(&config).zone == ZONE_FAR);
+      config.trip = true;
+      // O intervalo curto nunca passa do padrao (ambiente de teste com janela pequena).
+      assert(nearIntervalS(ZONE_TRANSIT, &np, 120) == 120);
+      // Viagem recebida numa janela sem posicao: adianta o periodico, nunca atrasa.
+      PowerRtc pull = {0};
+      powerSchedule(&pull, POWER_KIND_PERIODIC, 0, DAY, 0);
+      powerPullPeriodic(&pull, 100 * S, 300 * S);
+      assert(pull.nextPeriodicUs == 400 * S);
+      powerPullPeriodic(&pull, 200 * S, DAY);
+      assert(pull.nextPeriodicUs == 400 * S);
+    }
+
     // Janela: GNSS -> rede -> assentar o lacre -> dormir.
     const WindowBudget budget = {60000, 15000, 2, 3, 2500, 280};
     WindowState w;

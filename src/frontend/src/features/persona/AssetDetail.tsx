@@ -15,6 +15,7 @@ import { MiniMap } from '@/portfolio/MiniMap';
 import { ExpectationNote } from '@/portfolio/ExpectationNote';
 import { RepairSimulator } from '@/portfolio/RepairSimulator';
 import { whereIs } from '@/portfolio/whereIs';
+import { nearBody, rateText, tripOf } from '@/portfolio/nearCommand';
 import { ShareDialog } from '@/portfolio/ShareDialog';
 import { sendForcedClose } from '@/portfolio/deviceCommand';
 import type { CmdOutcome } from '@/portfolio/deviceCommand';
@@ -50,6 +51,8 @@ export function AssetDetail() {
   const telemetry = tagId && snapshot?.assets.find(device => device.tag.trim().toLowerCase() === tagId && (!a.remittance?.number || !device.nf || device.nf === a.remittance.number));
   const auditParams = new URLSearchParams({ ativo: telemetry ? telemetry.id : a.id });
   if (telemetry && telemetry.cycleId) auditParams.set('ciclo', telemetry.cycleId);
+  // Modo economia (#269): o ritmo de envio que a própria placa informa no status.
+  const board = isMqttMode && tagId ? snapshot?.assets.find(device => device.tag.trim().toLowerCase() === tagId) : undefined;
   const legal = legalRemaining(a, state.now, state.suppliers);
   const since = daysSinceNf(a, state.now);
   // Encerramento forçado ainda sem confirmação da placa.
@@ -187,6 +190,8 @@ export function AssetDetail() {
               <div><dt>Último sinal</dt><dd>{ago(a.lastSignalAt, state.now)}</dd></div>
             </dl>
           ) : <p className="muted">Sem TAG vinculada{a.stage === 'encerrado' ? ': liberada no encerramento.' : '.'}</p>}
+          {board?.janelaS ? <p>{rateText(board.janelaS, board.zona)}.</p> : null}
+          {board?.janelaS && !board.zona && tripOf(a) && nearBody(a, fences, true) ? <p className="muted">A placa ainda não leu o aviso de viagem: reinicie a placa no carregamento.</p> : null}
           {telemetry && <Link className="small link" to={`/equipamentos/${encodeURIComponent(telemetry.id)}`}>Ver telemetria e comandos de {a.tag}</Link>}
           {a.tag && isMqttMode && !telemetry && <p className="small muted">Telemetria deste vínculo indisponível.</p>}
         </section>

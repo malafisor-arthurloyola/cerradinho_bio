@@ -21,6 +21,10 @@ As quatro têm Realtime ligado, então a mudança feita num computador aparece n
 
 Nunca coloque a chave `service_role` no frontend nem no repositório. Sem as duas variáveis o dashboard segue só com o `localStorage`. No modo MQTT a carteira vem do broker e não usa as tabelas `ativos`, `avisos` e `oficinas` (as cercas continuam no banco).
 
+## Recompor as cercas das usinas
+
+Se o banco for apagado, rode as migrations (acima) e depois `seed/cercas_usinas.sql` no SQL Editor. Ele recria as cercas das usinas de Chapadão do Céu (GO) e de Maracaju (MS) e do terminal de logística de Chapadão do Sul (MS). Rodar de novo não altera o que já existe. Oficinas e cercas de teste não entram: são fictícias ou de ensaio.
+
 ## Onde ficam as cercas
 
 As cercas virtuais ficam **na tabela `cercas` do Supabase**, e não na mensagem retida MQTT `guaratracking/config/cercas` que o card #223 previa no início. Motivo: o banco já compartilha os ativos e as oficinas entre as personas, tem Realtime e permite gravar só a cerca alterada (duas pessoas desenhando ao mesmo tempo não apagam a cerca uma da outra). O firmware não lê essas cercas: no `bancada` quem decide é o dashboard, que publica o comando `alarme`. O comando `cerca` na NVS só seria necessário para o modo economia (deep sleep).
