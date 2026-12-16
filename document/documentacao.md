@@ -1295,7 +1295,7 @@ Cada mudança aparece abaixo com a imagem correspondente, no mesmo traço da Fig
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/placaV18Explodida.jpg" alt="Placa v18 em vista explodida: PCB, soquetes do ESP32, DevKitC e os módulos externos ligados por fios" width="820"></p>
 
-*Figura 3.3.7-5 — Placa v18 em vista explodida, com o ESP32 e os módulos externos.*
+*Figura 3.3.7-3 — Placa v18 em vista explodida, com o ESP32 e os módulos externos.*
 
 A **v18** é a placa final do projeto. Em relação à v17, ela traz o divisor da bateria na própria placa (R2 de 100 kΩ, R3 de 33 kΩ, C3 e o pad J12) e não tem o J5. Foi usinada, e a solda está sendo concluída dentro do case em MDF (a primeira etapa, de 08/12, está no relatório de solda). Os ensaios na placa vêm depois disso. A **v19**, que afasta os furos do J7 para soldar o anel do lacre, também foi usinada, mas não será usada por falta de tempo.
 
@@ -1303,13 +1303,13 @@ A **v18** é a placa final do projeto. Em relação à v17, ela traz o divisor d
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/caminhoGpsEsp32.jpg" alt="Lado do cobre da placa v18 com a trilha real do pino 3 do J4 até o GPIO36 destacada em vermelho" width="720"></p>
 
-*Figura 3.3.7-6 — A trilha real do TX do GPS (J4, pino 3) até o GPIO36 do ESP32, lida do arquivo KiCad.*
+*Figura 3.3.7-4 — A trilha real do TX do GPS (J4, pino 3) até o GPIO36 do ESP32, lida do arquivo KiCad.*
 
 ##### Energia e leitura da bateria
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/energiaBateriaLm2596.jpg" alt="Caminho da energia das duas células 18650 pelo BMS, pela chave e pelo LM2596 até a entrada de 5 V da placa" width="820"></p>
 
-*Figura 3.3.7-7 — Da bateria à placa: 2 × 18650, BMS 2S, chave SW4, LM2596 (5,0 V) e J10.*
+*Figura 3.3.7-5 — Da bateria à placa: 2 × 18650, BMS 2S, chave SW4, LM2596 (5,0 V) e J10.*
 
 As duas células 18650 em série passam pelo BMS 2S e pela chave SW4 e chegam ao LM2596, que entrega 5,0 V à placa pelo J10. Na v18, o divisor de 100 kΩ e 33 kΩ leva a tensão do pack ao GPIO34 (ADC1), e o ambiente `bancada-3botoes-bateria-real` converte essa tensão em porcentagem. A conversão está coberta por teste de host; a calibração com o pack real é o CT91, que depende da solda concluída.
 
@@ -1317,7 +1317,7 @@ As duas células 18650 em série passam pelo BMS 2S e pela chave SW4 e chegam ao
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/lcdSeteTelas.jpg" alt="LCD 16 por 2 mostrando LACRE INTEGRO, ao lado da lista das sete telas" width="720"></p>
 
-*Figura 3.3.7-8 — As sete telas do LCD; a sétima, Identificação, mostra o nome da placa no broker.*
+*Figura 3.3.7-6 — As sete telas do LCD; a sétima, Identificação, mostra o nome da placa no broker.*
 
 O dispositivo ganhou a tela **Identificação**, com o nome da placa no broker (`MQTT_DEVICE_ID`) e a conexão. Ela abre ao ligar, para a pessoa saber qual nome procurar no painel ao cadastrar o envio. Só foi verificada em teste de host (CT104).
 
@@ -1325,7 +1325,7 @@ O dispositivo ganhou a tela **Identificação**, com o nome da placa no broker (
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/painelFichaAtivo.jpg" alt="Notebook com a ficha de um ativo no painel: etapas do ciclo, NF, prazo e TAG" width="720"></p>
 
-*Figura 3.3.7-9 — Ficha de um ativo no painel, recebida do broker por WSS 8084.*
+*Figura 3.3.7-7 — Ficha de um ativo no painel, recebida do broker por WSS 8084.*
 
 O painel agora reúne a gestão do ativo (bloco 22). O botão Minha localização centra o mapa na posição do usuário. A aba Oficinas do PCM lista todas as oficinas e remove uma com as cercas ligadas: o banco apaga a oficina primeiro e, se a exclusão das cercas falhar, o painel tenta reinserir a oficina e avisa que nada mudou. Se a reinserção também falhar, as cercas ficam no banco sem a oficina (`fences_failed_orphan`), e o painel avisa a falha parcial e pede para recarregar e conferir o cadastro antes de repetir. O estado local só muda depois que o banco conclui, e o modo observador não grava nada. O ciclo de um ativo pode ser encerrado à força, com motivo e confirmação (RN25): o painel envia `ciclo_encerrar` com `valor` `forcado`, a placa fecha o ciclo mesmo com lacre aberto ou sem NF de retorno e registra `forcado` no evento `CICLO_ENCERRADO`. O painel mostra o ativo encerrado na hora, com um selo de pendência que só sai quando a placa confirma, porque a resposta pode se perder ou a placa pode estar desligada. Registrar à mão a saída de um ativo que o GNSS ainda mostra dentro da usina pede confirmação. O novo envio separa as placas conectadas das desligadas, e "Onde estão" lista as placas do broker, também as sem GNSS.
 
@@ -1333,7 +1333,7 @@ O painel agora reúne a gestão do ativo (bloco 22). O botão Minha localizaçã
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/cercaVirtualPainel.jpg" alt="Mapa do painel com as cercas da usina e da oficina, três leituras seguidas além de 20 metros da borda e a etapa Indo para a oficina" width="820"></p>
 
-*Figura 3.3.7-10 — A cerca virtual na tela real do painel: leituras seguidas além de 20 m da borda mudam a etapa.*
+*Figura 3.3.7-8 — A cerca virtual na tela real do painel: leituras seguidas além de 20 m da borda mudam a etapa.*
 
 O painel compara a posição que chega no `status` com as cercas cadastradas (polígono ou círculo) e decide a etapa do ativo: na usina, a caminho, na oficina e de volta (RF036 e RN23). A mudança só vale além de 20 m da borda e com leituras seguidas do mesmo lado (3 por padrão e 2 no modo dados reais, RN23). Uma posição com mais de 2 min não conta como leitura: sem fix a placa repete a última posição válida, e isso confirmava uma saída que não aconteceu. O motor roda para todas as placas que publicam no broker, não só para a do `VITE_MQTT_DEVICE_ID`. Cada mudança de etapa, violação ou retorno do lacre vira um aviso por persona (PCM, Fiscal e Logística).
 
@@ -1341,7 +1341,7 @@ O painel compara a posição que chega no `status` com as cercas cadastradas (po
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/supabaseModelagem.jpg" alt="Banco Supabase com o quadro da modelagem de dados: tabelas ativos, cercas, avisos e oficinas, e um segundo computador ligado ao banco" width="820"></p>
 
-*Figura 3.3.7-11 — Supabase e a modelagem de dados; o segundo computador recebe as mudanças pelo Realtime.*
+*Figura 3.3.7-9 — Supabase e a modelagem de dados; o segundo computador recebe as mudanças pelo Realtime.*
 
 O painel grava no Supabase (PostgreSQL com Realtime), de modo que a mudança feita num computador aparece nos outros. A modelagem tem quatro tabelas: `ativos` (`id`, `stage`, `data` em jsonb, `updated_at`), `cercas` (`id`, `name`, `kind` usina, oficina ou autorizada, `shape` em jsonb), `avisos` (`id`, `to_persona` PCM, Fiscal ou Logística, `asset_id`, `text`, `read`, `at`) e `oficinas` (`id`, `data` em jsonb). No modo de dados reais, o envio de cada placa é gravado em `ativos` e se junta ao `status` vindo do broker. A NF de remessa e a criação do envio só avançam depois que a placa confirma o comando, e uma placa ligada sem envio aparece em amarelo no mapa, com atalho para criar o envio.
 
@@ -1349,7 +1349,7 @@ O painel grava no Supabase (PostgreSQL com Realtime), de modo que a mudança fei
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/alarmeRemoto.jpg" alt="Case sobre a motobomba com o buzzer tocando depois de receber o comando alarme, que voltou do painel pelo broker e pelo Wi-Fi" width="720"></p>
 
-*Figura 3.3.7-12 — O comando `alarme` volta pelo mesmo caminho até o buzzer, e a placa confirma em `cmd/resposta`.*
+*Figura 3.3.7-10 — O comando `alarme` volta pelo mesmo caminho até o buzzer, e a placa confirma em `cmd/resposta`.*
 
 Quando a cerca indica alerta, o painel publica `alarme` em `guaratracking/<device_id>/cmd` da placa do próprio ativo, e o ESP32 aciona o buzzer por 1 a 30 s (RF037). A regra do lacre aberto na oficina sem NF de remessa gera um aviso de alta prioridade e esse alarme (RN24). O envio automático tem intervalo mínimo de 2 min entre alarmes de uma mesma placa, contado depois que a placa confirma o comando; sem confirmação, o painel tenta de novo. Com mais de um painel aberto, cada painel envia o comando com uma chave (ativo e motivo), e a própria placa descarta o repetido dentro de 2 min, respondendo "duplicado".
 
@@ -1394,7 +1394,7 @@ sequenceDiagram
     E->>B: cmd/resposta com o mesmo id
 ```
 
-*Figura 3.3.7-3 — Caminho da posição até a etapa do ativo e o alarme remoto. A confirmação em `cmd/resposta` mostra que o ESP32 respondeu ao comando; não prova que o alarme foi ouvido por alguém.*
+*Figura 3.3.7-11 — Caminho da posição até a etapa do ativo e o alarme remoto. A confirmação em `cmd/resposta` mostra que o ESP32 respondeu ao comando; não prova que o alarme foi ouvido por alguém.*
 
 ```mermaid
 sequenceDiagram
@@ -1417,7 +1417,7 @@ sequenceDiagram
     end
 ```
 
-*Figura 3.3.7-4 — Encerramento forçado do ciclo (RN25), com o caminho em que a placa não responde. Exceção à RN11, registrada no histórico do ativo e, quando a placa responde, no evento `CICLO_ENCERRADO`.*
+*Figura 3.3.7-12 — Encerramento forçado do ciclo (RN25), com o caminho em que a placa não responde. Exceção à RN11, registrada no histórico do ativo e, quando a placa responde, no evento `CICLO_ENCERRADO`.*
 
 #### Configurações do dispositivo e fluxos de comunicação
 
