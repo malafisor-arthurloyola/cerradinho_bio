@@ -6,7 +6,9 @@ import { PLANT } from './seed';
 import { statusOf } from './ui';
 import { usePortfolio } from './store';
 import { isMqttMode } from '@/services/runtime';
-import { stageLabel, supplierOf } from './logic';
+import { isOpen, stageLabel, supplierOf } from './logic';
+import { isObserver } from './observer';
+import { useRemoveSupplier } from './useRemoveSupplier';
 import { ago, assetsInFence } from './whereIs';
 import { WhereList } from './WhereList';
 import type { PortfolioAsset } from './types';
@@ -58,6 +60,10 @@ export function MapView({ assets, height = 420, focusedAsset }: { assets: Portfo
   const focusLng = focusedAsset?.position?.lng;
   const focusLat = focusedAsset?.position?.lat;
   navRef.current = nav;
+  // O ponto da oficina no mapa também remove a oficina; o clique lê sempre a versão mais recente.
+  const { remove: removeSupplierById } = useRemoveSupplier();
+  const removeSupplierRef = useRef(removeSupplierById);
+  removeSupplierRef.current = removeSupplierById;
   // Quem está dentro de cada cerca, pela posição atual de cada ativo.
   const inFence = useMemo(() => {
     const out = new Map<string, { id: string; name: string; stageLabel: string; since: string }[]>();
@@ -172,6 +178,16 @@ export function MapView({ assets, height = 420, focusedAsset }: { assets: Portfo
         }
         box.append(ul);
       }
+      // Remover a oficina tira o ponto do mapa e as cercas ligadas a ela. Com ativo em aberto ela não sai.
+      const open = state.assets.filter(a => isOpen(a) && a.supplierId === s.id).length;
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn btn-secondary';
+      del.textContent = 'Remover oficina';
+      del.disabled = open > 0 || isObserver;
+      del.title = isObserver ? 'Modo consulta: remoção desabilitada' : open > 0 ? 'Há ativo em aberto com esta oficina' : 'Remover a oficina e as cercas dela';
+      del.onclick = () => removeSupplierRef.current(s.id);
+      box.append(del);
       const mk = new maplibregl.Marker({ element: node }).setLngLat([s.lng, s.lat]).setPopup(new maplibregl.Popup({ offset: 14, closeButton: false, maxWidth: '320px' }).setDOMContent(box));
       mk.addTo(m);
       markers.current.push(mk);

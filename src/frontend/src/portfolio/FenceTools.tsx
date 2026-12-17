@@ -56,8 +56,8 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
   const returnTo = useRef<string | null>(null); // volta ao cadastro depois de salvar, quando a cerca veio de lá
   const lockKind = useRef(false);
   const preset = useRef<FenceRequest | null>(null); // pedido de criar cerca vindo da ficha ou do simulador
-  const live = useRef({ tool, pts, edit, fences, assetsIn, onOpenAsset });
-  live.current = { tool, pts, edit, fences, assetsIn, onOpenAsset };
+  const live = useRef({ tool, pts, edit, fences, assetsIn, onOpenAsset, onChange });
+  live.current = { tool, pts, edit, fences, assetsIn, onOpenAsset, onChange };
 
   // Camadas: cercas salvas e rascunho.
   useEffect(() => {
@@ -355,7 +355,18 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
         popup.remove();
         setEdit({ id: f.id, name: f.name, kind: f.kind, shape: f.shape, supplierId: f.supplierId });
       };
-      box.append(ed);
+      // Excluir a cerca direto do popup. O ponto da oficina no mapa não some junto: ele tem o próprio "Remover oficina".
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn btn-secondary';
+      del.textContent = 'Excluir cerca';
+      del.onclick = () => {
+        const aviso = f.kind === 'oficina' ? ' O ponto da oficina continua no mapa; para tirá-lo, clique nele e escolha Remover oficina.' : '';
+        if (!window.confirm(`Excluir a cerca ${f.name}?${aviso}`)) return;
+        popup.remove();
+        live.current.onChange(live.current.fences.filter(x => x.id !== f.id));
+      };
+      box.append(ed, del);
     };
     map.on('click', onClick);
     return () => void map.off('click', onClick);
