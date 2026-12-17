@@ -1,8 +1,8 @@
 # GuaráTracking — Teste de guerrilha
 
-> Registro anonimizado das sessões do card #271, com tarefas, falas e resultados confirmados pela responsável pelo teste.
+> Registro anonimizado das sessões do teste de guerrilha do painel, com tarefas, falas e resultados confirmados pela responsável pelo teste.
 
-**Card:** #271 · Sprint 05
+**Participantes:** três pessoas de fora do grupo, uma em cada perfil (PCM, Fiscal e Logística).
 **Escala de facilidade:** 1 = muito difícil, 5 = muito fácil.
 **Tempo total:** soma do tempo das tarefas quando informado no registro.
 
@@ -12,7 +12,7 @@
 
 O cadastro do envio foi feito no modo **Dispositivo real (MQTT)** com a TAG do protótipo físico de bancada. A leitura do LCD foi feita no próprio protótipo, visto pela câmera do celular. A tarefa de localização também usou o modo **Dispositivo real (MQTT)**, com o celular publicando a posição da TAG simulada. As demais tarefas usaram o modo **Demonstração**. O registro não informa se o acesso já exigia login.
 
-Para a próxima rodada, anotar o commit ou endereço em cada sessão. Na versão com login, iniciar com o usuário do perfil (Geraldo, Clarice ou Izidio), registrar eventual ajuda e seguir com as tarefas. A autenticação não foi registrada nas sessões aqui descritas.
+Numa próxima rodada, anotar a versão e o endereço do painel em cada sessão. Na versão com login, iniciar com o usuário do perfil (Geraldo, Clarice ou Izidio), registrar eventual ajuda e seguir com as tarefas. A autenticação não foi registrada nas sessões aqui descritas.
 
 ## 1. Participante 1 — Geraldo (PCM)
 
