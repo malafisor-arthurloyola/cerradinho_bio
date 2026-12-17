@@ -184,19 +184,19 @@ As verificações em computador, a auditoria da documentação e a compilação 
 
 ## 🗃 Histórico de lançamentos
 
-* 0.5.0 - 15/12/2026
+* 0.5.0 - 15/12/2026 (tag `SPRINT5`)
     * Sprint 5: arquitetura refinada da solução, protótipo final com a placa do grupo soldada, manual de instruções final e vídeo de demonstração.
 
-* 0.4.0 - 05/12/2026
+* 0.4.0 - 04/12/2026 (tag `SPRINT4`, commit `b287d0b`)
     * Sprint 4: arquitetura do protótipo, placa do grupo em KiCad, ESP32 físico conectado ao EMQX Cloud por MQTT sobre TLS, dashboard recebendo a telemetria por WebSocket seguro, lacre em anel condutivo, violação do lacre com alerta no dashboard (CT89) e recusa de encerramento com o lacre aberto (CT87).
 
-* 0.3.0 - 21/11/2026
+* 0.3.0 - 20/11/2026 (tag `SPRINT3`, commit `9234566`)
     * Sprint 3: metodologia RM-ODP, arquitetura da solução, protótipo com MQTT e I2C publicando o estado e os eventos do lacre num broker e recebendo comandos do dashboard, e primeira versão do dashboard web.
 
-* 0.2.0 - 05/11/2026
+* 0.2.0 - 06/11/2026 (tag `SPRINT2`, commit `8808f89`)
     * Sprint 2: jornadas atual e futura e storyboard de Geraldo, oito requisitos não funcionais, matriz de rastreabilidade atualizada, testes no Wokwi V2 e protótipo físico offline com ESP32, GPS, LCD e alerta de violação do lacre.
 
-* 0.1.0 - 24/10/2026
+* 0.1.0 - 23/10/2026 (tag `SPRINT1`, commit `2650e28`)
     * Sprint 1: entendimento do negócio (contexto da indústria, Cinco Forças de Porter, SWOT, Value Proposition Canvas, matriz de riscos, política de privacidade e BOM), personas, requisitos funcionais, regras de negócio, matriz de rastreabilidade e protótipo inicial no Wokwi com os casos de teste CT01–CT23 e CT35.
 
 ## 📚 Referências
