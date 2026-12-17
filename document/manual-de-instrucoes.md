@@ -50,6 +50,7 @@ Este manual orienta a montagem, a instalação, a configuração e a operação 
 | 16/12/2026 | 4.3 | Pablo Marchina | Montagem do case concluída na seção 2.7, com fotos do grupo, e Tabela 1 e seções 2.2 e 3.1 ajustadas à montagem real. |
 | 16/12/2026 | 4.4 | Bruno Ramos | Versão final: alimentação pelas células registrada como pendência, instalação em teste acompanhado e dúvidas do teste com usuários na seção 7.4. |
 | 16/12/2026 | 4.5 | Bruno Ramos | LCD com sete telas, encerramento forçado e alarme do painel na seção 5, desligamento durante a instalação na seção 3.1 e datas das medições. |
+| 16/12/2026 | 4.6 | Heloísa Kadota | Teste do painel da seção 7 identificado como feito por três usuários de fora do grupo. |
 
 ---
 
@@ -151,7 +152,7 @@ Os itens da Tabela 3 ainda dependem de definição ou testes. A bateria, o carre
 | **14** | Capacitor eletrolítico de 1000 µF e 16 V | 1 unidade por dispositivo com o módulo 4G | C2 da placa. Estabiliza a alimentação do módulo 4G. Tem polaridade. |
 | **15** | Chip nano-SIM com plano de dados | 1 por dispositivo com o módulo 4G | Instalado no módulo 4G. Operadora e franquia a definir. |
 
-*Fonte: proposta de campo de 04/11/2026 preservada nas abas de planejamento da [BOM](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx) [registro das limitações de alimentação](outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md#7-problemas-encontrados) e, para os itens 13 a 15, [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md).*
+*Fonte: proposta de campo de 04/11/2026 preservada nas abas de planejamento da [BOM](../assets/3-desenvolvimento-resultados/3.1.7-bom/BOM-GuaraTracking-Sprint1.xlsx), [registro das limitações de alimentação](outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md#7-problemas-encontrados) e, para os itens 13 a 15, [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md).*
 
 ### 1.2. Requisitos de Conectividade
 
@@ -852,7 +853,7 @@ Os sistemas de logística reversa recebem os eletroeletrônicos em pontos de ent
 
 ## 7. Troubleshooting
 
-Esta seção ajuda você a reconhecer as falhas mais comuns do dispositivo e a fazê-lo voltar a funcionar. As falhas estão separadas em comunicação (7.1), posição (7.2), alimentação (7.3) e uso do painel (7.4). Para cada uma, as tabelas mostram o que você vê no dispositivo ou no painel, o que causa a falha, o que fazer e como conferir que o problema foi resolvido. As falhas de 7.1 a 7.3 foram observadas nos testes do protótipo, e as de 7.4, no teste do painel com três usuários, um em cada perfil (PCM, Fiscal e Logística).
+Esta seção ajuda você a reconhecer as falhas mais comuns do dispositivo e a fazê-lo voltar a funcionar. As falhas estão separadas em comunicação (7.1), posição (7.2), alimentação (7.3) e uso do painel (7.4). Para cada uma, as tabelas mostram o que você vê no dispositivo ou no painel, o que causa a falha, o que fazer e como conferir que o problema foi resolvido. As falhas de 7.1 a 7.3 foram observadas nos testes do protótipo, e as de 7.4, no teste do painel com três usuários de fora do grupo, um em cada perfil (PCM, Fiscal e Logística).
 
 Quando a solução exigir abrir a montagem, mexer nos fios, gravar o programa de novo ou trocar senhas, a ação está marcada como **pessoa técnica**: chame a pessoa responsável pela montagem e pela configuração (seções 2 e 4) e não abra o dispositivo por conta própria.
 
@@ -893,7 +894,7 @@ A Tabela 13 reúne as falhas de alimentação observadas com o dispositivo ligad
 
 ### 7.4. Uso do painel
 
-A Tabela 14 reúne as dúvidas que apareceram no teste do painel com três usuários, registrado em 16/12/2026.
+A Tabela 14 reúne as dúvidas que apareceram no teste do painel com três usuários de fora do grupo, registrado em 16/12/2026.
 
 **Tabela 14 — Dúvidas no uso do painel.**
 
