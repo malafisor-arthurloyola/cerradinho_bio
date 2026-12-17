@@ -7,7 +7,7 @@
 
 O GuaráTracking foi projetado para acompanhar equipamentos enviados à manutenção externa, informar a última localização válida, monitorar o prazo de retorno e identificar a abertura do lacre de fixação.
 
-Este manual orienta a montagem, a instalação, a configuração e a operação da versão final do protótipo: a placa do grupo v18, montada num case de MDF de 3 mm com duas células 18650, e o painel web. A v18 tem as mesmas ligações da v17, sem o conector J5 e com espaço para o divisor de tensão da bateria, que não foi montado; por isso, o nível da bateria não é lido. A v18 já foi soldada e montada no case com a bateria ligada, mas o módulo de proteção (BMS), o carregador, a regulação sob carga e a autonomia ainda não foram testados, e os testes de funcionamento registrados foram feitos na montagem de bancada e na placa v17. Até esses testes, use o dispositivo somente em teste acompanhado e use sempre uma fonte de alimentação por vez. A abertura do lacre é detectada por um anel de fio ligado ao conector J7. O painel web oferece um modo de demonstração, com dados fictícios, e um modo de comunicação MQTT com o protótipo. A seção 6 traz as orientações de reaproveitamento, retirada, armazenamento, transporte e descarte.
+Este manual orienta a montagem, a instalação, a configuração e a operação da versão final do protótipo, montado com a placa do grupo v17 num case de MDF de 3 mm com duas células 18650, e do painel web. A solução foi projetada até a placa v19. A leitura da bateria faz parte da solução: o divisor de tensão está na v18 e na v19, e o firmware e os testes em computador já tratam a leitura. A v18 e a v19 foram usinadas, mas não foram soldadas, e a v17 montada não tem o divisor; por isso, no protótipo, o nível da bateria não é lido. A v17 já foi montada no case e ligada pela bateria, mas o módulo de proteção (BMS), o carregador, a regulação sob carga e a autonomia ainda não foram testados, e os testes de funcionamento registrados foram feitos na montagem de bancada e na v17 fora do case. Até esses testes, use o dispositivo somente em teste acompanhado e use sempre uma fonte de alimentação por vez. A abertura do lacre é detectada por um anel de fio ligado ao conector J7. O painel web oferece um modo de demonstração, com dados fictícios, e um modo de comunicação MQTT com o protótipo. A seção 6 traz as orientações de reaproveitamento, retirada, armazenamento, transporte e descarte.
 
 ---
 
@@ -44,8 +44,9 @@ Este manual orienta a montagem, a instalação, a configuração e a operação 
 | 09/12/2026 | 3.1 | Pablo Marchina | Criação do broker no EMQX Cloud, ordem da gravação do firmware no primeiro teste e navegação do painel atualizada nas seções 3 a 5, com a operação escrita para quem usa o dispositivo. |
 | 10/12/2026 | 3.2 | Pablo Marchina | Seção 7 preenchida com as falhas observadas nos testes, separadas em comunicação, posição e alimentação, cada uma com a ação de recuperação e a forma de conferir o resultado. |
 | 14/12/2026 | 3.3 | Pablo Marchina | Manual candidato à versão final: histórico com autores, texto sem dependência de outros documentos, recarga como pendência e referências de vida útil na seção 6. |
-| 15/12/2026 | 4.0 | Pablo Marchina | Versão final para a placa v18 no case de MDF: componentes, montagem do case, instalação no equipamento, operação com o case e descarte do MDF. |
+| 15/12/2026 | 4.0 | Pablo Marchina | Versão final com o case de MDF: componentes, montagem do case, instalação no equipamento, operação com o case e descarte do MDF. |
 | 16/12/2026 | 3.4 | Arthur Loyola | Entrada no painel com usuário e senha nas seções 3.2 e 5.4. |
+| 16/12/2026 | 4.1 | Pablo Marchina | Protótipo montado com a placa v17 e solução projetada até a v19, em todo o manual; leitura da bateria só na v18 e na v19, com o CT91 nos próximos passos; login do painel descrito como existente; PDF gerado de novo. |
 
 ---
 
@@ -55,30 +56,30 @@ Este manual orienta a montagem, a instalação, a configuração e a operação 
 
 Para reproduzir **um protótipo**, separe os componentes da Tabela 1 e os recursos de apoio da Tabela 2. A Tabela 3 apresenta as alternativas em avaliação para a versão de campo. Esses itens serão definidos antes de sua incorporação à montagem.
 
-A Tabela 1 lista os componentes da **placa do grupo v18**, uma placa de circuito de uma face projetada no KiCad, que substitui as duas protoboards e os jumpers da montagem de bancada, e do **case em MDF** que a protege (itens 23 a 26). A placa mantém as mesmas ligações do circuito de três botões e acrescenta o conector do lacre e o caminho de alimentação por bateria. A coluna de observações indica a situação de cada item:
+A Tabela 1 lista os componentes da **placa do grupo v17**, com que o protótipo foi montado, uma placa de circuito de uma face projetada no KiCad, que substitui as duas protoboards e os jumpers da montagem de bancada, e do **case em MDF** que a protege (itens 23 a 26). A placa mantém as mesmas ligações do circuito de três botões e acrescenta o conector do lacre e o caminho de alimentação por bateria. A coluna de observações indica a situação de cada item:
 
-- **Conferido:** a placa v17 foi usinada, soldada e conferida pino a pino com multímetro. A v18, que a substitui, foi usinada, soldada e montada no case. As células e a saída do regulador, em 5,0 V sem carga, foram medidas no laboratório.
-- **Ainda não testado:** não há teste de funcionamento registrado na v18 nem no case. O módulo de proteção, o carregador, a regulação sob carga e a autonomia da bateria ainda não foram testados. Confira cada ligação com multímetro antes de alimentar a placa.
+- **Conferido:** a placa v17 foi usinada, soldada, conferida pino a pino com multímetro e montada no case, onde liga pela bateria. As células e a saída do regulador, em 5,0 V sem carga, foram medidas no laboratório. A v18 e a v19, que acrescentam o divisor da bateria, foram usinadas, mas não foram soldadas.
+- **Ainda não testado:** não há ensaio de funcionamento registrado com a v17 dentro do case. O módulo de proteção, o carregador, a regulação sob carga e a autonomia da bateria ainda não foram testados. Confira cada ligação com multímetro antes de alimentar a placa.
 
-**Montagem validada (bancada).** Os testes do protótipo foram feitos com o ESP32, o LCD e o buzzer da Tabela 1, o módulo GNSS NEO-6M (GY-GPS6MV2) com a antena, alimentado em 5 V, e três botões táteis de 6 × 6 mm, sobre duas protoboards de 830 furos, com 26 jumpers (18 macho-macho e 8 macho-fêmea) e alimentação pelo cabo USB do computador. Depois, o NEO-6M deixou de enviar dados e foi substituído pelo ATGM336H-5N, item 7 da Tabela 1, também testado na bancada. Os itens 1, 3, 5, 10 a 20 e 22 a 26 da Tabela 1 pertencem somente à placa v18 e ao case.
+**Montagem validada (bancada).** Os testes do protótipo foram feitos com o ESP32, o LCD e o buzzer da Tabela 1, o módulo GNSS NEO-6M (GY-GPS6MV2) com a antena, alimentado em 5 V, e três botões táteis de 6 × 6 mm, sobre duas protoboards de 830 furos, com 26 jumpers (18 macho-macho e 8 macho-fêmea) e alimentação pelo cabo USB do computador. Depois, o NEO-6M deixou de enviar dados e foi substituído pelo ATGM336H-5N, item 7 da Tabela 1, também testado na bancada. Os itens 1, 3, 5, 10 a 20 e 23 a 26 da Tabela 1 pertencem somente à placa v17 e ao case. O item 22 só tem lugar na v18 e na v19.
 
 A Figura 1 mostra os itens 1 a 22 da Tabela 1, com a mesma numeração. O case e suas peças (itens 23 a 26) aparecem na seção 2.7.
 
 ![Vinte e dois componentes numerados como na Tabela 1: placa v17, ESP32 com antena Wi-Fi, barras fêmea, botões, LCD, módulo GNSS, antena, buzzer, resistor, capacitor, barra de pinos, jumpers, células 18650, suporte, BMS, chave, regulador, carregador, parafusos com espaçadores, cabo USB e resistores do divisor](../assets/manual-de-instrucoes/1-componentes/kit-componentes.svg)
 
-*Figura 1 — Componentes eletrônicos de um protótipo, numerados como na Tabela 1. O desenho das peças é simplificado; a placa desenhada é a v17, igual à v18 nas ligações. Fonte: ilustração do grupo G01.*
+*Figura 1 — Componentes eletrônicos de um protótipo, numerados como na Tabela 1. O desenho das peças é simplificado; a placa desenhada é a v17. Fonte: ilustração do grupo G01.*
 
-**Tabela 1 — Componentes por protótipo na placa do grupo v18 e no case.**
+**Tabela 1 — Componentes por protótipo na placa do grupo v17 e no case.**
 
 | Item | Componente / Descrição | Quantidade | Observações / Especificações |
 | :---: | :--- | :---: | :--- |
-| **1** | Placa do grupo v18, de fenolite com cobre em uma face | 1 unidade | 96 × 74 mm. Quatro furos de fixação de 3,2 mm nos cantos. Peças por cima e solda pelo lado do cobre. Usinada e soldada. Igual à v17 nas ligações, sem o conector J5 e com os espaços R2, R3, C3 e J12 do divisor da bateria, que ficam vazios nesta versão. |
+| **1** | Placa do grupo v17, de fenolite com cobre em uma face | 1 unidade | 96,1 × 74,1 mm. Quatro furos de fixação de 3,2 mm nos cantos. Peças por cima e solda pelo lado do cobre. Usinada, soldada, conferida pino a pino com multímetro e montada no case. Não tem o divisor da bateria; o J5, do potenciômetro removido, fica vazio. A v18 e a v19 têm as mesmas ligações, sem o J5 e com o divisor (item 22), e foram usinadas, mas não soldadas. |
 | **2** | ESP32 DevKitC V4 (38 pinos), versão com módulo ESP32-WROOM-32U, e antena Wi-Fi de 2,4 GHz | 1 conjunto | 48 × 28 × 13 mm. Encaixado com o conector USB voltado para a borda de cima da placa. O módulo ESP32-WROOM-32U não tem antena impressa: a antena Wi-Fi, com conector SMA, liga-se ao conector u.FL do módulo por um cabo adaptador u.FL–SMA. Sem a antena, o ESP32 pode não alcançar a rede. Referência comercial: antena de 3 dBi com 108 mm de comprimento e cabo adaptador de 14 a 15 cm. Confira a antena recebida. No case, a antena sai pela parede esquerda, presa no furo "WI-FI" de 6,5 mm pelo conector SMA. |
 | **3** | Barra de pinos fêmea de 19 vias, passo de 2,54 mm | 2 unidades | J1 e J2. Recebem o ESP32, que pode ser retirado sem dessoldar. 25,40 mm entre as duas barras. |
 | **4** | Botão tátil (ON/OFF) | 1 unidade | SW1. 6 × 6 mm, 4 terminais. Fica soldado na placa, dentro do case: para usá-lo, é preciso tirar a tampa. |
 | **5** | Push button de painel, vermelho (AVANÇAR e VOLTAR) | 2 unidades | SW2 e SW3. 2 terminais. Presos na tampa do case, em furos de 12,3 mm, e ligados por fios aos pinos do SW2 e do SW3. Anel de 14,40 mm, medido pelo grupo. A rosca de 12 mm ainda precisa ser conferida no furo. |
 | **6** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Ligado ao J3 por quatro fios: GND, VCC, SDA e SCL. Endereço I2C: 0x27. No case, fica preso na tampa, sob a janela; os quatro fios são soldados direto nos pinos do módulo I2C. |
-| **7** | Módulo GNSS ATGM336H-5N (GPS e BeiDou) | 1 unidade | Liga ao J4 por três fios: VCC (3,3 V), TX e GND; o pino RX do módulo fica sem ligação. Comunicação serial a 9.600 bit/s. Preso atrás do LCD, sob a tampa. Ligação ainda sem teste registrado na v18. Referência comercial: o módulo ATGM336H-5N mede 10,1 × 9,7 mm; a plaquinha que o carrega muda conforme o fornecedor, por exemplo 16,2 × 13,8 × 5,3 mm sem os pinos. Confira a plaquinha recebida. |
+| **7** | Módulo GNSS ATGM336H-5N (GPS e BeiDou) | 1 unidade | Liga ao J4 por três fios: VCC (3,3 V), TX e GND; o pino RX do módulo fica sem ligação. Comunicação serial a 9.600 bit/s. Preso atrás do LCD, sob a tampa. Ligação ainda sem teste registrado com a placa dentro do case. Referência comercial: o módulo ATGM336H-5N mede 10,1 × 9,7 mm; a plaquinha que o carrega muda conforme o fornecedor, por exemplo 16,2 × 13,8 × 5,3 mm sem os pinos. Confira a plaquinha recebida. |
 | **8** | Antena GNSS com conector IPEX | 1 unidade | Fica sob a tampa do case, no retângulo marcado "ANTENA GNSS". Medida pelo grupo, com 1 mm de margem: 20,17 × 6,06 × 6,13 mm. |
 | **9** | Buzzer (avisador sonoro) | 1 unidade | Diâmetro: 11,95 ± 0,05 mm. Altura do corpo: 9,50 ± 0,5 mm. Altura com a perna longa: 15,95 mm; com a curta: 14,35 ± 0,05 mm. Ligado ao J6, sem resistor. |
 | **10** | Resistor de 1 kΩ | 1 unidade | R1. Filtro da entrada do lacre, em série com o GPIO27. Corpo de 6,3 × 2,5 mm, terminais a 10,16 mm. |
@@ -93,7 +94,7 @@ A Figura 1 mostra os itens 1 a 22 da Tabela 1, com a mesma numeração. O case e
 | **19** | Módulo carregador IP2326 (2S/3S, com elevador de tensão), configurado para 2S | 1 unidade | Ainda não testado. Antes de usar, confirme no módulo a seleção de 2S, a tensão final, a corrente de carga, o NTC e o circuito de balanceamento. Sem ele, retire as células do protótipo e use somente um carregador externo documentado para duas células em série. Carrega as duas células por USB-C, que sai pelo recorte "CARGA" da parede direita do case. Ligado no mesmo ponto da saída da proteção (P+ e P−). Não substitui o módulo de proteção. Referência do anúncio indicado na lista de materiais: cerca de 31 × 18 × 8 mm. Outros modelos com esse circuito chegam a 50 × 30 mm. Confira o módulo recebido. |
 | **20** | Parafuso M3 com espaçador de nylon | 4 conjuntos | Fixam a placa pelos furos de 3,2 mm dos cantos e afastam as soldas da superfície. Rosca M3 (3 mm de diâmetro). Recomenda-se espaçador de 10 mm de altura. |
 | **21** | Cabo USB com conector micro-USB | 1 unidade | Grava o firmware e permite consultar o monitor serial. No case, o conector do ESP32 fica no recorte "USB ESP32" da parede de trás, e o cabo encaixa sem abrir a caixa. Enquanto estiver conectado, o cabo deve ser a única fonte do ESP32, com a SW4 desligada e o J10 desconectado. No uso normal, sem o cabo, a alimentação vem das células. Use um cabo que também transmita dados, de até 1 m: cabos mais longos aumentam a queda de tensão e podem reiniciar o ESP32 quando o Wi-Fi liga. |
-| **22** | Resistores de 100 kΩ e 33 kΩ, tolerância de 1%, e capacitor de 100 nF, para o divisor do GPIO34 | 1 unidade de cada, opcional | R2, R3 e C3 da v18, com um fio do pino 1 do J9 ao J12. **Não montados nesta versão:** sem eles, a bateria não é lida. Reduzem 8,4 V a cerca de 2,1 V no GPIO34. Corpo dos resistores de 6,3 × 2,5 mm, como o R1. |
+| **22** | Resistores de 100 kΩ e 33 kΩ, tolerância de 1%, e capacitor de 100 nF, para o divisor do GPIO34 | 1 unidade de cada, para a v18 ou a v19 | R2, R3 e C3 da v18 e da v19, com um fio do pino 1 do J9 ao J12. **Fora do protótipo montado:** a v17 não tem lugar para o divisor, e sem ele a bateria não é lida. O ensaio da leitura com o pack real (CT91) é um próximo passo. Reduzem 8,4 V a cerca de 2,1 V no GPIO34. Corpo dos resistores de 6,3 × 2,5 mm, como o R1. |
 | **23** | Chapas do case em MDF de 3 mm, cortadas a laser | 1 jogo | Quatro paredes, fundo, andar da placa, tampa e quatro costelas da sela, cortados de uma folha de pelo menos 442 × 319 mm. Medida externa de 110 × 126 × 90 mm, com a sela; espaço interno de 104 × 120 × 70 mm. |
 | **24** | Parafuso M3 × 12 de cabeça cilíndrica com sextavado interno (Allen), com porca M3 | 8 conjuntos | Prendem a tampa (4) e o fundo (4) às paredes. A porca fica num alojamento da parede, e o parafuso entra num rasgo em T. |
 | **25** | Abraçadeira de nylon de 300 mm | 4 unidades por instalação | Prendem o case ao equipamento: duas emendadas em cada um dos dois canais da sela. São cortadas na retirada. |
@@ -103,9 +104,9 @@ A Figura 1 mostra os itens 1 a 22 da Tabela 1, com a mesma numeração. O case e
 
 Os 13 jumpers correspondem às ligações feitas por conector, uma por pino usado do J3, do J4, do J6, do J7 e do J10; o pino 2 do J4 fica sem ligação. O J8, o J9 e os botões da tampa recebem fios soldados. As ligações entre o suporte das células, a proteção e o carregador são feitas diretamente nos módulos, incluindo o fio do ponto médio (BM), e dependem dos terminais de cada um; confira-as no manual do módulo recebido. Confira a pinagem e a polaridade com o multímetro antes de ligar o J8. Não ligue as células diretamente à placa, não una P+ e P− para testar e não ligue USB ou fonte de bancada diretamente às células. As condições completas estão na [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md), na [avaliação da proteção da bateria](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-protecao-bateria.md) e na [avaliação do carregador e do regulador](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-carregador-regulador.md).
 
-**Use uma fonte de alimentação por vez.** A placa v18 não tem diodo para separar o USB da saída do regulador. Para gravar o firmware ou usar o monitor serial, tire a tampa do case, desligue a SW4, desconecte do J10 os fios do regulador e só então conecte o cabo USB, que passa a ser a única fonte do ESP32. Ao terminar, retire o cabo USB, religue os fios ao J10, conferindo a polaridade, e só então ligue a SW4.
+**Use uma fonte de alimentação por vez.** A placa v17 não tem diodo para separar o USB da saída do regulador. Para gravar o firmware ou usar o monitor serial, tire a tampa do case, desligue a SW4, desconecte do J10 os fios do regulador e só então conecte o cabo USB, que passa a ser a única fonte do ESP32. Ao terminar, retire o cabo USB, religue os fios ao J10, conferindo a polaridade, e só então ligue a SW4.
 
-O lacre é um anel de fio ligado ao conector J7, lido pelo firmware do ambiente `bancada-3botoes-anel` (seção 2.4). No ambiente `bancada-3botoes`, sem o anel, a abertura e o fechamento do lacre são simulados por comandos MQTT. O LCD e o buzzer sinalizam a violação; os LEDs externos de sinalização não fazem parte do protótipo. O botão ON/OFF desliga o funcionamento lógico; para cortar a alimentação, desconecte o USB na montagem de bancada ou use a chave SW4, na placa v18, dentro do case.
+O lacre é um anel de fio ligado ao conector J7, lido pelo firmware do ambiente `bancada-3botoes-anel` (seção 2.4). No ambiente `bancada-3botoes`, sem o anel, a abertura e o fechamento do lacre são simulados por comandos MQTT. O LCD e o buzzer sinalizam a violação; os LEDs externos de sinalização não fazem parte do protótipo. O botão ON/OFF desliga o funcionamento lógico; para cortar a alimentação, desconecte o USB na montagem de bancada ou use a chave SW4, na placa v17, dentro do case.
 
 **Tabela 2 — Equipamentos, programas e serviços de apoio.**
 
@@ -169,7 +170,7 @@ Os comandos aceitos e as respostas do dispositivo estão na seção 5.4. O login
 
 ## 2. Guia de Montagem
 
-Esta seção descreve a montagem do protótipo na placa do grupo v18 (seções 2.1 a 2.6) e no case (seção 2.7), com os componentes da Tabela 1 da seção 1.1. A Figura 2 mostra o esquemático da placa, que serve de referência para todas as ligações. O esquemático foi desenhado para a v17; a v18 tem as mesmas ligações, sem o J5 e com os espaços do divisor da bateria. Pinos com o mesmo nome de rede estão ligados entre si, e o X marca pino sem ligação.
+Esta seção descreve a montagem do protótipo na placa do grupo v17 (seções 2.1 a 2.6) e no case (seção 2.7), com os componentes da Tabela 1 da seção 1.1. A Figura 2 mostra o esquemático da placa, que serve de referência para todas as ligações. A v18 e a v19 têm as mesmas ligações, sem o J5 e com o divisor da bateria. Pinos com o mesmo nome de rede estão ligados entre si, e o X marca pino sem ligação.
 
 > ⚠️ **Não alimente a placa pelo J8 antes de identificar e testar o módulo de proteção (BMS).** Até lá, faça os testes somente com o cabo USB, com a chave SW4 desligada e o J10 desconectado, como descrito na seção 2.6.
 
@@ -222,7 +223,7 @@ As peças ficam do lado sem cobre e são soldadas pelo lado do cobre. Se a placa
 5. Push buttons de painel vermelhos no SW2 (AVANÇAR) e no SW3 (VOLTAR). Em cada uma, um terminal vai ao pino 1 e o outro ao pino 2 (GND). Cada pino tem dois furos ligados entre si, e qualquer um dos dois serve. No case, os botões ficam presos na tampa: solde um fio em cada furo e deixe o botão para ligar na seção 2.7.
 6. Chave de balancim KCD11-101 no SW4.
 
-Deixe vazios e sem solda o J5, que não é mais usado (a v18 da placa nem o tem), e o J11 e o C2, reservados ao módulo 4G opcional. A Figura 5 mostra esses espaços na v17.
+Deixe vazios e sem solda o J5, que não é mais usado (a v18 e a v19 nem o têm), e o J11 e o C2, reservados ao módulo 4G opcional. A Figura 5 mostra esses espaços na v17.
 
 ![Posição dos espaços J5, J11 e C2, que ficam vazios na placa](../assets/manual-de-instrucoes/montagem-placa-v17/passo-10-espacos-vazios.png)
 
@@ -289,7 +290,7 @@ Comece com a SW4 desligada, o cabo USB desconectado, o ESP32 fora da placa e as 
 5. Confira que o J10 está vazio e ligue a SW4. Meça a saída do regulador, entre OUT+ e OUT−, e gire o parafuso de ajuste até marcar 5,0 V. Desligue a SW4. A Figura 11 mostra esse ajuste.
 6. Com a SW4 desligada, ligue OUT+ ao pino 1 do J10 e OUT− ao pino 2, como na Figura 12.
 
-Na v18, a chave SW4 (KCD11) é soldada na placa, e o corpo dela encosta no J8 e no J9. Por isso, esses dois conectores ficam sem barra de pinos: solde os fios do BMS e do regulador direto nos furos, por baixo da placa.
+A chave SW4 (KCD11) é soldada na placa, e o corpo dela encosta no J8 e no J9. Por isso, esses dois conectores ficam sem barra de pinos: solde os fios do BMS e do regulador direto nos furos, por baixo da placa.
 
 ![Entrada do regulador LM2596 ligada ao conector J9](../assets/manual-de-instrucoes/montagem-placa-v17/passo-02-j9-entrada-do-regulador.png)
 
@@ -309,7 +310,7 @@ Na v18, a chave SW4 (KCD11) é soldada na placa, e o corpo dela encosta no J8 e 
 
 O regulador foi medido somente sem carga. O uso com a placa ligada ainda depende do ensaio de carga e temperatura, e abaixo de 7,0 V ele pode não manter os 5,0 V.
 
-**Leitura da bateria.** A v18 tem os espaços do divisor de tensão do item 22 da Tabela 1 (R2, R3, C3 e J12), que leva a tensão das células ao GPIO34, mas eles não foram montados nesta versão. Por isso, o nível da bateria não é lido, e a tela Bateria do LCD mostra "sem sensor". Não ligue as células diretamente ao GPIO34 nem ao J10. O ensaio com o divisor, feito fora da placa, está descrito na seção 4.3.
+**Leitura da bateria.** O divisor de tensão do item 22 da Tabela 1 (R2, R3, C3 e J12), que leva a tensão das células ao GPIO34, está na v18 e na v19, e o firmware já converte essa tensão em porcentagem, com testes em computador. A v17 não tem lugar para o divisor. Por isso, no protótipo montado, o nível da bateria não é lido, e a tela Bateria do LCD mostra "sem sensor". Não ligue as células diretamente ao GPIO34 nem ao J10. O ensaio da leitura com o pack real (CT91) fica para os próximos passos, numa placa com o divisor; o ensaio com o divisor fora da placa está descrito na seção 4.3.
 
 **Recarga.** A recarga das células ainda não foi validada e não faz parte deste guia (seção 4.5).
 
@@ -348,7 +349,7 @@ A Figura 14 mostra o conjunto completo no modelo 3D, com a alimentação pelas c
 
 *Figura 14 — Conjunto completo no modelo 3D, fora do case. O desenho dos módulos e dos botões é simplificado. Fonte: modelo 3D da placa do grupo G01.*
 
-A Figura 15 é uma foto da placa v17 montada pelo grupo, que antecedeu a v18. A v18 é montada da mesma forma, com as diferenças da Tabela 1. Na foto, a placa ainda está sem as células e os módulos de energia. Os fios saem dos conectores da placa para o LCD, o buzzer, os botões, o módulo GNSS e a antena GNSS; o cabo preto fino liga a antena Wi-Fi ao ESP32. A foto está girada meia-volta em relação às Figuras 4 e 13: o conector USB do ESP32 aponta para baixo.
+A Figura 15 é uma foto da placa v17 montada pelo grupo, antes de entrar no case. Na foto, a placa ainda está sem as células e os módulos de energia. Os fios saem dos conectores da placa para o LCD, o buzzer, os botões, o módulo GNSS e a antena GNSS; o cabo preto fino liga a antena Wi-Fi ao ESP32. A foto está girada meia-volta em relação às Figuras 4 e 13: o conector USB do ESP32 aponta para baixo.
 
 Essa placa tem diferenças em relação a este guia. O C2 (capacitor eletrolítico) e o J11 (barra de pinos ao lado dele) estão soldados, para o módulo 4G opcional; na sua montagem, deixe os dois vazios, como na seção 2.2 e na Figura 5. O R1 e o C1 não aparecem na foto; solde-os conforme a seção 2.2.
 
@@ -358,11 +359,11 @@ Essa placa tem diferenças em relação a este guia. O C2 (capacitor eletrolíti
 
 ### 2.7. Montagem do case
 
-O case é uma caixa de MDF de 3 mm cortada a laser, em três andares: as células no fundo; a placa v18, o BMS, o regulador LM2596 e o carregador IP2326 no andar do meio; o LCD, os botões AVANÇAR e VOLTAR e a antena GNSS na tampa. A Figura 16 mostra as peças afastadas, na ordem de montagem. Os arquivos de corte e o gerador das medidas estão no [projeto de corte do case](outros/3-desenvolvimento-resultados/3.4.5-prototipo-final/case-mdf-v18/README.md).
+O case é uma caixa de MDF de 3 mm cortada a laser, em três andares: as células no fundo; a placa v17, o BMS, o regulador LM2596 e o carregador IP2326 no andar do meio; o LCD, os botões AVANÇAR e VOLTAR e a antena GNSS na tampa. A Figura 16 mostra as peças afastadas, na ordem de montagem. Os arquivos de corte e o gerador das medidas estão no [projeto de corte do case](outros/3-desenvolvimento-resultados/3.4.5-prototipo-final/case-mdf-v18/README.md).
 
-![Case em vista explodida: fundo com a sela, células e suporte, andar da placa com a placa v18, o ESP32, o BMS, o regulador e o carregador, paredes com os recortes e tampa com o LCD, os dois botões e a antena Wi-Fi](../assets/manual-de-instrucoes/2-montagem-case/case-vista-explodida.png)
+![Case em vista explodida: fundo com a sela, células e suporte, andar da placa com a placa, o ESP32, o BMS, o regulador e o carregador, paredes com os recortes e tampa com o LCD, os dois botões e a antena Wi-Fi](../assets/manual-de-instrucoes/2-montagem-case/case-vista-explodida.png)
 
-*Figura 16 — Case em vista explodida, de baixo para cima: fundo com as células, andar da placa, paredes e tampa. O desenho dos módulos é simplificado. Fonte: modelo 3D do case do grupo G01.*
+*Figura 16 — Case em vista explodida, de baixo para cima: fundo com as células, andar da placa, paredes e tampa. O desenho dos módulos é simplificado. O modelo foi desenhado sobre a v18, que tem as mesmas medidas da v17. Fonte: modelo 3D do case do grupo G01.*
 
 **Corte das peças.**
 
@@ -370,14 +371,14 @@ O case é uma caixa de MDF de 3 mm cortada a laser, em três andares: as célula
 2. Corte primeiro o gabarito de teste e meça a largura do corte do laser (kerf).
 3. Gere de novo os arquivos de corte com essas medidas, por exemplo `python gerar_case.py --mdf 3.0 --kerf 0.16 --folga 0.2`, na pasta do projeto de corte. A folga de 0,2 mm deixa os encaixes fecharem mesmo com o MDF um pouco inchado: suba para 0,3 mm se ficar justo e desça para 0,1 mm se ficar folgado.
 4. Antes do corte, confira as medidas que ainda são estimadas: o suporte das células, o BMS, o carregador IP2326 e o comprimento dos cabos IPEX das antenas.
-5. Corte o arquivo `case-v18-corte.dxf`. A camada `CORTE` atravessa a chapa, e as camadas `GRAVACAO` e `MARCACAO` só gravam a superfície.
+5. Corte o arquivo `case-v18-corte.dxf`, que serve à v17, de mesmas medidas. A camada `CORTE` atravessa a chapa, e as camadas `GRAVACAO` e `MARCACAO` só gravam a superfície.
 
 **Montagem.** Faça a montagem com a SW4 desligada e o cabo USB desconectado.
 
 1. Cole as quatro costelas da sela sob o fundo. A cola preenche a folga extra dos rasgos.
 2. Coloque o suporte com as duas células sobre o fundo, com os fios já soldados no BMS (seção 2.5).
 3. Monte as quatro paredes e o andar da placa e cole-os. Ao encaixar o andar, passe os fios das células pela lateral do rasgo "FIOS", aberto na borda da frente do andar, sem dessoldar nada.
-4. Fixe no andar a placa v18, com o ESP32 encaixado, e, na faixa da frente, o BMS, o regulador e o carregador. Confira que o conector USB do ESP32 fica no recorte "USB ESP32" da parede de trás e que o USB-C do carregador fica no recorte "CARGA" da parede direita.
+4. Fixe no andar a placa v17, com o ESP32 encaixado, e, na faixa da frente, o BMS, o regulador e o carregador. Confira que o conector USB do ESP32 fica no recorte "USB ESP32" da parede de trás e que o USB-C do carregador fica no recorte "CARGA" da parede direita.
 5. Prenda a antena Wi-Fi no furo "WI-FI" da parede esquerda, pelo conector SMA, e ligue o cabo ao ESP32.
 6. Na tampa, prenda os botões AVANÇAR e VOLTAR nos furos do lado esquerdo e ligue os fios deles ao SW2 e ao SW3. Prenda o LCD na janela, cole o módulo GNSS atrás do LCD e cole a antena GNSS no retângulo marcado "ANTENA GNSS", do lado de dentro.
 7. Ligue os jumpers do LCD, do GNSS e do buzzer à placa (seção 2.3). Confira que nenhum fio fica esmagado e que sobram pelo menos 10 mm livres acima de cada conector.
@@ -594,7 +595,7 @@ Se o monitor mostrar `Brownout detector was triggered` e o ESP32 reiniciar logo 
 
 #### Perfil experimental da bateria real
 
-O ambiente `bancada-3botoes-bateria-real` serve somente para ensaiar a leitura da bateria pelo divisor de 100 kΩ e 33 kΩ do item 22 da Tabela 1, montado fora da placa. Não o use na operação. Com as células em 8,4 V, o divisor entrega cerca de 2,1 V ao GPIO34, abaixo do limite de 3,3 V do pino.
+O ambiente `bancada-3botoes-bateria-real` serve somente para ensaiar a leitura da bateria pelo divisor de 100 kΩ e 33 kΩ do item 22 da Tabela 1, montado fora da placa, enquanto não houver uma v18 ou v19 soldada. Não o use na operação. O ensaio completo da leitura (CT91) é um próximo passo. Com as células em 8,4 V, o divisor entrega cerca de 2,1 V ao GPIO34, abaixo do limite de 3,3 V do pino.
 
 Faça este ensaio somente com o BMS aprovado (seção 2.5).
 
@@ -634,7 +635,7 @@ Para usar mais de um ESP32 no mesmo broker, dê a cada placa um `MQTT_DEVICE_ID`
 
 ## 5. Guia de Operação
 
-Esta seção descreve o uso do protótipo pelo LCD, pelos botões e pelo painel: ligar e desligar (5.1), ler as telas do LCD (5.2), reconhecer os alertas do lacre (5.3), acompanhar o dispositivo e enviar comandos pelo painel (5.4) e agir quando uma leitura não for confiável (5.5). O protótipo foi feito para demonstração e teste em bancada: o painel não confirma a identidade de quem envia os comandos nem guarda histórico depois de recarregado, e no firmware de bancada cada dia do ciclo dura 1 segundo.
+Esta seção descreve o uso do protótipo pelo LCD, pelos botões e pelo painel: ligar e desligar (5.1), ler as telas do LCD (5.2), reconhecer os alertas do lacre (5.3), acompanhar o dispositivo e enviar comandos pelo painel (5.4) e agir quando uma leitura não for confiável (5.5). O protótipo foi feito para demonstração e teste em bancada: o painel exige login, mas o dispositivo não confirma quem enviou cada comando, a telemetria MQTT não fica guardada depois de recarregar o painel, e no firmware de bancada cada dia do ciclo dura 1 segundo.
 
 ### 5.1. Ligar e desligar
 
@@ -659,7 +660,7 @@ Use os botões AVANÇAR e VOLTAR para trocar a tela do LCD. A Figura 26 mostra a
 | **1. NF da remessa** | Número da nota fiscal de saída registrada pelo painel. | "nao informada" até o registro da NF (seção 5.4). |
 | **2. Prazo** | Dia do ciclo de manutenção e prazo de retorno. | "Prazo: dia 2/5" indica o segundo dia de um prazo de 5. Quando o texto não cabe nas 16 colunas, aparece só "Dia 2/5", como na Figura 26. A segunda linha mostra quantos dias faltam, "vence hoje" ou "ATRASO: N dias"; com números grandes, a última letra pode ficar fora da tela. Antes de abrir o ciclo, aparece "sem ciclo ativo". |
 | **3. Última posição** | Há quanto tempo o GNSS obteve a última posição válida. | "ha 12 s", "ha 3 min" ou "ha 2 h". As coordenadas aparecem só no painel. Antes da primeira posição, aparece "sem fix ainda"; para uma posição guardada antes de reiniciar, "salva, sem idade". |
-| **4. Bateria** | Nível das células. | "Bateria: 80%" com "normal" ou, abaixo de 20%, "BAIXA". Na placa v18 desta versão, sem o divisor montado, aparece "sem sensor" (seção 5.5). |
+| **4. Bateria** | Nível das células. | "Bateria: 80%" com "normal" ou, abaixo de 20%, "BAIXA". Na placa v17 do protótipo, que não tem o divisor, aparece "sem sensor" (seção 5.5). |
 | **5. Lacre** | Estado do anel do lacre. | "Lacre INTEGRO" e "fechado"; "Lacre VIOLADO" e "aberto sem autor"; ou "Lacre AUTORIZADO" com "pode ser aberto" ou "aberto p/ reparo" (seção 5.3). |
 | **6. Conexão** | Ligação com o broker e eventos guardados. | "MQTT: conectado" ou "MQTT: sem sinal". "Fila: N eventos" indica quantos eventos aguardam envio (seção 5.5). |
 
@@ -712,7 +713,7 @@ Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo
 2. Em **Selecionar equipamento / TAG**, escolha o identificador configurado na ESP32. A Figura 25, na seção 4.4, mostra essa tela com o dispositivo conectado.
 3. Leia os cartões de estado:
    - **Lacre:** "Íntegro", "Retirada autorizada" ou "Violado".
-   - **Bateria:** percentual informado pelo dispositivo e o aviso "Bateria baixa" abaixo de 20%. Na placa v18 desta versão, sem o divisor montado, o cartão mostra "Sem leitura".
+   - **Bateria:** percentual informado pelo dispositivo e o aviso "Bateria baixa" abaixo de 20%. Na placa v17 do protótipo, que não tem o divisor, o cartão mostra "Sem leitura".
    - **Comunicação:** "Conectado ao broker" quando o dispositivo está ligado ao servidor de mensagens (o broker, seção 4.2). "Conexão perdida (LWT)" indica que o dispositivo parou de responder sem avisar, por exemplo por falta de energia ou de rede; LWT é o aviso que o próprio broker publica nesse caso. O **Último contato** mostra quando chegou a última mensagem.
    - **Fila local:** quantos eventos o dispositivo guardou na memória porque ainda não conseguiu enviá-los, de um máximo de 8. Eles são enviados quando a conexão volta.
    - **Última posição válida:** a última coordenada recebida e a idade dela. Ela não representa a localização em tempo real. Sem sinal do GNSS, o cartão mostra "GNSS sem fix" e avisa que a posição é antiga (seção 5.5).
@@ -766,7 +767,7 @@ Algumas leituras do protótipo podem estar desatualizadas ou indisponíveis. Ant
 
 *Figura 31 — LCD sem sinal do GNSS: a última posição é mantida, e a idade cresce. Fonte: foto do protótipo de bancada pelo grupo G01, 03/12/2026.*
 
-**Bateria sem leitura.** Nesta versão, o divisor da bateria não foi montado, e o nível das células não é lido: a tela **Bateria** mostra "sem sensor", e o painel mostra "Sem leitura". Isso não indica bateria vazia. Para saber a carga, peça à pessoa técnica responsável que meça a tensão entre P+ e P− do BMS com o multímetro: as células devem estar entre 6,5 e 8,4 V (seção 2.5). "sensor com falha" só aparece no ambiente de ensaio da bateria (seção 4.3) e indica divisor desligado ou interrompido.
+**Bateria sem leitura.** A v17 do protótipo não tem o divisor da bateria, que só existe na v18 e na v19, e o nível das células não é lido: a tela **Bateria** mostra "sem sensor", e o painel mostra "Sem leitura". Isso não indica bateria vazia. Para saber a carga, peça à pessoa técnica responsável que meça a tensão entre P+ e P− do BMS com o multímetro: as células devem estar entre 6,5 e 8,4 V (seção 2.5). "sensor com falha" só aparece no ambiente de ensaio da bateria (seção 4.3) e indica divisor desligado ou interrompido.
 
 **Tempo acelerado.** No firmware de bancada, cada dia do ciclo dura 1 segundo. O prazo, o atraso e a janela de 3 dias da autorização de retirada passam em segundos. Use esses valores só para demonstração, não como prazos reais.
 
@@ -778,7 +779,7 @@ Algumas leituras do protótipo podem estar desatualizadas ou indisponíveis. Ant
 
 ## 6. Como Descartar Este Dispositivo
 
-Esta seção vale para a montagem de bancada, para as placas v17 e v18 e para os itens planejados da versão de campo. A vida útil abaixo é uma **estimativa prática por condição**, não uma duração medida em anos ou ciclos: o componente permanece em uso enquanto estiver íntegro, funcional e seguro. Um defeito de fiação, configuração ou alimentação deve ser descartado antes de condenar a peça. Como referência, os fabricantes indicam estes valores, que não foram medidos pelo grupo:
+Esta seção vale para a montagem de bancada, para as placas v17, v18 e v19 e para os itens planejados da versão de campo. A vida útil abaixo é uma **estimativa prática por condição**, não uma duração medida em anos ou ciclos: o componente permanece em uso enquanto estiver íntegro, funcional e seguro. Um defeito de fiação, configuração ou alimentação deve ser descartado antes de condenar a peça. Como referência, os fabricantes indicam estes valores, que não foram medidos pelo grupo:
 
 - **Células 18650 Samsung 22P:** cerca de 300 ciclos de carga até restarem 80% da capacidade, ou 500 ciclos até 70%, conforme a [especificação da Samsung SDI](https://www.tme.eu/Document/cf2b91a94627173083963b831db6ea62/ACCU-18650-2.2P-HV.pdf). Com uma recarga por semana, 300 ciclos correspondem a cerca de 6 anos.
 - **Memória do ESP32:** mais de 100 mil gravações e mais de 20 anos de retenção dos dados, conforme o [datasheet do ESP32-WROOM-32](https://www.mouser.com/datasheet/3/1574/1/esp32-wroom-32_datasheet_en.pdf).
@@ -794,7 +795,7 @@ Três grupos do dispositivo exigem atenção prioritária, porque o descarte inc
 
 - **Células 18650 de íon-lítio.** São o item de maior risco. Uma célula esmagada no caminhão de coleta, na triagem ou no aterro pode entrar em curto e pegar fogo, mesmo parecendo descarregada. O eletrólito orgânico é inflamável; quando contém hexafluorofosfato de lítio, o contato com água pode formar fluoreto de hidrogênio, tóxico e corrosivo. Baterias de íon-lítio também podem conter lítio, cobalto, níquel, manganês, titânio e grafite, mas a composição exata das Samsung 22P disponíveis no projeto ainda depende da ficha do fabricante. Por isso, nunca coloque a célula no lixo comum nem na coleta de recicláveis.
 - **Solda e juntas de solda.** Enquanto a composição da liga não for confirmada, considere que ela pode conter chumbo. O chumbo se acumula no organismo e pode contaminar solo e água quando a placa vai para aterro comum. Cortar, lixar ou queimar a placa espalha poeira e fumaça potencialmente tóxicas.
-- **Placas e módulos eletrônicos.** As placas v17 e v18, o ESP32, o GNSS, o LCD, o buzzer, o BMS, o carregador e o regulador concentram metais, solda e resinas. No lixo comum, esses materiais não são recuperados e podem se dispersar no ambiente; queimar a placa para recuperar cobre libera fumaça tóxica.
+- **Placas e módulos eletrônicos.** As placas v17, v18 e v19, o ESP32, o GNSS, o LCD, o buzzer, o BMS, o carregador e o regulador concentram metais, solda e resinas. No lixo comum, esses materiais não são recuperados e podem se dispersar no ambiente; queimar a placa para recuperar cobre libera fumaça tóxica.
 
 No Brasil, pilhas, baterias e produtos eletroeletrônicos com seus componentes estão sujeitos à logística reversa obrigatória pela Lei 12.305/2010, art. 33. O destino correto é um ponto de coleta que confirme o recebimento do item, nunca o lixo doméstico.
 
@@ -832,7 +833,7 @@ O **carregador IP2326 embarcado é opcional** somente quando o pack for removido
 
 ### Vida útil, riscos e destino de cada componente
 
-A Tabela 10 cobre todos os itens das placas v17 e v18 e da montagem de bancada; componentes com a mesma composição e o mesmo fluxo aparecem juntos. Os itens planejados — case e 4G — só se aplicam se forem incorporados. “Coleta de eletroeletrônicos” significa um ponto que tenha confirmado o recebimento de componentes avulsos, localizado pelos canais do SINIR ou por programa equivalente do fabricante, comércio ou município.
+A Tabela 10 cobre todos os itens das placas v17, v18 e v19 e da montagem de bancada; componentes com a mesma composição e o mesmo fluxo aparecem juntos. Os itens planejados — case e 4G — só se aplicam se forem incorporados. “Coleta de eletroeletrônicos” significa um ponto que tenha confirmado o recebimento de componentes avulsos, localizado pelos canais do SINIR ou por programa equivalente do fabricante, comércio ou município.
 
 **Tabela 10 — Triagem, vida útil prática e destinação dos componentes.**
 
@@ -843,12 +844,12 @@ A Tabela 10 cobre todos os itens das placas v17 e v18 e da montagem de bancada; 
 | ⚠️ **BMS 2S** — placa, MOSFETs, cobre e solda | Reutilize somente se identificado, ensaiado e sem carbonização, corrosão ou corte indevido. Retire se falhar em qualquer proteção exigida. | Separe das células e entregue inteiro em coleta de eletroeletrônicos. | Reutilização sem pinout e limiares confirmados pode deixar o pack sem proteção. Não confunda “20 A” comercial com função comprovada. |
 | ⚠️ **Carregador IP2326** — placa, semicondutores, cobre e USB-C | Reutilize se a configuração 2S, a corrente, a tensão final, o NTC e o balanceamento estiverem confirmados e não houver aquecimento ou dano. | Entregue inteiro em coleta de eletroeletrônicos. | Configuração errada pode sobrecarregar as células. Ausência do módulo exige carregador externo 2S adequado; BMS não faz carga CC/CV. |
 | ⚠️ **Regulador LM2596 HW-411** — placa, indutor, diodo, capacitores e solda | Reutilize enquanto sustentar 5 V na carga prevista, sem reinício, instabilidade ou temperatura anormal. | Entregue inteiro em coleta de eletroeletrônicos. | Saída desajustada pode danificar a placa; perto do limite inferior do pack pode perder regulação. Descarregue os capacitores antes de manusear. |
-| ⚠️ **Placas v17 e v18 de fenolite cobreada, juntas de solda, pinos e conectores** | Repare soldas e conectores quando seguro. Reaproveite os conectores enquanto os encaixes estiverem firmes, sem pinos tortos, corrosão ou escurecimento por calor. Retire a placa diante de carbonização, delaminação, corrosão extensa ou trilha sem reparo confiável. | Preserve a placa e os conectores soldados inteiros e entregue-os em coleta de eletroeletrônicos. Guarde conectores soltos em recipiente fechado. Restos de solda e escória de manutenção ficam em recipiente identificado para o fluxo institucional de resíduo químico. | **Risco específico da placa e da solda:** cortar, lixar, queimar ou aquecer para separar materiais gera poeira e fumaça; a liga de solda deve ser tratada como potencialmente contendo chumbo enquanto sua composição não for confirmada. No lixo comum, metais e resinas deixam de ser recuperados e podem contaminar solo e água. Pinos expostos também podem ferir, perfurar embalagens ou fechar curto com outros metais. |
+| ⚠️ **Placas v17, v18 e v19 de fenolite cobreada, juntas de solda, pinos e conectores** | Repare soldas e conectores quando seguro. Reaproveite os conectores enquanto os encaixes estiverem firmes, sem pinos tortos, corrosão ou escurecimento por calor. Retire a placa diante de carbonização, delaminação, corrosão extensa ou trilha sem reparo confiável. | Preserve a placa e os conectores soldados inteiros e entregue-os em coleta de eletroeletrônicos. Guarde conectores soltos em recipiente fechado. Restos de solda e escória de manutenção ficam em recipiente identificado para o fluxo institucional de resíduo químico. | **Risco específico da placa e da solda:** cortar, lixar, queimar ou aquecer para separar materiais gera poeira e fumaça; a liga de solda deve ser tratada como potencialmente contendo chumbo enquanto sua composição não for confirmada. No lixo comum, metais e resinas deixam de ser recuperados e podem contaminar solo e água. Pinos expostos também podem ferir, perfurar embalagens ou fechar curto com outros metais. |
 | ⚠️ **ESP32, módulo GNSS, antena GNSS, módulo 4G opcional e sua antena** — placas, semicondutores, metais, cerâmica e polímeros | Reaproveite enquanto passarem no teste funcional e não apresentarem conector solto, corrosão, trinca ou aquecimento. | Antes da entrega, apague toda a memória flash do ESP32 com `pio run -e bancada-3botoes -t erase` (seção 4.3); se a placa não aceitar mais gravação, peça ao responsável pelo broker a troca da senha MQTT. Mantenha os módulos inteiros e entregue em coleta de eletroeletrônicos. | Quebra e desmontagem expõem pequenas peças e metais; antenas e conectores danificados cortam. No lixo comum, metais e resinas não são recuperados e podem se dispersar no ambiente; a queima libera fumaça tóxica. O descarte do ESP32 sem apagar a flash também pode expor a senha do Wi-Fi e a credencial do broker gravadas. |
 | ⚠️ **LCD 16×2 com I2C** — vidro, cristal líquido, placa, solda, LED e moldura plástica | Reutilize enquanto caracteres e iluminação funcionarem e o vidro estiver íntegro. Retire se houver trinca, mancha, vazamento ou falha confirmada fora da fiação. | Proteja o vidro e entregue o conjunto inteiro em coleta de eletroeletrônicos. | **Risco específico do visor:** vidro quebrado corta; não toque no líquido nem separe o vidro da placa. Recolha fragmentos com luvas e recipiente rígido. |
 | **Botões SW1–SW3 e chave SW4** — metais e polímeros | Reutilize enquanto houver acionamento firme, continuidade correta e carcaça íntegra; a SW4 deve interromper a alimentação de forma confiável. Retire se travar, apresentar contato intermitente, derretimento, corrosão ou falha no desligamento. | Com as células retiradas, entregue o conjunto com os componentes eletroeletrônicos. | Uma SW4 defeituosa pode manter o circuito energizado sem indicação ou impedir o desligamento durante uma falha. Outros contatos intermitentes podem ligar o dispositivo; peças pequenas não devem ficar soltas. |
 | ⚠️ **Buzzer** — carcaça plástica com bobina de cobre, ímã, membrana metálica e terminais soldados | Reaproveite enquanto emitir som com a ligação ao GPIO13 conferida e mantiver terminais e carcaça íntegros. Retire se um terminal quebrar ou a carcaça rachar e expuser a membrana. | Entregue inteiro, sem desmontar, em coleta de eletroeletrônicos. | No lixo comum, cobre e ímã não são recuperados; a solda pode conter chumbo. Queimar a carcaça libera fumaça tóxica. |
-| **Resistores R1–R3, capacitores C1–C3, barras de pinos e J12 da v18** — cerâmica, metal, polímero, eletrólito e solda | Reaproveite somente peças identificadas, sem terminal quebrado, vazamento, estufamento ou valor fora da tolerância. R1 e C1 formam o filtro do lacre; R2, R3, C3 e J12 formam o divisor da bateria na v18. C1 e C3 são cerâmicos de 100 nF; o C2 eletrolítico de 1000 µF/16 V só é montado se o módulo 4G opcional for incorporado. | Se soldados, mantenha-os na placa. Peças avulsas vão para coleta de eletroeletrônicos em recipiente fechado. | Somente o C2 eletrolítico tem polaridade e pode reter carga; descarregue-o antes do manuseio. Terminais cortados perfuram, e peças pequenas podem se perder no lixo comum ou fechar curto. |
+| **Resistores R1–R3, capacitores C1–C3, barras de pinos e J12 da v18 e da v19** — cerâmica, metal, polímero, eletrólito e solda | Reaproveite somente peças identificadas, sem terminal quebrado, vazamento, estufamento ou valor fora da tolerância. R1 e C1 formam o filtro do lacre; R2, R3, C3 e J12 formam o divisor da bateria na v18 e na v19. C1 e C3 são cerâmicos de 100 nF; o C2 eletrolítico de 1000 µF/16 V só é montado se o módulo 4G opcional for incorporado. | Se soldados, mantenha-os na placa. Peças avulsas vão para coleta de eletroeletrônicos em recipiente fechado. | Somente o C2 eletrolítico tem polaridade e pode reter carga; descarregue-o antes do manuseio. Terminais cortados perfuram, e peças pequenas podem se perder no lixo comum ou fechar curto. |
 | **Jumpers e cabo USB** — cobre, terminais e isolamento plástico | Reutilize enquanto o isolamento estiver íntegro e o terminal prender sem oxidação. Retire se houver fio exposto, ressecamento ou mau contato. | Agrupe sem cortar e entregue em ponto que confirme receber cabos e fios ou eletroeletrônicos. | Queimar o isolamento libera fumaça tóxica; fio danificado pode causar curto se voltar ao estoque. |
 | **Protoboards** — base plástica, contatos metálicos e adesivo | Reutilize enquanto os contatos segurarem os terminais e a base estiver fechada. Retire se houver mau contato persistente, trinca ou tiras expostas. | Retire componentes e entregue a protoboard inteira em coleta de eletroeletrônicos. | Não arranque nem queime as tiras. Metal exposto pode fechar curto e o plástico queimado libera fumaça. |
 | **Parafusos M3 e peças metálicas de fixação** — aço; **espaçadores** — nylon | Reutilize enquanto rosca, cabeça e espaçador estiverem íntegros. Retire se houver rosca espanada, corrosão, trinca ou deformação. | Separe peças limpas: metal em fluxo de sucata/reciclagem metálica que confirme o aceite; nylon em fluxo de plástico que aceite esse polímero. Se não houver separação segura, entregue com o conjunto eletrônico. | Parafuso solto pode fechar curto; pontas e rebarbas cortam. Não deixe ferragens junto das células. |
