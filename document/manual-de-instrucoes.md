@@ -49,6 +49,7 @@ Este manual orienta a montagem, a instalação, a configuração e a operação 
 | 16/12/2026 | 4.2 | Pablo Marchina | Protótipo descrito na placa v17, com a solução projetada até a v19 e a leitura da bateria só na v18 e na v19. |
 | 16/12/2026 | 4.3 | Pablo Marchina | Montagem do case concluída na seção 2.7, com fotos do grupo, e Tabela 1 e seções 2.2 e 3.1 ajustadas à montagem real. |
 | 16/12/2026 | 4.4 | Bruno Ramos | Versão final: alimentação pelas células registrada como pendência, instalação em teste acompanhado e dúvidas do teste com usuários na seção 7.4. |
+| 16/12/2026 | 4.5 | Bruno Ramos | LCD com sete telas, encerramento forçado e alarme do painel na seção 5, desligamento durante a instalação na seção 3.1 e datas das medições. |
 
 ---
 
@@ -88,7 +89,7 @@ A Figura 1 mostra os itens 1 a 22 da Tabela 1, com a mesma numeração. O case e
 | **11** | Capacitor cerâmico de 100 nF | 1 unidade | C1. Filtro da entrada do lacre, entre o GPIO27 e o GND. Disco de 5,0 mm, terminais a 5,00 mm. |
 | **12** | Barra de pinos macho, passo de 2,54 mm | 14 pinos | J3 (4), J4 (4), J6 (2), J7 (2) e J10 (2). Pontos de ligação dos módulos e da saída do regulador. Cortados de uma barra de 1 × 40. O J8 e o J9 ficam sem barra: o corpo da SW4 encosta neles, e os fios são soldados direto nos furos, por baixo da placa. |
 | **13** | Jumper fêmea-fêmea e fio para solda | 13 jumpers e 8 fios | Jumpers: LCD (4), GNSS (3), buzzer (2), lacre (2) e regulador ao J10 (2). Use jumpers de 20 cm nas peças da tampa, para abri-la sem desligar nada. Fios soldados: bateria protegida ao J8 (2), J9 ao regulador (2) e botões da tampa ao SW2 e ao SW3 (4). |
-| **14** | Célula de íon-lítio 18650 Samsung 22P | 2 unidades | Ligadas em série: 7,4 V nominais, 7,8 V medidos no laboratório, sem carga; faixa de trabalho de 8,4 V até o limite inferior que o ensaio deve definir entre 6,5 V e 7,0 V. Use duas células com o mesmo estado de conservação e de carga inicial. Formato 18650: 18 mm de diâmetro e 65 mm de comprimento. |
+| **14** | Célula de íon-lítio 18650 Samsung 22P | 2 unidades | Ligadas em série: 7,4 V nominais, 7,8 V medidos no laboratório em novembro de 2026, sem carga (em 16/12/2026, 7,4 V na saída do BMS); faixa de trabalho de 8,4 V até o limite inferior que o ensaio deve definir entre 6,5 V e 7,0 V. Use duas células com o mesmo estado de conservação e de carga inicial. Formato 18650: 18 mm de diâmetro e 65 mm de comprimento. |
 | **15** | Suporte para duas células 18650 em série, com acesso ao ponto médio | 1 unidade | Precisa de três pontos de ligação para o item 16: B− (negativo da primeira célula), BM (ponto entre as duas células) e B+ (positivo da segunda). O suporte medido pelo grupo, de 75,9 ± 0,25 × 40,75 ± 0,25 × 20,60 ± 0,1 mm, tem só dois fios de saída: para usá-lo, é preciso acrescentar um fio no contato entre as células; outra opção é um suporte com saída do ponto médio. **A ligação ao módulo de proteção ainda precisa ser validada.** |
 | **16** | Módulo de proteção BMS 2S de 20 A | 1 unidade | Montado no protótipo, mas o disparo das proteções ainda não foi testado: **até esse teste, use a alimentação pelas células somente em teste acompanhado.** Deve monitorar cada célula e ter proteção documentada contra sobretensão, subtensão, sobrecorrente e curto-circuito; a marcação "20 A" sozinha não comprova essas funções. Confirme também se ele faz o balanceamento das células. Ligado ao suporte por B+, BM e B−; a saída P+ e P− vai ao J8. Referência comercial: 45 × 15 × 3,4 mm na versão padrão e 48 × 20 × 3,4 mm na versão com balanceamento. |
 | **17** | Chave liga/desliga de balancim KCD11-101 | 1 unidade | SW4. Soldada na placa, dentro do case. Interrompe a alimentação da bateria entre J8 e J9. Dois terminais a 5,6 mm. Referência comercial: frente de 15 × 10 mm, altura de 18 mm com os terminais e recorte de 13,5 × 8,5 mm para encaixe em painel. |
@@ -161,12 +162,12 @@ O protótipo de bancada conecta-se a uma rede Wi-Fi de 2,4 GHz com acesso à int
 | Rede | Wi-Fi 2,4 GHz em modo estação; o ESP32 não oferece ponto de acesso para configuração. |
 | Protocolo de aplicação | MQTT 3.1.1; tópicos sob `guaratracking/<device_id>/`. |
 | Broker validado | EMQX Cloud, TLS/porta 8883, usuário e senha. O painel se conecta ao EMQX Cloud por WebSocket seguro (WSS). |
-| Presença do dispositivo | Tópico `online` retido: o ESP32 publica `online` ao conectar e registra `offline` como Last Will. Com keepalive de 30 s, a referência é de até 45 s (1,5 vez o keepalive) para o broker publicar `offline` após a perda da conexão; nos testes do protótipo de bancada, o aviso chegou em cerca de 34 s. |
+| Presença do dispositivo | Tópico `online` retido: o ESP32 publica `online` ao conectar e registra `offline` como Last Will. Com keepalive de 30 s, a referência é de até 45 s (1,5 vez o keepalive) para o broker publicar `offline` após a perda da conexão; no teste de queda da rede do protótipo de bancada, o aviso chegou em cerca de 34 s. |
 | Reconexão | Nova tentativa ao broker a cada 10 s e ao Wi-Fi a cada 30 s. Sem conexão, os eventos ficam na fila do dispositivo e são enviados quando a conexão volta. |
 | Alternativa de desenvolvimento | EMQX 5.8.9 local com Docker, porta 1883 para o ESP32 e WebSocket sem TLS (WS) na porta 8083 para o painel, sem TLS e sem autenticação; não usar para dados reais. |
 | Interface do usuário | Painel GuaráTracking ou MQTT Explorer, ambos configurados com o mesmo `device_id` do ESP32. |
 
-Os comandos aceitos e as respostas do dispositivo estão na seção 5.4. O login do painel identifica quem entra nele, mas o comando enviado ao dispositivo não leva essa identificação. Serviço de aplicação e histórico persistente ainda estão previstos.
+Os comandos aceitos e as respostas do dispositivo estão na seção 5.4. O login do painel identifica quem entra nele, mas o comando enviado ao dispositivo não leva essa identificação. O painel guarda os envios, as cercas, os avisos e as oficinas num banco compartilhado (Supabase), só com dados fictícios; um serviço de aplicação próprio e o registro compartilhado da auditoria ainda estão previstos.
 
 ---
 
@@ -405,7 +406,7 @@ Esta seção descreve a instalação do dispositivo e do painel web. Os limites 
 
 ### 3.1. Instalação do dispositivo no equipamento
 
-Esta seção é para quem instala o dispositivo no equipamento, como o PCM. O dispositivo chega montado no case, com o programa gravado e a rede configurada (seções 2 e 4). Ele chega ligado pelas células, com a chave SW4 ligada pela pessoa técnica. Como a proteção do BMS ainda não foi testada (seção 2.5), instale o dispositivo somente em teste acompanhado: fique perto dele durante o teste e chame a pessoa técnica se algo aquecer, inchar ou cheirar a queimado. O case foi projetado para o topo do motor de uma motobomba com olhal de içamento, como na Figura 17. A fixação ainda não foi testada num equipamento real.
+Esta seção é para quem instala o dispositivo no equipamento, como o PCM. O dispositivo chega montado no case, com o programa gravado e a rede configurada (seções 2 e 4). Ele chega ligado pelas células, com a chave SW4 ligada pela pessoa técnica. Como a proteção do BMS ainda não foi testada (seção 2.5) e a SW4 fica dentro do case, faça a instalação somente com a pessoa técnica presente e com a chave Allen de 2,5 mm à mão: se algo aquecer, inchar ou cheirar a queimado, ela abre a tampa e desliga a SW4. O case foi projetado para o topo do motor de uma motobomba com olhal de içamento, como na Figura 17. A fixação ainda não foi testada num equipamento real.
 
 ![Case preso no topo do motor de uma motobomba, com a sela apoiada na carcaça, as abraçadeiras dando a volta no motor e a antena Wi-Fi para cima](../assets/manual-de-instrucoes/2-montagem-case/case-na-motobomba.png)
 
@@ -418,7 +419,7 @@ Antes de instalar, confira com um celular, no ponto da instalação, se a rede W
 3. Em cada um dos dois canais da sela, emende duas abraçadeiras de 300 mm, dê a volta na carcaça do motor e aperte até o case não se mexer. Corte as sobras.
 4. Passe o anel do lacre pelos furos da parede marcada "LACRE" e por dentro do olhal do motor, como na Figura 18, e feche o anel. Com o anel fechado, o case não sai do equipamento sem abrir o lacre.
 5. Gire a antena Wi-Fi para cima. Não deixe metal sobre a tampa, porque a antena GNSS fica embaixo dela.
-6. Confira o LCD. Na tela **Lacre**, deve aparecer "Lacre INTEGRO". Com o botão AVANÇAR, vá até a tela **Última posição** (seção 5.2) e aguarde a idade da posição aparecer. Ao ar livre, isso pode levar alguns minutos.
+6. Confira o LCD. Ao ligar, ele abre na tela **Identificação**, com o nome da placa no broker (seção 5.2). Com o botão AVANÇAR, vá até a tela **Última posição** e aguarde a idade da posição aparecer; ao ar livre, isso pode levar alguns minutos. Avance mais duas telas, até a tela **Lacre**, e confira "Lacre INTEGRO".
 7. No painel, confira que o dispositivo aparece como conectado ao broker (seção 3.3).
 
 ![Anel do lacre saindo pelos furos da parede marcada LACRE e passando por dentro do olhal de içamento do motor](../assets/manual-de-instrucoes/2-montagem-case/case-lacre-no-olhal.png)
@@ -622,7 +623,7 @@ Esta seção descreve o uso do protótipo pelo LCD, pelos botões e pelo painel:
 
 ### 5.1. Ligar e desligar
 
-O dispositivo é entregue montado, com o programa gravado e alimentado conforme as seções 2 a 4. Ao receber energia, ele inicia ligado, e o LCD acende na primeira tela (seção 5.2).
+O dispositivo é entregue montado, com o programa gravado e alimentado conforme as seções 2 a 4. Ao receber energia, ele inicia ligado, e o LCD acende na tela **Identificação**, com o nome da placa (seção 5.2).
 
 O botão ON/OFF fica dentro do case, na placa. Mantido pressionado por 3 segundos, liga ou desliga o funcionamento do dispositivo: ao desligar, enquanto ele está pressionado, o LCD mostra "Desligar" e a contagem "segure mais N s". O botão não corta a energia da placa. Desligado pelo botão ON/OFF, o dispositivo não lê o lacre: uma abertura do anel nesse estado não é registrada nem aciona o buzzer. Ele continua recebendo comandos do painel, que pode religá-lo.
 
@@ -630,11 +631,11 @@ Para cortar a energia, é preciso tirar a tampa do case e desligar a chave SW4. 
 
 ### 5.2. Telas do LCD
 
-Use os botões AVANÇAR e VOLTAR para trocar a tela do LCD. A Figura 24 mostra as seis telas na ordem do AVANÇAR, como apareceram no protótipo de bancada: depois da sexta, volta a primeira. A Tabela 7 explica como ler cada uma.
+Use os botões AVANÇAR e VOLTAR para trocar a tela do LCD. O LCD tem sete telas. A Figura 24 mostra as seis primeiras na ordem do AVANÇAR, como apareceram no protótipo de bancada. A sétima, **Identificação**, abre sozinha ao ligar; depois dela, o AVANÇAR volta à primeira. A Tabela 7 explica como ler cada uma.
 
 ![Seis fotos do LCD numeradas na ordem do botão AVANÇAR: "NF da remessa / NF-000123", "Dia 6641/5 / ATRASO: 6636 dia", "Ultima posicao / sem fix ainda", "Bateria / sem sensor", "Lacre INTEGRO / fechado" e "MQTT: conectado / Fila: 0 eventos"](../assets/manual-de-instrucoes/5-operacao/telas-lcd.jpg)
 
-*Figura 24 — Telas do LCD na ordem do botão AVANÇAR. Os números da tela 2 são altos porque, no firmware de bancada, cada dia do ciclo dura 1 segundo. Fonte: quadros do vídeo do protótipo de bancada, gravado pelo grupo G01.*
+*Figura 24 — Seis primeiras telas do LCD na ordem do botão AVANÇAR; a sétima, **Identificação**, não aparece na foto. Os números da tela 2 são altos porque, no firmware de bancada, cada dia do ciclo dura 1 segundo. Fonte: quadros do vídeo do protótipo de bancada, gravado pelo grupo G01.*
 
 **Tabela 7 — Telas do LCD e como ler cada uma.**
 
@@ -646,6 +647,7 @@ Use os botões AVANÇAR e VOLTAR para trocar a tela do LCD. A Figura 24 mostra a
 | **4. Bateria** | Nível das células. | "Bateria: 80%" com "normal" ou, abaixo de 20%, "BAIXA". Na placa v17 do protótipo, que não tem o divisor, aparece "sem sensor" (seção 5.5). |
 | **5. Lacre** | Estado do anel do lacre. | "Lacre INTEGRO" e "fechado"; "Lacre VIOLADO" e "aberto sem autor"; ou "Lacre AUTORIZADO" com "pode ser aberto" ou "aberto p/ reparo" (seção 5.3). |
 | **6. Conexão** | Ligação com o broker e eventos guardados. | "MQTT: conectado" ou "MQTT: sem sinal". "Fila: N eventos" indica quantos eventos aguardam envio (seção 5.5). |
+| **7. Identificação** | Nome da placa no broker e a conexão. | Abre sozinha ao ligar. Na linha de cima, o nome a procurar no painel (seção 4.4); um nome com mais de 16 caracteres continua na linha de baixo. Na linha de baixo, "Conectada" ou "Sem sinal". |
 
 Para economizar energia, o LCD apaga depois de 15 segundos sem uso. O primeiro toque em AVANÇAR ou VOLTAR só acende o visor, sem trocar a tela. O LCD também acende quando chega um comando do painel ou aparece uma mensagem. Depois de cada ação, uma mensagem curta, como "NF registrada" ou "Ciclo iniciado", aparece por 2 segundos por cima da tela atual.
 
@@ -676,6 +678,8 @@ A Figura 25 mostra o LCD de um protótipo logo depois de uma violação. A Figur
 *Figura 27 — Alerta de violação do lacre na página **Alertas** do painel, com o botão **Ciente**, que inicia o tratamento. Fonte: captura do painel pelo grupo G01, 03/12/2026.*
 
 Sem conexão com o broker, o LCD e o buzzer funcionam da mesma forma. O evento fica guardado na fila do dispositivo e chega ao painel quando a conexão voltar.
+
+O buzzer também toca quando o painel envia o alarme, por exemplo quando o equipamento sai da usina sem NF de remessa. Nesse caso, ele bipa pelo tempo pedido pelo painel, de no máximo 30 s, sem mensagem no LCD, e a tela **Lacre** não muda. O mesmo alarme repetido em até 2 minutos não toca de novo. Sem conexão com o broker, o alarme não chega ao dispositivo.
 
 **O que fazer numa violação**
 
@@ -734,11 +738,13 @@ Se o registro mostrar "Recusado pelo ESP32", como no registro de baixo da Figura
 - `encerramento_recusado`: falta uma condição para encerrar. O LCD mostra o motivo: com "lacre aberto", feche o lacre; com "falta NF retorno", registre a NF de retorno.
 - `dispositivo_desligado`: o dispositivo foi desligado pelo botão ON/OFF. Ligue-o segurando o botão por 3 s.
 
+Se o ciclo precisar ser fechado mesmo com o lacre aberto ou sem a NF de retorno, por exemplo quando o equipamento não vai voltar da oficina, use **Encerrar ciclo à força** na ficha do ativo. O painel pede o motivo e uma confirmação; o motivo fica no histórico e o Fiscal é avisado. No modo **Dispositivo real**, o painel envia o encerramento ao dispositivo e espera a resposta. Se ela não chegar, o painel pergunta se deve encerrar só no painel; nesse caso, o ativo mostra "Encerramento aguardando confirmação da placa" até o próximo estado do dispositivo mostrar o ciclo fechado. Use esse caminho só quando o encerramento normal não for possível.
+
 Se o registro mostrar "Sem resposta", nenhuma resposta chegou em 10 s. Não repita o comando de imediato: confira **Comunicação** e **Último contato** e veja se o estado ou os eventos já mostram a mudança, pois a ESP32 pode ter executado o comando sem que a resposta chegasse ao painel. Se a ESP32 estiver desconectada, aguarde a reconexão antes de enviar de novo.
 
 **O que fica salvo**
 
-O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com justificativa) e o histórico de comandos ficam apenas nesta aba do navegador e se perdem ao recarregar a página ou ao clicar em **Limpar sessão local**, na página **Alertas**. O estado do ciclo, as NFs e a autorização ficam salvos na memória da ESP32.
+O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com justificativa) e o histórico de comandos ficam apenas nesta aba do navegador e se perdem ao recarregar a página ou ao clicar em **Limpar sessão local**, na página **Alertas**. O estado do ciclo, as NFs e a autorização ficam salvos na memória da ESP32. Os envios, as cercas, os avisos de cada perfil e as oficinas ficam no banco compartilhado e aparecem em qualquer computador com o painel.
 
 ### 5.5. Leituras imprecisas e erros
 
@@ -860,7 +866,7 @@ A Tabela 11 reúne as falhas de comunicação entre o dispositivo, o servidor de
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | No LCD, a tela **Conexão** mostra "MQTT: sem sinal" e "Fila: N eventos" aumentando. No painel, **Comunicação** mostra "Conexão perdida (LWT)". | A rede Wi-Fi do local ou o broker ficou fora do ar. | Não desligue o dispositivo: ele tenta reconectar sozinho a cada 10 s ao broker e a cada 30 s ao Wi-Fi. Confira com um celular, no mesmo ponto, se a rede Wi-Fi está funcionando e tem internet. Se a rede não voltar, avise a pessoa técnica. | Quando a rede volta, o LCD mostra "MQTT: conectado" e a fila volta a "Fila: 0 eventos", porque os eventos guardados são enviados na ordem em que aconteceram. No painel, **Comunicação** volta a "Conectado ao broker" e o **Último contato** é atualizado. |
 | **2** | O LCD mostra "MQTT: sem sinal" o tempo todo, mesmo com a rede Wi-Fi funcionando no celular. O painel nunca recebe mensagens do dispositivo. | O usuário ou a senha do broker gravados no dispositivo não são aceitos pelo broker. | **Pessoa técnica:** confira o usuário e a senha do dispositivo no broker (seção 4.2), corrija-os no arquivo de parâmetros e grave o programa de novo (seção 4.3). | Depois de gravar, o LCD mostra "MQTT: conectado", e o painel mostra "Conectado ao broker" para o dispositivo. |
-| **3** | No painel, **Comunicação** mostra "Conexão perdida (LWT)", e o LCD está apagado ou não responde aos botões. | O dispositivo ficou sem energia. O broker avisa o painel em até 45 s depois da queda; nos testes, o aviso chegou em cerca de 34 s. | Confira se o cabo ou a fonte de energia está bem encaixado. Se o LCD continuar apagado, avise a pessoa técnica. | Ao receber energia, o LCD acende, e em poucos segundos o painel volta a mostrar "Conectado ao broker". |
+| **3** | No painel, **Comunicação** mostra "Conexão perdida (LWT)", e o LCD está apagado ou não responde aos botões. | O dispositivo ficou sem energia. O broker avisa o painel em até 45 s depois da queda; no teste de queda da rede, o aviso chegou em cerca de 34 s. | Confira se o cabo ou a fonte de energia está bem encaixado. Se o LCD continuar apagado, avise a pessoa técnica. | Ao receber energia, o LCD acende, e em poucos segundos o painel volta a mostrar "Conectado ao broker". |
 | **4** | O painel mostra a faixa "Dashboard sem conexão com o broker MQTT" e marca os valores como desatualizados. | O computador ou o navegador perdeu a conexão com a internet. O problema está no painel, não no dispositivo. | Confira a internet do computador. Não é preciso recarregar a página: o painel reconecta sozinho e mantém os últimos valores na tela. | A faixa muda para "Aguardando telemetria após reconexão" e some quando chega uma nova mensagem do dispositivo. |
 | **5** | Na **Central de comandos**, o registro do comando mostra "Recusado pelo ESP32". | O dispositivo recusou o comando por uma regra do ciclo, como lacre aberto ou ciclo já aberto. | Leia o motivo exibido e siga a lista "Quando o comando não é executado", na seção 5.4. | O registro do novo pedido mostra "Executado pelo ESP32". |
 
@@ -887,7 +893,7 @@ A Tabela 13 reúne as falhas de alimentação observadas com o dispositivo ligad
 
 ### 7.4. Uso do painel
 
-A Tabela 14 reúne as dúvidas que apareceram no teste do painel com usuários.
+A Tabela 14 reúne as dúvidas que apareceram no teste do painel com três usuários, feito na Sprint 5 e registrado em 16/12/2026.
 
 **Tabela 14 — Dúvidas no uso do painel.**
 
