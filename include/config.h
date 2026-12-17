@@ -187,20 +187,21 @@
 #endif
 
 namespace Config {
-constexpr int GpsRx = GPS_RX_PIN;
-constexpr int GpsTx = 17;
-constexpr int SealPin = 27;
-constexpr int BatteryPin = 34;  // ADC1, usado com Wi-Fi; bateria real requer o divisor do card #135.
+// Funcao de cada pino. Os valores que vem de *_PIN mudam com a montagem (ver platformio.ini).
+constexpr int GpsRx = GPS_RX_PIN;  // Recebe os dados de posicao: ligado ao TX do modulo GNSS.
+constexpr int GpsTx = 17;          // Envia ao RX do modulo GNSS; na placa do grupo esse fio nao e ligado.
+constexpr int SealPin = 27;        // Lacre: LOW = anel fechado, HIGH = anel aberto ou rompido.
+constexpr int BatteryPin = 34;  // Tensao da bateria. ADC1, usado com Wi-Fi; bateria real requer o divisor do card #135.
 // Prototipo V2: LCD 16x2 I2C (SDA 21, SCL 23; 22 no bancada-antiga).
-constexpr int LcdSdaPin = LCD_SDA_PIN;
-constexpr int LcdSclPin = LCD_SCL_PIN;
-constexpr uint8_t LcdAddress = 0x27;
+constexpr int LcdSdaPin = LCD_SDA_PIN;  // Dados do LCD (I2C).
+constexpr int LcdSclPin = LCD_SCL_PIN;  // Relogio do LCD (I2C).
+constexpr uint8_t LcdAddress = 0x27;    // Endereco I2C do LCD.
 constexpr uint32_t LcdI2cHz = 50000;
-constexpr int NextButtonPin = 25;
-constexpr int PreviousButtonPin = PREVIOUS_BUTTON_PIN;
-constexpr int BuzzerPin = BUZZER_PIN;  // GPIO27 permanece reservado ao lacre.
-constexpr int StatusLedPin = STATUS_LED_PIN;
-constexpr int AlertLedPin = ALERT_LED_PIN;
+constexpr int NextButtonPin = 25;                       // Botao AVANCAR: proxima tela do LCD.
+constexpr int PreviousButtonPin = PREVIOUS_BUTTON_PIN;  // Botao VOLTAR: tela anterior do LCD.
+constexpr int BuzzerPin = BUZZER_PIN;  // Buzzer: alerta sonoro. GPIO27 permanece reservado ao lacre.
+constexpr int StatusLedPin = STATUS_LED_PIN;  // LED de status: aceso com o dispositivo ligado.
+constexpr int AlertLedPin = ALERT_LED_PIN;    // LED de alerta: aceso com o lacre violado.
 static_assert((StatusLedPin < 0 && AlertLedPin < 0) ||
               (StatusLedPin == 18 && AlertLedPin == 26 && PREVIOUS_BUTTON_PIN == 4 &&
                BUZZER_PIN == 13 && LCD_SDA_PIN == 21 && LCD_SCL_PIN == 22 && NETWORK_SWITCH_PIN == 16 &&
@@ -208,9 +209,9 @@ static_assert((StatusLedPin < 0 && AlertLedPin < 0) ||
                CYCLE_BUTTON_PIN != 18 && CYCLE_BUTTON_PIN != 26 &&
                GNSS_POWER_PIN != 18 && GNSS_POWER_PIN != 26),
               "LEDs: confira a pinagem proposta para o ensaio de tres botoes");
-constexpr int AuthorizeButtonPin = AUTHORIZE_BUTTON_PIN;
-constexpr int CycleButtonPin = CYCLE_BUTTON_PIN;
-constexpr int NetworkSwitchPin = NETWORK_SWITCH_PIN;
+constexpr int AuthorizeButtonPin = AUTHORIZE_BUTTON_PIN;  // Botao AUTORIZAR: libera a abertura do lacre.
+constexpr int CycleButtonPin = CYCLE_BUTTON_PIN;          // Botao CICLO: inicia ou encerra o ciclo.
+constexpr int NetworkSwitchPin = NETWORK_SWITCH_PIN;      // Chave ou botao de rede: liga e desliga a conexao.
 constexpr int PowerSwitchPin = 19;  // ON/OFF: esquerda = ligado, direita = desligado.
 // Botoes e lacre usam INPUT_PULLUP; os GPIO34 a 39 so leem e nao tem pull-up, entao um
 // botao ali nunca muda de nivel. Erro de pino falha na compilacao, nao na bancada.

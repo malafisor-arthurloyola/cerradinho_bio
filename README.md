@@ -4,6 +4,10 @@
 <a href="https://www.inteli.edu.br/"><img src="assets/inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" border="0" width="40%"></a>
 </p>
 
+<p align="center">
+<a href="https://www.cerradinhobio.com.br/"><img src="assets/cerradinhobio.png" alt="CerradinhoBio, parceira do projeto" border="0" width="215"></a>
+</p>
+
 # GuaráTracking — rastreamento de equipamentos em manutenção externa
 
 ## G01
@@ -40,6 +44,14 @@ O dispositivo usa um ESP32 com receptor GNSS, LCD, botões, buzzer e um lacre em
 
 Projeto no Wokwi: https://wokwi.com/projects/478276108359405569.
 
+## 🎥 Vídeo de demonstração
+
+O vídeo abaixo (2 min 24 s, narrado e com legendas) apresenta o problema, a solução e o protótipo em funcionamento com o dashboard, da abertura do ciclo ao encerramento, passando pela violação do lacre. Os cadastros são fictícios e a posição no mapa é simulada. As cenas do painel foram gravadas antes do login por perfil; hoje cada conta vê só o próprio perfil.
+
+[![Prévia do vídeo de demonstração: o protótipo do GuaráTracking ao lado do notebook com o dashboard aberto](assets/videoDemonstracao.jpg)](https://youtu.be/FUAS-HSJmuE)
+
+*Clique na imagem para assistir no YouTube: [link do vídeo](https://youtu.be/FUAS-HSJmuE).*
+
 ## 📁 Estrutura de pastas
 
 Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
@@ -48,7 +60,7 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 - <b>.kiro</b> e <b>.vscode</b>: configurações do ambiente de desenvolvimento, incluindo tarefas e extensões do VS Code.
 
-- <b>assets</b>: imagens e arquivos de apoio da documentação, com uma pasta por seção da `documentacao.md` (`1-introducao`, `2-metodologia`, `3-desenvolvimento-resultados`, `4-conclusoes-recomendacoes`, `5-referencias`). Dentro da seção, cada subseção tem a sua pasta (ex.: `3-desenvolvimento-resultados/3.1.2-swot/`). Itens comuns, como o logo do Inteli, ficam na raiz de `assets`.
+- <b>assets</b>: imagens e arquivos de apoio da documentação, com uma pasta por seção da `documentacao.md` (`1-introducao`, `2-metodologia`, `3-desenvolvimento-resultados`, `4-conclusoes-recomendacoes`, `5-referencias`). Dentro da seção, cada subseção tem a sua pasta (ex.: `3-desenvolvimento-resultados/3.1.2-swot/`). Itens comuns, como os logos do Inteli e da CerradinhoBio, ficam na raiz de `assets`.
 
 - <b>chips</b>: chip GPS/GNSS customizado do Wokwi (`gps.chip.c`, `gps.chip.json`) e o gerador de sentenças NMEA (`nmea.h`).
 
@@ -184,19 +196,19 @@ As verificações em computador, a auditoria da documentação e a compilação 
 
 ## 🗃 Histórico de lançamentos
 
-* 0.5.0 - 15/12/2026
+* 0.5.0 - 15/12/2026 (tag `SPRINT5`)
     * Sprint 5: arquitetura refinada da solução, protótipo final com a placa do grupo soldada, manual de instruções final e vídeo de demonstração.
 
-* 0.4.0 - 05/12/2026
+* 0.4.0 - 04/12/2026 (tag `SPRINT4`, commit `b287d0b`)
     * Sprint 4: arquitetura do protótipo, placa do grupo em KiCad, ESP32 físico conectado ao EMQX Cloud por MQTT sobre TLS, dashboard recebendo a telemetria por WebSocket seguro, lacre em anel condutivo, violação do lacre com alerta no dashboard (CT89) e recusa de encerramento com o lacre aberto (CT87).
 
-* 0.3.0 - 21/11/2026
+* 0.3.0 - 20/11/2026 (tag `SPRINT3`, commit `9234566`)
     * Sprint 3: metodologia RM-ODP, arquitetura da solução, protótipo com MQTT e I2C publicando o estado e os eventos do lacre num broker e recebendo comandos do dashboard, e primeira versão do dashboard web.
 
-* 0.2.0 - 05/11/2026
+* 0.2.0 - 06/11/2026 (tag `SPRINT2`, commit `8808f89`)
     * Sprint 2: jornadas atual e futura e storyboard de Geraldo, oito requisitos não funcionais, matriz de rastreabilidade atualizada, testes no Wokwi V2 e protótipo físico offline com ESP32, GPS, LCD e alerta de violação do lacre.
 
-* 0.1.0 - 24/10/2026
+* 0.1.0 - 23/10/2026 (tag `SPRINT1`, commit `2650e28`)
     * Sprint 1: entendimento do negócio (contexto da indústria, Cinco Forças de Porter, SWOT, Value Proposition Canvas, matriz de riscos, política de privacidade e BOM), personas, requisitos funcionais, regras de negócio, matriz de rastreabilidade e protótipo inicial no Wokwi com os casos de teste CT01–CT23 e CT35.
 
 ## 📚 Referências
