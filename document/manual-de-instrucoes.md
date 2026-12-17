@@ -744,7 +744,7 @@ Se o registro mostrar "Sem resposta", nenhuma resposta chegou em 10 s. Não repi
 
 **O que fica salvo**
 
-O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com justificativa) e o histórico de comandos ficam apenas nesta aba do navegador e se perdem ao recarregar a página ou ao clicar em **Limpar sessão local**, na página **Alertas**. O estado do ciclo, as NFs e a autorização ficam salvos na memória da ESP32. Os envios, as cercas, os avisos de cada perfil e as oficinas ficam no banco compartilhado e aparecem em qualquer computador com o painel.
+O tratamento dos alertas do dispositivo, na página **Alertas** (**Ciente**, **Em tratamento** e **Resolvido**, com justificativa), e o histórico de comandos ficam apenas nesta aba do navegador e se perdem ao recarregar a página ou ao clicar em **Limpar sessão local**, na página **Alertas**. O estado do ciclo, as NFs e a autorização ficam salvos na memória da ESP32. Já os envios, as cercas, as oficinas e os avisos da central de cada perfil (PCM, Fiscal e Logística) ficam no banco compartilhado e aparecem em qualquer computador com o painel.
 
 ### 5.5. Leituras imprecisas e erros
 
@@ -893,7 +893,7 @@ A Tabela 13 reúne as falhas de alimentação observadas com o dispositivo ligad
 
 ### 7.4. Uso do painel
 
-A Tabela 14 reúne as dúvidas que apareceram no teste do painel com três usuários, feito na Sprint 5 e registrado em 16/12/2026.
+A Tabela 14 reúne as dúvidas que apareceram no teste do painel com três usuários, registrado em 16/12/2026.
 
 **Tabela 14 — Dúvidas no uso do painel.**
 
