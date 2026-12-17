@@ -867,7 +867,7 @@ Os casos abaixo são os da seção 3.4.4 e cobrem o protótipo físico ligado ao
 | CT99 | RF015 | — | Apoio RNF04.2 | APROVADO (evidência parcial) | O reteste registrou a preservação da telemetria. O teste automatizado com broker simulado verificou o aviso e a remoção da indicação de desatualização após um `status` novo. |
 | CT100 | RF036 | RN23 | — | APROVADO EM SIMULAÇÃO (sem ensaio de campo) | Cerca virtual: dois ativos saem juntos da usina (Inteli) rumo à oficina (Poli USP), um com NF e outro sem NF, em trajeto simulado pelo painel; o ativo sem NF gera aviso de alta prioridade |
 | CT101 | RF037 | RN23 | — | APROVADO EM SIMULAÇÃO (sem ensaio de campo) | Saída sem NF: o painel envia o comando `alarme` e mostra "ALARME tocando no dispositivo (10 s)"; o buzzer da placa não foi observado nesse trecho |
-| CT102 | RF006, RF007, RF009, RF010, RF019, RF027, RF032, RF034 | RN05, RN06, RN09, RN10 | Apoio RNF01 e RNF02.1 | APROVADO EM HOST. ENSAIO FÍSICO COMO TRABALHO FUTURO | Montagem integrada com dois LEDs, dois botões, lacre, ADC, LCD e reenvio por MQTT. |
+| CT102 | RF006, RF007, RF009, RF010, RF019, RF027, RF032, RF034 | RN05, RN06, RN09, RN10 | Apoio RNF01 e RNF02.1 | APROVADO EM HOST. ENSAIO FÍSICO COMO TRABALHO FUTURO | Montagem integrada com dois botões, lacre, divisor da bateria, LCD, buzzer e reenvio por MQTT, sem os LEDs dispensados. |
 
 #### Protótipo final (CT104)
 
@@ -3569,17 +3569,17 @@ Com VOLTAR, o LCD foi da NF para a Conexão e seguiu por Lacre, Bateria, Última
 
 <a name="artefato-12-ct102"></a>
 
-##### CT102 — Operação integrada com dois LEDs e retorno da conexão
+##### CT102 — Operação integrada com LCD, buzzer e retorno da conexão
 
 | Campo | Descrição |
 |---|---|
 | RF / RN | RF006, RF007, RF009, RF010, RF019, RF027, RF032, RF034; RN05, RN06, RN09, RN10 |
 | Persona | P1 Geraldo — P1-C2 Acompanhamento e P1-C3 Lacre aberto |
-| Pré-condições | Ciclo ativo e sem autorização de retirada. Lacre fechado. Dois LEDs, dois botões de navegação e LCD conectados. Bancada `bancada-artefato12` com potenciômetro ou `bancada-artefato12-bateria-real` com divisor. Broker disponível e dashboard conectado. |
+| Pré-condições | Ciclo ativo e sem autorização de retirada. Lacre fechado. Dois botões de navegação, LCD e buzzer conectados. Leitura da bateria pelo divisor, no ambiente `bancada-artefato12-bateria-real`. Broker disponível e dashboard conectado. |
 | Ação | Usar AVANÇAR e VOLTAR. Interromper o acesso do ESP32 ao broker. Abrir e fechar o anel, recuperar a conexão e conferir os eventos. Alterar a leitura do ADC de 26% para 19% e conferir o valor na tela Bateria do LCD e no dashboard. |
-| Resposta esperada | O verde indica que o equipamento está ligado, inclusive durante a queda da rede. A abertura sem autorização acende o vermelho e aciona LCD e buzzer. Fechar o anel apaga o vermelho e interrompe o buzzer. A reconexão envia `VIOLACAO_LACRE` e `LACRE_FECHADO`. O LCD e o `status` indicam 19% e o evento `BATERIA_BAIXA` ocorre uma vez. |
-| Critério de reprovação | Algum botão não altera a tela no sentido esperado, os LEDs divergem do estado local, os eventos não chegam após reconectar, a leitura diverge entre LCD e painel ou o alerta de bateria baixa não é registrado. |
-| Resultado em host | Firmware compilado para o computador com substitutos de GPIO, Wi-Fi e cliente MQTT. As duas fontes analógicas foram exercitadas. Passaram a navegação, os estados dos LEDs, o descarte de um pulso curto, a retirada autorizada sem alarme, o reenvio após restaurar o Wi-Fi simulado, a leitura de 19% com o evento correspondente e o desligamento dos LEDs. |
+| Resposta esperada | A abertura sem autorização aciona LCD e buzzer, inclusive durante a queda da rede. Fechar o anel interrompe o buzzer. A reconexão envia `VIOLACAO_LACRE` e `LACRE_FECHADO`. O LCD e o `status` indicam 19% e o evento `BATERIA_BAIXA` ocorre uma vez. |
+| Critério de reprovação | Algum botão não altera a tela no sentido esperado, o LCD ou o buzzer divergem do estado local, os eventos não chegam após reconectar, a leitura diverge entre LCD e painel ou o alerta de bateria baixa não é registrado. |
+| Resultado em host | Firmware compilado para o computador com substitutos de GPIO, Wi-Fi e cliente MQTT. As duas escalas de leitura do ADC (bruta e pelo divisor) foram exercitadas. Passaram a navegação, o descarte de um pulso curto, a retirada autorizada sem alarme, a violação no LCD e no buzzer sem rede, o reenvio após restaurar o Wi-Fi simulado, a leitura de 19% com o evento correspondente e o desligamento do equipamento. O teste também confere duas saídas de LED, que vêm do ambiente `bancada-artefato12`, definido antes da dispensa dos LEDs. |
 | Resultado físico | Não executado nesta entrega: o ensaio físico integrado fica como trabalho futuro, já sem os LEDs externos, que foram dispensados pelo professor (Tabela 3.3.7-4). A tensão do divisor, o comportamento sob carga do buzzer e a entrega ao dashboard pela placa seguem nos CT90, CT91 e CT96 (ver [3.4.5](#prototipo-final-testes)). |
 
 ![Diagrama de sequência do CT102: os dois botões mudam a tela, a abertura sem rede gera sinalização local e eventos pendentes, a reconexão envia a fila e a leitura abaixo de 20% gera alerta no painel](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct102MontagemIntegrada.svg)
