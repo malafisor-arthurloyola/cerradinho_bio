@@ -10,8 +10,10 @@
 // acessar o hardware (o main.cpp escreve no LCD), para poder ser testada em host.
 // Nao faz esperas bloqueantes.
 
-enum class Screen : uint8_t { Invoice, Deadline, Location, Battery, Seal, Connection };
-constexpr uint8_t ScreenCount = 6;
+// Identification (nome da placa) vem por ultimo na volta e abre sozinha ao ligar: quem pega o prototipo le o nome
+// que precisa achar no painel antes de cadastrar o envio.
+enum class Screen : uint8_t { Invoice, Deadline, Location, Battery, Seal, Connection, Identification };
+constexpr uint8_t ScreenCount = 7;
 
 enum class SealView : uint8_t { Intact, Violated, Authorized };
 
@@ -30,6 +32,7 @@ struct StatusView {
   bool sealOpen;
   bool linkUp;      // com MQTT: Wi-Fi e broker conectados; sem MQTT: a chave de sinal
   uint32_t queued;  // eventos guardados na fila sem conexao
+  const char *deviceId;  // nome da placa no broker (MQTT_DEVICE_ID)
 };
 
 class ScreenController final {
@@ -76,6 +79,7 @@ class ScreenController final {
       case Screen::Battery: renderBattery(view, top, bottom); break;
       case Screen::Seal: renderSeal(view, top, bottom); break;
       case Screen::Connection: renderConnection(view, top, bottom); break;
+      case Screen::Identification: renderIdentification(view, top, bottom); break;
     }
   }
 
@@ -169,6 +173,24 @@ class ScreenController final {
   }
 
   // Tela da conexao: estado do MQTT e eventos guardados na fila (RN09).
+  // Nome da placa. Ate 16 caracteres: nome em cima e a conexao embaixo. Mais longo: quebra no ultimo hifen que
+  // cabe na primeira linha (prototipo-001- / arthur), sem abreviar o nome real.
+  static void renderIdentification(const StatusView &view, Line top, Line bottom) {
+    const char *name = view.deviceId ? view.deviceId : "";
+    const size_t length = strlen(name);
+    if (length <= 16) {
+      copy(top, name);
+      copy(bottom, view.linkUp ? "Conectada" : "Sem sinal");
+      return;
+    }
+    size_t cut = 16;
+    for (size_t i = 15; i > 0; --i) {
+      if (name[i] == '-') { cut = i + 1; break; }
+    }
+    format(top, "%.*s", (int)cut, name);
+    format(bottom, "%.16s", name + cut);
+  }
+
   static void renderConnection(const StatusView &view, Line top, Line bottom) {
     copy(top, view.linkUp ? "MQTT: conectado" : "MQTT: sem sinal");
     format(bottom, "Fila: %lu evento%s", (unsigned long)view.queued, view.queued == 1 ? "" : "s");

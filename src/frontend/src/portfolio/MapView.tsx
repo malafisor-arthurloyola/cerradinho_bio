@@ -5,6 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { PLANT } from './seed';
 import { statusOf } from './ui';
 import { usePortfolio } from './store';
+import { isMqttMode } from '@/services/runtime';
 import { stageLabel, supplierOf } from './logic';
 import { ago, assetsInFence } from './whereIs';
 import { WhereList } from './WhereList';
@@ -14,22 +15,48 @@ import { MapControls } from './MapControls';
 import { ScenarioPanel } from './ScenarioPanel';
 import { TrajetoPanel, TrajetoTimeline } from './TrajetoTest';
 import { DeviceLayer, isDeviceAsset } from './DeviceLayer';
+import { buildAssetCard } from './assetCard';
+import { LocateFixed } from 'lucide-react';
+
+const VIEW_KEY = 'guaratracking.mapa.vista';
+type SavedView = { lng: number; lat: number; zoom: number };
+const loadView = (): SavedView | null => {
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? 'null');
+    return v && [v.lng, v.lat, v.zoom].every(Number.isFinite) ? v : null;
+  } catch {
+    return null;
+  }
+};
+const saveView = (v: SavedView) => {
+  try {
+    localStorage.setItem(VIEW_KEY, JSON.stringify(v));
+  } catch {
+    /* sem armazenamento: o mapa só não lembra */
+  }
+};
 
 /**
  * Mapa real (OpenStreetMap) da região da usina em Goiás e das oficinas.
  * Os tiles vêm da internet; sem rede ou sem WebGL, a tela mostra um aviso e a lista continua valendo.
  * As posições dos ativos são fictícias.
  */
-export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; height?: number }) {
+export function MapView({ assets, height = 420, focusedAsset }: { assets: PortfolioAsset[]; height?: number; focusedAsset?: PortfolioAsset }) {
   const { state, fences, setFences, fenceError, dispatch } = usePortfolio();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
+  const geo = useRef<maplibregl.GeolocateControl | null>(null);
+  const [me, setMe] = useState<'off' | 'buscando' | 'on' | 'erro'>('off');
   const markers = useRef<maplibregl.Marker[]>([]);
   const [error, setError] = useState('');
   const [mapObj, setMapObj] = useState<maplibregl.Map | null>(null);
   const nav = useNavigate();
   const navRef = useRef(nav);
   const fitted = useRef(false);
+  const focusId = focusedAsset?.id;
+  const focusName = focusedAsset?.name;
+  const focusLng = focusedAsset?.position?.lng;
+  const focusLat = focusedAsset?.position?.lat;
   navRef.current = nav;
   // Quem está dentro de cada cerca, pela posição atual de cada ativo.
   const inFence = useMemo(() => {
@@ -39,11 +66,15 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
     }
     return out;
   }, [fences, state.assets, state.suppliers, state.now]);
+  // Dados reais: toda placa ligada aparece no mapa, também a que não tem envio (ou cujo ciclo acabou); essas ficam amarelas.
+  const unlinked = useMemo(() => new Set(isMqttMode ? state.assets.filter(a => isDeviceAsset(a) && !state.envios?.[a.id]).map(a => a.id) : []), [state.assets, state.envios]);
+  const deviceAssets = useMemo(() => (isMqttMode ? [...assets, ...state.assets.filter(a => isDeviceAsset(a) && !assets.some(x => x.id === a.id))] : assets), [assets, state.assets]);
   const assetsIn = useMemo(() => (id: string) => inFence.get(id) ?? [], [inFence]);
 
   useEffect(() => {
     if (!el.current) return;
     try {
+      const saved = loadView();
       const m = new maplibregl.Map({
         container: el.current,
         style: {
@@ -59,12 +90,27 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
             { id: 'sat', type: 'raster', source: 'sat', layout: { visibility: 'none' } },
           ],
         },
-        center: [PLANT.lng + 2.5, PLANT.lat - 1],
-        zoom: 5.6,
+        center: saved ? [saved.lng, saved.lat] : [PLANT.lng + 2.5, PLANT.lat - 1],
+        zoom: saved ? saved.zoom : 5.6,
         attributionControl: { compact: true },
         cooperativeGestures: true,
+        locale: {
+          'GeolocateControl.FindMyLocation': 'Minha localização',
+          'GeolocateControl.LocationNotAvailable': 'Localização indisponível: confira a permissão do navegador',
+        },
       });
+      if (saved) fitted.current = true; // abre onde você parou: não reenquadra nas oficinas
+      m.on('moveend', () => { const c = m.getCenter(); saveView({ lng: c.lng, lat: c.lat, zoom: m.getZoom() }); });
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      // Minha localização: ponto azul com o círculo de precisão, útil para desenhar a cerca onde a pessoa está.
+      // Usa a localização do navegador (o navegador pede permissão na primeira vez) e segue a pessoa enquanto ativo.
+      const g = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showAccuracyCircle: true });
+      g.on('trackuserlocationstart', () => setMe('buscando'));
+      g.on('geolocate', () => setMe('on'));
+      g.on('trackuserlocationend', () => setMe(s => (s === 'erro' ? s : 'off')));
+      g.on('error', () => setMe('erro'));
+      m.addControl(g, 'top-right');
+      geo.current = g;
       m.on('error', () => setError('Não foi possível carregar o mapa base. Confira a conexão com a internet.'));
       map.current = m;
       setMapObj(m);
@@ -84,9 +130,9 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
     if (!m) return;
     markers.current.forEach(x => x.remove());
     markers.current = [];
-    const add = (node: HTMLElement, lng: number, lat: number, popup?: string) => {
+    const add = (node: HTMLElement, lng: number, lat: number, popup?: string | HTMLElement) => {
       const mk = new maplibregl.Marker({ element: node }).setLngLat([lng, lat]);
-      if (popup) mk.setPopup(new maplibregl.Popup({ offset: 14, closeButton: false }).setHTML(popup));
+      if (popup) { const pp = new maplibregl.Popup({ offset: 14, closeButton: false, maxWidth: '320px' }); mk.setPopup(typeof popup === 'string' ? pp.setHTML(popup) : pp.setDOMContent(popup)); }
       mk.addTo(m);
       markers.current.push(mk);
     };
@@ -137,8 +183,8 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
       node.className = `mk-truck ${tone === 'alert' ? 'alert' : ''}`;
       node.setAttribute('aria-label', `${a.name}, ${a.stage === 'ida' ? 'indo para' : 'voltando de'} ${supplierOf(a, state.suppliers)?.city ?? ''}`);
       node.innerHTML = a.stage === 'ida' ? '→' : '←';
-      node.onclick = () => navRef.current(`/ativos/${a.id}`);
-      add(node, a.position!.lng, a.position!.lat);
+      node.title = a.name; // passar o mouse mostra o nome; clicar abre o cartão
+      add(node, a.position!.lng, a.position!.lat, buildAssetCard(a, id => navRef.current(`/ativos/${id}`)));
     }
     // Usina: a origem e o destino final.
     const plant = document.createElement('div');
@@ -153,13 +199,29 @@ export function MapView({ assets, height = 420 }: { assets: PortfolioAsset[]; he
     add(plant, PLANT.lng, PLANT.lat, `<strong>${PLANT.label}</strong><br>${assets.filter(a => a.stage === 'na_usina').length} aguardando baixa fiscal`);
   }, [assets, state.suppliers, state.now]);
 
+  useEffect(() => {
+    if (!mapObj || !focusId || focusLng === undefined || focusLat === undefined) return;
+    const name = focusName ?? focusId;
+    const pin = new maplibregl.Marker({ color: '#c8232c' })
+      .setLngLat([focusLng, focusLat])
+      .setPopup(new maplibregl.Popup({ offset: 24 }).setText(`Última posição válida · ${name}`))
+      .addTo(mapObj);
+    pin.getElement().setAttribute('aria-label', `Última posição válida de ${name}`);
+    mapObj.jumpTo({ center: [focusLng, focusLat], zoom: Math.max(mapObj.getZoom(), 12) });
+    return () => { pin.remove(); };
+  }, [mapObj, focusId, focusName, focusLng, focusLat]);
+
   return (
     <>
     <div className="map-wrap" style={{ height }}>
       <div ref={el} className="map-el" role="region" aria-label="Mapa da usina, das oficinas e dos ativos em trânsito" />
       {error && <p className="map-error">{error}</p>}
       <MapControls map={mapObj} assets={assets} />
-      <DeviceLayer map={mapObj} assets={assets} />
+      {/* Botão visível mesmo com os painéis abertos (o controle no canto fica coberto pelo painel de trajeto). */}
+      <button type="button" className={`map-follow map-me ${me === 'on' ? 'on' : ''}`} aria-pressed={me === 'on'} disabled={!mapObj} onClick={() => geo.current?.trigger()}>
+        <LocateFixed size={18} aria-hidden /> {me === 'buscando' ? 'Buscando a sua localização…' : me === 'erro' ? 'Localização indisponível: permita no navegador' : me === 'on' ? 'Minha localização: ligada' : 'Minha localização'}
+      </button>
+      <DeviceLayer map={mapObj} assets={deviceAssets} unlinked={unlinked} onOpen={id => navRef.current(`/ativos/${id}`)} onNew={() => navRef.current('/ativos/novo')} />
       <FenceTools map={mapObj} fences={fences} onChange={setFences} suppliers={state.suppliers} assetsIn={assetsIn} onOpenAsset={id => navRef.current(`/ativos/${id}`)} onNewSupplier={supplier => dispatch({ type: 'add_supplier', supplier })} />
       <TrajetoPanel map={mapObj} />
       <ScenarioPanel />

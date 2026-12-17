@@ -43,7 +43,7 @@ da unidade física antes de integrar. Consumo e autonomia exigem ensaios físico
 | `../../../include/sim_clock.h` | Relógio de 64 bits do ciclo, que atravessa a volta do `millis()`, testado em `tests/model_tests.c`. |
 | `../../../include/screen_controller.h` | Classe `ScreenController`: monta as telas do LCD e a navegação, testada em `tests/screen_controller_tests.cpp`. |
 | `../../../include/config.h` | Pinagem e parâmetros centralizados do firmware principal. |
-| `sketch.ino` | Teste isolado de ligações, excluído da compilação principal. Conta caracteres do GPS, sem interpretar posição. |
+| `prototipo_wokwi.ino` | Teste isolado de ligações, com a mesma pinagem do `config.h`, excluído da compilação principal. Abre direto na IDE Arduino (placa ESP32 Dev Module, sem bibliotecas adicionais). Conta caracteres do GPS, sem interpretar posição. |
 
 ## Mapa de pinos
 
@@ -97,7 +97,7 @@ pio device monitor
 
 Os caminhos do firmware e do chip nos TOMLs são relativos a esta pasta e apontam
 para `.pio/` e `chips/` na raiz. O PlatformIO seleciona somente `src/firmware/main.cpp`,
-evitando compilar o `sketch.ino` de teste junto com o firmware principal.
+evitando compilar o `prototipo_wokwi.ino` de teste junto com o firmware principal.
 
 ## Roteiro do circuito integrado
 
@@ -150,7 +150,7 @@ O roteiro acima descreve resultados esperados; não é evidência de execução 
 ## Teste de ligação
 
 Executado em 19/out/2026 no projeto público. Evidência: `assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/circuito.png`.
-O teste usou a versão V1 do `sketch.ino`, com LEDs. A versão atual troca os LEDs pelo
+O teste usou a versão V1 do sketch (então `sketch.ino`), com LEDs. A versão atual troca os LEDs pelo
 buzzer e lê também os botões de navegação; ainda não foi executada.
 
 | Ação | Esperado | Resultado |

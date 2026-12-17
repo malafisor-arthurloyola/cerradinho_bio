@@ -3,6 +3,10 @@ const DAY = 86_400_000;
 export function hasCycle(a: Asset) { return a.cycleId !== 'Sem ciclo'; }
 export function daysBetween(from: string, to: string) { return Math.max(0, Math.floor((Date.parse(to) - Date.parse(from))/DAY)); }
 export function daysOutside(a: Asset, now: string) { return daysBetween(a.departedAt, a.returnedAt ?? now); }
+export function daysOutsideLabel(a: Asset, now: string) {
+  const days = daysOutside(a, now);
+  return hasCycle(a) && Number.isFinite(days) ? `${days} ${days === 1 ? 'dia' : 'dias'} fora` : 'Dias fora indisponíveis';
+}
 export function overdue(a: Asset, now: string) { return !a.returnedAt && !a.closedAt && Date.parse(now) > Date.parse(a.dueAt); }
 export function lateDays(a: Asset, now: string) { return overdue(a, now) ? Math.ceil((Date.parse(now)-Date.parse(a.dueAt))/DAY) : 0; }
 export function prolonged(a: Asset, now: string) { return !a.returnedAt && !a.closedAt && daysOutside(a, now) >= a.permanenceLimit; }

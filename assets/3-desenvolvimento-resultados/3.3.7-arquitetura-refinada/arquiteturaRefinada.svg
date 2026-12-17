@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 1300" width="2100" height="1300" role="img" aria-labelledby="t d">
+<title id="t">GuaráTracking — arquitetura refinada da solução (Sprint 5)</title>
+<desc id="d">Blocos numerados em quatro grupos (módulo IoT, rede, aplicação e dados), com a arquitetura projetada para a v19, a indicação da v17 usada no protótipo e o caminho numerado de 1 a 8: GPS ao ESP32 pela UART, Wi-Fi até o ponto de acesso, MQTT/TLS até o EMQX, WSS até o painel, que pede usuário e senha ao login, cerca virtual, Supabase por HTTPS e Realtime, outros computadores pelo Realtime e o comando alarme de volta até o buzzer.</desc>
+<defs>
+<marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#161414"/></marker>
+<marker id="ais" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#161414"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c8232c"/></marker>
+<marker id="ars" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#c8232c"/></marker>
+</defs>
+<rect width="2100" height="1300" fill="#f7f4f1"/>
+<rect x="30" y="170" width="680" height="840" rx="10" fill="none" stroke="#8a8580" stroke-width="1.2" stroke-dasharray="2 4"/>
+<text x="44" y="194" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="1.5">MÓDULO IoT</text>
+<text x="165.0" y="194" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">arquitetura projetada para a placa v19</text>
+<rect x="760" y="170" width="340" height="840" rx="10" fill="none" stroke="#8a8580" stroke-width="1.2" stroke-dasharray="2 4"/>
+<text x="774" y="194" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="1.5">REDE</text>
+<rect x="1160" y="170" width="480" height="840" rx="10" fill="none" stroke="#8a8580" stroke-width="1.2" stroke-dasharray="2 4"/>
+<text x="1174" y="194" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="1.5">APLICAÇÃO (PAINEL)</text>
+<rect x="1690" y="170" width="380" height="840" rx="10" fill="none" stroke="#8a8580" stroke-width="1.2" stroke-dasharray="2 4"/>
+<text x="1704" y="194" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="1.5">DADOS</text>
+<rect x="90" y="40" width="300" height="70" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="102" y="60" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">U · PESSOA NA BANCADA</text>
+<text x="102" y="82" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Usa botões e LCD</text>
+<text x="102" y="102" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">sem computador</text>
+<rect x="1260" y="40" width="300" height="70" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="1272" y="60" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">U · OPERADOR</text>
+<text x="1272" y="82" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Navegador web</text>
+<text x="1272" y="102" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">PCM, Fiscal, Logística</text>
+<rect x="60" y="210" width="290" height="84" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="72" y="230" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">01 · 02 · SENSOR · GNSS</text>
+<text x="72" y="252" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">ATGM336H-5N + antena</text>
+<text x="72" y="272" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">latitude, longitude, fix</text>
+<text x="72" y="290" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">UART2 · 9.600 bps</text>
+<rect x="60" y="320" width="290" height="84" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="72" y="340" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">14 · SENSOR · LACRE</text>
+<text x="72" y="362" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Anel de fio no J7</text>
+<text x="72" y="382" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">GPIO27 · pull-up</text>
+<text x="72" y="400" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">1 kΩ + 100 nF</text>
+<rect x="60" y="430" width="290" height="100" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="72" y="450" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">15 · ENERGIA · TENSÃO</text>
+<text x="72" y="472" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">2 × 18650 · BMS 2S</text>
+<text x="72" y="492" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">LM2596 → 5,0 V em J10</text>
+<rect x="60" y="556" width="290" height="66" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="72" y="576" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">03 · ENTRADA</text>
+<text x="72" y="598" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Três botões</text>
+<text x="72" y="618" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">GPIO25, 4 e 19 · pull-up</text>
+<rect x="420" y="210" width="260" height="412" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="2.2"/>
+<text x="432" y="230" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#c8232c" text-anchor="start" letter-spacing="1.2">04 · MICROCONTROLADOR</text>
+<text x="432" y="252" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">ESP32 DevKitC V4</text>
+<text x="432" y="272" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">firmware Arduino</text>
+<text x="432" y="290" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0"></text>
+<text x="432" y="308" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">GPS a cada 30 s na bancada</text>
+<text x="432" y="326" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">monta o status em JSON</text>
+<text x="432" y="344" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">guarda contexto e fila</text>
+<text x="432" y="362" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">executa os comandos</text>
+<text x="432" y="380" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0"></text>
+<text x="432" y="398" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">src/firmware/main.cpp</text>
+<rect x="60" y="660" width="290" height="84" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="72" y="680" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">06 · DISPLAY</text>
+<text x="72" y="702" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">LCD 16×2 · I²C 0x27</text>
+<text x="72" y="722" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">7 telas: NF, prazo, posição,</text>
+<text x="72" y="740" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">bateria, lacre, conexão, nome</text>
+<rect x="60" y="770" width="290" height="66" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="72" y="790" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">07 · ATUADOR</text>
+<text x="72" y="812" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Buzzer · PWM GPIO13</text>
+<text x="72" y="832" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">violação ou alarme, até 30 s</text>
+<rect x="490" y="660" width="190" height="66" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="502" y="680" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">05 · MEMÓRIA</text>
+<text x="502" y="702" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Flash NVS</text>
+<text x="502" y="722" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">contexto, posição, fila</text>
+<rect x="60" y="880" width="290" height="120" rx="6" fill="#f7f4f1" stroke="#6b6460" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="72" y="900" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">20 · 21 · EVOLUÇÃO FUTURA</text>
+<text x="72" y="922" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#6b6460" text-anchor="start" letter-spacing="0">Projeto da placa v19</text>
+<text x="72" y="942" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">divisor da v18 → GPIO34</text>
+<text x="72" y="960" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">J7 com furos afastados</text>
+<text x="72" y="978" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">usinada; montagem pendente</text>
+<rect x="420" y="880" width="260" height="110" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="432" y="900" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">08 · PROTÓTIPO</text>
+<text x="432" y="922" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Placa do grupo v17</text>
+<text x="432" y="942" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">soldada e conferida,</text>
+<text x="432" y="960" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">montada no case MDF</text>
+<rect x="790" y="210" width="280" height="70" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="802" y="230" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">10 · REDE</text>
+<text x="802" y="252" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Ponto de acesso Wi-Fi</text>
+<text x="802" y="272" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">2,4 GHz · TCP/IP</text>
+<rect x="790" y="380" width="280" height="90" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="2.2"/>
+<text x="802" y="400" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#c8232c" text-anchor="start" letter-spacing="1.2">11 · BROKER MQTT</text>
+<text x="802" y="422" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">EMQX Cloud</text>
+<text x="802" y="442" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">guaratracking/&lt;id&gt;/status</text>
+<text x="802" y="460" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">cmd · cmd/resposta · evento</text>
+<rect x="1200" y="210" width="400" height="112" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="2.2"/>
+<text x="1212" y="230" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#c8232c" text-anchor="start" letter-spacing="1.2">12 · INTERFACE DO USUÁRIO</text>
+<text x="1212" y="252" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Painel GuaráTracking</text>
+<text x="1212" y="272" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">React + TypeScript · MQTT.js</text>
+<text x="1212" y="290" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">src/frontend/src/services/mqtt.ts</text>
+<text x="1212" y="308" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">evidências no IndexedDB local</text>
+<rect x="1200" y="350" width="400" height="84" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="1212" y="370" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">16 · REGRA DE NEGÓCIO</text>
+<text x="1212" y="392" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Cerca virtual</text>
+<text x="1212" y="412" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">20 m e posição com fix atual (RN23)</text>
+<text x="1212" y="430" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">3 leituras; 2 em dados reais</text>
+<rect x="1200" y="462" width="400" height="66" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="1212" y="482" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">17 · AVISOS</text>
+<text x="1212" y="504" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Central de avisos</text>
+<text x="1212" y="524" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">por persona: PCM, Fiscal e Logística</text>
+<rect x="1200" y="556" width="400" height="84" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="1212" y="576" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">22 · GESTÃO</text>
+<text x="1212" y="598" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Gestão do ativo</text>
+<text x="1212" y="618" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">ficha, oficinas, Minha localização,</text>
+<text x="1212" y="636" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">encerrar à força (RN25)</text>
+<rect x="1200" y="680" width="400" height="66" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="1212" y="700" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">12′ · OUTRO COMPUTADOR</text>
+<text x="1212" y="722" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Mesmo painel, outra persona</text>
+<text x="1212" y="742" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">recebe pelo broker e pelo Realtime</text>
+<rect x="1200" y="800" width="400" height="66" rx="6" fill="#f7f4f1" stroke="#6b6460" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="1212" y="820" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">13 · DIAGNÓSTICO</text>
+<text x="1212" y="842" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#6b6460" text-anchor="start" letter-spacing="0">MQTT Explorer</text>
+<text x="1212" y="862" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">inspeção de tópicos (CT71)</text>
+<rect x="1730" y="300" width="310" height="120" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="2.2"/>
+<text x="1742" y="320" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#c8232c" text-anchor="start" letter-spacing="1.2">18 · BANCO DE DADOS</text>
+<text x="1742" y="342" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Supabase</text>
+<text x="1742" y="362" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">PostgreSQL + Realtime</text>
+<text x="1742" y="380" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">tabelas: ativos, cercas,</text>
+<text x="1742" y="398" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">avisos e oficinas</text>
+<rect x="1790" y="520" width="250" height="84" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
+<text x="1802" y="540" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">19 · ACESSO</text>
+<text x="1802" y="562" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Login e perfis</text>
+<text x="1802" y="582" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">Supabase Auth</text>
+<text x="1802" y="600" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">PCM, Fiscal, Logística</text>
+<path d="M350,252.0 L420,252" fill="none" stroke="#c8232c" stroke-width="2.8" marker-end="url(#ar)"/>
+<circle cx="385" cy="252" r="14" fill="#c8232c"/>
+<text x="385" y="257" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">1</text>
+<path d="M350,362.0 L420,362" fill="none" stroke="#161414" stroke-width="1.5" marker-end="url(#ai)"/>
+<path d="M350,480.0 L420,480" fill="none" stroke="#161414" stroke-width="1.5" marker-end="url(#ai)"/>
+<path d="M350,589.0 L420,589" fill="none" stroke="#161414" stroke-width="1.5" marker-end="url(#ai)"/>
+<path d="M430,622 L430,702 L350,702.0" fill="none" stroke="#161414" stroke-width="1.5" marker-end="url(#ai)"/>
+<path d="M455,622 L455,803 L350,803.0" fill="none" stroke="#c8232c" stroke-width="2.8" marker-end="url(#ar)"/>
+<path d="M620,622 L619.2,660" fill="none" stroke="#161414" stroke-width="1.5" marker-end="url(#ai)"/>
+<path d="M90,82.0 L44,82 L44,589 L60,589.0" fill="none" stroke="#161414" stroke-width="1.5" marker-end="url(#ai)"/>
+<path d="M44,589 L44,702 L60,702.0" fill="none" stroke="#161414" stroke-width="1.5" marker-end="url(#ai)"/>
+<path d="M420,935.0 L350,940.0" fill="none" stroke="#161414" stroke-width="1.5" stroke-dasharray="8 6" marker-end="url(#ai)"/>
+<path d="M680,245 L790,245.0" fill="none" stroke="#c8232c" stroke-width="2.8" stroke-dasharray="8 6" marker-end="url(#ar)"/>
+<rect x="683.2" y="213" width="103.60000000000001" height="17" fill="#f7f4f1"/>
+<text x="735" y="226" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12.5" font-weight="500" fill="#c8232c" text-anchor="middle" letter-spacing="0">Wi-Fi 2,4 GHz</text>
+<circle cx="735" cy="245" r="14" fill="#c8232c"/>
+<text x="735" y="250" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">2</text>
+<path d="M930.0,280 L930.0,380" fill="none" stroke="#c8232c" stroke-width="2.8" stroke-dasharray="8 6" marker-end="url(#ar)"/>
+<rect x="935" y="322" width="118.0" height="17" fill="#f7f4f1"/>
+<text x="940" y="335" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12.5" font-weight="500" fill="#c8232c" text-anchor="start" letter-spacing="0">MQTT/TLS · 8883</text>
+<circle cx="930" cy="315" r="14" fill="#c8232c"/>
+<text x="930" y="320" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">3</text>
+<path d="M790,450.2 L740,450 L740,560 L680,560" fill="none" stroke="#c8232c" stroke-width="2.8" marker-end="url(#ar)"/>
+<path d="M1070,407.0 L1150,407 L1150,250 L1200,257.04" fill="none" stroke="#c8232c" stroke-width="2.8" stroke-dasharray="8 6" marker-end="url(#ar)" marker-start="url(#ars)"/>
+<rect x="1116.2" y="221" width="67.6" height="17" fill="#f7f4f1"/>
+<text x="1150" y="234" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12.5" font-weight="500" fill="#c8232c" text-anchor="middle" letter-spacing="0">WSS 8084</text>
+<circle cx="1150" cy="330" r="14" fill="#c8232c"/>
+<text x="1150" y="335" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">4</text>
+<path d="M1200,305.2 L1110,292 L1110,445 L1070,444.8" fill="none" stroke="#c8232c" stroke-width="2.8" marker-end="url(#ar)"/>
+<circle cx="1110" cy="420" r="14" fill="#c8232c"/>
+<text x="1110" y="425" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">8</text>
+<path d="M1320.0,322 L1320.0,350" fill="none" stroke="#c8232c" stroke-width="2.8" marker-end="url(#ar)"/>
+<circle cx="1360" cy="336" r="14" fill="#c8232c"/>
+<text x="1360" y="341" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">5</text>
+<path d="M1320.0,434 L1320.0,462" fill="none" stroke="#161414" stroke-width="1.5" marker-end="url(#ai)"/>
+<path d="M1000,470 L1000,713 L1200,713.0" fill="none" stroke="#161414" stroke-width="1.5" stroke-dasharray="8 6" marker-end="url(#ai)"/>
+<path d="M1200,833.0 L1040,833 L1040,470" fill="none" stroke="#161414" stroke-width="1.5" stroke-dasharray="8 6" marker-end="url(#ai)"/>
+<rect x="1006.2" y="757" width="67.6" height="17" fill="#f7f4f1"/>
+<text x="1040" y="770" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12.5" font-weight="400" fill="#6b6460" text-anchor="middle" letter-spacing="0">MQTT/TLS</text>
+<path d="M1600,254.8 L1670,248 L1670,360 L1730,360.0" fill="none" stroke="#c8232c" stroke-width="2.8" stroke-dasharray="8 6" marker-end="url(#ar)" marker-start="url(#ars)"/>
+<rect x="1647.0" y="219" width="46.0" height="17" fill="#f7f4f1"/>
+<text x="1670" y="232" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12.5" font-weight="500" fill="#c8232c" text-anchor="middle" letter-spacing="0">HTTPS</text>
+<circle cx="1670" cy="300" r="14" fill="#c8232c"/>
+<text x="1670" y="305" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">6</text>
+<path d="M1750,420 L1750,713 L1600,713.0" fill="none" stroke="#c8232c" stroke-width="2.8" stroke-dasharray="8 6" marker-end="url(#ar)"/>
+<rect x="1716.2" y="587" width="67.6" height="17" fill="#f7f4f1"/>
+<text x="1750" y="600" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12.5" font-weight="500" fill="#c8232c" text-anchor="middle" letter-spacing="0">Realtime</text>
+<circle cx="1750" cy="520" r="14" fill="#c8232c"/>
+<text x="1750" y="525" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">7</text>
+<path d="M1600,294.0 L1655,294 L1655,630 L1855,630 L1855,604" fill="none" stroke="#161414" stroke-width="1.5" stroke-dasharray="8 6" marker-end="url(#ai)"/>
+<rect x="1860.8" y="641" width="168.4" height="17" fill="#f7f4f1"/>
+<text x="1945" y="654" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12.5" font-weight="400" fill="#6b6460" text-anchor="middle" letter-spacing="0">HTTPS: usuário e senha</text>
+<path d="M1410.0,110 L1410.0,210" fill="none" stroke="#161414" stroke-width="1.5" marker-end="url(#ai)"/>
+<rect x="1445" y="147" width="67.6" height="17" fill="#f7f4f1"/>
+<text x="1450" y="160" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12.5" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">lê e age</text>
+<rect x="30" y="1040" width="2040" height="240" rx="8" fill="#fbfaf7" stroke="#161414" stroke-width="1.2"/>
+<text x="50" y="1070" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="500" fill="#c8232c" text-anchor="start" letter-spacing="2">O CAMINHO DA MENSAGEM (NÚMEROS EM VERMELHO)</text>
+<circle cx="68" cy="1106" r="14" fill="#c8232c"/>
+<text x="68" y="1111" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">1</text>
+<text x="94" y="1112" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="18" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">GPS → ESP32</text>
+<text x="94" y="1134" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">frases NMEA pela UART2 (9.600 bps);</text>
+<text x="94" y="1152" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">na bancada, tenta fix a cada 30 s</text>
+<circle cx="573" cy="1106" r="14" fill="#c8232c"/>
+<text x="573" y="1111" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">2</text>
+<text x="599" y="1112" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="18" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Wi-Fi</text>
+<text x="599" y="1134" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">o status em JSON sai pela antena</text>
+<text x="599" y="1152" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">do case até o ponto de acesso</text>
+<circle cx="1078" cy="1106" r="14" fill="#c8232c"/>
+<text x="1078" y="1111" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">3</text>
+<text x="1104" y="1112" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="18" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">EMQX Cloud</text>
+<text x="1104" y="1134" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">MQTT sobre TLS, porta 8883, no</text>
+<text x="1104" y="1152" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">tópico guaratracking/&lt;id&gt;/status</text>
+<circle cx="1583" cy="1106" r="14" fill="#c8232c"/>
+<text x="1583" y="1111" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">4</text>
+<text x="1609" y="1112" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="18" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Painel</text>
+<text x="1609" y="1134" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">assina o status por WSS 8084</text>
+<text x="1609" y="1152" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">e publica os comandos em cmd</text>
+<circle cx="68" cy="1196" r="14" fill="#c8232c"/>
+<text x="68" y="1201" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">5</text>
+<text x="94" y="1202" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="18" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Cerca virtual</text>
+<text x="94" y="1224" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">decide a etapa pela posição (RN23)</text>
+<text x="94" y="1242" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">e gera os avisos por persona</text>
+<circle cx="573" cy="1196" r="14" fill="#c8232c"/>
+<text x="573" y="1201" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">6</text>
+<text x="599" y="1202" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="18" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Supabase</text>
+<text x="599" y="1224" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">grava ativos, cercas, avisos e</text>
+<text x="599" y="1242" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">oficinas por HTTPS</text>
+<circle cx="1078" cy="1196" r="14" fill="#c8232c"/>
+<text x="1078" y="1201" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">7</text>
+<text x="1104" y="1202" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="18" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Outro computador</text>
+<text x="1104" y="1224" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">recebe a mesma mudança pelo</text>
+<text x="1104" y="1242" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">broker e pelo Realtime</text>
+<circle cx="1583" cy="1196" r="14" fill="#c8232c"/>
+<text x="1583" y="1201" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="15" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0">8</text>
+<text x="1609" y="1202" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="18" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Alarme</text>
+<text x="1609" y="1224" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">painel → broker → ESP32 → buzzer;</text>
+<text x="1609" y="1242" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">a placa confirma em cmd/resposta</text>
+<rect x="1720" y="770" width="330" height="220" rx="6" fill="#f7f4f1" stroke="#8a8580"/>
+<text x="1734" y="794" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="2">LEGENDA</text>
+<line x1="1734" y1="822" x2="1784" y2="822" stroke="#161414" stroke-width="1.6"/>
+<text x="1796" y="827" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="400" fill="#161414" text-anchor="start" letter-spacing="0">com fio ou interna</text>
+<line x1="1734" y1="854" x2="1784" y2="854" stroke="#161414" stroke-width="1.6" stroke-dasharray="8 6"/>
+<text x="1796" y="859" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="400" fill="#161414" text-anchor="start" letter-spacing="0">sem fio ou pela internet</text>
+<line x1="1734" y1="886" x2="1784" y2="886" stroke="#c8232c" stroke-width="2.8"/>
+<text x="1796" y="891" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="400" fill="#161414" text-anchor="start" letter-spacing="0">caminho da mensagem</text>
+<rect x="1734" y="908" width="50" height="20" rx="3" fill="#fbfaf7" stroke="#161414"/>
+<text x="1796" y="923" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="400" fill="#161414" text-anchor="start" letter-spacing="0">implementado</text>
+<rect x="1734" y="940" width="50" height="20" rx="3" fill="#fbfaf7" stroke="#6b6460" stroke-dasharray="6 4"/>
+<text x="1796" y="955" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="400" fill="#161414" text-anchor="start" letter-spacing="0">previsto ou não usado</text>
+<text x="1734" y="982" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">nº do bloco = Tabelas 3.3.6-1 e 3.3.7-1</text>
+</svg>

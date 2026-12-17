@@ -11,7 +11,7 @@ import type {
   Snapshot,
 } from './types';
 import {mqttRuntime} from './runtime';
-import {expectedResponseId, findCommand, MAX_PAYLOAD_BYTES, payloadBytes} from './cmdContract';
+import {expectedResponseId, findCommand, makeCommandId, MAX_PAYLOAD_BYTES, payloadBytes} from './cmdContract';
 import {reportedPosition} from './domain';
 import {applyBatteryTelemetry} from './batteryContract';
 import { isObserver } from '@/portfolio/observer';
@@ -140,8 +140,9 @@ function updateCommonState(message: Json, receivedAt: string, acceptBatteryTelem
     current.cycleId = cycleActive ? String(cycleId ?? 'Ativo') : 'Sem ciclo';
   } else if (cycleId !== null) current.cycleId = String(cycleId);
 
-  const invoice = asText(message.nf);
-  if (invoice) current.nf = invoice;
+  // A placa manda "nf" em todo status, vazio quando o ciclo não tem NF de remessa: o vazio também vale, senão a NF
+  // do ciclo anterior fica no painel e a saída sem NF do ciclo seguinte não gera aviso.
+  if (typeof message.nf === 'string') current.nf = message.nf.trim();
   const daysOutside = asNumber(message.dias_fora);
   if (daysOutside !== null) current.departedAt = new Date(Date.parse(receivedAt) - daysOutside * 86400000).toISOString();
 
@@ -183,6 +184,9 @@ function applyPosition(message: Json, receivedAt: string, retained = false) {
 function receiveStatus(message: Json, packet: Packet, receivedAt: string) {
   updateCommonState(message, receivedAt);
   applyPosition(message, receivedAt, Boolean((packet as {retain?: boolean}).retain));
+  // Modo economia (#269): o status diz de quanto em quanto tempo a placa volta e a zona em relação às cercas.
+  asset().janelaS = message.modo === 'economia' ? asNumber(message.janela_s) ?? undefined : undefined;
+  asset().zona = typeof message.zona === 'string' ? message.zona : undefined;
   const reportedAt = validIso(message.reported_at);
   if (!(packet as {retain?: boolean}).retain) asset().lastContact = receivedAt;
   else if (!asset().lastContact && reportedAt) asset().lastContact = reportedAt;
@@ -253,14 +257,16 @@ function commandStep(command: CommandRecord, status: CommandStatus, at: string) 
 type PositionReply = { deviceId: string; at: string; id: string; message: Json };
 const positionReplies: PositionReply[] = [];
 
-function receiveResponse(message: Json, receivedAt: string) {
+let commandSeq = 0; // contador do navegador para o id dos comandos (ver makeCommandId)
+
+function receiveResponse(message: Json, receivedAt: string, deviceId?: string) {
   const id = asText(message.id) || asText(message.command_id) || '';
   if (id.startsWith('pos-')) {
     positionReplies.push({ deviceId: activeDevice, at: receivedAt, id, message });
     if (positionReplies.length > 20) positionReplies.shift();
     return;
   }
-  const command = findCommand(snapshot.commands ?? [], id);
+  const command = findCommand(snapshot.commands ?? [], id, deviceId);
   if (!command) return;
   command.responseText = JSON.stringify(message);
   const accepted = asBoolean(message.ok) ?? (asText(message.status) === 'aceito');
@@ -295,7 +301,15 @@ class MqttGateway {
     if (isObserver) return; // modo observador: só escuta, nunca pede a posição
     await this.connect();
     if (!this.client?.connected) return;
-    this.client.publish(`guaratracking/${deviceId || mqttRuntime.deviceId}/cmd`, JSON.stringify({ id: `pos-${Date.now().toString(36)}`, acao: 'posicao' }), { qos: 0, retain: false });
+    this.client.publish(`guaratracking/${deviceId || mqttRuntime.deviceId}/cmd`, JSON.stringify({ id: makeCommandId('pos', Date.now(), ++commandSeq), acao: 'posicao' }), { qos: 0, retain: false });
+  }
+
+  /** Publica no `cmd` um comando retido, lido pela placa quando ela acordar (comando `cercas`, #269). */
+  async publishRetained(deviceId: string, text: string) {
+    if (isObserver) return;
+    await this.connect();
+    if (!this.client?.connected) throw new Error('Dashboard desconectado do broker MQTT.');
+    await new Promise<void>((resolve, reject) => this.client!.publish(`guaratracking/${deviceId}/cmd`, text, { qos: 1, retain: true }, error => (error ? reject(error) : resolve())));
   }
 
   isConnected() {
@@ -380,7 +394,7 @@ class MqttGateway {
         receiveEvent(message, receivedAt);
         this.lastUpdateAt = receivedAt;
       }
-      if (suffix === 'cmd/resposta') receiveResponse(message, receivedAt);
+      if (suffix === 'cmd/resposta') receiveResponse(message, receivedAt, deviceId);
     });
     const markStale = () => { if (this.hasSnapshot) this.awaitingFreshStatus = true; };
     client.on('close', () => {
@@ -414,10 +428,11 @@ class MqttGateway {
     if (raw && payloadBytes(rawText) > MAX_PAYLOAD_BYTES) throw new Error(`O JSON passa de ${MAX_PAYLOAD_BYTES} bytes, o limite do ESP32.`);
     if (!this.isConnected()) throw new Error('Dashboard desconectado do broker MQTT.');
     activeDevice = mqttRuntime.deviceId; // comandos vão para o dispositivo configurado
-    const id = `web-${Date.now().toString(36)}`;
+    const id = makeCommandId('web', Date.now(), ++commandSeq);
     const issuedAt = now();
     const record: CommandRecord = {
       ...input,
+      deviceId: input.deviceId || mqttRuntime.deviceId,
       id,
       tag: asset().tag,
       cycleId: String(asset().cycleId || 'Desconhecido'),
@@ -496,6 +511,7 @@ export const mqttApi = {
   snapshot: () => gateway.getSnapshot(),
   isConnected: () => gateway.isConnected(),
   requestPosition: (deviceId?: string) => gateway.requestPosition(deviceId),
+  publishRetained: (deviceId: string, text: string) => gateway.publishRetained(deviceId, text),
   takePositionReplies: () => positionReplies.splice(0),
   updateAlert: async (id: string, status: AlertStatus, reason: string) => gateway.updateAlert(id, status, reason),
   registerAsset: async (_input: Record<string, string>) => { throw new Error('Cadastro de ativos depende do backend e não é enviado ao ESP32.'); },

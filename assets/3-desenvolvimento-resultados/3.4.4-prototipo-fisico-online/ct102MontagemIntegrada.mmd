@@ -1,26 +1,34 @@
 %%{init: {"theme":"base","sequence":{"mirrorActors":true,"actorMargin":36,"boxMargin":10,"noteMargin":10,"messageMargin":30,"wrap":true,"width":170},"themeCSS":"text, .actor, .messageText, .noteText, .labelText, .loopText { font-family: Arial, sans-serif !important; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","primaryColor":"#edf5ee","primaryTextColor":"#183d2b","primaryBorderColor":"#39734d","actorBkg":"#edf5ee","actorBorder":"#39734d","actorTextColor":"#183d2b","actorLineColor":"#bccbbf","signalColor":"#526477","signalTextColor":"#183d2b","labelBoxBkgColor":"#f8faf9","labelBoxBorderColor":"#39734d","labelTextColor":"#183d2b","loopTextColor":"#183d2b","noteBkgColor":"#f8faf9","noteBorderColor":"#bccbbf","noteTextColor":"#183d2b","activationBkgColor":"#edf5ee","activationBorderColor":"#39734d","background":"#ffffff"}}}%%
 sequenceDiagram
-    accTitle: CT102 — Navegação, violação do lacre e retorno da conexão
-    accDescr: Os botões alternam as telas. Durante a queda de conexão o ESP32 registra a abertura e o fechamento, sinaliza no LCD e no buzzer e reenvia a fila após reconectar.
-    actor Geraldo as Geraldo (PCM)
-    participant Entradas as Botões e anel do lacre
+    accTitle: CT102 — Entradas, sinalização e reconexão na montagem integrada
+    accDescr: O operador navega no LCD com dois botões. Com o broker indisponível, uma abertura sem autorização gera alerta no LCD e no buzzer. O fechamento para o buzzer. Quando a conexão volta, os eventos chegam ao broker. O painel recebe a leitura da bateria e o alerta de nível baixo.
+    actor Operador as Operador (PCM)
+    participant Entradas as Botões, lacre e ADC
     participant ESP as ESP32
     participant Local as LCD e buzzer
     participant Broker as Broker MQTT
     participant Dash as Dashboard
-    Geraldo->>Entradas: Pressiona AVANÇAR e depois VOLTAR
+
+    Note over Operador,Dash: Lacre fechado, ciclo ativo, sem autorização e dispositivo conectado
+    Operador->>Entradas: Pressiona AVANÇAR e depois VOLTAR
     Entradas-)ESP: Bordas confirmadas dos botões
-    ESP->>Local: Avança e volta à tela inicial
-    Note over Geraldo,Broker: A conexão do ESP32 é interrompida
-    Geraldo->>Entradas: Retira o anel sem autorização
-    Entradas-)ESP: GPIO27 alto estável
-    ESP->>ESP: Guarda VIOLACAO_LACRE
-    ESP->>Local: LCD indica violação e buzzer toca
-    Geraldo->>Entradas: Recoloca o anel
-    Entradas-)ESP: GPIO27 baixo estável
-    ESP->>ESP: Guarda LACRE_FECHADO
-    ESP->>Local: Buzzer para
-    Note over Geraldo,Broker: A conexão do ESP32 é restabelecida
-    ESP-)Broker: Reenvia eventos e publica status íntegro
-    Broker-)Dash: Entrega os eventos e o status
-    Dash-)Geraldo: Mostra o histórico da ocorrência e o estado atual
+    ESP->>Local: Próxima tela e retorno à tela inicial
+    Note over Operador,Broker: Operador interrompe a conexão do ESP32, mantendo o dashboard conectado
+    Operador->>Entradas: Retira o anel
+    Entradas-)ESP: GPIO27 alto por pelo menos 60 ms
+    ESP->>ESP: Registra VIOLACAO_LACRE na fila
+    ESP->>Local: Mensagem no LCD e buzzer
+    Operador->>Entradas: Recoloca o anel
+    Entradas-)ESP: GPIO27 baixo por pelo menos 60 ms
+    ESP->>ESP: Registra LACRE_FECHADO na fila
+    ESP->>Local: Para o buzzer
+    Note over Operador,Broker: Operador restabelece a conexão do ESP32
+    ESP-)Broker: Publica eventos da fila e status íntegro
+    Broker-)Dash: Entrega eventos e status
+    Dash-)Operador: Histórico da ocorrência e estado atual íntegro
+    Operador->>Entradas: Estabiliza a leitura analógica abaixo de 20%
+    Entradas-)ESP: GPIO34 fornece a nova leitura
+    ESP->>Local: LCD exibe leitura e sinaliza bateria baixa
+    ESP-)Broker: Publica BATERIA_BAIXA e status com a leitura
+    Broker-)Dash: Entrega evento e status
+    Dash-)Operador: Leitura e alerta de bateria baixa

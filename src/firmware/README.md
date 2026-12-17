@@ -15,7 +15,7 @@ Para gravar e monitorar a placa, use um cabo USB de dados e confirme que o siste
 | Ambiente | Quando usar |
 |---|---|
 | `bancada-3botoes` | Protótipo com ON/OFF, AVANÇAR e VOLTAR. O lacre é simulado no firmware por comando MQTT. Veja a [pinagem de três botões](prototipo_3botoes/README.md). Para montar na placa em vez da protoboard, consulte a [placa do grupo](placa_do_grupo/README.md). |
-| `bancada-3botoes-anel` | Montagem de três botões com anel do lacre no GPIO27, LCD I²C e buzzer. A leitura da bateria fica desabilitada. [Roteiro do CT102](../../document/outros/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/roteiro-ensaio-artefato12.md). |
+| `bancada-artefato12-bateria-real` | Ensaio integrado do CT102 com anel físico, LCD, buzzer e leitura da bateria pelo divisor. O `bancada-artefato12` (potenciômetro e dois LEDs) é anterior à dispensa dos LEDs e fica só como registro do teste em computador. Consulte o [roteiro de montagem e aceitação](../../document/outros/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/roteiro-ensaio-artefato12.md). |
 | `bancada` ou `bancada-alternada` | Protótipo físico com a pinagem alternada, definida em [`include/config.h`](../../include/config.h). Veja o [guia de montagem](../../document/outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md). |
 | `bancada-antiga` | Montagem com a pinagem dos ensaios históricos. Use apenas se a fiação corresponder a essa montagem. |
 | `demo` ou `weekly` | Simulação no Wokwi. Consulte o [guia do simulador](prototipo_wokwi/README.md). |
@@ -57,3 +57,7 @@ pio device monitor -b 115200
 Se houver mais de uma porta, acrescente `--upload-port` ao comando de gravação e `--port` ao do monitor, seguidos da porta identificada em `pio device list`. Feche o monitor antes de fazer outra gravação.
 
 Com a placa ligada e o broker configurado, procure por `[mqtt] conectado` e `[mqtt] status publicado` no monitor serial. No broker, confira `guaratracking/<device_id>/online` e `guaratracking/<device_id>/status`. Use o mesmo `device_id` e verifique a telemetria no modo **Dispositivo real** do [dashboard](../frontend/README.md).
+
+## Regrave todas as placas em uso
+
+Com vários painéis abertos, o mesmo alarme pode chegar à placa mais de uma vez. O comando `alarme` leva uma `chave` (ativo e motivo), e a placa descarta a mesma chave por 2 minutos, respondendo `"duplicado":true` sem reiniciar o buzzer. Essa proteção fica no firmware: uma placa gravada antes dela ignora a `chave` e toca a cada comando. Ao atualizar o firmware, grave **todas** as placas em uso com o mesmo ambiente e confira no monitor serial que cada uma voltou a publicar o `status`.

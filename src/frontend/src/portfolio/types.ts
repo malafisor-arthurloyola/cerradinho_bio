@@ -67,9 +67,12 @@ export type PortfolioAsset = {
   arrivedPlantAt: string | null;
   returnInvoice: Invoice | null;
   closedAt: string | null;
+  forcedCloseAt?: string; // ciclo encerrado à força pelo painel (com motivo no histórico)
   seal: SealState;
   battery: number | null;
   lastSignalAt: string | null;
+  /** Dados reais: a placa está conectada ao broker agora (retido antigo de placa desligada não conta). */
+  online?: boolean;
   position: { lat: number; lng: number; label: string; at: string } | null;
   lastFollowUpAt: string | null; // última cobrança registrada ao fornecedor
   watchers?: string[]; // pessoas da empresa que acompanham o ativo
@@ -84,4 +87,10 @@ export type Notice = { id: string; to: Persona; at: string; assetId: string; tex
 /** Pedido de alarme sonoro no dispositivo (comando `alarme` do cmd). Enviado quando há conexão MQTT. */
 export type AlarmRequest = { id: string; assetId: string; reason: string; seconds: number; at: string };
 
-export type PortfolioState = { now: string; assets: PortfolioAsset[]; suppliers: Supplier[]; notices: Notice[]; freeTags: string[]; alarms?: AlarmRequest[] };
+export type PortfolioState = { now: string; assets: PortfolioAsset[]; suppliers: Supplier[]; notices: Notice[]; freeTags: string[];
+  alarms?: AlarmRequest[];
+  /** Modo dados reais: o que o painel cadastrou de cada ativo (envio, NF), por id. O que o dispositivo informa vem do broker. */
+  envios?: Record<string, PortfolioAsset>;
+  remoteNotices?: Notice[];
+  brokerAssets?: PortfolioAsset[];
+};

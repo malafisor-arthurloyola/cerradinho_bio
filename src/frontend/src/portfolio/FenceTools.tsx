@@ -41,9 +41,12 @@ const empty = { type: 'FeatureCollection' as const, features: [] as unknown[] };
 /** Desenho, edição e exibição das cercas virtuais sobre um mapa MapLibre. */
 export type FenceAsset = { id: string; name: string; stageLabel: string; since: string };
 
-export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, onOpenAsset, onNewSupplier, canEdit = true }: { map: maplibregl.Map | null; fences: Fence[]; onChange: (f: Fence[]) => void; suppliers?: { id: string; name: string; lat: number; lng: number }[]; assetsIn?: (fenceId: string) => FenceAsset[]; onOpenAsset?: (id: string) => void; onNewSupplier?: (s: Supplier) => void; canEdit?: boolean }) {
+export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, onOpenAsset, onNewSupplier, canEdit = true, onShape, initialShape }: { map: maplibregl.Map | null; fences: Fence[]; onChange: (f: Fence[]) => void; suppliers?: { id: string; name: string; lat: number; lng: number }[]; assetsIn?: (fenceId: string) => FenceAsset[]; onOpenAsset?: (id: string) => void; onNewSupplier?: (s: Supplier) => void; canEdit?: boolean; onShape?: (s: FenceShape | null) => void; initialShape?: FenceShape | null }) {
+  // Embutido (cadastro de oficina): desenha e devolve a forma por `onShape`, sem painel flutuante nem gravar.
+  const embedded = !!onShape;
   const [tool, setTool] = useState<Tool | null>(null);
-  const [edit, setEdit] = useState<Edit | null>(null);
+  // Rascunho do cadastro: a cerca já desenhada volta para o mapa.
+  const [edit, setEdit] = useState<Edit | null>(() => (initialShape ? { id: null, name: 'Rascunho', kind: 'oficina', shape: initialShape } : null));
   const [pts, setPts] = useState<LatLng[]>([]); // desenho em andamento (polígono ou mão livre)
   const [cursor, setCursor] = useState<LatLng | null>(null);
   const [circle, setCircle] = useState<{ center: LatLng; radiusM: number } | null>(null);
@@ -66,7 +69,7 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
       const color = ['get', 'color'] as never;
       map.addLayer({ id: 'fences-fill', type: 'fill', source: 'fences', paint: { 'fill-color': color, 'fill-opacity': 0.16 } });
       map.addLayer({ id: 'fences-line', type: 'line', source: 'fences', paint: { 'line-color': color, 'line-width': 3 } });
-      map.addLayer({ id: 'fences-name', type: 'symbol', source: 'fences', layout: { 'text-field': ['get', 'name'], 'text-size': 15, 'text-font': ['Open Sans Regular'] }, paint: { 'text-color': color, 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+      if (!embedded) map.addLayer({ id: 'fences-name', type: 'symbol', source: 'fences', layout: { 'text-field': ['get', 'name'], 'text-size': 15, 'text-font': ['Open Sans Regular'] }, paint: { 'text-color': color, 'text-halo-color': '#fff', 'text-halo-width': 2 } });
       map.addLayer({ id: 'draft-fill', type: 'fill', source: 'fence-draft', filter: ['==', '$type', 'Polygon'], paint: { 'fill-color': '#c8232c', 'fill-opacity': 0.12 } });
       map.addLayer({ id: 'draft-line', type: 'line', source: 'fence-draft', paint: { 'line-color': '#c8232c', 'line-width': 3, 'line-dasharray': [2, 1] } });
       map.addLayer({ id: 'draft-pts', type: 'circle', source: 'fence-draft', filter: ['==', '$type', 'Point'], paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': '#c8232c', 'circle-stroke-width': 3 } });
@@ -149,9 +152,15 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
     setEdit(null);
   };
 
+  const shape = edit?.shape ?? null;
+  useEffect(() => {
+    onShape?.(shape && validShape(shape) ? shape : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shape]);
+
   // Pedido para criar uma cerca (botão "Criar cerca de oficina para este ativo"): abre o círculo e vai ao local.
   useEffect(() => {
-    if (!map || !ready) return;
+    if (!map || !ready || embedded) return;
     const apply = (req: FenceRequest) => {
       preset.current = req;
       setEdit(null);
@@ -212,6 +221,7 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
     if (!map || !tool) return;
     const canvas = map.getCanvas();
     canvas.style.cursor = 'crosshair';
+    if (embedded) canvas.dataset.drawing = '1';
     map.doubleClickZoom.disable();
     if (tool !== 'polygon') map.dragPan.disable();
     const closePolygon = (list: LatLng[]) => (list.length >= 3 ? finish({ type: 'polygon', points: list }) : undefined);
@@ -270,6 +280,7 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') cancel();
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if ((e.key === 'Backspace' || (e.key === 'z' && (e.ctrlKey || e.metaKey))) && tool === 'polygon') {
         e.preventDefault();
         setPts(l => l.slice(0, -1));
@@ -295,6 +306,7 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
       map.off('touchend', onUp);
       window.removeEventListener('keydown', onKey);
       canvas.style.cursor = '';
+      if (embedded) delete canvas.dataset.drawing;
       map.doubleClickZoom.enable();
       map.dragPan.enable();
     };
@@ -378,31 +390,49 @@ export function FenceTools({ map, fences, onChange, suppliers = [], assetsIn, on
     { id: 'freehand', label: 'Mão livre', icon: <Pencil size={18} aria-hidden /> },
     { id: 'circle', label: 'Círculo', icon: <Circle size={18} aria-hidden /> },
   ];
+  const toolButtons = (
+    <div className="fence-row">
+      {tools.map(t => (
+        <button key={t.id} type="button" className={`btn btn-secondary ${tool === t.id ? 'on' : ''}`} aria-pressed={tool === t.id} onClick={() => { cancel(); setTool(t.id); }}>
+          {t.icon} {t.label}
+        </button>
+      ))}
+    </div>
+  );
+  const drawing = tool && (
+    <>
+      <p className="fence-hint">{TOOL_HINT[tool]}</p>
+      <div className="fence-row">
+        {tool === 'polygon' && (
+          <>
+            <button type="button" className="btn btn-secondary" disabled={!pts.length} onClick={() => setPts(l => l.slice(0, -1))}><Undo2 size={18} aria-hidden /> Desfazer ponto</button>
+            <button type="button" className="btn btn-primary" disabled={pts.length < 3} onClick={() => finish({ type: 'polygon', points: pts })}><Check size={18} aria-hidden /> Fechar cerca</button>
+          </>
+        )}
+        <button type="button" className="btn btn-ghost" onClick={cancel}><X size={18} aria-hidden /> Cancelar (Esc)</button>
+      </div>
+    </>
+  );
+  if (embedded)
+    return (
+      <div className="fence-embed" role="group" aria-label="Cerca virtual da oficina">
+        {toolButtons}
+        {drawing}
+        {edit && (
+          <>
+            {edit.shape.type === 'circle' && (
+              <label>Raio (metros)<input className="input" type="number" min={10} max={200000} value={Math.round(edit.shape.radiusM)} onChange={e => edit.shape.type === 'circle' && setEdit({ ...edit, shape: { ...edit.shape, radiusM: Number(e.target.value) } })} /></label>
+            )}
+            <p className="fence-hint">Cerca desenhada. {edit.shape.type === 'polygon' ? 'Arraste os pontos brancos para ajustar o contorno.' : 'Arraste o ponto branco para mover o centro.'} Ela é salva junto com a oficina.</p>
+            <div className="fence-row"><button type="button" className="btn btn-secondary" onClick={cancel}><Trash2 size={18} aria-hidden /> Apagar cerca</button></div>
+          </>
+        )}
+      </div>
+    );
   return (
     <FloatingPanel id="cercas" title={`Cercas virtuais (${fences.length})`} icon={<PenTool size={18} aria-hidden />} className="fence-panel" corner="tl" reopenLabel="Abrir painel de cercas virtuais" escCloses={!tool && !edit} onClose={cancel}>
-      {!edit && (
-        <div className="fence-row">
-          {tools.map(t => (
-            <button key={t.id} type="button" className={`btn btn-secondary ${tool === t.id ? 'on' : ''}`} aria-pressed={tool === t.id} onClick={() => { cancel(); setTool(t.id); }}>
-              {t.icon} {t.label}
-            </button>
-          ))}
-        </div>
-      )}
-      {tool && (
-        <>
-          <p className="fence-hint">{TOOL_HINT[tool]}</p>
-          <div className="fence-row">
-            {tool === 'polygon' && (
-              <>
-                <button type="button" className="btn btn-secondary" disabled={!pts.length} onClick={() => setPts(l => l.slice(0, -1))}><Undo2 size={18} aria-hidden /> Desfazer ponto</button>
-                <button type="button" className="btn btn-primary" disabled={pts.length < 3} onClick={() => finish({ type: 'polygon', points: pts })}><Check size={18} aria-hidden /> Fechar cerca</button>
-              </>
-            )}
-            <button type="button" className="btn btn-ghost" onClick={cancel}><X size={18} aria-hidden /> Cancelar (Esc)</button>
-          </div>
-        </>
-      )}
+      {!edit && toolButtons}
+      {drawing}
       {edit && (
         <form className="fence-form" onSubmit={e => { e.preventDefault(); save(); }}>
           <label>Nome da cerca<input value={edit.name} maxLength={40} required autoFocus onChange={e => setEdit({ ...edit, name: e.target.value })} placeholder="Ex.: Usina Chapadão do Céu" /></label>

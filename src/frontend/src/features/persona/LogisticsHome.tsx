@@ -1,12 +1,19 @@
+import { isMqttMode } from '@/services/runtime';
 import { CleanDesk } from '@/portfolio/Guara';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Legend, Line, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell } from 'recharts';
-import { PlayCircle, Truck, Timer, Target, Landmark, Hourglass, Download } from 'lucide-react';
+import { PlayCircle, Truck, Timer, Target, Landmark, Hourglass, Download, Trash2 } from 'lucide-react';
+import { deleteSuppliers, remoteEnabled, upsertSuppliers } from '@/portfolio/remote';
+import { isObserver } from '@/portfolio/observer';
+import { removeSupplier } from '@/portfolio/removeSupplier';
+import { defaultFenceStore } from '@/portfolio/fenceStore';
 import { usePortfolio } from '@/portfolio/store';
 import { AssetThumb, Avatar, StageLabel, Figure } from '@/portfolio/ui';
 import { handoffStuckDays, ownerOf, personaName, sortByAttention, icmsAtRisk, isOpen, isOutside, moneyShort, personaLabel, STAGES, stageDwell, stageIndex, supplierOf, supplierStats } from '@/portfolio/logic';
 import type { PortfolioState } from '@/portfolio/types';
+import { refLabel } from '@/portfolio/assetCard';
+import { confirmLeaving } from '@/portfolio/leaveConfirm';
 
 const C = { guara: '#c8232c', pequi: '#d89b2b', folha: '#3f7d4e', pedra: '#6b6460', areia: '#d6d1cc' };
 
@@ -60,8 +67,8 @@ export function LogisticsHome() {
     <div className="pp">
       <header className="pp-hero">
         <div>
-          <p className="eyebrow">Gargalos do processo</p>
-          <h1>Onde o processo está travando</h1>
+          <p className="eyebrow">Logística</p>
+          <h1>Atrasos por etapa</h1>
           <p className="lead muted">O maior gargalo agora é <b>{worst.label.toLowerCase()}</b>: {worst.now} ativos parados ali, com média de {String(worst.avg).replace('.', ',')} dias na etapa.</p>
         </div>
       </header>
@@ -111,6 +118,28 @@ export function LogisticsHome() {
 /** Oficinas: desempenho de cada fornecedor e volume ao longo dos meses. */
 export function LogisticsOficinas() {
   const { state, stats, finished, onTime, avgRepair, icms } = useLogistics();
+  const { dispatch, fences, setFences } = usePortfolio();
+  // Remove a oficina e as cercas ligadas a ela (no mapa e no banco). Oficina com ativo em aberto não sai.
+  // No modo observador a ação é bloqueada; no modo real a oficina sai do banco antes das cercas, para
+  // não deixar cerca órfã se a gravação da oficina falhar (ver removeSupplier).
+  const remove = (id: string, name: string, busy: boolean) => {
+    if (busy || isObserver) return;
+    const linked = fences.filter(f => f.supplierId === id);
+    const extra = linked.length ? ` e ${linked.length === 1 ? 'a cerca ligada a ela' : `as ${linked.length} cercas ligadas a ela`}` : '';
+    if (!window.confirm(`Remover a oficina ${name}${extra}? Isso não pode ser desfeito.`)) return;
+    const supplier = state.suppliers.find(s => s.id === id)!;
+    void removeSupplier(id, {
+      remoteEnabled, isObserver, deleteSuppliers, restoreSuppliers: upsertSuppliers,
+      deleteFencesRemote: (ids) => defaultFenceStore.save(fences.filter(f => !ids.includes(f.id)), fences),
+      supplier, dispatchRemove: (i) => dispatch({ type: 'remove_supplier', id: i }),
+      setFencesLocal: setFences, fences,
+    }).then(r => {
+      if (r.done) return;
+      if (r.reason === 'remote_failed') window.alert('Não foi possível remover a oficina no banco. Nada foi alterado; tente de novo.');
+      else if (r.reason === 'fences_failed_recovered') window.alert('A oficina não saiu: falhou ao remover as cercas e a oficina foi restaurada. Tente de novo.');
+      else if (r.reason === 'fences_failed_orphan') window.alert('Falha ao remover as cercas e ao restaurar a oficina. Recarregue e confira o cadastro antes de repetir.');
+    });
+  };
   return (
     <div className="pp">
       <header className="pp-hero">
@@ -126,6 +155,31 @@ export function LogisticsOficinas() {
         <Figure icon={Target} label={`Devolvidos no prazo (${finished} ciclos)`} value={`${onTime}%`} tone={onTime < 70 ? 'warn' : 'ok'} />
         <Figure icon={Landmark} label="ICMS suspenso (estimado)" value={moneyShort(icms)} />
       </section>
+      <section className="pp-section" aria-labelledby="cadastro">
+        <div className="pp-head row-between"><h2 id="cadastro">Oficinas cadastradas ({state.suppliers.length})</h2><span className="muted small">Todas, também as que ainda não receberam ativo</span></div>
+        <div className="rows-wrap">
+          <table className="rows">
+            <thead><tr><th>Oficina</th><th>Cidade</th><th>Cercas no mapa</th><th>Ativos em aberto</th><th></th></tr></thead>
+            <tbody>
+              {state.suppliers.map(s => {
+                const busy = state.assets.filter(a => isOpen(a) && a.supplierId === s.id).length; // mesma regra do store
+                const own = fences.filter(f => f.supplierId === s.id).length;
+                return (
+                  <tr key={s.id}>
+                    <td><b>{s.name}</b></td>
+                    <td data-label="Cidade">{s.city}/{s.uf}</td>
+                    <td className="mono" data-label="Cercas no mapa">{own}</td>
+                    <td className="mono" data-label="Ativos em aberto">{busy}</td>
+                    <td>
+                      <button type="button" className="btn btn-ghost small" disabled={busy > 0 || isObserver} title={isObserver ? 'Modo consulta: remoção desabilitada' : busy > 0 ? 'Há ativo em aberto com esta oficina' : 'Remover a oficina e as cercas dela'} onClick={() => remove(s.id, s.name, busy > 0)}><Trash2 size={16} aria-hidden /> Remover</button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
       <section className="pp-section" aria-labelledby="ofic">
         <div className="pp-head row-between"><h2 id="ofic">Desempenho das oficinas</h2><span className="muted small">Base para renovar ou trocar de fornecedor</span></div>
         <div className="rows-wrap">
@@ -133,8 +187,8 @@ export function LogisticsOficinas() {
             <thead><tr><th>Oficina</th><th>Na oficina</th><th>Atrasados</th><th>Reparo médio</th><th>No prazo</th><th></th></tr></thead>
             <tbody>
               {stats.map(x => (
-                <tr key={x.supplier.id}>
-                  <td><b>{x.supplier.name}</b><br /><span className="small muted">{x.supplier.city}/{x.supplier.uf}</span></td>
+                <tr key={x.supplier.id} className="clickable-row">
+                  <td><Link className="asset-link row-link" to={`/consulta/oficinas?oficina=${encodeURIComponent(x.supplier.id)}`}>{x.supplier.name}</Link><br /><span className="small muted">{x.supplier.city}/{x.supplier.uf}</span></td>
                   <td className="mono" data-label="Na oficina">{x.open}</td>
                   <td className={`mono ${x.overdue ? 'text-danger' : ''}`} data-label="Atrasados">{x.overdue}</td>
                   <td className="mono" data-label="Reparo médio">{x.avgRepairDays === null ? '—' : `${x.avgRepairDays} d`}</td>
@@ -179,7 +233,7 @@ export function LogisticsTransporte() {
     <div className="pp">
       <header className="pp-hero">
         <div>
-          <p className="eyebrow">Transporte</p>
+          <p className="eyebrow">Painel da Logística</p>
           <h1>Coletas e ativos na estrada</h1>
           <p className="lead muted">O que o PCM pediu para coletar e o que está indo ou voltando das oficinas.</p>
         </div>
@@ -191,9 +245,9 @@ export function LogisticsTransporte() {
 
 /** Mesa da Logística: coletas pedidas pelo PCM e ativos em trânsito. */
 function LogisticsDesk() {
-  const { state, dispatch } = usePortfolio();
+  const { state, dispatch, fences } = usePortfolio();
   const mine = sortByAttention(state.assets.filter(a => ownerOf(a) === 'logistica'), state.now, state.suppliers);
-  const label = { aguardando_coleta: 'Simular coleta', ida: 'Simular chegada na oficina', retorno: 'Simular chegada na usina' } as Record<string, string>;
+  const label = (isMqttMode ? { aguardando_coleta: 'Registrar coleta', ida: 'Registrar chegada na oficina', retorno: 'Registrar chegada na usina' } : { aguardando_coleta: 'Simular coleta', ida: 'Simular chegada na oficina', retorno: 'Simular chegada na usina' }) as Record<string, string>;
   return (
     <section className="pp-section" aria-labelledby="mesa-log">
       <div className="pp-head row-between"><h2 id="mesa-log">Na sua mesa <span className="muted mono">({mine.length})</span></h2><span className="muted small">Coletas pedidas e ativos em trânsito</span></div>
@@ -202,9 +256,9 @@ function LogisticsDesk() {
         {mine.map(a => (
           <li key={a.id}>
             <AssetThumb asset={a} size={44} />
-            <Link to={`/ativos/${a.id}`} className="grow"><b>{a.name}</b><span className="small muted mono">{a.id} · {supplierOf(a, state.suppliers)?.city ?? ''}</span></Link>
+            <Link to={`/ativos/${a.id}`} className="grow"><b>{a.name}</b><span className="small muted mono">{refLabel(a, supplierOf(a, state.suppliers)?.city ?? '')}</span></Link>
             <StageLabel stage={a.stage} />
-            <button type="button" className="btn btn-secondary" onClick={() => dispatch({ type: 'advance', id: a.id })}><PlayCircle size={16} /> {label[a.stage]}</button>
+            <button type="button" className="btn btn-secondary" onClick={() => { if (confirmLeaving(a, fences)) dispatch({ type: 'advance', id: a.id }); }}><PlayCircle size={16} /> {label[a.stage]}</button>
           </li>
         ))}
       </ul>

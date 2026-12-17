@@ -70,6 +70,16 @@ bool networkWasAvailable = true;
 [[maybe_unused]] bool economyCmdClearPending = false;  // publicacao vazia ainda nao aceita pelo cliente MQTT
 [[maybe_unused]] uint8_t economyMqttAttempts = 0;  // chamadas a mqtt.connect() nesta janela
 #if POWER_MODE_ECONOMY
+RTC_DATA_ATTR NearState nearState = {};  // zona em relacao as cercas e fim do transito (#269)
+#else
+NearState nearState = {};
+#endif
+NearConfig nearConfig = {};              // cercas e viagem do comando `cercas`, guardadas na NVS
+[[maybe_unused]] bool nearTripStarted = false;  // viagem recebida nesta janela
+constexpr NearParams NearSettings = {
+    Config::EconomyNearMarginM, Config::EconomyNearIntervalS, Config::EconomyTransitIntervalS,
+    Config::EconomyTransitHoldS * 1000000ULL};
+#if POWER_MODE_ECONOMY
 RTC_DATA_ATTR PowerRtc powerRtc = {};  // sobrevive ao deep sleep; zera com a energia desligada
 WindowState economyWindow;
 PowerKind economyKind = POWER_KIND_PERIODIC;
@@ -129,6 +139,10 @@ bool buzzerOn = false;
 bool manualAlarmActive = false;  // comando `alarme` do dashboard: bipe por tempo limitado
 uint32_t manualAlarmStartedAt = 0;
 uint32_t manualAlarmDurationMs = 0;
+constexpr int AlarmKeySlots = 4;  // chaves dos ultimos alarmes executados (deduplicacao entre paineis)
+char alarmKeys[AlarmKeySlots][DashboardCmd::MaxText + 1] = {};
+uint32_t alarmKeyAt[AlarmKeySlots] = {};
+constexpr uint32_t AlarmDedupMs = 120000;  // mesma janela do intervalo minimo de alarmes do painel
 GnssState gnssHealth;
 uint32_t lastGpsCharsAt = 0;  // ultimo byte NMEA recebido, para separar sem dados de sem fix
 
@@ -785,7 +799,20 @@ void showMessage(const char *top, const char *bottom) {
 }
 
 // Encerrar exige lacre fechado e NF de retorno; o historico e preservado (RF016; RN11).
-void requestClose() {
+// forced = encerramento forcado pelo painel (acao ciclo_encerrar com valor "forcado"): fecha o ciclo mesmo com
+// lacre aberto ou sem NF de retorno, para o painel e a placa nao ficarem com ciclos diferentes. Fica marcado no evento.
+void requestClose(bool forced = false) {
+  if (forced && cycleActive) {
+    ++closedCycles;
+    cycleActive = false;
+    cycle.daysOut = 0;
+    contextDirty = true;
+    String extra = ",\"forcado\":true,\"ciclos_encerrados\":";
+    extra += closedCycles;
+    publishEvent("CICLO_ENCERRADO", false, extra);
+    showMessage("Ciclo encerrado", "forcado: painel");
+    return;
+  }
   if (!cycleActive) {
     publishEvent("ENCERRAMENTO_RECUSADO", false, ",\"motivo\":\"sem_ciclo_ativo\"");
     showMessage("Nao encerrado", "sem ciclo ativo");
@@ -1105,6 +1132,13 @@ void updateBuzzer(uint32_t now) {
   ledcWrite(Config::BuzzerChannel, on ? 128 : 0);  // 50% de 8 bits: onda quadrada
 }
 
+// Verde indica dispositivo ligado; vermelho indica violacao logica do lacre.
+// A sinalizacao e opcional e nao altera a regra nem a duracao do buzzer.
+void updateIndicatorLeds() {
+  if (Config::StatusLedPin >= 0) digitalWrite(Config::StatusLedPin, poweredOn ? HIGH : LOW);
+  if (Config::AlertLedPin >= 0) digitalWrite(Config::AlertLedPin, poweredOn && seal.violated ? HIGH : LOW);
+}
+
 // Ao fim de cada coleta: registra o inicio e o fim de cada falha do GNSS, uma vez cada.
 void updateGnssHealth(bool valid, uint32_t now, uint64_t clock) {
   const bool receiving = now - lastGpsCharsAt < Config::GpsNoDataMs;
@@ -1175,7 +1209,7 @@ void updateDisplay(uint32_t now, uint64_t clock) {
                           cycle.expectedReturnDays, haveLatest || havePrevious, haveLatest,
                           (uint32_t)((now - latestAt) / 1000UL), batteryPct, battery.lowSent,
                           battery.failureSent, sealView(clock), stableSeal,
-                          networkOnline(), static_cast<uint32_t>(pending.count)};
+                          networkOnline(), static_cast<uint32_t>(pending.count), Config::DeviceId};
     screens.render(view, now, top, bottom);
   }
   if (strcmp(top, shownTop) != 0) {
@@ -1224,6 +1258,70 @@ String positionExtra() {
   return extra;
 }
 
+// Comando `cercas` (#269): substitui as cercas e a viagem e grava na NVS. Devolve o erro ou nullptr.
+// {"acao":"cercas","usina":"lat,lon,raio_m","oficina":"lat,lon,raio_m","viagem":true}
+[[maybe_unused]] const char *applyNearCommand(const char *payload, size_t length) {
+  NearConfig next = {};
+  next.magic = NEAR_CONFIG_MAGIC;
+  const char *const keys[NEAR_MAX_CIRCLES][2] = {{"usina", "\"usina\""}, {"oficina", "\"oficina\""}};
+  for (const auto &entry : keys) {
+    const char *key = entry[0];
+    if (std::strstr(payload, entry[1]) == nullptr) continue;
+    char text[48] = "";
+    if (!DashboardCmd::textValue(payload, length, key, text, sizeof(text)) ||
+        !nearParseCircle(text, &next.circle[next.count])) {
+      return "cerca_invalida";
+    }
+    ++next.count;
+  }
+  // Sem a chave `viagem` vale o que estava gravado: um comando so com posicoes nao comeca uma viagem.
+  next.trip = nearConfig.magic == NEAR_CONFIG_MAGIC && nearConfig.trip;
+  if (std::strstr(payload, "\"viagem\"") != nullptr) {
+    char trip[8] = "";
+    if (!DashboardCmd::textValue(payload, length, "viagem", trip, sizeof(trip)) ||
+        (std::strcmp(trip, "true") != 0 && std::strcmp(trip, "false") != 0)) {
+      return "viagem_invalida";
+    }
+    next.trip = std::strcmp(trip, "true") == 0;
+  }
+  if (!storageReady || storage.putBytes("cercas", &next, sizeof(next)) != sizeof(next)) {
+    return "persistencia_falhou";
+  }
+  const bool wasActive = nearActive(&nearConfig);
+  nearConfig = next;
+  // Viagem nova: o ativo esta saindo de uma das pontas, entao parte como "perto".
+  if (!wasActive && nearActive(&nearConfig)) {
+    nearState = {ZONE_NEAR, 0};
+    nearTripStarted = true;
+  } else if (!nearActive(&nearConfig)) {
+    nearState = {ZONE_FAR, 0};
+    nearTripStarted = false;
+  }
+  return nullptr;
+}
+
+// Recupera as cercas gravadas; registro ausente ou de outro formato = sem cercas.
+void restoreNearConfig() {
+  NearConfig stored = {};
+  if (storageReady && storage.isKey("cercas") &&
+      storage.getBytesLength("cercas") == sizeof(stored) &&
+      storage.getBytes("cercas", &stored, sizeof(stored)) == sizeof(stored) &&
+      stored.magic == NEAR_CONFIG_MAGIC && stored.count <= NEAR_MAX_CIRCLES) {
+    nearConfig = stored;
+  }
+}
+
+// Zona que vale para o proximo sono. So a janela periodica mede posicao; nas outras o estado fica.
+[[maybe_unused]] NearState economyNearState() {
+#if POWER_MODE_ECONOMY
+  if (economyKind == POWER_KIND_PERIODIC) {
+    return nearNext(&nearConfig, nearState, &NearSettings, haveLatest, latestLat, latestLon,
+                    esp_clk_rtc_time());
+  }
+#endif
+  return nearState;
+}
+
 // Executa um comando do dashboard e responde sempre. true = executado.
 [[maybe_unused]] bool handleDashboardCommand(const char *payload, size_t length) {
   lastInteractionAt = millis();  // qualquer comando, mesmo recusado, acende o LCD como um botao
@@ -1247,7 +1345,7 @@ String positionExtra() {
   const auto is = [&](const char *name) { return std::strcmp(action, name) == 0; };
   const bool known = is("avancar") || is("voltar") || is("ligar") || is("desligar") || is("autorizar") ||
                      is("ciclo_iniciar") || is("vincular") || is("ciclo_encerrar") || is("lacre") || is("rede") ||
-                     is("remessa") || is("nf_retorno") || is("posicao") || is("alarme");
+                     is("remessa") || is("nf_retorno") || is("posicao") || is("alarme") || is("cercas");
   if (!known) return fail("acao_desconhecida");
   if (!poweredOn && !is("ligar")) return fail("dispositivo_desligado");
 
@@ -1270,6 +1368,11 @@ String positionExtra() {
     if (cycleActive) return fail("ciclo_ativo");
     requestLink(clock);
     requiresContextPersistence = true;
+  } else if (is("ciclo_encerrar") && std::strcmp(value, "forcado") == 0) {
+    if (!cycleActive) return fail("sem_ciclo_ativo");
+    requestClose(true);
+    requiresContextPersistence = true;
+    responseExtra = ",\"forcado\":true";
   } else if (is("ciclo_encerrar")) {
     const bool wasActive = cycleActive;
     const char *refusalReason = !wasActive ? "sem_ciclo_ativo"
@@ -1304,6 +1407,19 @@ String positionExtra() {
   } else if (is("nf_retorno")) {
     if (const char *error = registerReturnInvoice()) return fail(error);
     requiresContextPersistence = true;
+  } else if (is("cercas")) {
+    if (!Config::EconomyMode) {  // a regra so existe na economia: nada e gravado fora dela
+      responseExtra = ",\"ignorado\":\"fora_do_modo_economia\"";
+    } else {
+      if (const char *error = applyNearCommand(payload, length)) return fail(error);
+#if MQTT_ENABLED
+      mqttStatusDirty = true;
+#endif
+      responseExtra = ",\"cercas\":";
+      responseExtra += nearConfig.count;
+      responseExtra += ",\"viagem\":";
+      responseExtra += nearConfig.trip ? "true" : "false";
+    }
   } else if (is("posicao")) {
     // "Pedir posicao na hora": responde com a melhor posicao que o dispositivo tem agora. No modo
     // economia o comando e retido no cmd e a resposta sai na proxima janela, logo depois da coleta.
@@ -1313,11 +1429,32 @@ String positionExtra() {
     if (!DashboardCmd::intValue(payload, length, "segundos", 1, ManualAlarmMaxSeconds, &seconds)) {
       return fail("segundos_invalido");
     }
-    manualAlarmActive = true;
-    manualAlarmStartedAt = now;
-    manualAlarmDurationMs = static_cast<uint32_t>(seconds) * 1000UL;
-    responseExtra = ",\"segundos\":";
-    responseExtra += seconds;
+    // Varios paineis podem mandar o mesmo alarme (mesma `chave`: ativo + motivo). A placa recebe os
+    // comandos um de cada vez, entao a deduplicacao aqui e atomica: o repetido dentro da janela responde
+    // ok com "duplicado" e nao reinicia o buzzer. Comando sem chave segue tocando sempre.
+    char key[DashboardCmd::MaxText + 1] = "";
+    DashboardCmd::textValue(payload, length, "chave", key, sizeof(key));
+    // Guarda as ultimas chaves (nao so a ultima): alarmes diferentes intercalados tambem nao se repetem.
+    int seen = -1;
+    for (int i = 0; i < AlarmKeySlots && key[0] != 0; ++i) {
+      if (std::strcmp(key, alarmKeys[i]) == 0 && now - alarmKeyAt[i] < AlarmDedupMs) seen = i;
+    }
+    if (seen >= 0) {
+      responseExtra = ",\"duplicado\":true";
+    } else {
+      if (key[0] != 0) {
+        int slot = 0;  // a mais antiga (ou a mesma chave ja vencida)
+        for (int i = 1; i < AlarmKeySlots; ++i) if (alarmKeyAt[i] < alarmKeyAt[slot]) slot = i;
+        for (int i = 0; i < AlarmKeySlots; ++i) if (std::strcmp(key, alarmKeys[i]) == 0) slot = i;
+        std::memcpy(alarmKeys[slot], key, sizeof(key));  // mesmo tamanho, ja terminado em nulo
+        alarmKeyAt[slot] = now;
+      }
+      manualAlarmActive = true;
+      manualAlarmStartedAt = now;
+      manualAlarmDurationMs = static_cast<uint32_t>(seconds) * 1000UL;
+      responseExtra = ",\"segundos\":";
+      responseExtra += seconds;
+    }
   } else if (is("rede")) {
     if (!Config::SwitchButtons) return fail("somente_modo_botoes");
     if (std::strcmp(value, "ligada") == 0) {
@@ -1384,7 +1521,7 @@ constexpr const char *TopicCmd = MQTT_TOPIC_PREFIX "cmd";
 constexpr const char *TopicCmdResposta = MQTT_TOPIC_PREFIX "cmd/resposta";
 constexpr const char *TopicEvento = MQTT_TOPIC_PREFIX "evento";
 constexpr uint32_t MqttRetryMs = 10000;
-constexpr uint32_t MqttStatusMs = 60000;
+constexpr uint32_t MqttStatusMs = MQTT_STATUS_INTERVAL_MS;
 constexpr uint32_t MqttStatusMinMs = 1000;  // intervalo minimo entre dois `status` por evento
 #if MQTT_TLS
 WiFiClientSecure mqttNet;
@@ -1539,8 +1676,14 @@ void publishMqttStatus() {
   json += pending.count;
   if (Config::EconomyMode) {
     // O dashboard usa o modo e o intervalo para contextualizar o offline esperado entre janelas.
+    const NearState zone = economyNearState();
     json += ",\"modo\":\"economia\",\"janela_s\":";
-    json += Config::EconomyIntervalS;
+    json += nearIntervalS(zone.zone, &NearSettings, Config::EconomyIntervalS);
+    if (nearActive(&nearConfig)) {
+      json += ",\"zona\":\"";
+      json += nearZoneName(zone.zone);
+      json += "\"";
+    }
   }
   json += "}";
   const bool sent = mqtt.publish(TopicStatus, json.c_str(), true);
@@ -1666,6 +1809,7 @@ void economyBegin() {
     default: economyWake = POWER_WAKE_RESET; break;
   }
   powerPrepareWake(&powerRtc, economyWake);
+  if (economyWake == POWER_WAKE_RESET) nearState = nearAfterReset(&nearConfig);
   const uint64_t nowUs = esp_clk_rtc_time();
   economyKind = powerKind(&powerRtc, economyWake, nowUs, Config::EconomyToleranceMs * 1000ULL,
                           Config::EconomyCheckIntervalS > 0);
@@ -1713,7 +1857,15 @@ void economySleep() {
   if (!saveContext()) saveContext();  // o relogio do ciclo precisa ir junto: o RTC so conta o sono
   if (pendingDirty) savePending();
   const uint64_t nowUs = esp_clk_rtc_time();
-  const uint64_t sleepUs = powerSchedule(&powerRtc, economyKind, nowUs, Config::EconomyIntervalS * 1000000ULL,
+  nearState = economyNearState();
+  const uint32_t intervalS = nearIntervalS(nearState.zone, &NearSettings, Config::EconomyIntervalS);
+  if (nearTripStarted && economyKind != POWER_KIND_PERIODIC) {
+    powerPullPeriodic(&powerRtc, nowUs,
+                      nearIntervalS(ZONE_NEAR, &NearSettings, Config::EconomyIntervalS) * 1000000ULL);
+  }
+  Serial.printf("[economia] zona=%s viagem=%s intervalo=%lu s\r\n", nearZoneName(nearState.zone),
+                nearActive(&nearConfig) ? "sim" : "nao", (unsigned long)intervalS);
+  const uint64_t sleepUs = powerSchedule(&powerRtc, economyKind, nowUs, intervalS * 1000000ULL,
                                          Config::EconomyCheckIntervalS * 1000000ULL);
   const int level = powerSealWakeLevel(stableSeal);
   Serial.printf("[economia] janela %s; fila=%u; dormindo %lu s; despertar_lacre=%s\r\n",
@@ -1795,6 +1947,14 @@ void setup() {
   pinMode(Config::PowerSwitchPin, INPUT_PULLUP);
   pinMode(Config::NextButtonPin, INPUT_PULLUP);
   pinMode(Config::PreviousButtonPin, INPUT_PULLUP);
+  if (Config::StatusLedPin >= 0) {
+    pinMode(Config::StatusLedPin, OUTPUT);
+    digitalWrite(Config::StatusLedPin, LOW);
+  }
+  if (Config::AlertLedPin >= 0) {
+    pinMode(Config::AlertLedPin, OUTPUT);
+    digitalWrite(Config::AlertLedPin, LOW);
+  }
   ledcSetup(Config::BuzzerChannel, Config::BuzzerFrequencyHz, 8);
   ledcAttachPin(Config::BuzzerPin, Config::BuzzerChannel);
   ledcWrite(Config::BuzzerChannel, 0);
@@ -1811,6 +1971,7 @@ void setup() {
   Serial2.begin(Config::GpsBaud, SERIAL_8N1, Config::GpsRx, Config::GpsTx);
   storageReady = storage.begin("tracker", false);
   restorePendingCmdResponses();
+  restoreNearConfig();
   double point[2] = {};
   if (storageReady && storage.isKey("previous") &&
       storage.getBytesLength("previous") == sizeof(point) &&
@@ -1913,6 +2074,9 @@ void setup() {
                              ? "[bancada] lacre: anel no GPIO27 (GND = fechado); REDE alterna; ON/OFF segurar 3 s"
                              : "[bancada] lacre pelo dashboard; REDE alterna; ON/OFF segurar 3 s");
   }
+  // Ao ligar, o LCD abre no nome da placa (MQTT_DEVICE_ID): e o nome que se procura no painel para cadastrar o envio.
+  // No modo economia o setup roda a cada despertar, entao la a tela inicial continua a de sempre.
+  if (!Config::EconomyMode) screens.show(Screen::Identification);
 }
 
 // Uma volta: relogio, chave ON/OFF, LCD, buzzer, entradas, ciclo, NVS, Wi-Fi e coleta de posicao.
@@ -1941,6 +2105,7 @@ void loop() {
   }
   updateDisplay(now, clock);
   updateBuzzer(now);
+  updateIndicatorLeds();
   if (!poweredOn) {
 #if MQTT_ENABLED
     updateMqtt(now);  // desligado ainda escuta o `cmd`, para o dashboard poder ligar de novo

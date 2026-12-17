@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { usePortfolio } from './store';
-import { isCritical, isOpen, isOverdue, isUrgent, ownerOf } from './logic';
+import { ownerOf } from './logic';
+import { noticePriority } from './noticeView';
+import { useCurrentPersona } from './ui';
 import type { Persona } from './types';
 
 // Guará-LED da marca (Guia de Estilos v2, seção 02): o mesmo desenho do logo, com os estados do LED físico.
@@ -29,18 +31,21 @@ export function GuaraBird({ state = 'aceso', size = 40 }: { state?: LedState; si
   );
 }
 
-/** Estado da carteira no topo: alerta se há crítico, transmitindo se algo vence ou venceu, aceso se tudo está em dia. */
+/** Indicador de avisos ainda não lidos do perfil selecionado. */
 export function PortfolioLed() {
   const { state } = usePortfolio();
-  const open = state.assets.filter(isOpen);
-  const crit = open.filter(a => isCritical(a, state.now, state.suppliers)).length;
-  const soon = open.filter(a => isOverdue(a, state.now) || isUrgent(a, state.now, state.suppliers)).length;
-  const s: LedState = crit ? 'alerta' : soon ? 'transmitindo' : 'aceso';
-  const text = crit ? `Problema · ${crit} críticos` : soon ? `Atenção · ${soon} perto do prazo` : 'Tudo em dia';
+  const persona = useCurrentPersona();
+  const unread = state.notices.filter(notice => notice.to === persona && !notice.read);
+  const critical = unread.filter(notice => noticePriority(notice.text) === 'alta').length;
+  const s: LedState = critical ? 'alerta' : unread.length ? 'transmitindo' : 'desligado';
+  const text = unread.length
+    ? `${unread.length} ${unread.length === 1 ? 'aviso não lido' : 'avisos não lidos'}${critical ? ` · ${critical} de alta prioridade` : ''}`
+    : 'Nenhum aviso não lido';
   return (
-    <Link to="/avisos" className={`led-status s-${s}`} title={text} aria-label={`Estado da carteira: ${text}`}>
+    <Link to="/avisos" className={`led-status s-${s}`} title={text} aria-label={`Avisos: ${text}`}>
       <GuaraBird state={s} size={34} />
-      <span>{text}</span>
+      <span>Avisos</span>
+      <b className="desk-count mono" aria-hidden="true">{unread.length}</b>
     </Link>
   );
 }

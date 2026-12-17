@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { ClipboardList, FileText, PackageCheck, Truck, Wrench, Undo2, Factory, CircleCheck, Cog } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { useAccount } from '@/auth/Session';
 import {
   STAGES, dateBr, deskCount, dueRemaining, flagsOf, isOverdue, legalRemaining, ownerOf, personaLabel, personaName, stageIndex,
 } from './logic';
@@ -50,23 +51,30 @@ export function Avatar({ p, size = 'md' }: { p: Persona; size?: 'sm' | 'md' }) {
 }
 
 /** Pessoa da tela atual: a rota decide; nas telas comuns, vale a última escolhida. */
+export function personaForPath(path: string): Persona | null {
+  if (path.startsWith('/fiscal')) return 'fiscal';
+  if (path.startsWith('/logistica')) return 'logistica';
+  if (path === '/' || path === '/ativos/novo') return 'pcm';
+  return null;
+}
+
 export function useCurrentPersona(): Persona {
   const { persona } = usePortfolio();
   const path = useLocation().pathname;
-  if (path.startsWith('/fiscal')) return 'fiscal';
-  if (path.startsWith('/logistica')) return 'logistica';
-  if (path === '/' || path === '/prazos' || path === '/onde-estao' || path === '/ativos/novo') return 'pcm';
-  return persona;
+  return personaForPath(path) ?? persona;
 }
 
 export function PersonaSwitcher() {
   const { setPersona, state } = usePortfolio();
   const persona = useCurrentPersona();
-  const items: Persona[] = ['pcm', 'fiscal', 'logistica'];
+  const { pathname } = useLocation();
+  const account = useAccount();
+  // Com login, só a visão do papel da conta.
+  const items: Persona[] = account ? [account.role] : ['pcm', 'fiscal', 'logistica'];
   return (
     <nav className="persona-switch" aria-label="Visão por pessoa">
       {items.map(p => (
-        <Link key={p} to={p === 'pcm' ? '/' : `/${p}`} onClick={() => setPersona(p)} className={`persona-tab ${persona === p ? 'on' : ''}`} aria-current={persona === p ? 'page' : undefined}>
+        <Link key={p} to={pathname === '/ativos' ? '/ativos' : p === 'pcm' ? '/' : `/${p}`} onClick={() => setPersona(p)} className={`persona-tab ${persona === p ? 'on' : ''}`} aria-current={persona === p ? 'page' : undefined}>
           <Avatar p={p} size="sm" />
           <span>{personaName[p]} <small>{personaLabel[p]}</small></span>
           <b className="desk-count mono" title="Ativos na mesa">{deskCount(state.assets, p)}</b>

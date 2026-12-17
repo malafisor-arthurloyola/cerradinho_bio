@@ -89,6 +89,20 @@
 #ifndef ECONOMY_CHECK_INTERVAL_S
 #define ECONOMY_CHECK_INTERVAL_S 0
 #endif
+// Intervalo por proximidade das cercas (card #269), so com viagem em andamento (comando `cercas`).
+// Os intervalos nunca passam do intervalo padrao acima. PENDENTE DE VALIDACAO (consumo nao medido).
+#ifndef ECONOMY_NEAR_INTERVAL_S
+#define ECONOMY_NEAR_INTERVAL_S 300
+#endif
+#ifndef ECONOMY_NEAR_MARGIN_M
+#define ECONOMY_NEAR_MARGIN_M 1000
+#endif
+#ifndef ECONOMY_TRANSIT_INTERVAL_S
+#define ECONOMY_TRANSIT_INTERVAL_S 3600
+#endif
+#ifndef ECONOMY_TRANSIT_HOLD_S
+#define ECONOMY_TRANSIT_HOLD_S 21600
+#endif
 // Limites da janela (PENDENTE DE VALIDACAO com o parceiro e no CT26/CT28).
 #ifndef ECONOMY_GNSS_TIMEOUT_S
 #define ECONOMY_GNSS_TIMEOUT_S 90
@@ -100,6 +114,15 @@
 // durante o sono e so o ESP32 dorme (o prototipo atual nao tem essa chave).
 #ifndef GNSS_POWER_PIN
 #define GNSS_POWER_PIN -1
+#endif
+
+// Modo normal: intervalo do `status` periodico e da leitura do GNSS no ciclo acelerado (DEMO_MODE=1).
+// O MODO DE TESTE (ambiente `teste-rapido`) usa 10000 nos dois.
+#ifndef MQTT_STATUS_INTERVAL_MS
+#define MQTT_STATUS_INTERVAL_MS 60000
+#endif
+#ifndef DEMO_SAMPLE_INTERVAL_MS
+#define DEMO_SAMPLE_INTERVAL_MS 30000
 #endif
 
 // Padrao: broker local (EMQX no Docker), porta 1883, sem TLS. MQTT_TLS 1 = EMQX Cloud (8883).
@@ -139,6 +162,13 @@
 #ifndef BUZZER_PIN
 #define BUZZER_PIN 12
 #endif
+// Saidas opcionais para ensaio de bancada; -1 mantem as montagens existentes.
+#ifndef STATUS_LED_PIN
+#define STATUS_LED_PIN -1
+#endif
+#ifndef ALERT_LED_PIN
+#define ALERT_LED_PIN -1
+#endif
 #ifndef AUTHORIZE_BUTTON_PIN
 #define AUTHORIZE_BUTTON_PIN 15
 #endif
@@ -157,21 +187,31 @@
 #endif
 
 namespace Config {
-constexpr int GpsRx = GPS_RX_PIN;
-constexpr int GpsTx = 17;
-constexpr int SealPin = 27;
-constexpr int BatteryPin = 34;  // ADC1, usado com Wi-Fi; bateria real requer o divisor do card #135.
+// Funcao de cada pino. Os valores que vem de *_PIN mudam com a montagem (ver platformio.ini).
+constexpr int GpsRx = GPS_RX_PIN;  // Recebe os dados de posicao: ligado ao TX do modulo GNSS.
+constexpr int GpsTx = 17;          // Envia ao RX do modulo GNSS; na placa do grupo esse fio nao e ligado.
+constexpr int SealPin = 27;        // Lacre: LOW = anel fechado, HIGH = anel aberto ou rompido.
+constexpr int BatteryPin = 34;  // Tensao da bateria. ADC1, usado com Wi-Fi; bateria real requer o divisor do card #135.
 // Prototipo V2: LCD 16x2 I2C (SDA 21, SCL 23; 22 no bancada-antiga).
-constexpr int LcdSdaPin = LCD_SDA_PIN;
-constexpr int LcdSclPin = LCD_SCL_PIN;
-constexpr uint8_t LcdAddress = 0x27;
+constexpr int LcdSdaPin = LCD_SDA_PIN;  // Dados do LCD (I2C).
+constexpr int LcdSclPin = LCD_SCL_PIN;  // Relogio do LCD (I2C).
+constexpr uint8_t LcdAddress = 0x27;    // Endereco I2C do LCD.
 constexpr uint32_t LcdI2cHz = 50000;
-constexpr int NextButtonPin = 25;
-constexpr int PreviousButtonPin = PREVIOUS_BUTTON_PIN;
-constexpr int BuzzerPin = BUZZER_PIN;  // GPIO27 permanece reservado ao lacre.
-constexpr int AuthorizeButtonPin = AUTHORIZE_BUTTON_PIN;
-constexpr int CycleButtonPin = CYCLE_BUTTON_PIN;
-constexpr int NetworkSwitchPin = NETWORK_SWITCH_PIN;
+constexpr int NextButtonPin = 25;                       // Botao AVANCAR: proxima tela do LCD.
+constexpr int PreviousButtonPin = PREVIOUS_BUTTON_PIN;  // Botao VOLTAR: tela anterior do LCD.
+constexpr int BuzzerPin = BUZZER_PIN;  // Buzzer: alerta sonoro. GPIO27 permanece reservado ao lacre.
+constexpr int StatusLedPin = STATUS_LED_PIN;  // LED de status: aceso com o dispositivo ligado.
+constexpr int AlertLedPin = ALERT_LED_PIN;    // LED de alerta: aceso com o lacre violado.
+static_assert((StatusLedPin < 0 && AlertLedPin < 0) ||
+              (StatusLedPin == 18 && AlertLedPin == 26 && PREVIOUS_BUTTON_PIN == 4 &&
+               BUZZER_PIN == 13 && LCD_SDA_PIN == 21 && LCD_SCL_PIN == 22 && NETWORK_SWITCH_PIN == 16 &&
+               GPS_RX_PIN == 36 && AUTHORIZE_BUTTON_PIN != 18 && AUTHORIZE_BUTTON_PIN != 26 &&
+               CYCLE_BUTTON_PIN != 18 && CYCLE_BUTTON_PIN != 26 &&
+               GNSS_POWER_PIN != 18 && GNSS_POWER_PIN != 26),
+              "LEDs: confira a pinagem proposta para o ensaio de tres botoes");
+constexpr int AuthorizeButtonPin = AUTHORIZE_BUTTON_PIN;  // Botao AUTORIZAR: libera a abertura do lacre.
+constexpr int CycleButtonPin = CYCLE_BUTTON_PIN;          // Botao CICLO: inicia ou encerra o ciclo.
+constexpr int NetworkSwitchPin = NETWORK_SWITCH_PIN;      // Chave ou botao de rede: liga e desliga a conexao.
 constexpr int PowerSwitchPin = 19;  // ON/OFF: esquerda = ligado, direita = desligado.
 // Botoes e lacre usam INPUT_PULLUP; os GPIO34 a 39 so leem e nao tem pull-up, entao um
 // botao ali nunca muda de nivel. Erro de pino falha na compilacao, nao na bancada.
@@ -202,7 +242,7 @@ constexpr bool SealIsButton = SEAL_INPUT_ENABLED && SEAL_INPUT_BUTTON && !POWER_
 constexpr uint32_t GpsBaud = 9600;
 constexpr uint32_t ConsoleBaud = 115200;
 constexpr uint32_t WeekMs = 7UL * 24UL * 60UL * 60UL * 1000UL;
-constexpr uint32_t SampleIntervalMs = DEMO_MODE ? 30000UL : WeekMs;
+constexpr uint32_t SampleIntervalMs = DEMO_MODE ? DEMO_SAMPLE_INTERVAL_MS : WeekMs;
 constexpr uint32_t FixMaxAgeMs = 3000;
 constexpr uint32_t GpsWaitMs = 10000;
 constexpr uint32_t HeartbeatMs = 2000;
@@ -219,6 +259,10 @@ constexpr bool EconomyMode = POWER_MODE_ECONOMY;
 constexpr uint32_t EconomyIntervalS =
     ECONOMY_WAKE_INTERVAL_S > 0 ? ECONOMY_WAKE_INTERVAL_S : 86400UL / ECONOMY_WINDOWS_PER_DAY;
 constexpr uint32_t EconomyCheckIntervalS = ECONOMY_CHECK_INTERVAL_S;
+constexpr uint32_t EconomyNearIntervalS = ECONOMY_NEAR_INTERVAL_S;
+constexpr uint32_t EconomyNearMarginM = ECONOMY_NEAR_MARGIN_M;
+constexpr uint32_t EconomyTransitIntervalS = ECONOMY_TRANSIT_INTERVAL_S;
+constexpr uint32_t EconomyTransitHoldS = ECONOMY_TRANSIT_HOLD_S;
 constexpr uint32_t EconomyGnssTimeoutMs = ECONOMY_GNSS_TIMEOUT_S * 1000UL;
 constexpr uint32_t EconomyNetworkTimeoutMs = ECONOMY_NETWORK_TIMEOUT_S * 1000UL;
 constexpr uint32_t EconomyWifiAttemptMs = 15000;   // espera por tentativa de Wi-Fi

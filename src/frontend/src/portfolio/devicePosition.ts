@@ -7,6 +7,7 @@ import type { Fence } from './geofence';
 import { isObserver } from './observer';
 import type { PortfolioAsset, SealState } from './types';
 import type { Asset } from '@/services/types';
+import { isFreshFix, positionsToApply } from './devicePositions';
 
 const KEY = 'guaratracking.ativo-vinculado';
 
@@ -72,6 +73,7 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
   const latest = useRef({ assets, fences });
   latest.current = { assets, fences };
   const seen = useRef({ pos: '', seal: '', battery: '', contact: '' });
+  const others = useRef(new Map<string, string>()); // posição já aplicada das demais placas, por ativo
   useEffect(() => {
     if (!isMqttMode && !hybrid) return;
     // Dados reais do dispositivo: a posição chega a cada ~15 s (comando `posicao`) ou 60 s (status), então por padrão 2 leituras
@@ -89,7 +91,16 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
         const { mqttApi } = await import('@/services/mqtt');
         const snap = await mqttApi.snapshot();
         const dev = pickDevice(snap.assets);
-        if (!alive || !dev) return;
+        if (!alive) return;
+        // As demais placas do broker também passam pelo motor da cerca (só no modo dados reais, em que cada placa é um ativo):
+        // a cerca vale para todas, sem configurar o .env.local. Pedido de posição e lacre/bateria seguem só para a acompanhada.
+        if (isMqttMode) {
+          for (const o of positionsToApply(snap.assets, latest.current.assets, others.current, dev?.tag)) {
+            others.current.set(o.id, o.stamp);
+            dispatch(isObserver ? { type: 'observe_position', id: o.id, lat: o.lat, lng: o.lng, at: o.at } : { type: 'position', id: o.id, lat: o.lat, lng: o.lng, fences: latest.current.fences, source: 'dispositivo', at: o.at });
+          }
+        }
+        if (!dev) return;
         const id = linkedAssetId(latest.current.assets, dev.tag);
         if (!id) return;
         const s = seen.current;
@@ -112,7 +123,7 @@ export function useDevicePosition(assets: PortfolioAsset[], fences: Fence[], dis
           dispatch(isObserver ? { type: 'observe_position', id, lat, lng, at } : { type: 'position', id, lat, lng, fences: latest.current.fences, source: 'dispositivo', at });
         }
         const pos = dev.position;
-        if (pos && typeof pos.lat === 'number' && typeof pos.lng === 'number') {
+        if (pos && typeof pos.lat === 'number' && typeof pos.lng === 'number' && isFreshFix(pos.at, Date.now())) {
           const stamp = `${id}|${pos.lat},${pos.lng},${pos.at ?? ''}`;
           if (stamp !== s.pos) {
             s.pos = stamp;
