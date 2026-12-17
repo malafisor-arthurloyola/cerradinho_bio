@@ -47,6 +47,7 @@ Este manual orienta a montagem, a instalação, a configuração e a operação 
 | 15/12/2026 | 4.0 | Pablo Marchina | Versão final com o case de MDF: componentes, montagem do case, instalação no equipamento, operação com o case e descarte do MDF. |
 | 16/12/2026 | 3.4 | Arthur Loyola | Entrada no painel com usuário e senha nas seções 3.2 e 5.4. |
 | 16/12/2026 | 4.1 | Pablo Marchina | Protótipo montado com a placa v17 e solução projetada até a v19, em todo o manual; leitura da bateria só na v18 e na v19, com o CT91 nos próximos passos; login do painel descrito como existente; PDF gerado de novo. |
+| 16/12/2026 | 4.2 | Pablo Marchina | Montagem do case concluída na seção 2.7: peças e recortes, ordem de montagem com a fixação de cada módulo, fotos da montagem do grupo, abertura do case e situação dos ensaios; furo dos botões de 16 mm e espaçadores de 6 mm na Tabela 1; PDF gerado de novo. |
 
 ---
 
@@ -77,8 +78,8 @@ A Figura 1 mostra os itens 1 a 22 da Tabela 1, com a mesma numeração. O case e
 | **2** | ESP32 DevKitC V4 (38 pinos), versão com módulo ESP32-WROOM-32U, e antena Wi-Fi de 2,4 GHz | 1 conjunto | 48 × 28 × 13 mm. Encaixado com o conector USB voltado para a borda de cima da placa. O módulo ESP32-WROOM-32U não tem antena impressa: a antena Wi-Fi, com conector SMA, liga-se ao conector u.FL do módulo por um cabo adaptador u.FL–SMA. Sem a antena, o ESP32 pode não alcançar a rede. Referência comercial: antena de 3 dBi com 108 mm de comprimento e cabo adaptador de 14 a 15 cm. Confira a antena recebida. No case, a antena sai pela parede esquerda, presa no furo "WI-FI" de 6,5 mm pelo conector SMA. |
 | **3** | Barra de pinos fêmea de 19 vias, passo de 2,54 mm | 2 unidades | J1 e J2. Recebem o ESP32, que pode ser retirado sem dessoldar. 25,40 mm entre as duas barras. |
 | **4** | Botão tátil (ON/OFF) | 1 unidade | SW1. 6 × 6 mm, 4 terminais. Fica soldado na placa, dentro do case: para usá-lo, é preciso tirar a tampa. |
-| **5** | Push button de painel, vermelho (AVANÇAR e VOLTAR) | 2 unidades | SW2 e SW3. 2 terminais. Presos na tampa do case, em furos de 12,3 mm, e ligados por fios aos pinos do SW2 e do SW3. Anel de 14,40 mm, medido pelo grupo. A rosca de 12 mm ainda precisa ser conferida no furo. |
-| **6** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Ligado ao J3 por quatro fios: GND, VCC, SDA e SCL. Endereço I2C: 0x27. No case, fica preso na tampa, sob a janela; os quatro fios são soldados direto nos pinos do módulo I2C. |
+| **5** | Push button de painel (AVANÇAR e VOLTAR) | 2 unidades | SW2 e SW3. 2 terminais. Presos na tampa do case, em furos de 16 mm, e ligados por fios aos pinos do SW2 e do SW3. Anel de 14,40 mm, medido pelo grupo; o furo de 16 mm foi definido na montagem, porque com 12,3 e 13,2 mm o botão não passava. Na montagem do grupo, o VOLTAR é preto e o AVANÇAR é vermelho. |
+| **6** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Ligado ao J3 por quatro fios: GND, VCC, SDA e SCL. Endereço I2C: 0x27. No case, fica preso por baixo da tampa, sob a janela, por quatro parafusos M3 com porca; os quatro fios são soldados direto nos pinos do módulo I2C. |
 | **7** | Módulo GNSS ATGM336H-5N (GPS e BeiDou) | 1 unidade | Liga ao J4 por três fios: VCC (3,3 V), TX e GND; o pino RX do módulo fica sem ligação. Comunicação serial a 9.600 bit/s. Preso atrás do LCD, sob a tampa. Ligação ainda sem teste registrado com a placa dentro do case. Referência comercial: o módulo ATGM336H-5N mede 10,1 × 9,7 mm; a plaquinha que o carrega muda conforme o fornecedor, por exemplo 16,2 × 13,8 × 5,3 mm sem os pinos. Confira a plaquinha recebida. |
 | **8** | Antena GNSS com conector IPEX | 1 unidade | Fica sob a tampa do case, no retângulo marcado "ANTENA GNSS". Medida pelo grupo, com 1 mm de margem: 20,17 × 6,06 × 6,13 mm. |
 | **9** | Buzzer (avisador sonoro) | 1 unidade | Diâmetro: 11,95 ± 0,05 mm. Altura do corpo: 9,50 ± 0,5 mm. Altura com a perna longa: 15,95 mm; com a curta: 14,35 ± 0,05 mm. Ligado ao J6, sem resistor. |
@@ -92,7 +93,7 @@ A Figura 1 mostra os itens 1 a 22 da Tabela 1, com a mesma numeração. O case e
 | **17** | Chave liga/desliga de balancim KCD11-101 | 1 unidade | SW4. Soldada na placa, dentro do case. Interrompe a alimentação da bateria entre J8 e J9. Dois terminais a 5,6 mm. Referência comercial: frente de 15 × 10 mm, altura de 18 mm com os terminais e recorte de 13,5 × 8,5 mm para encaixe em painel. |
 | **18** | Módulo regulador LM2596 (HW-411) | 1 unidade | Reduz a tensão das células para 5,0 V. Entrada pelo J9 e saída pelo J10. **Ajuste a saída para 5,0 V com multímetro antes de ligar ao J10.** A tensão com as células foi medida no laboratório, mas o uso depende do ensaio de carga e temperatura; o limite inferior efetivo deve ser definido entre 6,5 V e 7,0 V, pois 6,0 V não garante margem para manter 5,0 V sob carga. Referência comercial: cerca de 43,6 × 21 × 14 mm; anúncios do HW-411 indicam até 45 × 23 × 14 mm. |
 | **19** | Módulo carregador IP2326 (2S/3S, com elevador de tensão), configurado para 2S | 1 unidade | Ainda não testado. Antes de usar, confirme no módulo a seleção de 2S, a tensão final, a corrente de carga, o NTC e o circuito de balanceamento. Sem ele, retire as células do protótipo e use somente um carregador externo documentado para duas células em série. Carrega as duas células por USB-C, que sai pelo recorte "CARGA" da parede direita do case. Ligado no mesmo ponto da saída da proteção (P+ e P−). Não substitui o módulo de proteção. Referência do anúncio indicado na lista de materiais: cerca de 31 × 18 × 8 mm. Outros modelos com esse circuito chegam a 50 × 30 mm. Confira o módulo recebido. |
-| **20** | Parafuso M3 com espaçador de nylon | 4 conjuntos | Fixam a placa pelos furos de 3,2 mm dos cantos e afastam as soldas da superfície. Rosca M3 (3 mm de diâmetro). Recomenda-se espaçador de 10 mm de altura. |
+| **20** | Parafuso M3 com espaçador de nylon | 4 conjuntos | Fixam a placa pelos furos de 3,2 mm dos cantos e afastam as soldas da superfície. Rosca M3 (3 mm de diâmetro). No case, use espaçadores de 6 mm de altura, que deixam o USB do ESP32 na altura do recorte da parede de trás (seção 2.7). |
 | **21** | Cabo USB com conector micro-USB | 1 unidade | Grava o firmware e permite consultar o monitor serial. No case, o conector do ESP32 fica no recorte "USB ESP32" da parede de trás, e o cabo encaixa sem abrir a caixa. Enquanto estiver conectado, o cabo deve ser a única fonte do ESP32, com a SW4 desligada e o J10 desconectado. No uso normal, sem o cabo, a alimentação vem das células. Use um cabo que também transmita dados, de até 1 m: cabos mais longos aumentam a queda de tensão e podem reiniciar o ESP32 quando o Wi-Fi liga. |
 | **22** | Resistores de 100 kΩ e 33 kΩ, tolerância de 1%, e capacitor de 100 nF, para o divisor do GPIO34 | 1 unidade de cada, para a v18 ou a v19 | R2, R3 e C3 da v18 e da v19, com um fio do pino 1 do J9 ao J12. **Fora do protótipo montado:** a v17 não tem lugar para o divisor, e sem ele a bateria não é lida. O ensaio da leitura com o pack real (CT91) é um próximo passo. Reduzem 8,4 V a cerca de 2,1 V no GPIO34. Corpo dos resistores de 6,3 × 2,5 mm, como o R1. |
 | **23** | Chapas do case em MDF de 3 mm, cortadas a laser | 1 jogo | Quatro paredes, fundo, andar da placa, tampa e quatro costelas da sela, cortados de uma folha de pelo menos 442 × 319 mm. Medida externa de 110 × 126 × 90 mm, com a sela; espaço interno de 104 × 120 × 70 mm. |
@@ -100,7 +101,7 @@ A Figura 1 mostra os itens 1 a 22 da Tabela 1, com a mesma numeração. O case e
 | **25** | Abraçadeira de nylon de 300 mm | 4 unidades por instalação | Prendem o case ao equipamento: duas emendadas em cada um dos dois canais da sela. São cortadas na retirada. |
 | **26** | Placa fina de EVA | 1 pedaço do tamanho do arco da sela | Fica entre a sela e o equipamento, para o case não escorregar nem riscar a pintura. |
 
-*Fonte: [projeto da placa no KiCad](../src/firmware/placa_do_grupo/README.md), [projeto de corte do case](outros/3-desenvolvimento-resultados/3.4.5-prototipo-final/case-mdf-v18/README.md) e [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md); medidas do ESP32, dos botões táteis, do LCD, da antena, do buzzer e do suporte das células informadas pelo grupo; medidas do resistor, do capacitor e dos conectores conforme o padrão das peças usadas no projeto da placa. As medidas indicadas como referência comercial vêm de fabricantes e lojas, consultados em 29/11/2026, e não foram conferidas na bancada: [LM2596](https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/), [BMS 2S de 20 A](https://www.newegg.com/p/2S7-090G-01D93), [KCD11](https://envistiamall.com/products/mini-rocker-switch-2-pin-on-off-spst-125vac-6a-250vac-3a-black-117s) e [IP2326 de 50 × 30 mm](https://laskakit.cz/en/la123029). Em 04/12/2026, foram consultadas as medidas do [módulo ATGM336H-5N](https://www.lcsc.com/product-detail/C90769.html), de uma [plaquinha com o ATGM336H](https://www.tinytronics.nl/en/communication-and-signals/wireless/gps/modules/atgm336h-gps-module) e de duas ofertas da antena Wi-Fi de 3 dBi com cabo u.FL–SMA ([DIYmall](https://www.newegg.com/diymall-4332953838-wifi/p/2VT-04F7-00048) e [Otronic](https://www.otronic.nl/en/2-4ghz-wifi-antenna-with-sma-to-ufl-ipex-connector)). O comprimento de 20 cm dos jumpers (item 13), a altura de 10 mm do espaçador (item 20) e o comprimento de até 1 m do cabo USB (item 21) são recomendações do grupo para a montagem, e não medidas das peças usadas. Em 03/12/2026, foi consultado o [anúncio do IP2326 indicado na lista de materiais](https://www.mercadolivre.com.br/modulo-carga-bateria-de-litio-ip2326-2s-3s-com-boost-tipo-c/up/MLBU4192937589?pdp_filters=item_id%3AMLB4841165009).*
+*Fonte: [projeto da placa no KiCad](../src/firmware/placa_do_grupo/README.md), [projeto de corte do case](outros/3-desenvolvimento-resultados/3.4.5-prototipo-final/case-mdf-v18/README.md) e [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md); medidas do ESP32, dos botões táteis, do LCD, da antena, do buzzer e do suporte das células informadas pelo grupo; medidas do resistor, do capacitor e dos conectores conforme o padrão das peças usadas no projeto da placa. As medidas indicadas como referência comercial vêm de fabricantes e lojas, consultados em 29/11/2026, e não foram conferidas na bancada: [LM2596](https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/), [BMS 2S de 20 A](https://www.newegg.com/p/2S7-090G-01D93), [KCD11](https://envistiamall.com/products/mini-rocker-switch-2-pin-on-off-spst-125vac-6a-250vac-3a-black-117s) e [IP2326 de 50 × 30 mm](https://laskakit.cz/en/la123029). Em 04/12/2026, foram consultadas as medidas do [módulo ATGM336H-5N](https://www.lcsc.com/product-detail/C90769.html), de uma [plaquinha com o ATGM336H](https://www.tinytronics.nl/en/communication-and-signals/wireless/gps/modules/atgm336h-gps-module) e de duas ofertas da antena Wi-Fi de 3 dBi com cabo u.FL–SMA ([DIYmall](https://www.newegg.com/diymall-4332953838-wifi/p/2VT-04F7-00048) e [Otronic](https://www.otronic.nl/en/2-4ghz-wifi-antenna-with-sma-to-ufl-ipex-connector)). O comprimento de 20 cm dos jumpers (item 13), a altura de 6 mm do espaçador (item 20) e o comprimento de até 1 m do cabo USB (item 21) são recomendações do grupo para a montagem, e não medidas das peças usadas. Em 03/12/2026, foi consultado o [anúncio do IP2326 indicado na lista de materiais](https://www.mercadolivre.com.br/modulo-carga-bateria-de-litio-ip2326-2s-3s-com-boost-tipo-c/up/MLBU4192937589?pdp_filters=item_id%3AMLB4841165009).*
 
 Os 13 jumpers correspondem às ligações feitas por conector, uma por pino usado do J3, do J4, do J6, do J7 e do J10; o pino 2 do J4 fica sem ligação. O J8, o J9 e os botões da tampa recebem fios soldados. As ligações entre o suporte das células, a proteção e o carregador são feitas diretamente nos módulos, incluindo o fio do ponto médio (BM), e dependem dos terminais de cada um; confira-as no manual do módulo recebido. Confira a pinagem e a polaridade com o multímetro antes de ligar o J8. Não ligue as células diretamente à placa, não una P+ e P− para testar e não ligue USB ou fonte de bancada diretamente às células. As condições completas estão na [lista de materiais da placa](../src/firmware/placa_do_grupo/lista-de-materiais.md), na [avaliação da proteção da bateria](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-protecao-bateria.md) e na [avaliação do carregador e do regulador](outros/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/avaliacao-carregador-regulador.md).
 
@@ -220,7 +221,7 @@ As peças ficam do lado sem cobre e são soldadas pelo lado do cobre. Se a placa
 2. Botão tátil de 6 × 6 mm no SW1 (ON/OFF).
 3. Barras de pinos macho nos conectores J3, J4 e J6 a J10.
 4. Barras fêmea J1 e J2. Encaixe o ESP32 nelas para manter o alinhamento, solde os pinos das pontas, retire o ESP32 e solde os demais.
-5. Push buttons de painel vermelhos no SW2 (AVANÇAR) e no SW3 (VOLTAR). Em cada uma, um terminal vai ao pino 1 e o outro ao pino 2 (GND). Cada pino tem dois furos ligados entre si, e qualquer um dos dois serve. No case, os botões ficam presos na tampa: solde um fio em cada furo e deixe o botão para ligar na seção 2.7.
+5. Push buttons de painel no SW2 (AVANÇAR) e no SW3 (VOLTAR). Em cada uma, um terminal vai ao pino 1 e o outro ao pino 2 (GND). Cada pino tem dois furos ligados entre si, e qualquer um dos dois serve. No case, os botões ficam presos na tampa: solde um fio em cada furo e deixe o botão para ligar na seção 2.7.
 6. Chave de balancim KCD11-101 no SW4.
 
 Deixe vazios e sem solda o J5, que não é mais usado (a v18 e a v19 nem o têm), e o J11 e o C2, reservados ao módulo 4G opcional. A Figura 5 mostra esses espaços na v17.
@@ -253,7 +254,7 @@ Faça estas ligações com a SW4 desligada, o cabo USB desconectado e o ESP32 fo
 
 *Figura 7 — Buzzer ligado ao conector J6. Fonte: modelo 3D da placa do grupo G01.*
 
-**Módulo GNSS no J4.** Use o ATGM336H-5N, item 7 da Tabela 1. A ligação ainda não foi testada na placa: antes de ligar, confirme na plaquinha do módulo que ela aceita 3,3 V. Ligue o pino 1 ao VCC, o pino 3 ao TX do módulo e o pino 4 ao GND. O pino 2 fica sem ligação, e os pinos RX e PPS do módulo ficam soltos. A Figura 20, na seção 3.1, mostra essa ligação e o encaixe da antena.
+**Módulo GNSS no J4.** Use o ATGM336H-5N, item 7 da Tabela 1. A ligação ainda não foi testada na placa: antes de ligar, confirme na plaquinha do módulo que ela aceita 3,3 V. Ligue o pino 1 ao VCC, o pino 3 ao TX do módulo e o pino 4 ao GND. O pino 2 fica sem ligação, e os pinos RX e PPS do módulo ficam soltos. A Figura 22, na seção 3.1, mostra essa ligação e o encaixe da antena.
 
 O anel do lacre, no J7, é tratado na seção 2.4, e a alimentação, na seção 2.5.
 
@@ -359,37 +360,69 @@ Essa placa tem diferenças em relação a este guia. O C2 (capacitor eletrolíti
 
 ### 2.7. Montagem do case
 
-O case é uma caixa de MDF de 3 mm cortada a laser, em três andares: as células no fundo; a placa v17, o BMS, o regulador LM2596 e o carregador IP2326 no andar do meio; o LCD, os botões AVANÇAR e VOLTAR e a antena GNSS na tampa. A Figura 16 mostra as peças afastadas, na ordem de montagem. Os arquivos de corte e o gerador das medidas estão no [projeto de corte do case](outros/3-desenvolvimento-resultados/3.4.5-prototipo-final/case-mdf-v18/README.md).
+O case é uma caixa de MDF de 3 mm cortada a laser, com medida externa de 110 × 126 × 90 mm (76 mm de caixa e 14 mm de sela), em três andares: as células no fundo; a placa v17, o BMS, o regulador LM2596 e o carregador IP2326 no andar do meio; o LCD, os botões AVANÇAR e VOLTAR, o buzzer e a antena GNSS na tampa. A Figura 16 mostra as peças afastadas, na ordem de montagem. Os arquivos de corte, o modelo 3D e o gerador das medidas estão no [projeto de corte do case](outros/3-desenvolvimento-resultados/3.4.5-prototipo-final/case-mdf-v18/README.md). O case foi desenhado sobre a v18, que tem as mesmas medidas e os mesmos furos de fixação da v17, e foi cortado e montado pelo grupo com a v17 dentro.
 
-![Case em vista explodida: fundo com a sela, células e suporte, andar da placa com a placa, o ESP32, o BMS, o regulador e o carregador, paredes com os recortes e tampa com o LCD, os dois botões e a antena Wi-Fi](../assets/manual-de-instrucoes/2-montagem-case/case-vista-explodida.png)
+![Case em vista explodida: fundo com a sela, células e suporte, andar da placa com a placa, o ESP32, o BMS, o regulador e o carregador, paredes com os recortes e tampa com o LCD, os dois botões e a antena GNSS](../assets/manual-de-instrucoes/2-montagem-case/case-vista-explodida.png)
 
 *Figura 16 — Case em vista explodida, de baixo para cima: fundo com as células, andar da placa, paredes e tampa. O desenho dos módulos é simplificado. O modelo foi desenhado sobre a v18, que tem as mesmas medidas da v17. Fonte: modelo 3D do case do grupo G01.*
+
+**Peças e recortes.** O jogo de chapas (item 23 da Tabela 1) tem onze peças, cada uma com uma função:
+
+- **Fundo:** fica preso no equipamento. Tem a marcação "SUPORTE 2x18650", onde ficam as células, e os rasgos das quatro costelas da sela, por baixo.
+- **Quatro costelas da sela:** coladas sob o fundo, formam dois canais para a fixação no equipamento (seção 3.1).
+- **Andar da placa:** recebe a placa v17 pelos quatro furos M3 e tem as marcações "LM2596" e "BMS 2S" na faixa da frente. O rasgo "FIOS", aberto na borda da frente, deixa passar os fios das células.
+- **Parede da frente:** desenhos gravados do projeto e grade de ventilação.
+- **Parede de trás:** recorte "USB ESP32", de 13 × 12 mm, para gravar o firmware sem abrir o case.
+- **Parede direita:** recorte "CARGA", para o USB-C do carregador, e grade de ventilação.
+- **Parede esquerda:** furo "WI-FI", de 6,5 mm, para a antena; dois furos "LACRE", de 6 mm, para o anel do lacre; e a ventilação do regulador.
+- **Tampa:** janela do LCD com quatro furos M3 em volta, dois furos de 16 mm para os botões, grade de sete furos sobre o buzzer e o retângulo "ANTENA GNSS".
+
+As paredes se encaixam pelas quinas, em dedos, e o andar da placa entra nelas por oito espigas. A tampa e o fundo são presos às paredes por parafusos M3 × 12 (item 24 da Tabela 1): cada parafuso passa pela chapa, entra num rasgo aberto na borda da parede e rosqueia numa porca presa num alojamento atravessado na parede, a 4 mm da borda.
 
 **Corte das peças.**
 
 1. Meça com o paquímetro a espessura real da chapa de MDF.
 2. Corte primeiro o gabarito de teste e meça a largura do corte do laser (kerf).
 3. Gere de novo os arquivos de corte com essas medidas, por exemplo `python gerar_case.py --mdf 3.0 --kerf 0.16 --folga 0.2`, na pasta do projeto de corte. A folga de 0,2 mm deixa os encaixes fecharem mesmo com o MDF um pouco inchado: suba para 0,3 mm se ficar justo e desça para 0,1 mm se ficar folgado.
-4. Antes do corte, confira as medidas que ainda são estimadas: o suporte das células, o BMS, o carregador IP2326 e o comprimento dos cabos IPEX das antenas.
-5. Corte o arquivo `case-v18-corte.dxf`, que serve à v17, de mesmas medidas. A camada `CORTE` atravessa a chapa, e as camadas `GRAVACAO` e `MARCACAO` só gravam a superfície.
+4. Antes do corte, confira as medidas que ainda são estimadas: o suporte das células, o BMS, o carregador IP2326 e o comprimento dos cabos IPEX das antenas. Se algum desses módulos for diferente, ajuste a medida no topo do `gerar_case.py` e gere os arquivos de novo.
+5. Corte o arquivo `case-v18-corte.dxf`, que serve à v17, de mesmas medidas, numa folha de pelo menos 442 × 319 mm. A camada `CORTE` atravessa a chapa, e as camadas `GRAVACAO` e `MARCACAO` só gravam a superfície.
+6. Antes de colar, encaixe as peças a seco e confira cada recorte com a peça que passa por ele: o botão no furo de 16 mm, o conector SMA da antena no furo "WI-FI" e o LCD na janela.
 
-**Montagem.** Faça a montagem com a SW4 desligada e o cabo USB desconectado.
+> ⚠️ **Altura do ESP32.** O recorte "USB ESP32" foi dimensionado para o ESP32 soldado direto nos pinos da placa, como na montagem do grupo, sobre espaçadores de 6 mm entre o andar e a placa. Com as barras fêmea J1 e J2 da seção 2.2, o conector USB fica cerca de 8,5 mm mais alto e não alcança o recorte. Nesse caso, ajuste `ESP_SOQUETE` e gere os arquivos de corte de novo, ou grave o firmware com a tampa aberta.
 
-1. Cole as quatro costelas da sela sob o fundo. A cola preenche a folga extra dos rasgos.
-2. Coloque o suporte com as duas células sobre o fundo, com os fios já soldados no BMS (seção 2.5).
-3. Monte as quatro paredes e o andar da placa e cole-os. Ao encaixar o andar, passe os fios das células pela lateral do rasgo "FIOS", aberto na borda da frente do andar, sem dessoldar nada.
-4. Fixe no andar a placa v17, com o ESP32 encaixado, e, na faixa da frente, o BMS, o regulador e o carregador. Confira que o conector USB do ESP32 fica no recorte "USB ESP32" da parede de trás e que o USB-C do carregador fica no recorte "CARGA" da parede direita.
-5. Prenda a antena Wi-Fi no furo "WI-FI" da parede esquerda, pelo conector SMA, e ligue o cabo ao ESP32.
-6. Na tampa, prenda os botões AVANÇAR e VOLTAR nos furos do lado esquerdo e ligue os fios deles ao SW2 e ao SW3. Prenda o LCD na janela, cole o módulo GNSS atrás do LCD e cole a antena GNSS no retângulo marcado "ANTENA GNSS", do lado de dentro.
-7. Ligue os jumpers do LCD, do GNSS e do buzzer à placa (seção 2.3). Confira que nenhum fio fica esmagado e que sobram pelo menos 10 mm livres acima de cada conector.
-8. Faça a conferência da seção 2.6 com a tampa aberta. Ligue a SW4 só depois de conferir o BMS (seção 2.5) e confira que o LCD acende.
-9. Feche a tampa com quatro parafusos M3 × 12, um por parede: o parafuso passa pela tampa, entra no rasgo da parede e rosqueia na porca presa no alojamento. Prenda o fundo da mesma forma, com dois parafusos na frente e dois atrás, entre as costelas da sela.
+**Montagem.** Faça a montagem com a SW4 desligada e o cabo USB desconectado. A placa deve estar soldada e conferida (seções 2.2 a 2.5), com os fios das células já soldados no BMS.
 
-A Figura 17 mostra o case fechado. O botão ON/OFF e a chave SW4 ficam dentro: para usá-los, solte os quatro parafusos da tampa com a chave Allen de 2,5 mm.
+1. Cole as quatro costelas da sela sob o fundo, com cola branca. A cola preenche a folga extra dos rasgos. Espere secar antes de seguir.
+2. Coloque as porcas M3 nos alojamentos das quatro paredes, de cima e de baixo. Se uma porca ficar solta, prenda-a com uma gota de cola, sem sujar a rosca.
+3. Coloque o suporte com as duas células sobre o fundo, na marcação "SUPORTE 2x18650".
+4. Monte as quatro paredes sobre o fundo e encaixe o andar da placa nelas. Ao encaixar o andar, passe os fios das células pela lateral do rasgo "FIOS", sem dessoldar nada. Prenda o fundo com quatro parafusos M3 × 12: dois na frente e dois atrás, entre as costelas da sela. Quando o encaixe estiver conferido, cole as quinas das paredes e o andar.
+5. Fixe a placa v17 no andar pelos quatro furos dos cantos, com parafusos M3 e espaçadores de 6 mm. Confira que o conector USB do ESP32 fica no recorte "USB ESP32" da parede de trás.
+6. Na faixa da frente do andar, cole com fita dupla face o regulador e o BMS sobre as marcações, e o carregador no canto direito, com o USB-C encostado no recorte "CARGA". Use fita espumada sob o regulador, para os pinos soldados não encostarem no MDF.
+7. Prenda a antena Wi-Fi no furo "WI-FI" da parede esquerda, pelo conector SMA e a porca por dentro, e ligue o cabo ao conector u.FL do ESP32, sem puxar o cabo.
+8. Na tampa, prenda os botões nos furos de 16 mm, com a porca por dentro: VOLTAR no furo da esquerda e AVANÇAR no da direita, sobre as setas gravadas. Ligue os dois fios de cada botão ao SW3 (VOLTAR) e ao SW2 (AVANÇAR).
+9. Prenda o LCD por baixo da tampa, com a tela na janela, por quatro parafusos M3 com porca nos furos em volta dela. O recorte da ponta direita da janela é do LED de luz de fundo. Cole o módulo GNSS atrás do LCD, a antena GNSS no retângulo "ANTENA GNSS", do lado de dentro, e o buzzer sob a grade de sete furos.
+10. Ligue os jumpers do LCD, do GNSS e do buzzer à placa (seção 2.3). Use jumpers de 20 cm nas peças da tampa, para abri-la sem desligar nada, como na Figura 17. Confira que nenhum fio fica esmagado e que sobram pelo menos 10 mm livres acima de cada conector.
+11. Passe o anel do lacre pelos dois furos "LACRE" da parede esquerda e ligue as pontas ao J7 (seção 2.4). Os furos de 6 mm aceitam um cabo de até cerca de 4 mm de diâmetro.
+12. Faça a conferência da seção 2.6 com a tampa aberta. Ligue a SW4 só depois de conferir o BMS (seção 2.5) e confira que o LCD acende e que AVANÇAR e VOLTAR trocam as telas.
+13. Desligue a SW4, acomode os fios e feche a tampa com quatro parafusos M3 × 12, um por parede. Aperte só até encostar: apertar demais esmaga o MDF e espana o alojamento da porca.
 
-![Case fechado, com o LCD e os dois botões vermelhos na tampa, a antena Wi-Fi na parede esquerda, as grades de ventilação e o recorte CARGA na parede direita](../assets/manual-de-instrucoes/2-montagem-case/case-fechado.png)
+![Montagem do case com a tampa aberta: por trás da tampa, os botões VOLTAR e AVANÇAR e o LCD ligados à placa v17 por jumpers; a placa, o regulador LM2596, a proteção BMS, o suporte das células 18650 e a parede lateral com a passagem dos cabos ficam sobre a bancada](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/tampa-case-fiacao.jpg)
 
-*Figura 17 — Case fechado, sobre o equipamento. Fonte: modelo 3D do case do grupo G01.*
+*Figura 17 — Fiação da tampa durante a montagem do grupo: os botões e o LCD ficam presos na tampa e ligados à placa v17 por jumpers longos, o que permite abrir o case sem desligar nada. Fonte: foto do grupo G01.*
+
+A Figura 18 mostra o case fechado no modelo 3D, e a Figura 19, o protótipo montado pelo grupo. O botão ON/OFF e a chave SW4 ficam dentro: para usá-los, solte os quatro parafusos da tampa com a chave Allen de 2,5 mm.
+
+![Case fechado, com o LCD e os dois botões na tampa, a antena Wi-Fi na parede esquerda, as grades de ventilação e o recorte CARGA na parede direita](../assets/manual-de-instrucoes/2-montagem-case/case-fechado.png)
+
+*Figura 18 — Case fechado, sobre o equipamento. Fonte: modelo 3D do case do grupo G01.*
+
+![Protótipo fechado no case de MDF, com o LCD, os botões VOLTAR e AVANÇAR, a gravação GuaraTracking e os furos do buzzer na tampa, a antena Wi-Fi na lateral e o anel do lacre saindo pelos furos LACRE](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/prototipo-na-case.jpg)
+
+*Figura 19 — Protótipo montado pelo grupo no case, com a placa v17 dentro. Na montagem do grupo, o VOLTAR é preto e o AVANÇAR é vermelho. Fonte: foto do grupo G01.*
+
+**Abrir e fechar o case.** Para ligar ou desligar a SW4, usar o botão ON/OFF, ajustar o regulador ou gravar o firmware com a tampa aberta, solte os quatro parafusos da tampa e levante-a com cuidado, sem puxar os jumpers. Para gravar o firmware, siga a regra de uma fonte por vez da seção 1.1. Feche como no passo 13. O case não é vedado contra água e poeira (item 5 da Tabela 3): não o abra na chuva nem o deixe exposto ao tempo.
+
+**Situação do case.** O case foi cortado e montado pelo grupo com a v17 dentro, e a placa liga pela bateria. Ainda não há ensaio de funcionamento registrado com o case fechado: o alcance do Wi-Fi com a antena na parede, a recepção GNSS sob a tampa e a temperatura dos módulos de energia dentro do case precisam ser medidos.
 
 ---
 
@@ -399,33 +432,33 @@ Esta seção descreve a instalação do dispositivo e do painel web. Os limites 
 
 ### 3.1. Instalação do dispositivo no equipamento
 
-Esta seção é para quem instala o dispositivo no equipamento, como o PCM. O dispositivo chega montado no case, com a SW4 ligada, o programa gravado e a rede configurada (seções 2 e 4). O case foi projetado para o topo do motor de uma motobomba com olhal de içamento, como na Figura 18. A fixação ainda não foi testada num equipamento real.
+Esta seção é para quem instala o dispositivo no equipamento, como o PCM. O dispositivo chega montado no case, com a SW4 ligada, o programa gravado e a rede configurada (seções 2 e 4). O case foi projetado para o topo do motor de uma motobomba com olhal de içamento, como na Figura 20. A fixação ainda não foi testada num equipamento real.
 
 ![Case preso no topo do motor de uma motobomba, com a sela apoiada na carcaça, as abraçadeiras dando a volta no motor e a antena Wi-Fi para cima](../assets/manual-de-instrucoes/2-montagem-case/case-na-motobomba.png)
 
-*Figura 18 — Case instalado no topo do motor de uma motobomba. As medidas da motobomba são estimadas. Fonte: modelo 3D do case do grupo G01.*
+*Figura 20 — Case instalado no topo do motor de uma motobomba. As medidas da motobomba são estimadas. Fonte: modelo 3D do case do grupo G01.*
 
 Antes de instalar, confira com um celular, no ponto da instalação, se a rede Wi-Fi configurada tem sinal forte. O alcance do Wi-Fi do ESP32 ainda não foi medido.
 
 1. Limpe e seque o topo do motor. Coloque a placa de EVA no arco da sela.
 2. Apoie o case com a sela sobre o motor, com a parede marcada "LACRE" voltada para o olhal de içamento.
 3. Em cada um dos dois canais da sela, emende duas abraçadeiras de 300 mm, dê a volta na carcaça do motor e aperte até o case não se mexer. Corte as sobras.
-4. Passe o anel do lacre pelos furos da parede marcada "LACRE" e por dentro do olhal do motor, como na Figura 19, e feche o anel. Com o anel fechado, o case não sai do equipamento sem abrir o lacre.
+4. Passe o anel do lacre pelos furos da parede marcada "LACRE" e por dentro do olhal do motor, como na Figura 21, e feche o anel. Com o anel fechado, o case não sai do equipamento sem abrir o lacre.
 5. Gire a antena Wi-Fi para cima. Não deixe metal sobre a tampa, porque a antena GNSS fica embaixo dela.
 6. Confira o LCD. Na tela **Lacre**, deve aparecer "Lacre INTEGRO". Com o botão AVANÇAR, vá até a tela **Última posição** (seção 5.2) e aguarde a idade da posição aparecer. Ao ar livre, isso pode levar alguns minutos.
 7. No painel, confira que o dispositivo aparece como conectado ao broker (seção 3.3).
 
 ![Anel do lacre saindo pelos furos da parede marcada LACRE e passando por dentro do olhal de içamento do motor](../assets/manual-de-instrucoes/2-montagem-case/case-lacre-no-olhal.png)
 
-*Figura 19 — Anel do lacre passando pelo olhal de içamento do motor. Fonte: modelo 3D do case do grupo G01.*
+*Figura 21 — Anel do lacre passando pelo olhal de içamento do motor. Fonte: modelo 3D do case do grupo G01.*
 
 **Retirada.** Para retirar o dispositivo, registre antes a retirada autorizada no painel (seção 5.3), abra o anel do lacre e solte os quatro parafusos de baixo com a chave Allen em L de 2,5 mm. O fundo continua preso pelas abraçadeiras e sai na próxima manutenção, cortando-as.
 
-Se a tela **Última posição** continuar em "sem fix ainda" depois de alguns minutos ao ar livre, chame a pessoa técnica para conferir a ligação do módulo GNSS ao J4 (Figura 20) e veja a seção 7.2.
+Se a tela **Última posição** continuar em "sem fix ainda" depois de alguns minutos ao ar livre, chame a pessoa técnica para conferir a ligação do módulo GNSS ao J4 (Figura 22) e veja a seção 7.2.
 
 ![Ligação do módulo GNSS ao conector J4 da placa do grupo](../assets/manual-de-instrucoes/montagem-placa-v17/passo-08-j4-gnss-e-antena.png)
 
-*Figura 20 — Módulo GNSS ligado ao conector J4: VCC, TX e GND. O desenho do módulo é genérico; siga os nomes impressos no módulo usado. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 22 — Módulo GNSS ligado ao conector J4: VCC, TX e GND. O desenho do módulo é genérico; siga os nomes impressos no módulo usado. Fonte: modelo 3D da placa do grupo G01.*
 
 
 ### 3.2. Instalar e abrir o dashboard
@@ -440,11 +473,11 @@ npm ci
 npm run dev
 ```
 
-Mantenha o terminal aberto e acesse `http://localhost:5173` ou o endereço informado pelo Vite. Para conferir se o painel abriu, selecione **Demonstração** no alto da tela. Esse modo usa dados fictícios e funciona com a ESP32 desligada. O painel abre na visão do analista de PCM, com a lista **Na sua mesa**, como na Figura 21. Os botões **Geraldo**, **Clarice** e **Izidio**, no alto, trocam a visão entre PCM, Fiscal e Logística, e o menu lateral muda conforme a visão escolhida. Em telas estreitas, o menu abre pelo botão ☰ no canto superior esquerdo.
+Mantenha o terminal aberto e acesse `http://localhost:5173` ou o endereço informado pelo Vite. Para conferir se o painel abriu, selecione **Demonstração** no alto da tela. Esse modo usa dados fictícios e funciona com a ESP32 desligada. O painel abre na visão do analista de PCM, com a lista **Na sua mesa**, como na Figura 23. Os botões **Geraldo**, **Clarice** e **Izidio**, no alto, trocam a visão entre PCM, Fiscal e Logística, e o menu lateral muda conforme a visão escolhida. Em telas estreitas, o menu abre pelo botão ☰ no canto superior esquerdo.
 
 ![Painel no modo Demonstração, na visão do PCM, com o menu lateral, os botões de perfil e a escolha entre Demonstração e Dispositivo real no alto e a lista Na sua mesa](../assets/manual-de-instrucoes/3-instalacao/painelInicioDemonstracao.png)
 
-*Figura 21 — Painel aberto no modo **Demonstração**, na visão do PCM. Todos os ativos e oficinas são fictícios. Fonte: captura do painel pelo grupo G01, 15/12/2026.*
+*Figura 23 — Painel aberto no modo **Demonstração**, na visão do PCM. Todos os ativos e oficinas são fictícios. Fonte: captura do painel pelo grupo G01, 15/12/2026.*
 
 **Entrar com usuário e senha.** O painel ligado ao banco compartilhado pede usuário e senha antes de mostrar qualquer tela. Isso acontece no painel publicado e, no computador, quando o arquivo `.env.local` tem `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY`, fornecidas por quem administra o banco. Sem essas duas variáveis, o painel aberto com `npm run dev` entra direto, como descrito acima, e os dados ficam só no navegador.
 
@@ -457,7 +490,7 @@ Se aparecer "Usuário ou senha incorretos", confira o que foi digitado. Se apare
 
 ![Tela de entrada do painel, com os campos Usuário e Senha, o botão Entrar e a mensagem de credencial recusada](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/ct105-acesso-recusado.png)
 
-*Figura 22 — Tela de entrada do painel, mostrando a recusa de um usuário que não existe. Fonte: captura do painel pelo grupo G01, 16/12/2026.*
+*Figura 24 — Tela de entrada do painel, mostrando a recusa de um usuário que não existe. Fonte: captura do painel pelo grupo G01, 16/12/2026.*
 
 ### 3.3. Conectar o dashboard à ESP32 em bancada
 
@@ -519,7 +552,7 @@ Guarde o endereço, os usuários e as senhas fora dos arquivos do projeto. Se o 
 Copy-Item include/secrets.example.h include/secrets.h
 ```
 
-Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o local, ativo por padrão, e o do EMQX Cloud, comentado. Para a demonstração com o painel, comente o bloco local e ative o bloco do EMQX Cloud. A Figura 23 mostra o arquivo pronto no VS Code, e o trecho abaixo reúne as linhas que mudam. Ambos usam valores fictícios:
+Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o local, ativo por padrão, e o do EMQX Cloud, comentado. Para a demonstração com o painel, comente o bloco local e ative o bloco do EMQX Cloud. A Figura 25 mostra o arquivo pronto no VS Code, e o trecho abaixo reúne as linhas que mudam. Ambos usam valores fictícios:
 
 ```cpp
 #define TRACKER_WIFI_SSID "rede-de-teste"
@@ -539,7 +572,7 @@ Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o loca
 
 ![Arquivo secrets.h aberto no VS Code com o Wi-Fi, o identificador do dispositivo e o bloco do EMQX Cloud ativos e o bloco do broker local comentado, todos com valores fictícios](../assets/manual-de-instrucoes/4-configuracao/secretsExemplo.png)
 
-*Figura 23 — Arquivo `include/secrets.h` preenchido para o EMQX Cloud: bloco do broker local comentado (linhas 14 a 18) e bloco do EMQX Cloud ativo (linhas 20 a 28). Todos os valores são fictícios. Fonte: elaboração do grupo G01 a partir do modelo `include/secrets.example.h`.*
+*Figura 25 — Arquivo `include/secrets.h` preenchido para o EMQX Cloud: bloco do broker local comentado (linhas 14 a 18) e bloco do EMQX Cloud ativo (linhas 20 a 28). Todos os valores são fictícios. Fonte: elaboração do grupo G01 a partir do modelo `include/secrets.example.h`.*
 
 A Tabela 5 explica cada parâmetro.
 
@@ -578,7 +611,7 @@ pio device monitor -b 115200
 
 Se houver mais de uma porta serial, acrescente `--upload-port COM5` à gravação e `--port COM5` ao monitor, trocando `COM5` pela porta anotada na seção 4.1. Feche o monitor antes de gravar de novo, porque ele ocupa a porta.
 
-Depois da gravação, confira no monitor serial as quatro mensagens destacadas na Figura 24, que aparecem nos primeiros segundos:
+Depois da gravação, confira no monitor serial as quatro mensagens destacadas na Figura 26, que aparecem nos primeiros segundos:
 
 1. `[mqtt] conectado a ...`: o broker aceitou a conexão.
 2. `[mqtt] assinatura de cmd enviada ao broker`: o dispositivo está pronto para receber comandos do painel.
@@ -587,7 +620,7 @@ Depois da gravação, confira no monitor serial as quatro mensagens destacadas n
 
 ![Monitor serial do PlatformIO com as mensagens de Wi-Fi conectado, MQTT conectado, assinatura de comandos enviada e status publicado](../assets/manual-de-instrucoes/4-configuracao/monitorSerialConectado.png)
 
-*Figura 24 — Trecho do monitor serial depois da gravação, com as quatro mensagens de conferência numeradas na ordem da lista acima. As linhas longas foram cortadas na borda direita. O endereço do broker foi substituído por um valor fictício. O registro é do ambiente `bancada-3botoes`, sem o anel do lacre; no `bancada-3botoes-anel`, as quatro mensagens de conferência são as mesmas. Fonte: registro do monitor serial do protótipo, feito pelo grupo G01 em 04/12/2026.*
+*Figura 26 — Trecho do monitor serial depois da gravação, com as quatro mensagens de conferência numeradas na ordem da lista acima. As linhas longas foram cortadas na borda direita. O endereço do broker foi substituído por um valor fictício. O registro é do ambiente `bancada-3botoes`, sem o anel do lacre; no `bancada-3botoes-anel`, as quatro mensagens de conferência são as mesmas. Fonte: registro do monitor serial do protótipo, feito pelo grupo G01 em 04/12/2026.*
 
 Se aparecer `[mqtt] falha na conexao`, confira host, porta, TLS, usuário e senha do broker. Se o Wi-Fi não conectar, confira o nome da rede, a senha e se a rede é de 2,4 GHz. Em ambos os casos, corrija o `include/secrets.h` e grave novamente.
 
@@ -619,11 +652,11 @@ O painel encontra o dispositivo pelo identificador dos tópicos. Para que a tele
 2. Use no painel o endpoint WSS do **mesmo** deployment do EMQX Cloud configurado no firmware. O endereço muda de `mqtts://...:8883` no ESP32 para `wss://...:8084/mqtt` no navegador.
 3. Reinicie o painel (`Ctrl+C` e `npm run dev`) depois de alterar o `.env.local`.
 4. No modo **Dispositivo real**, clique em **Ver dispositivo** para abrir a tela **Dispositivos** e escolha o identificador em **Selecionar equipamento / TAG**. A tela abre no primeiro dispositivo da lista, que pode não ser o seu.
-5. Confira se a área **Comunicação** mostra "Conectado ao broker" e se o **Último contato** é atualizado a cada nova mensagem `status`. A Figura 25 mostra a tela com o dispositivo conectado.
+5. Confira se a área **Comunicação** mostra "Conectado ao broker" e se o **Último contato** é atualizado a cada nova mensagem `status`. A Figura 27 mostra a tela com o dispositivo conectado.
 
 ![Tela Dispositivos do painel no modo Dispositivo real, com o identificador prototipo-exemplo, a área Comunicação conectada ao broker e o horário do último contato](../assets/manual-de-instrucoes/4-configuracao/painelDispositivoConectado.png)
 
-*Figura 25 — Tela **Dispositivos** no modo **Dispositivo real**, com o identificador `prototipo-exemplo` selecionado, a comunicação com o broker e o **Último contato**. A bateria aparece como "Sem leitura" porque a leitura está desativada no ambiente `bancada-3botoes`. Fonte: captura do painel pelo grupo G01, 04/12/2026. Captura anterior ao login: hoje o painel pede usuário e senha e cada conta vê só o próprio perfil no topo, com o botão Sair.*
+*Figura 27 — Tela **Dispositivos** no modo **Dispositivo real**, com o identificador `prototipo-exemplo` selecionado, a comunicação com o broker e o **Último contato**. A bateria aparece como "Sem leitura" porque a leitura está desativada no ambiente `bancada-3botoes`. Fonte: captura do painel pelo grupo G01, 04/12/2026. Captura anterior ao login: hoje o painel pede usuário e senha e cada conta vê só o próprio perfil no topo, com o botão Sair.*
 
 Para usar mais de um ESP32 no mesmo broker, dê a cada placa um `MQTT_DEVICE_ID` e um `MQTT_CLIENT_ID` próprios. Para conferir as mensagens fora do painel, assine `guaratracking/<device_id>/#` no MQTT Explorer; o EMQX Cloud não permite assinar `#` sozinho.
 
@@ -647,18 +680,18 @@ Para cortar a energia, é preciso tirar a tampa do case e desligar a chave SW4. 
 
 ### 5.2. Telas do LCD
 
-Use os botões AVANÇAR e VOLTAR para trocar a tela do LCD. A Figura 26 mostra as seis telas na ordem do AVANÇAR, como apareceram no protótipo de bancada: depois da sexta, volta a primeira. A Tabela 7 explica como ler cada uma.
+Use os botões AVANÇAR e VOLTAR para trocar a tela do LCD. A Figura 28 mostra as seis telas na ordem do AVANÇAR, como apareceram no protótipo de bancada: depois da sexta, volta a primeira. A Tabela 7 explica como ler cada uma.
 
 ![Seis fotos do LCD numeradas na ordem do botão AVANÇAR: "NF da remessa / NF-000123", "Dia 6641/5 / ATRASO: 6636 dia", "Ultima posicao / sem fix ainda", "Bateria / sem sensor", "Lacre INTEGRO / fechado" e "MQTT: conectado / Fila: 0 eventos"](../assets/manual-de-instrucoes/5-operacao/telas-lcd.jpg)
 
-*Figura 26 — Telas do LCD na ordem do botão AVANÇAR. Os números da tela 2 são altos porque, no firmware de bancada, cada dia do ciclo dura 1 segundo. Fonte: quadros do vídeo do protótipo de bancada, gravado pelo grupo G01.*
+*Figura 28 — Telas do LCD na ordem do botão AVANÇAR. Os números da tela 2 são altos porque, no firmware de bancada, cada dia do ciclo dura 1 segundo. Fonte: quadros do vídeo do protótipo de bancada, gravado pelo grupo G01.*
 
 **Tabela 7 — Telas do LCD e como ler cada uma.**
 
 | Tela | O que mostra | Como ler |
 | :--- | :--- | :--- |
 | **1. NF da remessa** | Número da nota fiscal de saída registrada pelo painel. | "nao informada" até o registro da NF (seção 5.4). |
-| **2. Prazo** | Dia do ciclo de manutenção e prazo de retorno. | "Prazo: dia 2/5" indica o segundo dia de um prazo de 5. Quando o texto não cabe nas 16 colunas, aparece só "Dia 2/5", como na Figura 26. A segunda linha mostra quantos dias faltam, "vence hoje" ou "ATRASO: N dias"; com números grandes, a última letra pode ficar fora da tela. Antes de abrir o ciclo, aparece "sem ciclo ativo". |
+| **2. Prazo** | Dia do ciclo de manutenção e prazo de retorno. | "Prazo: dia 2/5" indica o segundo dia de um prazo de 5. Quando o texto não cabe nas 16 colunas, aparece só "Dia 2/5", como na Figura 28. A segunda linha mostra quantos dias faltam, "vence hoje" ou "ATRASO: N dias"; com números grandes, a última letra pode ficar fora da tela. Antes de abrir o ciclo, aparece "sem ciclo ativo". |
 | **3. Última posição** | Há quanto tempo o GNSS obteve a última posição válida. | "ha 12 s", "ha 3 min" ou "ha 2 h". As coordenadas aparecem só no painel. Antes da primeira posição, aparece "sem fix ainda"; para uma posição guardada antes de reiniciar, "salva, sem idade". |
 | **4. Bateria** | Nível das células. | "Bateria: 80%" com "normal" ou, abaixo de 20%, "BAIXA". Na placa v17 do protótipo, que não tem o divisor, aparece "sem sensor" (seção 5.5). |
 | **5. Lacre** | Estado do anel do lacre. | "Lacre INTEGRO" e "fechado"; "Lacre VIOLADO" e "aberto sem autor"; ou "Lacre AUTORIZADO" com "pode ser aberto" ou "aberto p/ reparo" (seção 5.3). |
@@ -678,19 +711,19 @@ O dispositivo avisa a abertura do lacre no próprio equipamento, pelo LCD e pelo
 | **Retirada autorizada:** lacre aberto dentro da janela de autorização | O LCD mostra "Retirada autorizada". O buzzer não toca. | O evento "Retirada autorizada realizada" aparece, sem alerta. |
 | **Lacre fechado de novo** | O LCD mostra "Lacre fechado apos violacao" ou "Lacre fechado reaplicado". O buzzer para. | O cartão **Lacre** volta a "Íntegro". O alerta da violação continua em **Alertas** até ser tratado. |
 
-A Figura 27 mostra o LCD de um protótipo logo depois de uma violação. A Figura 28 mostra as mensagens do LCD em cada situação, e a Figura 29 mostra o alerta de violação na página **Alertas** do painel.
+A Figura 29 mostra o LCD de um protótipo logo depois de uma violação. A Figura 30 mostra as mensagens do LCD em cada situação, e a Figura 31 mostra o alerta de violação na página **Alertas** do painel.
 
 ![LCD do protótipo mostrando "VIOLACAO registrada"](../assets/manual-de-instrucoes/5-operacao/lcd-violacao.jpg)
 
-*Figura 27 — LCD do protótipo logo depois da abertura do lacre sem autorização. Fonte: foto do protótipo de bancada pelo grupo G01.*
+*Figura 29 — LCD do protótipo logo depois da abertura do lacre sem autorização. Fonte: foto do protótipo de bancada pelo grupo G01.*
 
 ![Três mensagens do LCD: VIOLACAO registrada, Retirada autorizada e Lacre fechado apos violacao](../assets/manual-de-instrucoes/5-operacao/mensagens-lacre-lcd.svg)
 
-*Figura 28 — Mensagens do LCD na violação, na retirada autorizada e no fechamento do anel. Fonte: ilustração do grupo G01 com os textos do firmware.*
+*Figura 30 — Mensagens do LCD na violação, na retirada autorizada e no fechamento do anel. Fonte: ilustração do grupo G01 com os textos do firmware.*
 
 ![Página Alertas do painel com o alerta Violação de lacre do Protótipo ESP32, em aberto, e o botão Ciente](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89Dashboard.jpg)
 
-*Figura 29 — Alerta de violação do lacre na página **Alertas** do painel, com o botão **Ciente**, que inicia o tratamento. Fonte: captura do painel pelo grupo G01, 03/12/2026.*
+*Figura 31 — Alerta de violação do lacre na página **Alertas** do painel, com o botão **Ciente**, que inicia o tratamento. Fonte: captura do painel pelo grupo G01, 03/12/2026.*
 
 Sem conexão com o broker, o LCD e o buzzer funcionam da mesma forma. O evento fica guardado na fila do dispositivo e chega ao painel quando a conexão voltar.
 
@@ -710,7 +743,7 @@ Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo
 **Consultar o estado do dispositivo**
 
 1. Com o modo **Dispositivo real** selecionado no alto da tela, clique em **Ver dispositivo**, abaixo da barra superior, para abrir a tela **Dispositivos**.
-2. Em **Selecionar equipamento / TAG**, escolha o identificador configurado na ESP32. A Figura 25, na seção 4.4, mostra essa tela com o dispositivo conectado.
+2. Em **Selecionar equipamento / TAG**, escolha o identificador configurado na ESP32. A Figura 27, na seção 4.4, mostra essa tela com o dispositivo conectado.
 3. Leia os cartões de estado:
    - **Lacre:** "Íntegro", "Retirada autorizada" ou "Violado".
    - **Bateria:** percentual informado pelo dispositivo e o aviso "Bateria baixa" abaixo de 20%. Na placa v17 do protótipo, que não tem o divisor, o cartão mostra "Sem leitura".
@@ -726,11 +759,11 @@ Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo
 3. Para **Registrar NF de remessa**, preencha **Número anonimizado da NF** com até 15 caracteres, usando letras, dígitos, `-`, `.` ou `/`. O painel converte as letras para maiúsculas.
 4. Para **Autorizar retirada** e **Encerrar ciclo**, marque a caixa "Confirmo …" depois de conferir o identificador do dispositivo.
 5. Clique em **Enviar comando ao ESP32**. Enquanto o dispositivo não responde, o botão mostra "Aguardando resposta…" e não aceita outro comando.
-6. Acompanhe o registro que aparece abaixo do formulário. A sequência normal é "Criado", "Publicado no broker" e "Executado pelo ESP32". O LCD da placa também mostra uma mensagem curta, como "Ciclo iniciado" ou "Autorizacao ok". A Figura 30 mostra dois registros de **Encerrar ciclo**: o de baixo, recusado porque o lacre estava aberto, e o de cima, executado depois que o lacre foi fechado.
+6. Acompanhe o registro que aparece abaixo do formulário. A sequência normal é "Criado", "Publicado no broker" e "Executado pelo ESP32". O LCD da placa também mostra uma mensagem curta, como "Ciclo iniciado" ou "Autorizacao ok". A Figura 32 mostra dois registros de **Encerrar ciclo**: o de baixo, recusado porque o lacre estava aberto, e o de cima, executado depois que o lacre foi fechado.
 
 ![Central de comandos do painel com dois pedidos de Encerrar ciclo: um recusado pelo ESP32 com o motivo lacre_aberto e outro executado pelo ESP32, cada um com as etapas Criado, Publicado no broker e a resposta](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87Dashboard.png)
 
-*Figura 30 — Registros da **Central de comandos**: o pedido mais recente aparece no alto. Fonte: captura do painel pelo grupo G01, 30/11/2026.*
+*Figura 32 — Registros da **Central de comandos**: o pedido mais recente aparece no alto. Fonte: captura do painel pelo grupo G01, 30/11/2026.*
 
 **Ordem dos comandos em um ciclo**
 
@@ -742,7 +775,7 @@ Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo
 
 **Quando o comando não é executado**
 
-Se o registro mostrar "Recusado pelo ESP32", como no registro de baixo da Figura 30, leia o motivo exibido e corrija a situação antes de repetir:
+Se o registro mostrar "Recusado pelo ESP32", como no registro de baixo da Figura 32, leia o motivo exibido e corrija a situação antes de repetir:
 
 - `ciclo_ativo`: já existe um ciclo aberto. Encerre-o antes de abrir outro.
 - `sem_ciclo_ativo`: não há ciclo aberto. Use **Abrir ciclo** primeiro.
@@ -761,11 +794,11 @@ O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com jus
 
 Algumas leituras do protótipo podem estar desatualizadas ou indisponíveis. Antes de tomar uma decisão pelo LCD ou pelo painel, confira os casos abaixo.
 
-**Posição sem sinal do GNSS.** O módulo GNSS precisa de visada do céu. Depois de ligar o dispositivo ao ar livre, a primeira posição pode levar de alguns segundos a vários minutos, conforme o módulo e o tempo que ele ficou desligado. Até lá, a tela **Última posição** mostra "sem fix ainda", e o painel não mostra coordenadas. Em local coberto, o sinal se perde: o dispositivo mantém a última posição válida e a idade cresce, como na Figura 31. No painel, o cartão **Última posição válida** mostra "GNSS sem fix" e avisa que a posição é antiga. Para recuperar o sinal, leve a antena para perto de uma janela ou ao ar livre, com a face cerâmica para cima e sem metal por cima, e aguarde a idade voltar a "ha 0 s". Mesmo com sinal, a posição é a última obtida, não a localização em tempo real, e a precisão do módulo ainda não foi medida.
+**Posição sem sinal do GNSS.** O módulo GNSS precisa de visada do céu. Depois de ligar o dispositivo ao ar livre, a primeira posição pode levar de alguns segundos a vários minutos, conforme o módulo e o tempo que ele ficou desligado. Até lá, a tela **Última posição** mostra "sem fix ainda", e o painel não mostra coordenadas. Em local coberto, o sinal se perde: o dispositivo mantém a última posição válida e a idade cresce, como na Figura 33. No painel, o cartão **Última posição válida** mostra "GNSS sem fix" e avisa que a posição é antiga. Para recuperar o sinal, leve a antena para perto de uma janela ou ao ar livre, com a face cerâmica para cima e sem metal por cima, e aguarde a idade voltar a "ha 0 s". Mesmo com sinal, a posição é a última obtida, não a localização em tempo real, e a precisão do módulo ainda não foi medida.
 
 ![LCD do protótipo sem sinal do GNSS, mostrando "Ultima posicao ha 21 s"](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93Print1LcdPerdaSinal.png)
 
-*Figura 31 — LCD sem sinal do GNSS: a última posição é mantida, e a idade cresce. Fonte: foto do protótipo de bancada pelo grupo G01, 03/12/2026.*
+*Figura 33 — LCD sem sinal do GNSS: a última posição é mantida, e a idade cresce. Fonte: foto do protótipo de bancada pelo grupo G01, 03/12/2026.*
 
 **Bateria sem leitura.** A v17 do protótipo não tem o divisor da bateria, que só existe na v18 e na v19, e o nível das células não é lido: a tela **Bateria** mostra "sem sensor", e o painel mostra "Sem leitura". Isso não indica bateria vazia. Para saber a carga, peça à pessoa técnica responsável que meça a tensão entre P+ e P− do BMS com o multímetro: as células devem estar entre 6,5 e 8,4 V (seção 2.5). "sensor com falha" só aparece no ambiente de ensaio da bateria (seção 4.3) e indica divisor desligado ou interrompido.
 
