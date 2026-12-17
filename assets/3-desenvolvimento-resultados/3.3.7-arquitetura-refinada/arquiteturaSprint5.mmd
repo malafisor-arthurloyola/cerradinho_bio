@@ -1,7 +1,7 @@
 %%{init: {"theme":"base","htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"linear","nodeSpacing":20,"rankSpacing":38,"padding":10,"wrappingWidth":280,"subGraphTitleMargin":{"top":6,"bottom":10}},"themeCSS":"text, .label, .nodeLabel, .edgeLabel { font-family: Arial, sans-serif !important; } .edgeLabel rect { opacity: 1 !important; } .cluster-label text { font-weight: bold; }","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"16px","primaryTextColor":"#183729","lineColor":"#536478","edgeLabelBackground":"#ffffff","background":"#ffffff","clusterBkg":"#fbfcfd","clusterBorder":"#8a99a8"}}}%%
 flowchart TB
     accTitle: GuaráTracking — arquitetura refinada da solução (Sprint 5)
-    accDescr: Os blocos estão agrupados em usuário, front end, backend e módulo IoT. O módulo IoT é o projetado para a placa v19: GPS ATGM336H-5N por UART, três botões, LCD por I2C, buzzer por PWM, NVS, anel do lacre no GPIO27 e bateria 18650 2S com divisor. O ESP32 fala com o EMQX Cloud por Wi-Fi e MQTT sobre TLS. No front end, o painel recebe posição, lacre e bateria do broker, aplica a cerca virtual para decidir a etapa do ativo, registra avisos na central de avisos, envia o comando alarme ao dispositivo e oferece a gestão do ativo (minha localização, remoção de oficina e encerramento forçado do ciclo). No backend, o banco Supabase guarda ativos, cercas, avisos e oficinas, com Realtime entre computadores. Em tracejado âmbar aparecem os acréscimos da Sprint 5 que ainda não foram montados ou ensaiados: a placa v19 (usinada, a soldar). O login do painel, com três papéis, aparece como implementado. Uma legenda explica os tipos de conexão e de bloco.
+    accDescr: Os blocos estão agrupados em usuário, front end, backend e módulo IoT. A arquitetura refinada foi projetada para a v19, com GPS ATGM336H-5N por UART, três botões, LCD por I2C, buzzer por PWM, NVS, entrada do lacre no GPIO27 e alimentação por bateria 18650 2S. O projeto da v19 prevê o divisor de tensão e o novo espaçamento dos furos do J7. A placa v17 aparece como a versão montada no protótipo. O ESP32 fala com o EMQX Cloud por Wi-Fi e MQTT sobre TLS. No front end, o painel recebe posição e lacre do broker, aplica a cerca virtual para decidir a etapa do ativo, registra avisos na central de avisos, envia o comando alarme ao dispositivo e oferece a gestão do ativo (minha localização, remoção de oficina e encerramento forçado do ciclo). No backend, o banco Supabase guarda ativos, cercas, avisos e oficinas, com Realtime entre computadores. O bloco tracejado da v19 indica trabalho futuro. A placa foi usinada e aguarda soldagem, montagem e ensaios. O login do painel, com três papéis, aparece como implementado. Uma legenda explica os tipos de conexão e de bloco.
 
     subgraph USUARIO["Usuário"]
         direction LR
@@ -26,19 +26,22 @@ flowchart TB
         WIFI["10 · Ponto de acesso Wi-Fi<br/>Rede de bancada · 2,4 GHz"]
     end
 
-    subgraph IOT["Módulo IoT"]
+    subgraph IOT["Módulo IoT · arquitetura projetada para a v19"]
         ANT["01 · Antena GPS cerâmica<br/>Recepção sem fio · L1"]
         GNSS["02 · ATGM336H-5N<br/>Latitude, longitude e fix"]
         BTN["03 · Três botões<br/>Avançar, voltar e ON/OFF"]
         USB["08 · Placa v17 (protótipo físico)<br/>Soldada e montada no case<br/>18650 2S, BMS e LM2596 5 V"]
         ANEL["14 · Anel de fio do lacre<br/>GPIO27 ao GND · usado no CT87"]
-        BAT["15 · Bateria 18650 2S e divisor (placa v19)<br/>Pack 7,0 a 8,4 V → BMS 2S → SW4<br/>Divisor 100 kΩ / 33 kΩ · % e alerta abaixo de 20%"]
+        BAT["15 · Alimentação · bateria 18650 2S<br/>Pack → BMS 2S → SW4 → LM2596"]
         ESP["04 · ESP32 DevKitC V4<br/>Firmware Arduino<br/>Posição, ciclo, alertas e comandos<br/>Coleta GNSS a cada 30 s na bancada"]
         NVS["05 · Flash NVS / Preferences<br/>Contexto, posição e fila"]
         LCD["06 · LCD 16×2 / I²C 0x27<br/>NF, prazo, posição, bateria,<br/>lacre, MQTT/fila e nome da placa (7 telas)"]
         BUZ["07 · Buzzer<br/>Alarme de violação"]
-        V19["20 · 21 · Placa v19 (evolução da v18)<br/>Divisor na placa e J7 afastado<br/>Usinada · a soldar"]
         SERIAL["09 · Monitor Serial<br/>JSON e diagnóstico"]
+    end
+
+    subgraph FUTURO["Evolução futura do protótipo"]
+        V19["20 · 21 · Projeto da placa v19<br/>Divisor da v18 e furos do J7 afastados<br/>Usinada · montagem e ensaios pendentes"]
     end
 
     subgraph LEGENDA["Legenda"]
@@ -76,18 +79,18 @@ flowchart TB
     ESP -->|"I²C · 50 kHz<br/>SDA21 / SCL22"| LCD
     ESP -->|"PWM · GPIO13<br/>2.700 Hz"| BUZ
     ESP -->|"UART0 via USB<br/>115.200 bit/s"| SERIAL
-    BAT -->|"J8 · BMS 2S → SW4 → LM2596<br/>Alimentação"| USB
-    BAT -->|"ADC1 · GPIO34 · 12 bits, 11 dB<br/>Tensão do pack ÷ 4,03"| ESP
+    BAT -->|"J8 → SW4 → J9 → LM2596<br/>5 V regulados em J10"| USB
+    BAT -.->|"Medição prevista na v19: J9 → J12<br/>Divisor 100 kΩ / 33 kΩ → GPIO34"| ESP
 
-    WEB -->|"Posição do status"| CERCA
+    WEB -->|"Posição com fix atual<br/>Somente painel motor"| CERCA
     CERCA -->|"Etapa do ativo e avisos"| AVISOS
-    CERCA ==>|"Comando alarme · 1 a 30 s<br/>cmd da placa do próprio ativo · WSS 8084"| BROKER
+    CERCA ==>|"Comando alarme · 1 a 30 s<br/>RF037 · cmd da placa em dados reais · WSS 8084"| BROKER
     WEB <-->|"HTTPS e WebSocket (Realtime)<br/>Carteira, cercas e avisos"| DB
     WEB -.->|"HTTPS: usuário e senha"| SERV
     WEB -->|"Ações do PCM"| GEST
     GEST ==>|"ciclo_encerrar · valor forcado<br/>cmd da placa · WSS 8084"| BROKER
     GEST <-->|"Oficinas e cercas"| DB
-    USB -.->|"evolução da placa"| V19
+    USB -.->|"evolução projetada"| V19
 
     classDef dispositivo fill:#edf5ee,color:#183729,stroke:#39734d,stroke-width:1.6px
     classDef apoio fill:#f0f3f7,color:#293e54,stroke:#64778a,stroke-width:1.4px
@@ -105,6 +108,7 @@ flowchart TB
     style FRONT fill:#f7fafd,stroke:#3f6792,stroke-width:1.4px
     style BACK fill:#f7fafd,stroke:#3f6792,stroke-width:1.4px
     style IOT fill:#f8fbf8,stroke:#39734d,stroke-width:1.4px
+    style FUTURO fill:#fffaf0,stroke:#986825,stroke-width:1.4px,stroke-dasharray:6 4
     style LEGENDA fill:#ffffff,stroke:#8a99a8,stroke-width:1.2px,stroke-dasharray:4 3
     style LEGCON fill:#ffffff,stroke:#ffffff
     style LEGBLO fill:#ffffff,stroke:#ffffff
