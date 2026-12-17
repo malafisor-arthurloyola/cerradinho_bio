@@ -3,7 +3,7 @@
 > **Escopo da entrega frontend:** as exigências de MQTT, API, autenticação e persistência abaixo permanecem requisitos de produto/integração futura. As telas e comandos iniciais serão simulados; não comprovam a seção 3.4.3.
 
 **Data:** 10/11/2026
-**Base interna:** TAPI final Cerradinho, `AGENT.md`, `document/documentacao.md` (seções de personas, jornada, requisitos e RNFs), guia de estilos v2 e auditorias do repositório.
+**Base interna:** TAPI final Cerradinho, `CONTRIBUTING.md`, `document/documentacao.md` (seções de personas, jornada, requisitos e RNFs), guia de estilos v2 e auditorias do repositório.
 **Base externa:** páginas oficiais e documentação de produtos consultadas em 10/11/2026.
 **Aviso:** propostas de design são recomendações; telas de terceiros são referências, não componentes do projeto. Alguns produtos comerciais têm funcionalidades dependentes de planos. Não se presume acesso a contas demo privadas.
 

@@ -31,7 +31,7 @@ Abra a lista de clientes (*Monitoring > Clients*) e deixe aberta.
 
 ## Cuidados com as evidências
 - Mascare **host, usuário e SSID** nos prints. Nunca salve `secrets.h`.
-- Salve com os nomes da tabela de cada CT, em `assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/`, em camelCase, como pede o AGENT.md.
+- Salve com os nomes da tabela de cada CT, em `assets/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/`, em camelCase, como pede o CONTRIBUTING.md.
 - Use `NF` ou `VINCULAR` pela Serial só quando o roteiro mandar.
 
 ## Se algo der errado

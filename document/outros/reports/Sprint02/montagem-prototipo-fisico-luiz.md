@@ -160,4 +160,4 @@ O LED piscava, mas o buzzer ficava mudo. A continuidade estava certa, e uma onda
 - Ligar as metades do + e do − de baixo, se alguma peça passar a usar a outra metade.
 - Levar o firmware deste relatório e o diagrama do Wokwi com o DevKitC V4 para o repositório. Hoje os dois estão fora desta branch.
 - Repetir a compilação de `demo` e `weekly` com o buzzer em PWM direto e a frequência de 2700 Hz, e conferir no Wokwi que o buzzer continua tocando.
-- Trocar o texto que ainda cita o DevKit v1 no `AGENT.md`, na documentação e no BOM, se esta for a versão escolhida.
+- Trocar o texto que ainda cita o DevKit v1 no `CONTRIBUTING.md`, na documentação e no BOM, se esta for a versão escolhida.

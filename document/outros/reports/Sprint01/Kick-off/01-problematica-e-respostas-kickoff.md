@@ -9,7 +9,7 @@
 > **Alimenta:** entendimento do negócio e requisitos (seções de contexto, requisitos funcionais e não funcionais da `documentacao.md`).
 > **Implicação:** o "MVP de verdade" para o parceiro são três coisas: alerta de prazo, alerta de rompimento do lacre e geolocalização. Ganho financeiro não é critério de sucesso, então o grupo deve priorizar funcionar de ponta a ponta nesses três pontos antes de qualquer extra.
 
-> Nomes de pessoas do parceiro e de fornecedores foram trocados por papéis (AGENT.md, seção 3). Valores de ICMS são os do TAP apresentado à turma.
+> Nomes de pessoas do parceiro e de fornecedores foram trocados por papéis (CONTRIBUTING.md, seção 3). Valores de ICMS são os do TAP apresentado à turma.
 
 ## 0. Por que "safra" aparece em todo número
 
