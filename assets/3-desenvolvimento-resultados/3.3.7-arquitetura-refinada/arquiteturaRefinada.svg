@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 1300" width="2100" height="1300" role="img" aria-labelledby="t d">
 <title id="t">GuaráTracking — arquitetura refinada da solução (Sprint 5)</title>
-<desc id="d">Blocos numerados em quatro grupos (módulo IoT, rede, aplicação e dados), com a placa v17 usada no protótipo, o projeto da placa v19 como evolução futura e o caminho numerado de 1 a 8: GPS ao ESP32 pela UART, Wi-Fi até o ponto de acesso, MQTT/TLS até o EMQX, WSS até o painel, que pede usuário e senha ao login, cerca virtual, Supabase por HTTPS e Realtime, outros computadores pelo Realtime e o comando alarme de volta até o buzzer.</desc>
+<desc id="d">Blocos numerados em quatro grupos (módulo IoT, rede, aplicação e dados), com a arquitetura projetada para a v19, a indicação da v17 usada no protótipo e o caminho numerado de 1 a 8: GPS ao ESP32 pela UART, Wi-Fi até o ponto de acesso, MQTT/TLS até o EMQX, WSS até o painel, que pede usuário e senha ao login, cerca virtual, Supabase por HTTPS e Realtime, outros computadores pelo Realtime e o comando alarme de volta até o buzzer.</desc>
 <defs>
 <marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#161414"/></marker>
 <marker id="ais" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#161414"/></marker>
@@ -10,7 +10,7 @@
 <rect width="2100" height="1300" fill="#f7f4f1"/>
 <rect x="30" y="170" width="680" height="840" rx="10" fill="none" stroke="#8a8580" stroke-width="1.2" stroke-dasharray="2 4"/>
 <text x="44" y="194" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="1.5">MÓDULO IoT</text>
-<text x="165.0" y="194" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">protótipo montado com a placa v17</text>
+<text x="165.0" y="194" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">arquitetura projetada para a placa v19</text>
 <rect x="760" y="170" width="340" height="840" rx="10" fill="none" stroke="#8a8580" stroke-width="1.2" stroke-dasharray="2 4"/>
 <text x="774" y="194" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="1.5">REDE</text>
 <rect x="1160" y="170" width="480" height="840" rx="10" fill="none" stroke="#8a8580" stroke-width="1.2" stroke-dasharray="2 4"/>
@@ -39,7 +39,6 @@
 <text x="72" y="450" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">15 · ENERGIA · TENSÃO</text>
 <text x="72" y="472" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">2 × 18650 · BMS 2S</text>
 <text x="72" y="492" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">LM2596 → 5,0 V em J10</text>
-<text x="72" y="510" font-family="'IBM Plex Mono',Consolas,monospace" font-size="13" font-weight="400" fill="#6b6460" text-anchor="start" letter-spacing="0">v17 sem leitura da tensão</text>
 <rect x="60" y="556" width="290" height="66" rx="6" fill="#fbfaf7" stroke="#161414" stroke-width="1.6"/>
 <text x="72" y="576" font-family="'IBM Plex Mono',Consolas,monospace" font-size="12" font-weight="500" fill="#6b6460" text-anchor="start" letter-spacing="1.2">03 · ENTRADA</text>
 <text x="72" y="598" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="17" font-weight="600" fill="#161414" text-anchor="start" letter-spacing="0">Três botões</text>

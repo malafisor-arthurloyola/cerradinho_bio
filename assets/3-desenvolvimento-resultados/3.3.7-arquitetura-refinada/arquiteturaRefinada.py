@@ -41,7 +41,7 @@ def edge(pts,label='',lpos=None,dashed=False,red=False,arrow=True,both=False,num
         out.append(f'<circle cx="{nx}" cy="{ny}" r="14" fill="{RED}"/>')
         text(nx,ny+5,str(num),15,'#fff',600,'middle')
 # ----- grupos
-group(30,170,680,840,'MÓDULO IoT','protótipo montado com a placa v17')
+group(30,170,680,840,'MÓDULO IoT','arquitetura projetada para a placa v19')
 group(760,170,340,840,'REDE')
 group(1160,170,480,840,'APLICAÇÃO (PAINEL)')
 group(1690,170,380,840,'DADOS')
@@ -50,7 +50,7 @@ block('oper',1260,40,300,70,'U','OPERADOR','Navegador web',['PCM, Fiscal, Logís
 # módulo IoT
 block('gps',60,210,290,84,'01 · 02','SENSOR · GNSS','ATGM336H-5N + antena',['latitude, longitude, fix','UART2 · 9.600 bps'])
 block('lacre',60,320,290,84,'14','SENSOR · LACRE','Anel de fio no J7',['GPIO27 · pull-up','1 kΩ + 100 nF'])
-block('bat',60,430,290,100,'15','ENERGIA · TENSÃO','2 × 18650 · BMS 2S',['LM2596 → 5,0 V em J10','v17 sem leitura da tensão'])
+block('bat',60,430,290,100,'15','ENERGIA · TENSÃO','2 × 18650 · BMS 2S',['LM2596 → 5,0 V em J10'])
 block('btn',60,556,290,66,'03','ENTRADA','Três botões',['GPIO25, 4 e 19 · pull-up'])
 block('esp',420,210,260,412,'04','MICROCONTROLADOR','ESP32 DevKitC V4',['firmware Arduino','','GPS a cada 30 s na bancada','monta o status em JSON','guarda contexto e fila','executa os comandos','','src/firmware/main.cpp'],emph=True)
 block('lcd',60,660,290,84,'06','DISPLAY','LCD 16×2 · I²C 0x27',['7 telas: NF, prazo, posição,','bateria, lacre, conexão, nome'])
@@ -133,7 +133,7 @@ for i,(k,c,l) in enumerate(rows):
 text(lx+14,ly+212,'nº do bloco = Tabelas 3.3.6-1 e 3.3.7-1',12,GR,400,mono=True)
 svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t d">
 <title id="t">GuaráTracking — arquitetura refinada da solução (Sprint 5)</title>
-<desc id="d">Blocos numerados em quatro grupos (módulo IoT, rede, aplicação e dados), com a placa v17 usada no protótipo, o projeto da placa v19 como evolução futura e o caminho numerado de 1 a 8: GPS ao ESP32 pela UART, Wi-Fi até o ponto de acesso, MQTT/TLS até o EMQX, WSS até o painel, que pede usuário e senha ao login, cerca virtual, Supabase por HTTPS e Realtime, outros computadores pelo Realtime e o comando alarme de volta até o buzzer.</desc>
+<desc id="d">Blocos numerados em quatro grupos (módulo IoT, rede, aplicação e dados), com a arquitetura projetada para a v19, a indicação da v17 usada no protótipo e o caminho numerado de 1 a 8: GPS ao ESP32 pela UART, Wi-Fi até o ponto de acesso, MQTT/TLS até o EMQX, WSS até o painel, que pede usuário e senha ao login, cerca virtual, Supabase por HTTPS e Realtime, outros computadores pelo Realtime e o comando alarme de volta até o buzzer.</desc>
 <defs>
 <marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{INK}"/></marker>
 <marker id="ais" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="{INK}"/></marker>
