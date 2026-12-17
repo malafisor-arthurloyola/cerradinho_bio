@@ -187,7 +187,7 @@ As verificações em computador, a auditoria da documentação e a compilação 
 
 ## 🗃 Histórico de lançamentos
 
-* 0.5.0 - 15/12/2026 (tag `SPRINT5`, commit `3447dfd`)
+* 0.5.0 - 15/12/2026 (tag `SPRINT5`, commit `963b9a4`)
     * Sprint 5: arquitetura refinada da solução, protótipo final com a placa do grupo soldada, manual de instruções final e vídeo de demonstração.
 
 * 0.4.0 - 04/12/2026 (tag `SPRINT4`, commit `b287d0b`)
