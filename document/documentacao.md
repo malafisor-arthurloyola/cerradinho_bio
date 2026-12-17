@@ -3409,6 +3409,8 @@ Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_re
 
 *Figura 3.4.4-15 — `status` no MQTT Explorer durante a perda do sinal no CT93, com `gnss_fix` falso e a última posição mantida. Fonte: elaboração do grupo, gravação de 03/12/2026.*
 
+<a name="artefato-12-ct94"></a>
+
 ##### CT94 — Queda do Wi-Fi durante uma violação
 
 | Campo | Descrição |
