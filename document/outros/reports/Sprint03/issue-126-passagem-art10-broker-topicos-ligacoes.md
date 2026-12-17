@@ -12,8 +12,8 @@ Card: #126. Autor: Arthur Loyola. Revisor: Pablo Marchina. Data: 18/11/2026.
 ## Broker
 
 - EMQX Cloud Serverless, TLS na porta 8883, usuário e senha do deployment, WebSocket seguro para o painel. O firmware embute a CA pública do EMQX.
-- Para desenvolvimento, EMQX 5.8.9 local no Docker (`docker/emqx`), porta 1883, sem TLS nem login, só com dados fictícios.
-- Host, usuário e senha **não** vão para o repositório: ficam no `include/secrets.h` de cada pessoa. Peça ao Arthur por fora do Git.
+- Para desenvolvimento, EMQX 5.8.9 local no Docker (`src/broker/emqx`), porta 1883, sem TLS nem login, só com dados fictícios.
+- Host, usuário e senha **não** vão para o repositório: ficam no `src/firmware/include/secrets.h` de cada pessoa. Peça ao Arthur por fora do Git.
 - O broker recusa assinar `#` e `$SYS/#`.
 
 ## Tópicos

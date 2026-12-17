@@ -24,12 +24,12 @@ Todos os exemplos usam identificadores e dados fictícios.
 
 | Ambiente | Transporte | Endpoint | Situação |
 |---|---|---|---|
-| Desenvolvimento local | MQTT TCP | `mqtt://IP-do-notebook:1883` | Disponível no EMQX 5.8.9 do `docker/emqx` |
+| Desenvolvimento local | MQTT TCP | `mqtt://IP-do-notebook:1883` | Disponível no EMQX 5.8.9 do `src/broker/emqx` |
 | Dashboard local | MQTT por WebSocket | `ws://IP-do-notebook:8083/mqtt` | Testado nos dois sentidos em 13/11/2026 |
 | Broker online | MQTT com TLS | Host do deployment EMQX Cloud, porta `8883` | Escolhido e testado com o ESP32 |
 | Dashboard online | MQTT por WebSocket seguro | Endpoint WSS fornecido pelo deployment | Exige credenciais e validação específica do frontend |
 
-O teste local automatizado está em `scripts/test-emqx-local.cjs`. Ele comprovou que uma mensagem publicada por MQTT TCP chega ao WebSocket e que uma mensagem publicada pelo WebSocket chega ao cliente MQTT TCP. Ele não comprova o ESP32 físico, o Firewall entre equipamentos ou o WSS do Cloud.
+O teste local automatizado está em `src/scripts/test-emqx-local.cjs`. Ele comprovou que uma mensagem publicada por MQTT TCP chega ao WebSocket e que uma mensagem publicada pelo WebSocket chega ao cliente MQTT TCP. Ele não comprova o ESP32 físico, o Firewall entre equipamentos ou o WSS do Cloud.
 
 ## 3. Namespace e regras comuns
 

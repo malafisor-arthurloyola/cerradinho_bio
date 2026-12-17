@@ -29,7 +29,7 @@
 
 ## Roteiro para completar aceite
 
-1. Na branch sob revisão, executar `bash scripts/verify-host.sh`, `bash scripts/check-firmware-syntax.sh` e `python3 scripts/audit-docs.py --strict-local`.
+1. Na branch sob revisão, executar `bash src/scripts/verify-host.sh`, `bash src/scripts/check-firmware-syntax.sh` e `python3 src/scripts/audit-docs.py --strict-local`.
 2. CI oficial: `pio run -e demo`, `pio run -e weekly`, construir GPS customizado e simular no Wokwi. Assinar evidência do commit/ambiente/binário.
 3. Reexecutar CT18/CT22 com **os mesmos estímulos e esperados originais**, antes de quaisquer novas condições; manter logs históricos imutáveis. CT09 exige receptor com confirmação observável ou acordo escrito de escopo.
 4. Sincronizar projeto Wokwi público com o commit apresentado; verificar acesso anônimo e URL. Confirmar aceitação de GitLab institucional diante da rubrica que menciona GitHub.

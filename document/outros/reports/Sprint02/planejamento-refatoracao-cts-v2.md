@@ -15,7 +15,7 @@ Documento interno. Divide entre duas pessoas, que trabalham ao mesmo tempo, a at
 
 ## 2. Impacto em cada CT que já existe
 
-| CT | O que muda | Cenário (`tests/wokwi-ci/`) | Quem |
+| CT | O que muda | Cenário (`src/firmware/tests/wokwi-ci/`) | Quem |
 |---|---|---|---|
 | CT01 | `STATUS` com `ciclo_ativo=false`. Depois do vínculo, `CICLO_INICIADO` com `ciclo_id=1` | `ct01-03-ciclo.yaml`: segurar `btn_ciclo` por 3 s no início | A |
 | CT02, CT03 | Os dias 7/14 e o atraso no dia 6 passam a contar do vínculo | mesmo arquivo | A |
@@ -27,12 +27,12 @@ Documento interno. Divide entre duas pessoas, que trabalham ao mesmo tempo, a at
 | CT14, CT16 | O primeiro gesto em CICLO agora abre o ciclo 1. Os cenários precisam do vínculo antes do encerramento | `ct14-16-encerramento.yaml` e `run_cts.py`: vínculo no início; conferir `ciclo_id` e `ciclos_encerrados` | A |
 | CT15 | Continua inalcançável pelo botão (com ciclo ativo o gesto encerra). Fica o critério do V2 | mesmo arquivo | A |
 | CT17, CT35 | A tela de prazo precisa de ciclo para ter conteúdo. No CT35 o LED também apaga | `ct17-35-interface.yaml`: vínculo no início | A |
-| CT18 | Reteste cronometrado com a ISR | `tests/wokwi-complementares/`: conferir se a instrumentação usa o `main.cpp` atual e incluir o vínculo | A |
+| CT18 | Reteste cronometrado com a ISR | `src/firmware/tests/wokwi-complementares/`: conferir se a instrumentação usa o `main.cpp` atual e incluir o vínculo | A |
 | CT19–CT22 | A lógica de posição e de NVS não mudou. Mantêm o resultado de 23/10; os eventos novos de GNSS ficam no CT45 | — | — |
 
 ## 3. CTs novos
 
-Mesmo formato da tabela principal da 3.4.1. Os textos do LCD são os do `include/screen_controller.h`.
+Mesmo formato da tabela principal da 3.4.1. Os textos do LCD são os do `src/firmware/include/screen_controller.h`.
 
 **CT#** | **Bloco** | **Componente de entrada** | **Leitura da entrada** | **Componente de saída** | **Leitura da saída** | **Descrição**
 |----------|----------|----------|----------|----------|----------|----------|
@@ -61,8 +61,8 @@ Cada arquivo tem um único dono. É isso que evita conflito na hora do merge.
 
 | Arquivo ou trecho | Dono | A outra pessoa |
 |---|---|---|
-| `tests/wokwi-ci/*.yaml` que já existem e `run_cts.py` | A | não edita. Se B quiser automatizar alguma captura, cria `tests/wokwi-ci/ct3x-*.yaml` novo e roda direto com o `wokwi-cli` |
-| `tests/wokwi-complementares/` | A | não edita |
+| `src/firmware/tests/wokwi-ci/*.yaml` que já existem e `run_cts.py` | A | não edita. Se B quiser automatizar alguma captura, cria `src/firmware/tests/wokwi-ci/ct3x-*.yaml` novo e roda direto com o `wokwi-cli` |
+| `src/firmware/tests/wokwi-complementares/` | A | não edita |
 | `documentacao.md`, parágrafos do circuito, "Estrutura do código" e "Situação dos CT01–CT16" | A | não edita |
 | `documentacao.md`, subseção "Rodada do protótipo V2" | A | não edita |
 | `documentacao.md`, subseção "CT36–CT42 — interface local do V2" | B | não edita |
@@ -70,7 +70,7 @@ Cada arquivo tem um único dono. É isso que evita conflito na hora do merge.
 | `assets/…/3.4.1-prototipo-wokwi/README.md`, seções com os mesmos nomes acima | dono da subseção | não edita a seção do outro |
 | Evidências `v2-*.serial.txt`, `ct*V2*.png`, `ct18V2*`, `ct43*`, `ct44*` e `ct45*` | A | — |
 | Evidências `ct36*` a `ct42*` (fotos, vídeos e logs) | B | — |
-| Firmware (`src/`, `include/`) | ninguém durante a rodada | um CT que falhar fica REPROVADO, com o motivo, e vira tarefa nova |
+| Firmware (`src/`, `src/firmware/include/`) | ninguém durante a rodada | um CT que falhar fica REPROVADO, com o motivo, e vira tarefa nova |
 
 ### Etapas
 
@@ -78,10 +78,10 @@ Cada arquivo tem um único dono. É isso que evita conflito na hora do merge.
 |---|---|---|---|---|---|---|
 | 0.1 | Juntar as duas bases | A e B | As MRs dos cenários do wokwi-cli (rodada V2) e do boot sem ciclo/LED/GNSS estão na `develop` | — | Seg 2/11 | P |
 | 0.2 | Esqueleto comum | A | Um commit cria na `documentacao.md` os três cabeçalhos ("Rodada do protótipo V2", "CT36–CT42…" e "CT43–CT45…", nessa ordem, antes de "Próximas sprints"), cada um com a tabela de definição da seção 3 e a linha "Resultados: pendente"; cria as mesmas seções no README das evidências; anota o SHA-256 do binário `demo`. B cria a branch a partir desse commit | 0.1 | Seg 2/11 | P |
-| A1 | Cenários no boot novo | A | Vínculo (`btn_ciclo` com `pressed=1`, `delay: 3500ms`, `pressed=0`) em `ct01-03`, `ct04-limiar10`, `ct04-limiar150`, `ct08-09`, `ct14-16` e `ct17-35`; `run_cts.py` conferindo `ciclo_ativo=false` no boot, `ciclo_id` e contadores; `python tests/wokwi-ci/run_cts.py` todo PASS ou falha registrada | 0.2 | Ter 3/11 | M |
+| A1 | Cenários no boot novo | A | Vínculo (`btn_ciclo` com `pressed=1`, `delay: 3500ms`, `pressed=0`) em `ct01-03`, `ct04-limiar10`, `ct04-limiar150`, `ct08-09`, `ct14-16` e `ct17-35`; `run_cts.py` conferindo `ciclo_ativo=false` no boot, `ciclo_id` e contadores; `python src/firmware/tests/wokwi-ci/run_cts.py` todo PASS ou falha registrada | 0.2 | Ter 3/11 | M |
 | A2 | CT44 e CT45 automatizados | A | `ct44-vinculo.yaml` e `ct45-gnss.yaml` com a verificação no `run_cts.py`; logs e capturas do LCD salvos | A1 | Ter 3/11 | M |
 | A3 | CT04 de 150 dias | A | Rodada no Wokwi for VS Code com vínculo e log completo do dia 0 até depois do dia 150 | 0.2 | Ter 3/11 | P |
-| A4 | CT18 com a ISR | A | Instrumentação de `tests/wokwi-complementares/` com o firmware atual; 20 transições com e sem rede; APROVADO ou REPROVADO com perdas e latência | 0.2 | Qua 4/11 | G |
+| A4 | CT18 com a ISR | A | Instrumentação de `src/firmware/tests/wokwi-complementares/` com o firmware atual; 20 transições com e sem rede; APROVADO ou REPROVADO com perdas e latência | 0.2 | Qua 4/11 | G |
 | A5 | CT43 | A | Fotos de sem fix, segundos e minutos. Horas e dias executados ou registrados como pendentes. Restaurada pela instrumentação que preserva a NVS, ou pendente | A2 | Qua 4/11 | M |
 | A6 | Documentação da parte A | A | Rodada V2 reescrita com a data, o SHA e os resultados novos (tabela de adaptação com LED e vínculo); subseção CT43–CT45 com resultados e `<details>`; parágrafos do circuito atualizados (LED 13, protoboard, boot sem ciclo) | A1–A5 | Qua 4/11 | M |
 | B1 | CT36 e CT40 (navegação e apagamento) | B | Fotos e vídeos da seção 5 | 0.2 | Ter 3/11 | M |
@@ -89,7 +89,7 @@ Cada arquivo tem um único dono. É isso que evita conflito na hora do merge.
 | B3 | CT38 (buzzer e LED) | B | Duas violações separadas e uma retirada autorizada, com vídeo com áudio | 0.2 | Ter 3/11 | M |
 | B4 | CT39 e CT42 (comandos e mensagens) | B | Fotos com o Monitor Serial legível nas recusas | 0.2 | Qua 4/11 | M |
 | B5 | Documentação da parte B | B | Subseção CT36–CT42 com a tabela de resultados, um `<details>` por CT e a seção no README das evidências | B1–B4 | Qua 4/11 | M |
-| F1 | Integração | A e B | As duas MRs na `develop`. A segunda só sincroniza, sem conflito; `scripts/validate-project.py` e links conferidos | A6, B5 | Qua 4/11, fim do dia | P |
+| F1 | Integração | A e B | As duas MRs na `develop`. A segunda só sincroniza, sem conflito; `src/scripts/validate-project.py` e links conferidos | A6, B5 | Qua 4/11, fim do dia | P |
 
 O mesmo binário vale para as duas pessoas. Se o firmware da `develop` mudar antes da entrega, A roda a suíte automatizada de novo (minutos), e B só refaz o que a mudança afetar.
 
@@ -128,7 +128,7 @@ Salvar em `assets/3-desenvolvimento-resultados/3.4.1-prototipo-wokwi/`, com imag
 ## 6. Pontos que precisam de decisão
 
 1. **Numeração (decidido).** Os CTs do Wokwi V2 usam CT36–CT45. Os CTs do protótipo físico (3.4.2) começam no CT46.
-2. **GNSS.** O chip GPS do circuito sempre envia NMEA e só informa 8 ou 0 satélites. Por isso só `motivo=sem_fix` é alcançável no Wokwi. `sem_dados` e `sinal_fraco` exigem novos controles no chip (`chips/gps.chip.*`) ou ficam cobertos só pelos testes em host e registrados como limitação.
+2. **GNSS.** O chip GPS do circuito sempre envia NMEA e só informa 8 ou 0 satélites. Por isso só `motivo=sem_fix` é alcançável no Wokwi. `sem_dados` e `sinal_fraco` exigem novos controles no chip (`src/firmware/chips/gps.chip.*`) ou ficam cobertos só pelos testes em host e registrados como limitação.
 3. **Rodada V2 de 30/10.** Ela ainda não chegou à `develop` e descreve o boot antigo. A proposta é substituí-la pela execução nova, sem preservá-la como histórico.
 4. **Vídeos.** Onde ficam e como se chamam continua em aberto. A sugestão é camelCase, na mesma pasta das fotos (`ct38Buzzer.mp4`), ou um link externo se o tamanho pesar no repositório.
 5. **Ajustes ao roteiro anterior.** O CT37 começa no vínculo, porque não há mais "ciclo novo" automático. O CT38 inclui o LED vermelho. O CT41 mostra "Iniciar ciclo" no primeiro vínculo. O CT44 e o CT45 são novos.

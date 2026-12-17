@@ -28,7 +28,7 @@ O status também publica `bateria_origem: "potenciometro_gpio34"`. Esse campo im
 
 ## Verificação reproduzível
 
-O teste `tests/firmware_battery_contract_tests.cpp` inclui o firmware real com periféricos substituídos por simuladores de host. Ele verifica:
+O teste `src/firmware/tests/firmware_battery_contract_tests.cpp` inclui o firmware real com periféricos substituídos por simuladores de host. Ele verifica:
 
 - exatamente 16 leituras por atualização, sem nova amostragem ao montar LCD ou MQTT;
 - igualdade em 0% arredondado a partir de ADC bruto maior que zero, 20% e 100% entre o valor calculado, o LCD e o status MQTT;
@@ -38,10 +38,10 @@ O teste `tests/firmware_battery_contract_tests.cpp` inclui o firmware real com p
 O teste faz parte do comando único:
 
 ```bash
-bash scripts/verify-host.sh
+bash src/scripts/verify-host.sh
 ```
 
-O cenário Wokwi `tests/wokwi-ci/ct12-13-23-bateria.yaml` também percorre os limites de 0%, 20% e 100%, além dos pontos de alerta e rearme.
+O cenário Wokwi `src/firmware/tests/wokwi-ci/ct12-13-23-bateria.yaml` também percorre os limites de 0%, 20% e 100%, além dos pontos de alerta e rearme.
 
 ## Limites da evidência
 

@@ -53,7 +53,7 @@ O painel assina `status`, `evento`, `online` e `cmd/resposta` e publica em `cmd`
 
 ### Desenvolvimento com o EMQX local
 
-1. Com o Docker em execução, rode `docker compose up -d` em `docker/emqx`. Veja o [guia do broker local](../../docker/emqx/README.md).
+1. Com o Docker em execução, rode `docker compose up -d` em `src/broker/emqx`. Veja o [guia do broker local](../broker/emqx/README.md).
 2. Em `src/frontend/.env.local`, use `VITE_DATA_SOURCE=mqtt`, `VITE_MQTT_SOURCE=simulator`, `VITE_MQTT_URL=ws://127.0.0.1:8083/mqtt` e `VITE_MQTT_DEVICE_ID=prototipo-001`. Deixe usuário e senha vazios.
 3. Em um terminal aberto em `src/frontend`, execute o simulador:
 
@@ -118,7 +118,7 @@ Para uma publicação estática de demonstração no Vercel, use o diretório ra
 
 ### Paridade do dashboard sem hardware
 
-O roteiro Playwright cobre o modo Demonstração e o MQTT com dados fictícios. Use um broker local isolado, sem mensagens retidas da TAG de teste. Consulte [o guia do EMQX local](../../docker/emqx/README.md) para subir o broker.
+O roteiro Playwright cobre o modo Demonstração e o MQTT com dados fictícios. Use um broker local isolado, sem mensagens retidas da TAG de teste. Consulte [o guia do EMQX local](../broker/emqx/README.md) para subir o broker.
 
 Em `src/frontend`, instale as dependências e o Chromium do Playwright. Configure o WebSocket do broker e a TAG fictícia antes de compilar. As variáveis abaixo são exemplos em PowerShell para o broker local nas portas padrão.
 

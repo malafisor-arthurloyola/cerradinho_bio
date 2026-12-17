@@ -23,9 +23,9 @@ Este guia é para quem vai gravar o firmware no ESP32 e ver as mensagens no brok
 1. Clone o repositório do projeto (g01) e abra a pasta no VS Code.
 2. Use a branch de trabalho atual do MQTT (ou a `develop-Art8`/`develop` após o merge), conforme combinado no grupo.
 
-## 4. Criar o seu `include/secrets.h`
+## 4. Criar o seu `src/firmware/include/secrets.h`
 
-1. Copie `include/secrets.example.h` para `include/secrets.h`. **Esse arquivo nunca vai para o Git** (já está no `.gitignore`).
+1. Copie `src/firmware/include/secrets.example.h` para `src/firmware/include/secrets.h`. **Esse arquivo nunca vai para o Git** (já está no `.gitignore`).
 2. Use o **modo 2 (EMQX Cloud)** do exemplo e preencha:
    - nome e senha do **Wi-Fi 2,4 GHz**;
    - endereço do broker, usuário e senha do EMQX, que o responsável pelo MQTT no grupo passa por **mensagem privada**. Nunca coloque no grupo, no repositório ou em print;
@@ -68,7 +68,7 @@ Esperado no monitor: `[wifi] conectado` e `[mqtt] conectado`. No LCD aparece "MQ
 
 ## 8. Regras do grupo
 
-- **Nunca** commitar `include/secrets.h`, senhas ou prints com credenciais.
+- **Nunca** commitar `src/firmware/include/secrets.h`, senhas ou prints com credenciais.
 - Só um ESP32 por `MQTT_CLIENT_ID` e por `MQTT_DEVICE_ID`.
 - O EMQX gratuito tem cota mensal; não deixe placas conectadas à toa.
 - Se algo falhar, mande o trecho do monitor serial (sem senhas) e a rede que está usando.

@@ -3,7 +3,7 @@
 import { distanceM, type Fence, type LatLng } from './geofence.ts';
 import type { Stage } from './types.ts';
 
-// Limites do raio aceitos pelo firmware (include/power_rules.h).
+// Limites do raio aceitos pelo firmware (src/firmware/include/power_rules.h).
 const MIN_RADIUS_M = 10;
 const MAX_RADIUS_M = 50000;
 

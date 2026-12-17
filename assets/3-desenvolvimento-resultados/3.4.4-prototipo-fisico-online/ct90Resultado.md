@@ -12,8 +12,8 @@
 | Testes Node do frontend | `npm run test:domain` | 6 arquivos de teste aprovados, incluindo o contrato da bateria |
 | Testes Vitest | `npm test` | 14 testes aprovados, incluindo o cenário de falha de sensor atrasada |
 | Compilação do dashboard | `npm run build` | TypeScript e build Vite aprovados; permaneceu apenas o aviso preexistente de bundle acima de 500 kB |
-| Contrato do firmware | `tests/firmware_battery_contract_tests.cpp` | Implementado para comparar ADC, LCD e MQTT, mas não executado nesta estação porque `g++` e PlatformIO não estão instalados |
-| Perfil de bateria real | `tests/firmware_battery_real_tests.cpp` e `tests/battery_real_rules_tests.cpp` | Implementado para conferir divisor, leitura nula, escala provisória e limiares; não substitui a medição física |
+| Contrato do firmware | `src/firmware/tests/firmware_battery_contract_tests.cpp` | Implementado para comparar ADC, LCD e MQTT, mas não executado nesta estação porque `g++` e PlatformIO não estão instalados |
+| Perfil de bateria real | `src/firmware/tests/firmware_battery_real_tests.cpp` e `src/firmware/tests/battery_real_rules_tests.cpp` | Implementado para conferir divisor, leitura nula, escala provisória e limiares; não substitui a medição física |
 | Montagem física | `platformio.ini` | O ambiente `bancada-3botoes-bateria-real` habilita a entrada real e a atenuação do ADC, mas não há registro da montagem e das medições |
 
 ## O que falta para aprovar

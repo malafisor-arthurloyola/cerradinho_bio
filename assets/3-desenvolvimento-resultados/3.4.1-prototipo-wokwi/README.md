@@ -2,7 +2,7 @@
 
 Capturas reais e logs Serial dos CT01–CT23 e CT35 no protótipo V1 (22 e 23/10/2026) e da rodada do V2 (02 e 03/11/2026), com os CT43–CT45, ao final. Critérios, configuração, resultados e limitações estão na [seção 3.4.1 da documentação](../../../document/documentacao.md). As etapas complementares de cada CT ficam neste diretório e estão vinculadas nessa seção.
 
-**Issue #74 (6.10):** [inventário auditável V1/V2 para a RTM da issue #79 (6.8)](ISSUE-74-RTM.md) · [mapeamento CSV](issue74-mapeamento-rtm.csv) · [SHA-256 das capturas e logs](issue74-evidencias.sha256). Verificação: `python scripts/verify_issue74.py`. O inventário referencia evidências já versionadas; não representa uma nova execução.
+**Issue #74 (6.10):** [inventário auditável V1/V2 para a RTM da issue #79 (6.8)](ISSUE-74-RTM.md) · [mapeamento CSV](issue74-mapeamento-rtm.csv) · [SHA-256 das capturas e logs](issue74-evidencias.sha256). Verificação: `python src/scripts/verify_issue74.py`. O inventário referencia evidências já versionadas; não representa uma nova execução.
 
 | CT | Captura principal / etapas | Log Serial |
 |---|---|---|
@@ -39,8 +39,8 @@ CT17–CT23 executados em 23/10/2026: CT17, CT19, CT20, CT21 e CT23 aprovados no
 
 Capturas do LCD e logs Serial da repetição dos CTs no V2, com LCD, botões de navegação, buzzer, LED de violação e boot sem ciclo. As execuções foram duas:
 
-- **CT01–CT10 e CT18, exceto o CT04 com limiar 150:** pelos cenários de `tests/wokwi-ci/` no Wokwi CLI, em 02/11/2026.
-- **Demais CTs e CT04 com limiar 150:** à mão no Wokwi for VS Code, em 03/11/2026, com a Serial gravada por `tests/wokwi-vscode/capturar.py`.
+- **CT01–CT10 e CT18, exceto o CT04 com limiar 150:** pelos cenários de `src/firmware/tests/wokwi-ci/` no Wokwi CLI, em 02/11/2026.
+- **Demais CTs e CT04 com limiar 150:** à mão no Wokwi for VS Code, em 03/11/2026, com a Serial gravada por `src/firmware/tests/wokwi-vscode/capturar.py`.
 
 Critérios adaptados, resultados e limitações estão na [rodada V2 da seção 3.4.1](../../../document/documentacao.md#rodada-v2). Esta rodada substitui a de 30/10/2026, feita antes do boot sem ciclo.
 

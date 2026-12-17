@@ -6,7 +6,7 @@
 
 **Handoff para a issue #79 (6.8):** as associações RF/RN reproduzem a RTM da [seção 3.3.4](../../../document/documentacao.md); não atestam atendimento completo dos requisitos. CT17 e CT35 são transversais, sem RF/RN atribuído. CT24–CT34 continuam fora deste levantamento. A [seção 3.4.1](../../../document/documentacao.md#rodada-v2) registra critérios e resultados V2.
 
-**Arquivos estruturados:** [CSV para a RTM](issue74-mapeamento-rtm.csv) e [manifesto SHA-256 de todas as evidências vinculadas](issue74-evidencias.sha256). Execute `python scripts/verify_issue74.py` a partir da raiz, inclusive no Windows. A conferência valida arquivos, PNG, hashes, rastreabilidade e status conhecidos; não substitui execução de hardware.
+**Arquivos estruturados:** [CSV para a RTM](issue74-mapeamento-rtm.csv) e [manifesto SHA-256 de todas as evidências vinculadas](issue74-evidencias.sha256). Execute `python src/scripts/verify_issue74.py` a partir da raiz, inclusive no Windows. A conferência valida arquivos, PNG, hashes, rastreabilidade e status conhecidos; não substitui execução de hardware.
 
 ## Rodada V1 — 22 e 23/10/2026
 
@@ -85,5 +85,5 @@ A situação V2 não substitui retroativamente a situação V1. Onde não há sc
 ## Verificação
 
 ```sh
-python scripts/verify_issue74.py
+python src/scripts/verify_issue74.py
 ```

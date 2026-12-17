@@ -38,11 +38,11 @@ da unidade física antes de integrar. Consumo e autonomia exigem ensaios físico
 | `wokwi.toml` | Simulação demo: firmware compilado na raiz, coleta a cada 30 s e serial RFC2217 na porta 4000. |
 | `wokwi.weekly.toml` | Mesmo circuito com coleta a cada sete dias reais. |
 | `../main.cpp` | Firmware principal compilado pelo PlatformIO. |
-| `../../../include/cycle_rules.h` | Regras do ciclo (CT02–CT04), testadas em `tests/model_tests.c`. |
-| `../../../include/seal_rules.h`, `event_queue.h`, `battery_rules.h` | Regras de lacre, fila sem rede e bateria (CT05–CT13), testadas em `tests/model_tests.c`. |
-| `../../../include/sim_clock.h` | Relógio de 64 bits do ciclo, que atravessa a volta do `millis()`, testado em `tests/model_tests.c`. |
-| `../../../include/screen_controller.h` | Classe `ScreenController`: monta as telas do LCD e a navegação, testada em `tests/screen_controller_tests.cpp`. |
-| `../../../include/config.h` | Pinagem e parâmetros centralizados do firmware principal. |
+| `../include/cycle_rules.h` | Regras do ciclo (CT02–CT04), testadas em `src/firmware/tests/model_tests.c`. |
+| `../include/seal_rules.h`, `event_queue.h`, `battery_rules.h` | Regras de lacre, fila sem rede e bateria (CT05–CT13), testadas em `src/firmware/tests/model_tests.c`. |
+| `../include/sim_clock.h` | Relógio de 64 bits do ciclo, que atravessa a volta do `millis()`, testado em `src/firmware/tests/model_tests.c`. |
+| `../include/screen_controller.h` | Classe `ScreenController`: monta as telas do LCD e a navegação, testada em `src/firmware/tests/screen_controller_tests.cpp`. |
+| `../include/config.h` | Pinagem e parâmetros centralizados do firmware principal. |
 | `prototipo_wokwi.ino` | Teste isolado de ligações, com a mesma pinagem do `config.h`, excluído da compilação principal. Abre direto na IDE Arduino (placa ESP32 Dev Module, sem bibliotecas adicionais). Conta caracteres do GPS, sem interpretar posição. |
 
 ## Mapa de pinos
@@ -75,10 +75,10 @@ do Wi-Fi virtual. A chave não desliga o rádio nem implementa transporte ou ree
 2. Execute os comandos abaixo no terminal da raiz:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -Environment weekly
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\src\scripts\setup.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\src\scripts\build.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\src\scripts\build.ps1 -Environment weekly
+powershell -NoProfile -ExecutionPolicy Bypass -File .\src\scripts\verify.ps1
 ```
 
 3. Em **F1 → Wokwi: Select Config File**, selecione o `wokwi.toml` desta pasta.
@@ -96,7 +96,7 @@ pio device monitor
 ```
 
 Os caminhos do firmware e do chip nos TOMLs são relativos a esta pasta e apontam
-para `.pio/` e `chips/` na raiz. O PlatformIO seleciona somente `src/firmware/main.cpp`,
+para `.pio/`, na raiz, e `src/firmware/chips/`. O PlatformIO seleciona somente `src/firmware/main.cpp`,
 evitando compilar o `prototipo_wokwi.ino` de teste junto com o firmware principal.
 
 ## Roteiro do circuito integrado
@@ -125,10 +125,10 @@ a plataforma) e `LIMIAR n` muda o limiar de permanência do ciclo (RN03). O modo
 
 | Verificação executada | Resultado |
 |---|---|
-| `scripts/setup.ps1` | Dependências disponíveis e ferramentas verificadas |
-| `scripts/build.ps1` | Demo compilada com sucesso |
-| `scripts/build.ps1 -Environment weekly` | Semanal compilada com sucesso |
-| `scripts/verify.ps1` | Testes de lógica, consistência do circuito/configuração e linter oficial aprovados |
+| `src/scripts/setup.ps1` | Dependências disponíveis e ferramentas verificadas |
+| `src/scripts/build.ps1` | Demo compilada com sucesso |
+| `src/scripts/build.ps1 -Environment weekly` | Semanal compilada com sucesso |
+| `src/scripts/verify.ps1` | Testes de lógica, consistência do circuito/configuração e linter oficial aprovados |
 
 O compilador emitiu um aviso de fallthrough na dependência TinyGPSPlus 1.0.3.
 O linter terminou sem erros nem warnings e informou que a placa DevKit v1 usa um
@@ -164,11 +164,11 @@ buzzer e lê também os botões de navegação; ainda não foi executada.
 
 ## Tempo simulado e prazos (CT02–CT04)
 
-O ciclo fica em `include/cycle_rules.h` e é chamado pelo `main.cpp` a cada volta do
+O ciclo fica em `src/firmware/include/cycle_rules.h` e é chamado pelo `main.cpp` a cada volta do
 `loop()`, sem `delay()`. No ambiente `demo`, 1 segundo real equivale a 1 dia
 (`Config::DayMs`); no `weekly`, o dia é real. Os dias vêm de um relógio de 64 bits
-(`include/sim_clock.h`) que acumula os intervalos do `millis()`, porque o contador de 32 bits
-dá a volta em ~49,7 dias. As constantes ficam no `include/config.h`.
+(`src/firmware/include/sim_clock.h`) que acumula os intervalos do `millis()`, porque o contador de 32 bits
+dá a volta em ~49,7 dias. As constantes ficam no `src/firmware/include/config.h`.
 
 | Constante | Valor | O que controla |
 |---|---|---|
@@ -196,7 +196,7 @@ depois volte para `150`.
 | Fila sem rede (RN09) | Com `SW_REDE` à direita, os eventos vão para a fila (8), gravada na NVS (`p0`–`p7`); cheia, sai o não crítico mais antigo. Com as 8 posições ocupadas por violações, as seguintes entram num único resumo (quantidade, primeira e última ocorrência), também na NVS. Ao reconectar, saem na ordem com `dia_ocorrencia` e, por último, o `VIOLACAO_LACRE_RESUMO`, que é zerado após o envio; nenhuma violação é perdida (CT10) | `event_queue.h` |
 | Botões | Debounce de 50 ms e evento por borda; segurar não repete. Ciclo e autorização só valem com 3 s (`LongPressMs`); avançar e voltar reagem ao toque | `main.cpp` |
 | Bateria (RN10) | `BATERIA_BAIXA` uma vez abaixo de 20%, rearma acima de 25%; ADC = 0 gera `SENSOR_BATERIA_FALHA` | `battery_rules.h` |
-| Ciclo (RN01, RN11; #113) | Segurar CICLO por 3 s: inicia quando inativo; com ciclo ativo, solicita encerramento (`CICLO_ENCERRADO` apenas com lacre fechado e NF de retorno; senão `ENCERRAMENTO_RECUSADO`). Enviar `VINCULAR` no **Monitor Serial local** é a tentativa explícita de novo vínculo, inclusive com ciclo ativo: nesse caso emite `VINCULO_RECUSADO` (`motivo=ciclo_ativo`) sem fechar ou substituir o ciclo. CT15-HOST passou nos modos demo e weekly; novo CT15 no Wokwi ainda não executado. Este comando não prova integração com a plataforma. | `main.cpp`, `tests/firmware_link_command_tests.cpp` |
+| Ciclo (RN01, RN11; #113) | Segurar CICLO por 3 s: inicia quando inativo; com ciclo ativo, solicita encerramento (`CICLO_ENCERRADO` apenas com lacre fechado e NF de retorno; senão `ENCERRAMENTO_RECUSADO`). Enviar `VINCULAR` no **Monitor Serial local** é a tentativa explícita de novo vínculo, inclusive com ciclo ativo: nesse caso emite `VINCULO_RECUSADO` (`motivo=ciclo_ativo`) sem fechar ou substituir o ciclo. CT15-HOST passou nos modos demo e weekly; novo CT15 no Wokwi ainda não executado. Este comando não prova integração com a plataforma. | `main.cpp`, `src/firmware/tests/firmware_link_command_tests.cpp` |
 | ON/OFF (desligamento lógico) | Desligar gera `DISPOSITIVO_DESLIGADO`, apaga o LCD, silencia o buzzer e suspende leituras e publicações, sem cortar a energia do ESP32; o relógio do ciclo continua. Religar gera `STATUS` | `main.cpp` |
 | Reinício | Contexto do ciclo, do lacre e da NF da remessa (`ctx`, versão 2) e fila de eventos voltam da NVS; o `STATUS` traz `contexto_restaurado`. Um contexto da versão 1 não é restaurado. Ligar com o lacre aberto gera `VIOLACAO_LACRE` | `main.cpp` |
 
@@ -259,7 +259,7 @@ dimensionamento da bateria e montagem física ficam fora desta versão do firmwa
 
 A URL pública do projeto é uma versão anterior de diagnóstico, diferente do firmware principal (`../main.cpp`). Para atualizá-la:
 
-1. Na raiz, executar `python scripts/export-wokwi.py`, que gera `build/wokwi-publicacao/` com o sketch principal, os headers, o `diagram.json`, o chip GPS customizado e `libraries.txt`. O script não publica nem comprova a compilação no Wokwi web.
+1. Na raiz, executar `python src/scripts/export-wokwi.py`, que gera `build/wokwi-publicacao/` com o sketch principal, os headers, o `diagram.json`, o chip GPS customizado e `libraries.txt`. O script não publica nem comprova a compilação no Wokwi web.
 2. Abrir o projeto da conta do grupo no Wokwi, substituir os arquivos pelos do pacote e conferir se o chip GPS customizado é aceito. Se a plataforma não aceitar o chip, manter a simulação integrada na extensão do VS Code e registrar isso na documentação.
 3. Rodar o projeto e conferir ao menos o CT01 (LCD aceso e `STATUS` na Serial) antes de salvar.
 4. Registrar na seção 3.4.1 a URL, o commit e a data da publicação.

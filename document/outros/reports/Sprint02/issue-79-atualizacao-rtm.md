@@ -33,8 +33,8 @@ CT09 continua bloqueado por falta de ACK. CT63/CT64 reenviam na Serial; não com
 
 ## Verificação em 06/11/2026
 
-- `python scripts/verify_issue74.py`: PASS; 24 CTs históricos V1/V2, 96 evidências únicas (71 PNG e 25 logs), caminhos, hashes e associações consistentes. Seu resumo de CT18 refere-se às rodadas históricas, não ao reteste posterior.
-- `python scripts/audit-docs.py --strict-local`: 27/31 verificações locais; 555 links sem arquivo ausente. Falhas preexistentes de limite de 300 palavras: 3.1.1 (357), 3.1.3 (389), 3.1.5 (360), 3.1.6 (401). Essas seções foram comparadas e estão idênticas à develop; não foram alteradas pela #79. As duas pendências externas de aceite LGPD e publicação/reteste Wokwi permanecem.
+- `python src/scripts/verify_issue74.py`: PASS; 24 CTs históricos V1/V2, 96 evidências únicas (71 PNG e 25 logs), caminhos, hashes e associações consistentes. Seu resumo de CT18 refere-se às rodadas históricas, não ao reteste posterior.
+- `python src/scripts/audit-docs.py --strict-local`: 27/31 verificações locais; 555 links sem arquivo ausente. Falhas preexistentes de limite de 300 palavras: 3.1.1 (357), 3.1.3 (389), 3.1.5 (360), 3.1.6 (401). Essas seções foram comparadas e estão idênticas à develop; não foram alteradas pela #79. As duas pendências externas de aceite LGPD e publicação/reteste Wokwi permanecem.
 - Conferência estrutural: todos os CT46–CT69 presentes na tabela física, 22 status/links de execução idênticos à fonte e CT67/CT68 marcados não executados; 37 subrequisitos RNF relacionados; 20 IDs futuros definidos; nenhuma linha “CT a definir” na RTM.
 - `git diff --check`: sem erros. Nenhum marcador de conflito.
 - Seções anteriores a 3.3.1 e posteriores a 3.3.4 idênticas à develop. A descrição da cobertura física dos RFs na 3.3.1 foi ajustada para não contradizer os novos vínculos da RTM. Firmware e evidências recebidos da base não foram editados.

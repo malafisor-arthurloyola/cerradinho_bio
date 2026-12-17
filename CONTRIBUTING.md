@@ -77,21 +77,24 @@ São **restritos**: cadastros de ativos e fornecedores, notas fiscais, localiza�
 │   │   └── 3.1.2-swot/ ...         # uma subpasta por subseção com conteúdo
 │   ├── 4-conclusoes-recomendacoes/
 │   └── 5-referencias/
-├── chips/                          # chip GPS customizado do Wokwi e gerador NMEA
 ├── document/
 │   ├── documentacao.md             # documentação principal (IoTDoc), dividida por sprint
 │   ├── manual-de-instrucoes.md     # manual de instruções (sprints 3 a 5)
 │   └── outros/                     # documentos complementares
 │       ├── 3-desenvolvimento-resultados/  # mesmas pastas de seção de assets/
+│       ├── framekit/               # requisitos no FrameKit
 │       ├── orientacoes/            # enunciado dos artefatos e guia de estilos da disciplina
 │       └── reports/                # controle interno do grupo (tudo aqui dentro); não é evidência
-├── include/                        # cabeçalhos e regras portáveis do firmware
-├── scripts/                        # setup, build, verificação e exportação Wokwi
-├── src/
-│   ├── firmware/                   # código do dispositivo embarcado e circuito Wokwi (prototipo_wokwi/)
-│   │   └── placa_do_grupo/         # IMPORTANTE: placa do grupo (versões, 3D, prévias, materiais)
-│   └── ...                         # crie pastas conforme a arquitetura (ex.: backend/, frontend/, api/)
-└── tests/                          # testes em computador, dublês do Arduino e cenários Wokwi
+└── src/                            # todo o código, uma pasta por componente
+    ├── firmware/                   # código do dispositivo embarcado e circuito Wokwi (prototipo_wokwi/)
+    │   ├── include/                # cabeçalhos e regras portáveis do firmware
+    │   ├── chips/                  # chip GPS customizado do Wokwi e gerador NMEA
+    │   ├── tests/                  # testes em computador, dublês do Arduino e cenários Wokwi
+    │   └── placa_do_grupo/         # IMPORTANTE: placa do grupo (versões, 3D, prévias, materiais)
+    ├── frontend/                   # dashboard web
+    ├── broker/                     # EMQX local no Docker
+    ├── scripts/                    # setup, build, verificação, exportação Wokwi e geradores de desenhos
+    └── video/                      # vídeo de arquitetura da Sprint 3
 ```
 
 - A `documentacao.md` segue a ordem do template do Inteli. Cada seção indica em qual sprint deve ser entregue; preencha a seção certa e **remova os trechos em itálico** de orientação quando a seção estiver concluída.
@@ -126,7 +129,7 @@ A pasta `src/firmware/placa_do_grupo/` é a **fonte única** da placa física do
 - Ela reúne as versões (`versoes/`), as prévias (`previas/`), o modelo 3D (`visualizacao-3d.html`), a lista de materiais (`lista-de-materiais.md`) e o `README.md` com a pinagem e os cuidados. Leia o `README.md` da pasta primeiro.
 - Versões guardadas: **v17 (usinada, a da Sprint 4)**, a **v18**, adiantamento da Sprint 5 (v17 sem o conector J5 e com o divisor de tensão da bateria no GPIO34; o potenciômetro foi removido do projeto na Sprint 4 por falta de uso, usinada, mas não soldada; a placa montada no protótipo é a v17) e a **v19** (v18 com o J7 afastado: a revisão mais atual; usinada, mas não soldada) e v15 (referência, sem o espaço do módulo 4G). Não recrie versões intermediárias no repositório.
 - Ao mudar a placa, atualize no mesmo commit a versão, a prévia, o modelo 3D, a lista de materiais e o `README.md` da pasta.
-- Mudou um pino no firmware (`include/config.h` ou `platformio.ini`)? Confira se a placa continua compatível e avise no card.
+- Mudou um pino no firmware (`src/firmware/include/config.h` ou `platformio.ini`)? Confira se a placa continua compatível e avise no card.
 - Os arquivos de usinagem já vêm espelhados. Não afirme que a placa foi usinada ou testada sem registro do teste.
 
 ### Reports (controle interno)
@@ -239,10 +242,10 @@ Corpo opcional explicando o porquê da mudança, não o como.
   violação (card #87) saiu na Sprint 3: o LCD e o buzzer já sinalizam a violação e o LED
   gastaria energia (seção 3.4.3).
 - O circuito principal e os arquivos `wokwi*.toml` ficam em `src/firmware/prototipo_wokwi/`.
-  Mantenha `src/firmware/main.cpp`, `include/config.h` e o `diagram.json` dessa pasta coerentes:
+  Mantenha `src/firmware/main.cpp`, `src/firmware/include/config.h` e o `diagram.json` dessa pasta coerentes:
   GPS RX/TX nos GPIO36/17, lacre no GPIO27 com pull-up e bateria no GPIO34/ADC1.
   UART0 e heartbeat são diagnóstico independente de GPS e internet.
-- A pinagem padrão do `include/config.h` é a da **montagem alternada da bancada**: LCD I2C
+- A pinagem padrão do `src/firmware/include/config.h` é a da **montagem alternada da bancada**: LCD I2C
   (0x27) em SDA/SCL nos GPIO21/23; botões avançar/voltar nos GPIO25/32; buzzer no GPIO12;
   botões de autorização e ciclo nos GPIO15/5, que exigem 3 s pressionados; chave de rede
   (on/off do SIM) no GPIO16; GPS RX no GPIO36 (TX no 17); chave ON/OFF no GPIO19. Os GPIO12,
@@ -251,15 +254,15 @@ Corpo opcional explicando o porquê da mudança, não o como.
   pinagem antiga (LCD nos GPIO21/22, avançar/voltar 25/26, buzzer 23, autorização e ciclo
   33/14, rede simulada no GPIO18 e GPS RX no 16) fica só no `bancada-antiga`, usado nos CT46
   a CT69 da seção 3.4.2. O `bancada-alternada` é apelido do `bancada`. Todos os pinos são
-  sobrescrevíveis por `-D`. Para reproduzir o CT65 (`tests/bancada-ct65`), compile com os
+  sobrescrevíveis por `-D`. Para reproduzir o CT65 (`src/firmware/tests/bancada-ct65`), compile com os
   flags de pino do `bancada-antiga`: com a pinagem padrão, o GPIO32 usado como pino de
   pulso passou a ser o VOLTAR. Preserve a separação entre rede simulada e Wi-Fi real.
 - Compare posições válidas consecutivas. O primeiro ponto cria referência; falta
   de fix não vira coordenada zero nem apaga a referência. Preserve as chaves NVS
   e a fila local, sem afirmar envio ao servidor antes de transporte e confirmação.
 - `demo` usa 30 s; `weekly`, sete dias. O intervalo não valida autonomia.
-- Execute `scripts/setup.ps1`, compile ambos os ambientes com `scripts/build.ps1`
-  e rode `scripts/verify.ps1`. Ao descrever os resultados, diferencie compilação,
+- Execute `src/scripts/setup.ps1`, compile ambos os ambientes com `src/scripts/build.ps1`
+  e rode `src/scripts/verify.ps1`. Ao descrever os resultados, diferencie compilação,
   testes de lógica, execução no Wokwi e validação física.
 - Ferramentas, logs e binários gerados ficam ignorados pelo Git. Nunca adicione
-  `include/config.local.h`, tokens ou licenças; não ative licenças automaticamente.
+  `src/firmware/include/config.local.h`, tokens ou licenças; não ative licenças automaticamente.

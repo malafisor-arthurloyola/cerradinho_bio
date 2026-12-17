@@ -4,7 +4,7 @@
 
 **Versão:** 1.0 · **Data:** 11/11/2026 · **Status:** proposta para validação pelo grupo, pela orientação e pelo parceiro.
 **Escopo:** interface web, backend, banco de dados, integração MQTT e API do protótipo IoT que acompanha equipamentos remetidos à manutenção externa.
-**Base:** TAPI final Cerradinho, `document/documentacao.md` (RF001–RF035, RN01–RN22, RNF01–RNF08, RTM), firmware `src/firmware/main.cpp` e `include/`, planejamento do Artefato 8/10 da Sprint 3, feedbacks das Sprints 1/2, benchmark Trackunit/Fleetio/MaintainX/Traccar/ThingsBoard e guia de estilos GuaráTracking v2.
+**Base:** TAPI final Cerradinho, `document/documentacao.md` (RF001–RF035, RN01–RN22, RNF01–RNF08, RTM), firmware `src/firmware/main.cpp` e `src/firmware/include/`, planejamento do Artefato 8/10 da Sprint 3, feedbacks das Sprints 1/2, benchmark Trackunit/Fleetio/MaintainX/Traccar/ThingsBoard e guia de estilos GuaráTracking v2.
 
 > **Legenda de priorização:** **P0/S3** = essencial para a demonstração integrada da Sprint 3; **P1/MVP** = mínimo do piloto/escopo do parceiro, mesmo que não caiba integralmente na Sprint 3; **P2** = evolução ou refinamento. **Origem**: `[PROJETO]` já tem previsão ou regra no TAPI/IoTDoc; `[PROPOSTO]` é requisito de solução sugerido para tornar a interface segura, verificável ou melhor; `[RUBRICA]` é critério acadêmico. Não interpretar especificação como implementação concluída.
 
@@ -212,7 +212,7 @@ Gráficos avançados, exportações customizadas, programação extensiva de not
 **Fontes do projeto:**
 - `document/documentacao.md`, principalmente 3.3.1, 3.3.2, 3.3.3, 3.3.4 e 3.4.3.
 - `document/outros/Organização de Sprints/SP3/ArtefatosSP3.md` (Artefatos 8–11).
-- `src/firmware/main.cpp`, `include/config.h`, `include/cycle_rules.h`, `include/seal_rules.h`, `include/event_queue.h`.
+- `src/firmware/main.cpp`, `src/firmware/include/config.h`, `src/firmware/include/cycle_rules.h`, `src/firmware/include/seal_rules.h`, `src/firmware/include/event_queue.h`.
 - TAPI final Cerradinho: https://drive.google.com/file/d/1C3qVQO_pfW4NufvX3xocjMEE65nDHmPv/view
 - Guia de estilos GuaráTracking v2 (pasta do grupo, Drive).
 

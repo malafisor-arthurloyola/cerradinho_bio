@@ -4,8 +4,8 @@ Case de MDF de 3 mm, cortada a laser, para a placa v18. Medida externa de 110 ×
 
 | Arquivo | Para que serve |
 |---|---|
-| `fonte_ttf.py` | Lê a fonte .ttf do sistema (Liberation Sans Bold ou Arial Bold) e transforma os textos em contornos. A fonte não fica no repositório; outra pode ser escolhida com `--fonte arquivo.ttf` |
-| `gerar_case.py` | Gerador paramétrico (só Python padrão). Todas as medidas ficam no topo do arquivo |
+| [`fonte_ttf.py`](../../../../../src/scripts/fonte_ttf.py) | Lê a fonte .ttf do sistema (Liberation Sans Bold ou Arial Bold) e transforma os textos em contornos. A fonte não fica no repositório; outra pode ser escolhida com `--fonte arquivo.ttf` |
+| [`gerar_case.py`](../../../../../src/scripts/gerar_case.py) | Gerador paramétrico (só Python padrão). Todas as medidas ficam no topo do arquivo |
 | `case-v18-corte.dxf` | Corte a laser com o kerf já compensado. Camadas: `CORTE` (vermelho), `GRAVACAO` (azul), `MARCACAO` (verde). Os textos saem como contorno fechado das letras, preenchidos igual às setas e aos desenhos (o laser não lê entidades TEXT) |
 | `case-v18-corte.svg` | O mesmo plano de corte em SVG |
 | `case-v18-3d.html` | Modelo 3D com camadas, vista explodida e corte em altura. Abra no navegador (precisa de internet para carregar o three.js) |
@@ -13,10 +13,10 @@ Case de MDF de 3 mm, cortada a laser, para a placa v18. Medida externa de 110 ×
 
 ## Gerar de novo
 
-Meça a espessura real da chapa e corte primeiro o gabarito para descobrir o kerf. Depois gere tudo de novo:
+Meça a espessura real da chapa e corte primeiro o gabarito para descobrir o kerf. Depois gere tudo de novo, a partir da raiz do repositório:
 
 ```powershell
-python gerar_case.py --mdf 3.0 --kerf 0.16 --folga 0.2
+python src/scripts/gerar_case.py --mdf 3.0 --kerf 0.16 --folga 0.2
 ```
 
 A `--folga` é a folga total de cada encaixe (espigas e dedos das quinas). Com 0,2 mm, a espiga fica 0,2 mm mais estreita que o rasgo, e o rasgo fica 0,1 mm mais largo que a chapa. Assim a case fecha mesmo com o MDF um pouco inchado. Se ainda ficar justo, suba para 0,3; se ficar folgado, desça para 0,1. O gabarito de teste sai sem folga, porque serve para medir o kerf. Os rasgos das costelas da sela no fundo têm mais 0,2 mm (`SELA_FOLGA`), porque as costelas são coladas e a cola preenche o vão. O andar da placa tem mais 0,3 mm (`DECK_FOLGA`): as 8 espigas entram nas paredes ao mesmo tempo e a borda inteira encosta nelas, então com a folga normal ele só entrava a marteladas. Os rasgos dele nas paredes crescem e a chapa recua um pouco das paredes.

@@ -7,7 +7,7 @@
 - Um cronômetro (celular).
 
 ## 1. Firmware
-1. `include/secrets.h` com Wi-Fi 2,4 GHz, host, usuário e senha do EMQX, porta 8883, `MQTT_TLS 1` e **`MQTT_CLIENT_ID` e `MQTT_DEVICE_ID` próprios** (anote o `MQTT_DEVICE_ID`: ele é o `<ID>` de todos os tópicos).
+1. `src/firmware/include/secrets.h` com Wi-Fi 2,4 GHz, host, usuário e senha do EMQX, porta 8883, `MQTT_TLS 1` e **`MQTT_CLIENT_ID` e `MQTT_DEVICE_ID` próprios** (anote o `MQTT_DEVICE_ID`: ele é o `<ID>` de todos os tópicos).
 2. Gravar o ambiente `bancada-3botoes`:
    ```bash
    pio run -e bancada-3botoes -t upload

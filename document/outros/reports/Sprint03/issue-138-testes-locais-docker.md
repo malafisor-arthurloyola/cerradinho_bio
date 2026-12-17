@@ -2,7 +2,7 @@
 
 > **Pergunta investigada:** o broker local EMQX entrega mensagens nos dois sentidos entre o MQTT TCP usado pelo dispositivo e o WebSocket previsto para o dashboard?
 > **O que foi feito:** o EMQX 5.8.9 foi iniciado pelo `docker compose`, as portas e o painel foram verificados e um teste automatizado publicou `status` de MQTT TCP para WebSocket e `cmd` de WebSocket para MQTT TCP.
-> **Evidência:** em 13/11/2026, o contêiner permaneceu ativo, as portas 1883 e 8083 aceitaram conexão, o painel respondeu HTTP 200 e `node scripts/test-emqx-local.cjs` confirmou a entrega correta nos dois sentidos. O script versionado reproduz o ensaio com tópicos temporários e payloads fictícios.
+> **Evidência:** em 13/11/2026, o contêiner permaneceu ativo, as portas 1883 e 8083 aceitaram conexão, o painel respondeu HTTP 200 e `node src/scripts/test-emqx-local.cjs` confirmou a entrega correta nos dois sentidos. O script versionado reproduz o ensaio com tópicos temporários e payloads fictícios.
 > **Em aberto:** o ensaio não usa o ESP32 físico, não verifica acesso por outro equipamento através do Firewall, não testa o EMQX Cloud com WSS e não implementa `evento` ou `cmd/resposta`.
 > **Alimenta:** **3.4.3 Contrato MQTT e dashboard** (Artefato 8) e o critério de aceitação do card de contrato que exige WebSocket para o dashboard.
 > **Implicação:** o dashboard pode trocar mensagens com dispositivos MQTT pelo broker local usando `ws://IP-do-notebook:8083/mqtt`; portanto, o contrato pode adotar esse transporte no desenvolvimento, mantendo separados os testes futuros do ESP32 e do broker online.
@@ -36,8 +36,8 @@ O teste cria um prefixo exclusivo `guaratracking/teste-dashboard-<processo>-<ins
 Na raiz do repositório, com Docker Desktop e Node.js 22 ou superior:
 
 ```powershell
-docker compose -f docker/emqx/docker-compose.yml up -d
-node scripts/test-emqx-local.cjs
+docker compose -f src/broker/emqx/docker-compose.yml up -d
+node src/scripts/test-emqx-local.cjs
 ```
 
 Saída esperada:
@@ -51,7 +51,7 @@ PASS: broker local validado em 127.0.0.1:1883 e ws://127.0.0.1:8083/mqtt
 Para encerrar o ambiente local:
 
 ```powershell
-docker compose -f docker/emqx/docker-compose.yml down
+docker compose -f src/broker/emqx/docker-compose.yml down
 ```
 
 ## Limites

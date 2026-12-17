@@ -7,4 +7,4 @@ elf = "../../../.pio/build/bancada/firmware.elf"
 
 [[chip]]
 name = "gps"
-binary = "../../../chips/gps.chip.wasm"
+binary = "../chips/gps.chip.wasm"

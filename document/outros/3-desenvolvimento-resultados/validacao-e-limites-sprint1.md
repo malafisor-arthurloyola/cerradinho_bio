@@ -50,10 +50,10 @@
 |---|---|---|---|
 | CT15-HOST — recusa | Com ciclo 1 ativo e NF de remessa/retorno lançadas, escrever `VINCULAR` | **APROVADO no host (demo + weekly):** exatamente um `VINCULO_RECUSADO`, `motivo=ciclo_ativo`; mesmo ID, dias, NF, início, contador e lacre; nenhum início ou encerramento adicional | Firmware compilado com stubs de hardware; não é evidência Wokwi ou física |
 | CT15-HOST — regressão | Solicitar `VINCULAR` sem ciclo, encerrar com botão 3 s, reutilizar e tentar encerrar sem NF | **APROVADO no host (demo + weekly):** inicia novo ciclo, encerra ciclo elegível, preserva contador, recusa encerramento com NF ausente e não converte o gesto em vínculo | Fluxo local; sem plataforma |
-| CT15 (Wokwi V2 atualizado) | Executar `tests/wokwi-ci/ct14-16-encerramento.yaml` com o comando `VINCULAR` após abrir o segundo ciclo | **Planejado após a correção:** validar evento, motivo, ciclo 2 intacto e encerramento independente | Não executado; resultado histórico CT15 V2 permanece PARCIAL |
+| CT15 (Wokwi V2 atualizado) | Executar `src/firmware/tests/wokwi-ci/ct14-16-encerramento.yaml` com o comando `VINCULAR` após abrir o segundo ciclo | **Planejado após a correção:** validar evento, motivo, ciclo 2 intacto e encerramento independente | Não executado; resultado histórico CT15 V2 permanece PARCIAL |
 | CT-F03 (plataforma) | Concorrer dois pedidos de vínculo para o mesmo dispositivo/equipamento | **Planejado:** no máximo um vínculo aceito no backend, sem perder o original | API/autorização/banco de dados não implementados |
 
-Comandos para repetir a verificação local: `bash scripts/verify-host.sh` (compila e executa em ambos os modos) e `bash scripts/check-firmware-syntax.sh`. Os testes e os arquivos de cenário são versionados, mas não substituem os logs de ensaios físicos.
+Comandos para repetir a verificação local: `bash src/scripts/verify-host.sh` (compila e executa em ambos os modos) e `bash src/scripts/check-firmware-syntax.sh`. Os testes e os arquivos de cenário são versionados, mas não substituem os logs de ensaios físicos.
 
 **Evidências não equivalentes:** CT08/09 não provam reconexão Wi-Fi; CT01/02 não provam MQTT; CT19/20 não provam listagem RF015; CT03/04 não provam NF real como marco temporal; CT14 não prova histórico consultável. Atualizar a RTM ao executar os novos CTs, mantendo IDs, data, firmware SHA, ambiente, estímulos e logs brutos.
 

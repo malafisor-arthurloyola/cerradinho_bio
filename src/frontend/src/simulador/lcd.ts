@@ -1,4 +1,4 @@
-// Texto do LCD 16x2 no simulador do celular. Espelha include/screen_controller.h e as mensagens de
+// Texto do LCD 16x2 no simulador do celular. Espelha src/firmware/include/screen_controller.h e as mensagens de
 // src/firmware/main.cpp: mudou lá, mude aqui. Sem DOM nem rede.
 import type { SimState } from './protocolo';
 

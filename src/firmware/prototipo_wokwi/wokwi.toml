@@ -2,9 +2,9 @@
 version = 1
 firmware = "../../../.pio/build/demo/firmware.bin"
 elf = "../../../.pio/build/demo/firmware.elf"
-# Diagnostico local opcional: scripts/capture-serial.ps1.
+# Diagnostico local opcional: src/scripts/capture-serial.ps1.
 rfc2217ServerPort = 4000
 
 [[chip]]
 name = "gps"
-binary = "../../../chips/gps.chip.wasm"
+binary = "../chips/gps.chip.wasm"

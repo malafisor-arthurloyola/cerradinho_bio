@@ -51,6 +51,7 @@ Este manual orienta a montagem, a instalação, a configuração e a operação 
 | 16/12/2026 | 4.4 | Bruno Ramos | Versão final: alimentação pelas células registrada como pendência, instalação em teste acompanhado e dúvidas do teste com usuários na seção 7.4. |
 | 16/12/2026 | 4.5 | Bruno Ramos | LCD com sete telas, encerramento forçado e alarme do painel na seção 5, desligamento durante a instalação na seção 3.1 e datas das medições. |
 | 16/12/2026 | 4.6 | Heloísa Kadota | Teste do painel da seção 7 identificado como feito por três usuários de fora do grupo. |
+| 17/12/2026 | 4.7 | Luiz Cazelatto | Caminhos dos arquivos atualizados nas seções 1, 2 e 4, conforme a nova organização das pastas. |
 
 ---
 
@@ -128,7 +129,7 @@ O lacre é um anel de fio ligado ao conector J7, lido pelo firmware do ambiente 
 | **10** | Node.js e npm | 1 instalação por computador que executa o painel | Prepara e executa o painel web. Consulte as versões compatíveis na [seção 3.2](#32-instalar-e-abrir-o-dashboard). |
 | **11** | Painel web GuaráTracking | 1 instância | Oferece modo de demonstração e modo MQTT para trocar mensagens e comandos com o protótipo. Mostra o estado, a última posição válida e os alertas enviados pelo dispositivo. |
 
-*Fonte: [configuração de compilação do firmware](../platformio.ini), [guia de comunicação MQTT](outros/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/orientacao-grupo-mqtt.md), [broker local](../docker/emqx/README.md) e [guia do painel de demonstração](../src/frontend/README.md).*
+*Fonte: [configuração de compilação do firmware](../platformio.ini), [guia de comunicação MQTT](outros/3-desenvolvimento-resultados/3.4.3-prototipo-mqtt-i2c/orientacao-grupo-mqtt.md), [broker local](../src/broker/emqx/README.md) e [guia do painel de demonstração](../src/frontend/README.md).*
 
 **Tabela 3 — Componentes previstos e alternativas em avaliação.**
 
@@ -156,7 +157,7 @@ Os itens da Tabela 3 ainda dependem de definição ou testes. A bateria, o carre
 
 ### 1.2. Requisitos de Conectividade
 
-O protótipo de bancada conecta-se a uma rede Wi-Fi de 2,4 GHz com acesso à internet. Ele usa MQTT para publicar o estado e os eventos e para receber comandos. A demonstração validada usa o EMQX Cloud com TLS na porta 8883; para desenvolvimento, há um EMQX local na porta 1883, sem TLS e somente com dados fictícios. As credenciais de Wi-Fi e do broker são parâmetros privados do arquivo `include/secrets.h`, que não deve ser distribuído nem registrado no repositório.
+O protótipo de bancada conecta-se a uma rede Wi-Fi de 2,4 GHz com acesso à internet. Ele usa MQTT para publicar o estado e os eventos e para receber comandos. A demonstração validada usa o EMQX Cloud com TLS na porta 8883; para desenvolvimento, há um EMQX local na porta 1883, sem TLS e somente com dados fictícios. As credenciais de Wi-Fi e do broker são parâmetros privados do arquivo `src/firmware/include/secrets.h`, que não deve ser distribuído nem registrado no repositório.
 
 | Item | Requisito para a versão de bancada |
 |---|---|
@@ -358,7 +359,7 @@ As paredes se encaixam pelas quinas, em dedos, e o andar da placa entra nelas po
 
 1. Meça com o paquímetro a espessura real da chapa de MDF.
 2. Corte primeiro o gabarito de teste e meça a largura do corte do laser (kerf).
-3. Gere de novo os arquivos de corte com essas medidas, por exemplo `python gerar_case.py --mdf 3.0 --kerf 0.16 --folga 0.2`, na pasta do projeto de corte. A folga de 0,2 mm deixa os encaixes fecharem mesmo com o MDF um pouco inchado: suba para 0,3 mm se ficar justo e desça para 0,1 mm se ficar folgado.
+3. Gere de novo os arquivos de corte com essas medidas, por exemplo `python src/scripts/gerar_case.py --mdf 3.0 --kerf 0.16 --folga 0.2`, na raiz do repositório. A folga de 0,2 mm deixa os encaixes fecharem mesmo com o MDF um pouco inchado: suba para 0,3 mm se ficar justo e desça para 0,1 mm se ficar folgado.
 4. Antes do corte, confira as medidas que ainda são estimadas: o suporte das células, o BMS, o carregador IP2326 e o comprimento dos cabos IPEX das antenas. Se algum desses módulos for diferente, ajuste a medida no topo do `gerar_case.py` e gere os arquivos de novo.
 5. Corte o arquivo `case-v18-corte.dxf`, que serve à v17, de mesmas medidas, numa folha de pelo menos 442 × 319 mm. A camada `CORTE` atravessa a chapa, e as camadas `GRAVACAO` e `MARCACAO` só gravam a superfície.
 6. Antes de colar, encaixe as peças a seco e confira cada recorte com a peça que passa por ele: o botão no furo de 16 mm, o conector SMA da antena no furo "WI-FI" e o LCD na janela.
@@ -517,13 +518,13 @@ O **broker** é o servidor de mensagens na internet: o dispositivo envia a ele o
 
 Guarde o endereço, os usuários e as senhas fora dos arquivos do projeto. Se o broker ficar 30 dias seguidos sem nenhuma conexão, o EMQX Cloud o interrompe; nesse caso, reative-o no console. Os passos seguem a [documentação do EMQX Cloud](https://docs.emqx.com/en/cloud/latest/create/serverless.html), consultada em 15/12/2026; os nomes dos botões estão em inglês, como no console.
 
-**Preencher os parâmetros.** Os parâmetros de rede ficam no arquivo privado `include/secrets.h`, que não acompanha os arquivos do projeto. Se ele ainda não existir, crie-o a partir do modelo. No PowerShell, na pasta raiz:
+**Preencher os parâmetros.** Os parâmetros de rede ficam no arquivo privado `src/firmware/include/secrets.h`, que não acompanha os arquivos do projeto. Se ele ainda não existir, crie-o a partir do modelo. No PowerShell, na pasta raiz:
 
 ```text
-Copy-Item include/secrets.example.h include/secrets.h
+Copy-Item src/firmware/include/secrets.example.h src/firmware/include/secrets.h
 ```
 
-Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o local, ativo por padrão, e o do EMQX Cloud, comentado. Para a demonstração com o painel, comente o bloco local e ative o bloco do EMQX Cloud. A Figura 21 mostra o arquivo pronto no VS Code, e o trecho abaixo reúne as linhas que mudam. Ambos usam valores fictícios:
+Edite somente o `src/firmware/include/secrets.h`. O modelo traz dois blocos de broker: o local, ativo por padrão, e o do EMQX Cloud, comentado. Para a demonstração com o painel, comente o bloco local e ative o bloco do EMQX Cloud. A Figura 21 mostra o arquivo pronto no VS Code, e o trecho abaixo reúne as linhas que mudam. Ambos usam valores fictícios:
 
 ```cpp
 #define TRACKER_WIFI_SSID "rede-de-teste"
@@ -543,11 +544,11 @@ Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o loca
 
 ![Arquivo secrets.h aberto no VS Code com o Wi-Fi, o identificador do dispositivo e o bloco do EMQX Cloud ativos e o bloco do broker local comentado, todos com valores fictícios](../assets/manual-de-instrucoes/4-configuracao/secretsExemplo.png)
 
-*Figura 21 — Arquivo `include/secrets.h` preenchido para o EMQX Cloud: bloco do broker local comentado (linhas 14 a 18) e bloco do EMQX Cloud ativo (linhas 20 a 28). Todos os valores são fictícios. Fonte: elaboração do grupo G01 a partir do modelo `include/secrets.example.h`.*
+*Figura 21 — Arquivo `src/firmware/include/secrets.h` preenchido para o EMQX Cloud: bloco do broker local comentado (linhas 14 a 18) e bloco do EMQX Cloud ativo (linhas 20 a 28). Todos os valores são fictícios. Fonte: elaboração do grupo G01 a partir do modelo `src/firmware/include/secrets.example.h`.*
 
 A Tabela 5 explica cada parâmetro.
 
-**Tabela 5 — Parâmetros de rede e do broker no `include/secrets.h`.**
+**Tabela 5 — Parâmetros de rede e do broker no `src/firmware/include/secrets.h`.**
 
 | Parâmetro | O que preencher |
 |---|---|
@@ -558,7 +559,7 @@ A Tabela 5 explica cada parâmetro.
 | `MQTT_DEVICE_ID` | Opcional. Nome do dispositivo nos tópicos `guaratracking/<device_id>/...`. O padrão é `prototipo-001`. O painel deve usar o mesmo valor (seção 4.4). |
 | `MQTT_CLIENT_ID` | Opcional. Nome da conexão no broker, único para cada ESP32. Dois ESP32 com o mesmo nome derrubam a conexão um do outro. O padrão é `guaratracking-prototipo-001`. |
 
-Use uma credencial MQTT de teste, restrita aos tópicos `guaratracking/`. Não coloque valores reais no arquivo de modelo, em capturas de tela ou em mensagens. Qualquer alteração no `include/secrets.h` só vale depois de uma nova gravação (seção 4.3).
+Use uma credencial MQTT de teste, restrita aos tópicos `guaratracking/`. Não coloque valores reais no arquivo de modelo, em capturas de tela ou em mensagens. Qualquer alteração no `src/firmware/include/secrets.h` só vale depois de uma nova gravação (seção 4.3).
 
 ### 4.3. Gravação do firmware
 
@@ -592,7 +593,7 @@ Depois da gravação, confira no monitor serial as quatro mensagens destacadas n
 
 *Figura 22 — Trecho do monitor serial depois da gravação, com as quatro mensagens de conferência numeradas na ordem da lista acima. As linhas longas foram cortadas na borda direita. O endereço do broker foi substituído por um valor fictício. O registro é do ambiente `bancada-3botoes`, sem o anel do lacre; no `bancada-3botoes-anel`, as quatro mensagens de conferência são as mesmas. Fonte: registro do monitor serial do protótipo, feito pelo grupo G01 em 04/12/2026.*
 
-Se aparecer `[mqtt] falha na conexao`, confira host, porta, TLS, usuário e senha do broker. Se o Wi-Fi não conectar, confira o nome da rede, a senha e se a rede é de 2,4 GHz. Em ambos os casos, corrija o `include/secrets.h` e grave novamente.
+Se aparecer `[mqtt] falha na conexao`, confira host, porta, TLS, usuário e senha do broker. Se o Wi-Fi não conectar, confira o nome da rede, a senha e se a rede é de 2,4 GHz. Em ambos os casos, corrija o `src/firmware/include/secrets.h` e grave novamente.
 
 Se o monitor mostrar `Brownout detector was triggered` e o ESP32 reiniciar logo depois de conectar, a porta USB não está fornecendo corrente suficiente para os picos do Wi-Fi. Ligue o cabo direto numa porta do computador, sem hub, ou troque o cabo USB. Não é preciso gravar de novo.
 

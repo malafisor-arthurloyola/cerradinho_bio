@@ -39,11 +39,11 @@ O contexto do ciclo, a fila e a última posição usam NVS. Os prazos entre jane
 
 O repositório contém três níveis de verificação:
 
-- `tests/model_tests.c` cobre prazos absolutos, janelas perdidas, despertar pelo lacre, checagem rápida e limites de Wi-Fi/MQTT;
-- `tests/firmware_economy_compile_tests.cpp` compila o caminho real do firmware com `POWER_MODE_ECONOMY=1`; suas asserções descrevem somente as macros definidas pelo próprio alvo e não conferem os flags do `platformio.ini`;
-- `scripts/verify-host.sh` reúne esses testes e as demais regressões do firmware.
+- `src/firmware/tests/model_tests.c` cobre prazos absolutos, janelas perdidas, despertar pelo lacre, checagem rápida e limites de Wi-Fi/MQTT;
+- `src/firmware/tests/firmware_economy_compile_tests.cpp` compila o caminho real do firmware com `POWER_MODE_ECONOMY=1`; suas asserções descrevem somente as macros definidas pelo próprio alvo e não conferem os flags do `platformio.ini`;
+- `src/scripts/verify-host.sh` reúne esses testes e as demais regressões do firmware.
 
-Em 30/11/2026, na revisão do MR, o `scripts/verify-host.sh` passou no commit `e374313` e os ambientes `economia-3botoes`, `economia-3botoes-diario` e `bancada-3botoes` compilaram no PlatformIO. Não houve gravação na placa nem medição de corrente.
+Em 30/11/2026, na revisão do MR, o `src/scripts/verify-host.sh` passou no commit `e374313` e os ambientes `economia-3botoes`, `economia-3botoes-diario` e `bancada-3botoes` compilaram no PlatformIO. Não houve gravação na placa nem medição de corrente.
 
 ## Pendências para aprovação física
 

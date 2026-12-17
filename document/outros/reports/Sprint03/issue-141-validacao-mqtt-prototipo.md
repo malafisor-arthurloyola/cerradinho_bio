@@ -21,7 +21,7 @@ Card: #141. Autor: Luiz Cazelatto. Data do ensaio: 12/11/2026. Revisão: Arthur 
 | Rede | Wi-Fi de 2,4 GHz fora da rede do Inteli |
 | Cliente | MQTT Explorer assinando `guaratracking/#` |
 
-Host, usuário, senha e SSID ficam só no `include/secrets.h` local; nos logs, o host aparece como `<broker-emqx-cloud>`.
+Host, usuário, senha e SSID ficam só no `src/firmware/include/secrets.h` local; nos logs, o host aparece como `<broker-emqx-cloud>`.
 
 ## Resultados
 

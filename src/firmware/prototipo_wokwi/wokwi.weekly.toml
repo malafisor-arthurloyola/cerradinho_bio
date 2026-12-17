@@ -5,4 +5,4 @@ elf = "../../../.pio/build/weekly/firmware.elf"
 
 [[chip]]
 name = "gps"
-binary = "../../../chips/gps.chip.wasm"
+binary = "../chips/gps.chip.wasm"

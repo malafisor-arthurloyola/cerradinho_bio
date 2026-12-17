@@ -1,4 +1,4 @@
-// Leitura do JSON de comando igual à do firmware (include/dashboard_cmd.h). O dashboard usa estas
+// Leitura do JSON de comando igual à do firmware (src/firmware/include/dashboard_cmd.h). O dashboard usa estas
 // regras para saber qual `id` o ESP32 vai devolver em cmd/resposta quando o JSON livre é
 // publicado como foi digitado; o simulador MQTT usa as mesmas regras para recusar o que o ESP32 recusa.
 

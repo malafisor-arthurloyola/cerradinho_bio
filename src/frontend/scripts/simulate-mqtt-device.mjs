@@ -21,7 +21,7 @@ const location=()=>event('location_sample',{fix_valid:true,latitude:-21.120000,l
 const respond=(id,acao,ok,erro,extra={})=>publish('cmd/resposta',{id:id||'',acao:acao||'',ok,...(!ok&&erro?{erro}:{}),...extra});
 
 function handleCommand(payload){
-  // Mesmas recusas do firmware (include/dashboard_cmd.h), inclusive chave repetida e id vazio na resposta.
+  // Mesmas recusas do firmware (src/firmware/include/dashboard_cmd.h), inclusive chave repetida e id vazio na resposta.
   const text=payload.toString();
   if(!text.length){respond('','',false,'json_vazio');return;}
   if(payloadBytes(text)>MAX_PAYLOAD_BYTES){respond('','',false,'payload_grande');return;}

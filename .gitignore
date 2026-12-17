@@ -48,12 +48,15 @@ __pycache__/
 .tools/
 build/
 tmp/
-chips/wokwi-api.h
-chips/*.wasm
+src/firmware/chips/wokwi-api.h
+src/firmware/chips/*.wasm
 *.vcd
 /debug.log
-include/config.local.h
-include/secrets.h
+src/firmware/include/config.local.h
+src/firmware/include/secrets.h
+# Pastas antigas: quem ja tinha estes arquivos na raiz nao os envia por engano
+/include/
+/chips/
 .env
 .env.*
 !.env.example

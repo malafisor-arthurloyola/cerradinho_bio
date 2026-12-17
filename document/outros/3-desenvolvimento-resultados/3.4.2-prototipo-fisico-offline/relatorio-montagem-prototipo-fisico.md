@@ -88,13 +88,13 @@ pio run -e bancada -t upload
 pio device monitor -b 115200
 ```
 
-No PowerShell, também é possível compilar com `scripts/build.ps1 -Environment bancada`. Essa opção usa o GNSS real e dispensa a compilação do chip customizado do Wokwi.
+No PowerShell, também é possível compilar com `src/scripts/build.ps1 -Environment bancada`. Essa opção usa o GNSS real e dispensa a compilação do chip customizado do Wokwi.
 
 Com a placa ligada, a Serial a 115200 baud mostra a linha `[vivo]` a cada 2 s.
 
 A montagem alternada é a padrão: `bancada`, `bancada-alternada` (apelido) e os ambientes `demo` e `weekly` do Wokwi usam os pinos novos, e o diagrama do Wokwi segue a mesma pinagem. Só o `bancada-antiga` continua nos pinos antigos; para reproduzir os CTs da 3.4.2, troque `bancada` por `bancada-antiga` nos comandos acima.
 
-Com o `include/secrets.h` preenchido (modelo em `include/secrets.example.h`), o firmware também conecta ao Wi-Fi e ao broker MQTT, e o LCD mostra "MQTT ok". Sem esse arquivo, a placa funciona offline, como nos CTs da 3.4.2. O passo a passo está no [guia de MQTT do grupo](../3.4.3-prototipo-mqtt-i2c/orientacao-grupo-mqtt.md).
+Com o `src/firmware/include/secrets.h` preenchido (modelo em `src/firmware/include/secrets.example.h`), o firmware também conecta ao Wi-Fi e ao broker MQTT, e o LCD mostra "MQTT ok". Sem esse arquivo, a placa funciona offline, como nos CTs da 3.4.2. O passo a passo está no [guia de MQTT do grupo](../3.4.3-prototipo-mqtt-i2c/orientacao-grupo-mqtt.md).
 
 **Pinos de boot da montagem alternada.** O GPIO5 (CICLO), o GPIO12 (buzzer) e o GPIO15 (AUTORIZAR) influenciam a partida do ESP32. Não segure CICLO nem AUTORIZAR ao ligar a placa, e nada pode puxar o GPIO12 para 3,3 V: com ele em nível alto no boot, o ESP32 escolhe 1,8 V para a memória flash e não parte.
 

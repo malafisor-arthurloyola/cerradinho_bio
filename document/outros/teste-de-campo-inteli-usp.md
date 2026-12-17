@@ -9,7 +9,7 @@ Este roteiro separa o que **já foi verificado por software** do que **só o har
 | O quê | Como | Resultado |
 |---|---|---|
 | Coordenadas | Nominatim (OpenStreetMap): Inteli, Av. Prof. Almeida Prado, 520 = -23,55585 / -46,73395 (bate com a cerca "Inteli" já desenhada). USP, Rua do Matão (Cidade Universitária) = -23,56004 / -46,73235 | 0,49 km do Inteli em linha reta. Conferido pela busca, não no local |
-| Regras da cerca | `tests/scenario.node.test.mjs`, `geoAutomation.node.test.mjs` | Passam: ida, oficina, retorno, na usina, saída sem NF, desvio, lacre, prazos |
+| Regras da cerca | `src/frontend/tests/scenario.node.test.mjs`, `geoAutomation.node.test.mjs` | Passam: ida, oficina, retorno, na usina, saída sem NF, desvio, lacre, prazos |
 | Caminho MQTT completo | Broker local (aedes) + dashboard em modo MQTT + um publicador que imita o `status` do firmware (latitude, longitude, `gnss_idade_s`) | As 4 mudanças de etapa ocorreram sozinhas, com histórico "Sistema (cerca)" |
 | Alarme | Ativo sem NF saindo do Inteli | O dashboard publicou `{"id":"AL-...","acao":"alarme","segundos":10}` em `guaratracking/prototipo-001/cmd` |
 | Avisos | Mesmo teste | PCM e Fiscal receberam "ALTA PRIORIDADE: ... saiu da usina sem NF de remessa" |
@@ -43,9 +43,9 @@ Se a caminhada ficar curta demais, no painel **Teste de campo** escolha **"2 lei
 
 1. **Wi-Fi do ESP32 = hotspot do celular (2,4 GHz).** Wi-Fi corporativo do Inteli normalmente tem login ou isolamento de clientes e não vai funcionar.
 2. **Broker MQTT acessível pelo ESP32 no hotspot.** Duas opções:
-   - EMQX em Docker no notebook, com o notebook também no hotspot, e `MQTT_HOST` no `include/secrets.h` apontando para o IP do notebook (porta 1883);
+   - EMQX em Docker no notebook, com o notebook também no hotspot, e `MQTT_HOST` no `src/firmware/include/secrets.h` apontando para o IP do notebook (porta 1883);
    - EMQX Cloud (TLS, `MQTT_TLS 1`), que funciona de qualquer rede.
-3. `include/secrets.h` com o Wi-Fi do hotspot e o broker (o arquivo é local e não vai para o Git).
+3. `src/firmware/include/secrets.h` com o Wi-Fi do hotspot e o broker (o arquivo é local e não vai para o Git).
 4. Gravar o firmware (você decide quando; eu não gravo): `pio run -e bancada-3botoes -t upload`.
 5. Dashboard em **modo MQTT** (`VITE_DATA_SOURCE=mqtt`, `VITE_MQTT_URL=ws://IP:8083/mqtt`, `VITE_MQTT_DEVICE_ID=prototipo-001`) e **aberto no notebook durante todo o teste**.
 6. No dashboard, abra `/onde-estao` → painel **Teste de campo** → **Preparar cenário de teste**. Isso cria (veja a lista de reversão no item 7) e liga o dispositivo ao ativo `AT-TESTE-1`.

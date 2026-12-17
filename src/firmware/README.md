@@ -6,7 +6,7 @@ Para gravar e monitorar a placa, use um cabo USB de dados e confirme que o siste
 
 ## Estrutura do firmware
 
-- [`main.cpp`](main.cpp) reúne a inicialização e a lógica executada no ESP32. Os cabeçalhos em [`include/`](../../include/) incluem a pinagem, a configuração e as regras usadas pelo firmware.
+- [`main.cpp`](main.cpp) reúne a inicialização e a lógica executada no ESP32. Os cabeçalhos em [`src/firmware/include/`](include/) incluem a pinagem, a configuração e as regras usadas pelo firmware.
 - [`prototipo_wokwi/`](prototipo_wokwi/README.md) reúne os circuitos principais do Wokwi. [`prototipo_bancada/`](prototipo_bancada/) reproduz no Wokwi a pinagem alternada da bancada com botões.
 - [`prototipo_3botoes/`](prototipo_3botoes/README.md) descreve a montagem de três botões e sua simulação. [`placa_do_grupo/`](placa_do_grupo/README.md) reúne as versões da placa, a pinagem e a lista de materiais.
 
@@ -16,20 +16,20 @@ Para gravar e monitorar a placa, use um cabo USB de dados e confirme que o siste
 |---|---|
 | `bancada-3botoes` | Protótipo com ON/OFF, AVANÇAR e VOLTAR. O lacre é simulado no firmware por comando MQTT. Veja a [pinagem de três botões](prototipo_3botoes/README.md). Para montar na placa em vez da protoboard, consulte a [placa do grupo](placa_do_grupo/README.md). |
 | `bancada-artefato12-bateria-real` | Ensaio integrado do CT102 com anel físico, LCD, buzzer e leitura da bateria pelo divisor. O `bancada-artefato12` (potenciômetro e dois LEDs) é anterior à dispensa dos LEDs e fica só como registro do teste em computador. Consulte o [roteiro de montagem e aceitação](../../document/outros/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/roteiro-ensaio-artefato12.md). |
-| `bancada` ou `bancada-alternada` | Protótipo físico com a pinagem alternada, definida em [`include/config.h`](../../include/config.h). Veja o [guia de montagem](../../document/outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md). |
+| `bancada` ou `bancada-alternada` | Protótipo físico com a pinagem alternada, definida em [`src/firmware/include/config.h`](include/config.h). Veja o [guia de montagem](../../document/outros/3-desenvolvimento-resultados/3.4.2-prototipo-fisico-offline/relatorio-montagem-prototipo-fisico.md). |
 | `bancada-antiga` | Montagem com a pinagem dos ensaios históricos. Use apenas se a fiação corresponder a essa montagem. |
 | `demo` ou `weekly` | Simulação no Wokwi. Consulte o [guia do simulador](prototipo_wokwi/README.md). |
 | `economia-3botoes` ou `economia-3botoes-diario` | Ensaios em que o rádio se conecta em janelas e o ESP32 dorme entre elas. Para telemetria contínua no dashboard, escolha o perfil `bancada-3botoes`. |
 
 ## Configure Wi-Fi e MQTT
 
-Se `include/secrets.h` ainda não existir, copie o [arquivo de exemplo](../../include/secrets.example.h) a partir da raiz. No PowerShell:
+Se `src/firmware/include/secrets.h` ainda não existir, copie o [arquivo de exemplo](include/secrets.example.h) a partir da raiz. No PowerShell:
 
 ```powershell
-Copy-Item include/secrets.example.h include/secrets.h
+Copy-Item src/firmware/include/secrets.example.h src/firmware/include/secrets.h
 ```
 
-Abra somente `include/secrets.h` para preencher a configuração. O Git ignora esse arquivo. Mantenha os valores reais fora do arquivo de exemplo, de capturas de tela e do repositório.
+Abra somente `src/firmware/include/secrets.h` para preencher a configuração. O Git ignora esse arquivo. Mantenha os valores reais fora do arquivo de exemplo, de capturas de tela e do repositório.
 
 | Configuração | O que preencher |
 |---|---|
@@ -40,8 +40,8 @@ Abra somente `include/secrets.h` para preencher a configuração. O Git ignora e
 | `MQTT_DEVICE_ID` | Opcional; descomente para usar outro valor. Identifica o dispositivo nos tópicos `guaratracking/<device_id>/...`; use o mesmo valor em `VITE_MQTT_DEVICE_ID` no dashboard. O padrão é `prototipo-001`. |
 | `MQTT_CLIENT_ID` | Opcional; descomente para usar outro valor. Nomeia a sessão da placa no broker e deve ser único para cada ESP32 no mesmo broker. O padrão é `guaratracking-prototipo-001`. |
 
-- **Integração online com o dashboard:** no `include/secrets.h`, substitua o bloco do broker local pelo bloco EMQX Cloud, habilite TLS e preencha os valores do ambiente de teste. O ESP32 acessa o host MQTT na porta `8883`. O [dashboard](../frontend/README.md) usa o endpoint WSS do mesmo serviço.
-- **Desenvolvimento local:** suba o [EMQX com Docker](../../docker/emqx/README.md) e use o IPv4 do computador como `MQTT_HOST`. A placa e o computador precisam estar na mesma rede. O ESP32 usa MQTT TCP em `1883` e o dashboard usa WebSocket em `8083`.
+- **Integração online com o dashboard:** no `src/firmware/include/secrets.h`, substitua o bloco do broker local pelo bloco EMQX Cloud, habilite TLS e preencha os valores do ambiente de teste. O ESP32 acessa o host MQTT na porta `8883`. O [dashboard](../frontend/README.md) usa o endpoint WSS do mesmo serviço.
+- **Desenvolvimento local:** suba o [EMQX com Docker](../broker/emqx/README.md) e use o IPv4 do computador como `MQTT_HOST`. A placa e o computador precisam estar na mesma rede. O ESP32 usa MQTT TCP em `1883` e o dashboard usa WebSocket em `8083`.
 
 ## Compile, grave e confira a conexão
 
