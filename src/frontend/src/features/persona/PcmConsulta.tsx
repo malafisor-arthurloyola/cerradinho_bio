@@ -1,8 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Trash2 } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { dateBr, isOverdue, sortByAttention } from '@/portfolio/logic';
 import { usePortfolio } from '@/portfolio/store';
+import { isObserver } from '@/portfolio/observer';
+import { useRemoveSupplier } from '@/portfolio/useRemoveSupplier';
 import { DataState } from '@/components/domain/DataState';
 import { formatDate } from '@/services/domain';
 import { isMqttMode, isPhysicalEsp32 } from '@/services/runtime';
@@ -14,6 +17,7 @@ const PERIOD = 90;
 
 export function PcmOficinas() {
   const { state } = usePortfolio();
+  const { remove: removeOficina, busyOf } = useRemoveSupplier();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState('');
   const [ranking, setRanking] = useState(false);
@@ -58,7 +62,19 @@ export function PcmOficinas() {
               <h1>{detail.supplier.name}</h1>
               <p className="lead muted">{[detail.supplier.city, detail.supplier.uf].filter(Boolean).join(' · ') || 'Localidade não cadastrada'}</p>
             </div>
-            <button type="button" className="btn btn-secondary" onClick={() => setParams({})}>Voltar às oficinas</button>
+            <div className="row-gap">
+              <button type="button" className="btn btn-secondary" onClick={() => setParams({})}>Voltar às oficinas</button>
+              {(() => {
+                const open = busyOf(detail.supplier.id);
+                return (
+                  <button type="button" className="btn btn-secondary" disabled={open > 0 || isObserver}
+                    title={isObserver ? 'Modo consulta: remoção desabilitada' : open > 0 ? 'Há ativo em aberto com esta oficina' : 'Remover a oficina e as cercas dela'}
+                    onClick={() => void removeOficina(detail.supplier.id).then(done => done && setParams({}))}>
+                    <Trash2 size={18} aria-hidden /> Remover oficina
+                  </button>
+                );
+              })()}
+            </div>
           </header>
           <section className="pp-section" aria-labelledby="oficina-contato">
             <h2 id="oficina-contato">Contato e prazos</h2>

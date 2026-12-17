@@ -13,22 +13,24 @@ import { isOpen } from './logic';
 export function useRemoveSupplier() {
   const { state, dispatch, fences, setFences } = usePortfolio();
   const busyOf = (id: string) => state.assets.filter(a => isOpen(a) && a.supplierId === id).length;
-  const remove = (id: string) => {
+  /** Devolve true quando a oficina saiu (banco e tela); false se foi recusada, cancelada ou falhou. */
+  const remove = async (id: string): Promise<boolean> => {
     const supplier = state.suppliers.find(s => s.id === id);
-    if (!supplier || isObserver || busyOf(id) > 0) return;
+    if (!supplier || isObserver || busyOf(id) > 0) return false;
     const linked = fences.filter(f => f.supplierId === id);
     const extra = linked.length ? ` e ${linked.length === 1 ? 'a cerca ligada a ela' : `as ${linked.length} cercas ligadas a ela`}` : '';
-    if (!window.confirm(`Remover a oficina ${supplier.name}${extra}? Isso não pode ser desfeito.`)) return;
-    void removeSupplier(id, {
+    if (!window.confirm(`Remover a oficina ${supplier.name}${extra}? Isso não pode ser desfeito.`)) return false;
+    return removeSupplier(id, {
       remoteEnabled, isObserver, deleteSuppliers, restoreSuppliers: upsertSuppliers,
       deleteFencesRemote: ids => defaultFenceStore.save(fences.filter(f => !ids.includes(f.id)), fences),
       supplier, dispatchRemove: i => dispatch({ type: 'remove_supplier', id: i }),
       setFencesLocal: setFences, fences,
     }).then(r => {
-      if (r.done) return;
+      if (r.done) return true;
       if (r.reason === 'remote_failed') window.alert('Não foi possível remover a oficina no banco. Nada foi alterado; tente de novo.');
       else if (r.reason === 'fences_failed_recovered') window.alert('A oficina não saiu: falhou ao remover as cercas e a oficina foi restaurada. Tente de novo.');
       else if (r.reason === 'fences_failed_orphan') window.alert('Falha ao remover as cercas e ao restaurar a oficina. Recarregue e confira o cadastro antes de repetir.');
+      return false;
     });
   };
   return { remove, busyOf };
