@@ -44,7 +44,7 @@ O dispositivo usa um ESP32 com receptor GNSS, LCD, botões, buzzer e um lacre em
 
 Projeto no Wokwi: https://wokwi.com/projects/478276108359405569.
 
-## 🎥 Vídeo de demonstração
+## 🎥 Link de Demonstração
 
 O vídeo abaixo (2 min 24 s, narrado e com legendas) apresenta o problema, a solução e o protótipo em funcionamento com o dashboard, da abertura do ciclo ao encerramento, passando pela violação do lacre. Os cadastros são fictícios e a posição no mapa é simulada. As cenas do painel foram gravadas antes do login por perfil; hoje cada conta vê só o próprio perfil.
 
