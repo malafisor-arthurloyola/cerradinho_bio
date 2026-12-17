@@ -50,6 +50,9 @@ export function MapView({ assets, height = 420, focusedAsset }: { assets: Portfo
   const geo = useRef<maplibregl.GeolocateControl | null>(null);
   const [me, setMe] = useState<'off' | 'buscando' | 'on' | 'erro'>('off');
   const markers = useRef<maplibregl.Marker[]>([]);
+  // Oficina com o popup aberto: os pontos são refeitos a cada mudança de estado (telemetria, relógio), e o popup precisa sobreviver.
+  const openSupplier = useRef<string | null>(null);
+  const rebuilding = useRef(false);
   const [error, setError] = useState('');
   const [mapObj, setMapObj] = useState<maplibregl.Map | null>(null);
   const nav = useNavigate();
@@ -134,6 +137,7 @@ export function MapView({ assets, height = 420, focusedAsset }: { assets: Portfo
   useEffect(() => {
     const m = map.current;
     if (!m) return;
+    rebuilding.current = true;
     markers.current.forEach(x => x.remove());
     markers.current = [];
     const add = (node: HTMLElement, lng: number, lat: number, popup?: string | HTMLElement) => {
@@ -188,9 +192,13 @@ export function MapView({ assets, height = 420, focusedAsset }: { assets: Portfo
       del.title = isObserver ? 'Modo consulta: remoção desabilitada' : open > 0 ? 'Há ativo em aberto com esta oficina' : 'Remover a oficina e as cercas dela';
       del.onclick = () => removeSupplierRef.current(s.id);
       box.append(del);
-      const mk = new maplibregl.Marker({ element: node }).setLngLat([s.lng, s.lat]).setPopup(new maplibregl.Popup({ offset: 14, closeButton: false, maxWidth: '320px' }).setDOMContent(box));
+      const popup = new maplibregl.Popup({ offset: 14, closeButton: false, maxWidth: '320px' }).setDOMContent(box);
+      popup.on('open', () => { openSupplier.current = s.id; });
+      popup.on('close', () => { if (!rebuilding.current && openSupplier.current === s.id) openSupplier.current = null; });
+      const mk = new maplibregl.Marker({ element: node }).setLngLat([s.lng, s.lat]).setPopup(popup);
       mk.addTo(m);
       markers.current.push(mk);
+      if (openSupplier.current === s.id) mk.togglePopup();
     }
     // Ativos na estrada: caminhão; vermelho se houver alerta.
     for (const a of assets.filter(x => (x.stage === 'ida' || x.stage === 'retorno') && x.position && !isDeviceAsset(x))) {
@@ -213,6 +221,8 @@ export function MapView({ assets, height = 420, focusedAsset }: { assets: Portfo
       fitted.current = true;
     }
     add(plant, PLANT.lng, PLANT.lat, `<strong>${PLANT.label}</strong><br>${assets.filter(a => a.stage === 'na_usina').length} aguardando baixa fiscal`);
+    if (!state.suppliers.some(x => x.id === openSupplier.current)) openSupplier.current = null; // oficina removida
+    rebuilding.current = false;
   }, [assets, state.suppliers, state.now]);
 
   useEffect(() => {
