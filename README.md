@@ -40,6 +40,14 @@ O dispositivo usa um ESP32 com receptor GNSS, LCD, botões, buzzer e um lacre em
 
 Projeto no Wokwi: https://wokwi.com/projects/478276108359405569.
 
+## 🎥 Vídeo de demonstração
+
+O vídeo abaixo (2 min 24 s, narrado e com legendas) apresenta o problema, a solução e o protótipo em funcionamento com o dashboard, da abertura do ciclo ao encerramento, passando pela violação do lacre. Os cadastros são fictícios e a posição no mapa é simulada.
+
+[![Prévia do vídeo de demonstração: o protótipo do GuaráTracking ao lado do notebook com o dashboard aberto](assets/videoDemonstracao.jpg)](https://youtu.be/FUAS-HSJmuE)
+
+*Clique na imagem para assistir no YouTube: [link do vídeo](https://youtu.be/FUAS-HSJmuE).*
+
 ## 📁 Estrutura de pastas
 
 Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
