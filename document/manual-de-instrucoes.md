@@ -47,7 +47,7 @@ Este manual orienta a montagem, a instalação, a configuração e a operação 
 | 15/12/2026 | 4.0 | Pablo Marchina | Versão final com o case de MDF: componentes, montagem do case, instalação no equipamento, operação com o case e descarte do MDF. |
 | 16/12/2026 | 3.4 | Arthur Loyola | Entrada no painel com usuário e senha nas seções 3.2 e 5.4. |
 | 16/12/2026 | 4.1 | Pablo Marchina | Protótipo montado com a placa v17 e solução projetada até a v19, em todo o manual; leitura da bateria só na v18 e na v19, com o CT91 nos próximos passos; login do painel descrito como existente; PDF gerado de novo. |
-| 16/12/2026 | 4.2 | Pablo Marchina | Montagem do case concluída na seção 2.7: peças e recortes, ordem de montagem com a fixação de cada módulo, fotos da montagem do grupo, abertura do case e situação dos ensaios; furo dos botões de 16 mm e espaçadores de 6 mm na Tabela 1; PDF gerado de novo. |
+| 16/12/2026 | 4.2 | Pablo Marchina | Montagem do case concluída na seção 2.7: peças e recortes, ordem de montagem com a fixação de cada módulo, fotos da montagem do grupo, abertura do case e situação dos ensaios; furo dos botões de 16 mm e espaçadores de 6 mm na Tabela 1; ESP32 soldado direto em J1 e J2 no case; J8 e J9 sem barra na seção 2.2; SW4 ligada na instalação só com o BMS testado e retirada autorizada pela seção 5.4, na seção 3.1; PDF gerado de novo. |
 
 ---
 
@@ -75,8 +75,8 @@ A Figura 1 mostra os itens 1 a 22 da Tabela 1, com a mesma numeração. O case e
 | Item | Componente / Descrição | Quantidade | Observações / Especificações |
 | :---: | :--- | :---: | :--- |
 | **1** | Placa do grupo v17, de fenolite com cobre em uma face | 1 unidade | 96,1 × 74,1 mm. Quatro furos de fixação de 3,2 mm nos cantos. Peças por cima e solda pelo lado do cobre. Usinada, soldada, conferida pino a pino com multímetro e montada no case. Não tem o divisor da bateria; o J5, do potenciômetro removido, fica vazio. A v18 e a v19 têm as mesmas ligações, sem o J5 e com o divisor (item 22), e foram usinadas, mas não soldadas. |
-| **2** | ESP32 DevKitC V4 (38 pinos), versão com módulo ESP32-WROOM-32U, e antena Wi-Fi de 2,4 GHz | 1 conjunto | 48 × 28 × 13 mm. Encaixado com o conector USB voltado para a borda de cima da placa. O módulo ESP32-WROOM-32U não tem antena impressa: a antena Wi-Fi, com conector SMA, liga-se ao conector u.FL do módulo por um cabo adaptador u.FL–SMA. Sem a antena, o ESP32 pode não alcançar a rede. Referência comercial: antena de 3 dBi com 108 mm de comprimento e cabo adaptador de 14 a 15 cm. Confira a antena recebida. No case, a antena sai pela parede esquerda, presa no furo "WI-FI" de 6,5 mm pelo conector SMA. |
-| **3** | Barra de pinos fêmea de 19 vias, passo de 2,54 mm | 2 unidades | J1 e J2. Recebem o ESP32, que pode ser retirado sem dessoldar. 25,40 mm entre as duas barras. |
+| **2** | ESP32 DevKitC V4 (38 pinos), versão com módulo ESP32-WROOM-32U, e antena Wi-Fi de 2,4 GHz | 1 conjunto | 48 × 28 × 13 mm. No case, soldado direto nos furos de J1 e J2, com o conector USB voltado para a borda de cima da placa. O módulo ESP32-WROOM-32U não tem antena impressa: a antena Wi-Fi, com conector SMA, liga-se ao conector u.FL do módulo por um cabo adaptador u.FL–SMA. Sem a antena, o ESP32 pode não alcançar a rede. Referência comercial: antena de 3 dBi com 108 mm de comprimento e cabo adaptador de 14 a 15 cm. Confira a antena recebida. No case, a antena sai pela parede esquerda, presa no furo "WI-FI" de 6,5 mm pelo conector SMA. |
+| **3** | Barra de pinos fêmea de 19 vias, passo de 2,54 mm | 2 unidades, só fora do case | J1 e J2. Só para a montagem fora do case: recebem o ESP32, que pode ser retirado sem dessoldar. No case, não use: com elas, o USB do ESP32 fica cerca de 8,5 mm acima do recorte "USB ESP32" (seção 2.7), e o ESP32 é soldado direto nos furos. 25,40 mm entre as duas barras. |
 | **4** | Botão tátil (ON/OFF) | 1 unidade | SW1. 6 × 6 mm, 4 terminais. Fica soldado na placa, dentro do case: para usá-lo, é preciso tirar a tampa. |
 | **5** | Push button de painel (AVANÇAR e VOLTAR) | 2 unidades | SW2 e SW3. 2 terminais. Presos na tampa do case, em furos de 16 mm, e ligados por fios aos pinos do SW2 e do SW3. Anel de 14,40 mm, medido pelo grupo; o furo de 16 mm foi definido na montagem, porque com 12,3 e 13,2 mm o botão não passava. Na montagem do grupo, o VOLTAR é preto e o AVANÇAR é vermelho. |
 | **6** | LCD 16×2 com módulo I2C | 1 conjunto | 79,8 ± 0,1 × 36,25 ± 0,1 × 18,2 mm. Ligado ao J3 por quatro fios: GND, VCC, SDA e SCL. Endereço I2C: 0x27. No case, fica preso por baixo da tampa, sob a janela, por quatro parafusos M3 com porca; os quatro fios são soldados direto nos pinos do módulo I2C. |
@@ -205,8 +205,8 @@ Separe os componentes da Tabela 1 e as ferramentas e os insumos da Tabela 4, que
 
 Antes de soldar:
 
-1. Corte duas barras fêmea de 19 pinos, para J1 e J2.
-2. Corte a barra macho em dois trechos de 4 pinos (J3 e J4) e cinco trechos de 2 pinos (J6 a J10).
+1. Só se for montar fora do case, corte duas barras fêmea de 19 pinos, para J1 e J2. No case, o ESP32 é soldado direto nos furos, sem as barras.
+2. Corte a barra macho em dois trechos de 4 pinos (J3 e J4) e três trechos de 2 pinos (J6, J7 e J10). O J8 e o J9 ficam sem barra (seção 2.5).
 3. Compare a placa com a Figura 4 e localize cada conector. O pino 1 é o marcado com um quadrado.
 
 ![Placa v17 com os conectores J1 a J10, os três botões e a chave SW4 identificados](../assets/manual-de-instrucoes/montagem-placa-v17/passo-01-conheca-a-placa.png)
@@ -219,8 +219,8 @@ As peças ficam do lado sem cobre e são soldadas pelo lado do cobre. Se a placa
 
 1. Resistor R1 (1 kΩ) e capacitor C1 (100 nF), do filtro do lacre. Nenhum dos dois tem polaridade.
 2. Botão tátil de 6 × 6 mm no SW1 (ON/OFF).
-3. Barras de pinos macho nos conectores J3, J4 e J6 a J10.
-4. Barras fêmea J1 e J2. Encaixe o ESP32 nelas para manter o alinhamento, solde os pinos das pontas, retire o ESP32 e solde os demais.
+3. Barras de pinos macho nos conectores J3, J4, J6, J7 e J10.
+4. Só para a montagem fora do case, barras fêmea J1 e J2: encaixe o ESP32 nelas para manter o alinhamento, solde os pinos das pontas, retire o ESP32 e solde os demais. No case, deixe J1 e J2 sem barra: o ESP32 é soldado direto na seção 2.6.
 5. Push buttons de painel no SW2 (AVANÇAR) e no SW3 (VOLTAR). Em cada uma, um terminal vai ao pino 1 e o outro ao pino 2 (GND). Cada pino tem dois furos ligados entre si, e qualquer um dos dois serve. No case, os botões ficam presos na tampa: solde um fio em cada furo e deixe o botão para ligar na seção 2.7.
 6. Chave de balancim KCD11-101 no SW4.
 
@@ -240,7 +240,7 @@ Depois, prenda a placa pelos quatro furos dos cantos, com os parafusos M3 e os e
 
 ### 2.3. Ligação dos módulos
 
-Faça estas ligações com a SW4 desligada, o cabo USB desconectado e o ESP32 fora da placa. Ele só é encaixado na seção 2.6. Em cada módulo, siga os nomes impressos na peça, porque a ordem dos pinos pode mudar de um fabricante para outro.
+Faça estas ligações com a SW4 desligada, o cabo USB desconectado e o ESP32 fora da placa. Ele só é soldado (ou encaixado, fora do case) na seção 2.6. Em cada módulo, siga os nomes impressos na peça, porque a ordem dos pinos pode mudar de um fabricante para outro.
 
 **LCD no J3.** Ligue os quatro fios do módulo I2C, como na Figura 6: pino 1 no GND, pino 2 no VCC (5 V), pino 3 no SDA e pino 4 no SCL.
 
@@ -321,12 +321,12 @@ Com a SW4 desligada e o cabo USB desconectado:
 
 1. Confira cada fio, do pino do conector até o pino do módulo, pela seção 2.3 e pelo esquemático da Figura 2.
 2. Confira se não há fios soltos nem metal encostando nas soldas.
-3. Encaixe o ESP32 em J1 e J2, com o conector USB virado para a borda de cima, como na Figura 13. Pressione por igual, sem entortar os pinos.
+3. Solde o ESP32 direto nos furos de J1 e J2, com o conector USB virado para a borda de cima, como na Figura 13. Encaixe os pinos por igual, sem entortá-los, solde um pino de cada ponta, confira que o módulo está reto e solde os demais. Confira que não há ponte de solda entre pinos vizinhos. Na montagem fora do case, com as barras fêmea, apenas encaixe o ESP32 nelas.
 4. Ligue a antena Wi-Fi (item 2 da Tabela 1) ao conector u.FL do módulo do ESP32, pressionando o conector reto, sem puxar o cabo.
 
 ![ESP32 encaixado nos soquetes J1 e J2, com o conector USB virado para a borda de cima](../assets/manual-de-instrucoes/montagem-placa-v17/passo-11-j1-j2-esp32.png)
 
-*Figura 13 — Encaixe do ESP32 em J1 e J2. Fonte: modelo 3D da placa do grupo G01.*
+*Figura 13 — ESP32 em J1 e J2, com o conector USB na borda de cima. Fonte: modelo 3D da placa do grupo G01.*
 
 **Primeiro teste, pelo cabo USB.** Use este teste enquanto o BMS não estiver aprovado.
 
@@ -388,7 +388,7 @@ As paredes se encaixam pelas quinas, em dedos, e o andar da placa entra nelas po
 5. Corte o arquivo `case-v18-corte.dxf`, que serve à v17, de mesmas medidas, numa folha de pelo menos 442 × 319 mm. A camada `CORTE` atravessa a chapa, e as camadas `GRAVACAO` e `MARCACAO` só gravam a superfície.
 6. Antes de colar, encaixe as peças a seco e confira cada recorte com a peça que passa por ele: o botão no furo de 16 mm, o conector SMA da antena no furo "WI-FI" e o LCD na janela.
 
-> ⚠️ **Altura do ESP32.** O recorte "USB ESP32" foi dimensionado para o ESP32 soldado direto nos pinos da placa, como na montagem do grupo, sobre espaçadores de 6 mm entre o andar e a placa. Com as barras fêmea J1 e J2 da seção 2.2, o conector USB fica cerca de 8,5 mm mais alto e não alcança o recorte. Nesse caso, ajuste `ESP_SOQUETE` e gere os arquivos de corte de novo, ou grave o firmware com a tampa aberta.
+> ⚠️ **Altura do ESP32.** O recorte "USB ESP32" foi dimensionado para o ESP32 soldado direto nos furos de J1 e J2 (seção 2.6), como na montagem do grupo, sobre espaçadores de 6 mm entre o andar e a placa. Com as barras fêmea do item 3 da Tabela 1, o conector USB fica cerca de 8,5 mm mais alto e não alcança o recorte.
 
 **Montagem.** Faça a montagem com a SW4 desligada e o cabo USB desconectado. A placa deve estar soldada e conferida (seções 2.2 a 2.5), com os fios das células já soldados no BMS.
 
@@ -432,7 +432,7 @@ Esta seção descreve a instalação do dispositivo e do painel web. Os limites 
 
 ### 3.1. Instalação do dispositivo no equipamento
 
-Esta seção é para quem instala o dispositivo no equipamento, como o PCM. O dispositivo chega montado no case, com a SW4 ligada, o programa gravado e a rede configurada (seções 2 e 4). O case foi projetado para o topo do motor de uma motobomba com olhal de içamento, como na Figura 20. A fixação ainda não foi testada num equipamento real.
+Esta seção é para quem instala o dispositivo no equipamento, como o PCM. O dispositivo chega montado no case, com o programa gravado e a rede configurada (seções 2 e 4). A SW4 só chega ligada se a pessoa técnica já tiver testado o BMS (seção 2.5); até esse teste, não instale o dispositivo alimentado pelas células. O case foi projetado para o topo do motor de uma motobomba com olhal de içamento, como na Figura 20. A fixação ainda não foi testada num equipamento real.
 
 ![Case preso no topo do motor de uma motobomba, com a sela apoiada na carcaça, as abraçadeiras dando a volta no motor e a antena Wi-Fi para cima](../assets/manual-de-instrucoes/2-montagem-case/case-na-motobomba.png)
 
@@ -452,7 +452,7 @@ Antes de instalar, confira com um celular, no ponto da instalação, se a rede W
 
 *Figura 21 — Anel do lacre passando pelo olhal de içamento do motor. Fonte: modelo 3D do case do grupo G01.*
 
-**Retirada.** Para retirar o dispositivo, registre antes a retirada autorizada no painel (seção 5.3), abra o anel do lacre e solte os quatro parafusos de baixo com a chave Allen em L de 2,5 mm. O fundo continua preso pelas abraçadeiras e sai na próxima manutenção, cortando-as.
+**Retirada.** Para retirar o dispositivo, registre antes a retirada autorizada no painel, pelo comando **Autorizar retirada** (seção 5.4), abra o anel do lacre e solte os quatro parafusos de baixo com a chave Allen em L de 2,5 mm. O fundo continua preso pelas abraçadeiras e sai na próxima manutenção, cortando-as.
 
 Se a tela **Última posição** continuar em "sem fix ainda" depois de alguns minutos ao ar livre, chame a pessoa técnica para conferir a ligação do módulo GNSS ao J4 (Figura 22) e veja a seção 7.2.
 
