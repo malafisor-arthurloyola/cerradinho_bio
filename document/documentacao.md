@@ -857,8 +857,8 @@ Os casos abaixo são os da seção 3.4.4 e cobrem o protótipo físico ligado ao
 | CT89 | RF006, RF009, RF032 | RN05 | Apoio RNF02.1 (sem latência medida) | APROVADO | Abertura do anel sem autorização, com ciclo ativo: LCD, buzzer, `VIOLACAO_LACRE` e alerta no dashboard (seção 3.4.4) |
 | CT90 | RF009, RF019, RF027, RF034 | RN10 | Apoio RNF01 | NÃO EXECUTADO (físico) | Pack 2S e divisor no GPIO34 abaixo de 20%: `BATERIA_BAIXA` no broker e alerta no dashboard e no LCD; faltam medição, calibração, captura conjunta e vídeo da execução real |
 | CT91 | RF009, RF019, RF027 | RN10 | Adequação funcional | NÃO EXECUTADO (físico) | Bateria oscilando entre 20% e 25%: um único alerta, com rearme acima de 25%; faltam pack, multímetro, calibração, captura conjunta e vídeo |
-| CT92 | RF005, RF009, RF015 | RN08 | RNF01.1, RNF04.2 | APROVADO (evidência parcial) | GNSS com fix, com o módulo ATGM336H-5N: posição e idade no `status` e no dashboard; HDOP não verificado |
-| CT93 | RF005, RF009, RF031 | RN08, RN22 | RNF04.2 | APROVADO (evidência parcial) | Perda do fix: `GNSS_SEM_FIX` único e última posição mostrada como antiga |
+| CT92 | RF005, RF009, RF015 | RN08 | RNF01.1, RNF04.2 | APROVADO (evidência parcial) | GNSS com fix, com o módulo ATGM336H-5N: posição e idade no `status` e no dashboard. Planejados para a placa v19: registro do LCD e do dashboard e verificação do HDOP |
+| CT93 | RF005, RF009, RF031 | RN08, RN22 | RNF04.2 | APROVADO (evidência parcial) | Perda do fix: `GNSS_SEM_FIX` único e última posição mostrada como antiga. Planejados para a placa v19: tipo `GNSS_SEM_FIX` legível, volta no `status` com `GNSS_RECUPERADO` e aviso no dashboard |
 | CT94 | RF006, RF008, RF010 | RN05, RN09 | RNF05.3 | APROVADO | Queda do Wi-Fi durante uma violação: eventos guardados na fila e reenviados na ordem (seção 3.4.4) |
 | CT95 | RF008, RF009, RF010 | RN09 | Apoio RNF06.4 | APROVADO | Senha do broker incorreta: conexão recusada, aviso no LCD e fila preservada (seção 3.4.4) |
 | CT96 | RF008, RF009, RF010, RF032 | RN05, RN09 | — | PLANEJADO | LCD e buzzer acompanham conexão, perda do broker e violação mostradas no dashboard |
@@ -3358,6 +3358,8 @@ As linhas de vida representam quem participa do fluxo. As publicações MQTT sã
 
 Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_real_tests.cpp` cobrem a conversão calculada do divisor, 0 mV como falha com telemetria nula, os pontos provisórios de 7,0 V e 8,4 V e a sequência completa da histerese. O simulador MQTT usa essa sequência com `MQTT_BATTERY_CT91=1`. A aprovação ainda exige preencher as medições do manual e gravar a execução contínua no pack real.
 
+<a name="artefato-12-ct92"></a>
+
 ##### CT92 — Posição com fix no status e no dashboard
 
 | Campo | Descrição |
@@ -3367,7 +3369,7 @@ Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_re
 | Configuração do ambiente | Firmware `bancada-3botoes` com a posição no `status`; GNSS ligado ao ESP32 pela UART a 9.600 bit/s, com a antena voltada para o céu, ao ar livre ou junto a uma janela; dispositivo online no broker; dashboard conectado ao mesmo dispositivo |
 | Ação do usuário | Aguardar o primeiro fix, consultar a posição no LCD e abrir o equipamento no dashboard |
 | Resposta esperada | O LCD mostra "Ultima posicao" com a idade. O `status` traz `gnss_fix` verdadeiro, `latitude`, `longitude` e `gnss_idade_s`. O dashboard mostra as coordenadas, o fix informado e a idade. Antes do primeiro fix e sem ponto salvo, `latitude`, `longitude` e `gnss_idade_s` são `null` e nenhuma coordenada aparece. Com um ponto salvo antes de reiniciar, ele vem com `gnss_idade_s` `null` e o dashboard o mostra sem horário de coleta |
-| Situação | Aprovado, com evidência parcial, em 01/12/2026; ver os resultados da seção |
+| Situação | Aprovado, com evidência parcial, em 01/12/2026; ver os resultados da seção. O registro do LCD e do dashboard e a verificação do HDOP ficam planejados para a placa v19 |
 
 ![Diagrama de sequência do CT92: com fix, o ESP32 publica a última posição e a idade no status e o dashboard mostra as duas; sem fix e sem ponto salvo, os campos vão nulos e nenhuma coordenada aparece](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92PosicaoFix.svg)
 
@@ -3376,6 +3378,8 @@ Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_re
 [Abrir diagrama em SVG](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92PosicaoFix.svg) · [Fonte editável em Mermaid](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92PosicaoFix.mmd).
 
 **Evidência:** [vídeo do ensaio](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92GnssFix.mp4), com o `status` no MQTT Explorer depois do fix.
+
+<a name="artefato-12-ct93"></a>
 
 ##### CT93 — Perda do fix: a última posição continua datada
 
@@ -3386,7 +3390,7 @@ Os testes host `tests/battery_real_rules_tests.cpp` e `tests/firmware_battery_re
 | Configuração do ambiente | CT92 aprovado; dispositivo com fix e posição já mostrada no dashboard |
 | Ação do usuário | Bloquear o sinal do GNSS (levar a antena para um local sem visada do céu ou cobri-la com metal) e, depois, restaurá-lo |
 | Resposta esperada | Na coleta seguinte, chega um único `GNSS_SEM_FIX` em `evento`. O `status` passa a `gnss_fix` falso, mantém a última `latitude` e `longitude` e a `gnss_idade_s` cresce. O dashboard mostra "GNSS sem fix", a idade e o aviso de que a posição é antiga. Com o sinal de volta, chega um único `GNSS_RECUPERADO` e a posição volta a ser atualizada |
-| Situação | Aprovado, com evidência parcial, em 02/12 e 03/12/2026: a perda do sinal aparece no LCD e no `status`, e a volta do sinal só no LCD |
+| Situação | Aprovado, com evidência parcial, em 02/12 e 03/12/2026: a perda do sinal aparece no LCD e no `status`, e a volta do sinal só no LCD. O tipo `GNSS_SEM_FIX` legível, a volta no `status` com `GNSS_RECUPERADO` e o aviso no dashboard ficam planejados para a placa v19 |
 
 ![Diagrama de sequência do CT93: ao perder o sinal, o ESP32 registra GNSS_SEM_FIX uma vez e mantém a última posição com a idade crescendo; com o sinal de volta, registra GNSS_RECUPERADO e atualiza a posição](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93PerdaFix.svg)
 
@@ -3604,8 +3608,8 @@ A Figura 3.4.4-26 mostra a placa do grupo (versão 17, descrita na seção 3.3.6
 | CT89 | Aprovado | Com o ciclo 8 ativo, abrir o anel gerou `VIOLACAO_LACRE` crítico, o `status` violado e o alerta "Violação de lacre" em Alertas; ao recolocar, `LACRE_FECHADO` e o `status` íntegro, com o alerta mantido; LCD e buzzer conferidos no ensaio | Texto do LCD legível no vídeo |
 | CT90 | **Não executado no protótipo físico** | Contratos automatizados do firmware e do dashboard cobrem valores, falha e indisponibilidade; a foto anterior registra uma integração anterior com 32% nas duas interfaces | Medir pack e saída do divisor, calibrar a porcentagem e registrar em uma captura conjunta LCD, `status`, evento `BATERIA_BAIXA` e alerta no dashboard, com vídeo e logs |
 | CT91 | **Não executado no protótipo físico** | Teste host cobre divisor, escala provisória e sequência 26→19→20→25→19→26→19; simulador cobre broker–dashboard | Montar e medir o divisor, calibrar a porcentagem e anexar vídeo/log com pack real, LCD, broker e dashboard |
-| CT92 | Aprovado — evidência parcial | Em 01/12/2026, com o ATGM336H-5N no protótipo, o Serial registrou `fix=valido` 3 s depois do boot. O grupo relata que o LCD ("Ultima posicao"), o `status` (`gnss_fix` verdadeiro, `latitude`, `longitude` e `gnss_idade_s`) e o dashboard concordaram. O [vídeo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92GnssFix.mp4) mostra o `status` no MQTT Explorer, com as coordenadas ilegíveis. | Anexar captura redigida do `status`, foto do LCD na tela de posição e tela do dashboard. HDOP não verificado (RN08) |
-| CT93 | Aprovado — evidência parcial | Em 02/12/2026, dentro do galpão, o LCD manteve a última posição com a idade crescendo e, de volta ao ar livre, voltou a "Ultima posicao ha 0 s". Em 03/12/2026, sem visada do céu, o `status` passou a `gnss_fix` falso, manteve a última `latitude` e `longitude` e a `gnss_idade_s` cresceu de 25 s para 35 s; o `evento` trouxe `motivo` `sem_fix` com `satelites` 0 (vídeos e prints) | Registrar o tipo `GNSS_SEM_FIX` legível, a volta do sinal no `status` (`gnss_fix` verdadeiro) com o `GNSS_RECUPERADO` e o aviso de posição antiga no dashboard |
+| CT92 | Aprovado — evidência parcial | Em 01/12/2026, com o ATGM336H-5N no protótipo, o Serial registrou `fix=valido` 3 s depois do boot. O grupo relata que o LCD ("Ultima posicao"), o `status` (`gnss_fix` verdadeiro, `latitude`, `longitude` e `gnss_idade_s`) e o dashboard concordaram. O [vídeo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct92GnssFix.mp4) mostra o `status` no MQTT Explorer, com as coordenadas ilegíveis. | Planejados para a placa v19: captura redigida do `status`, foto do LCD na tela de posição, tela do dashboard e verificação do HDOP (RN08) |
+| CT93 | Aprovado — evidência parcial | Em 02/12/2026, dentro do galpão, o LCD manteve a última posição com a idade crescendo e, de volta ao ar livre, voltou a "Ultima posicao ha 0 s". Em 03/12/2026, sem visada do céu, o `status` passou a `gnss_fix` falso, manteve a última `latitude` e `longitude` e a `gnss_idade_s` cresceu de 25 s para 35 s; o `evento` trouxe `motivo` `sem_fix` com `satelites` 0 (vídeos e prints) | Planejados para a placa v19: registrar o tipo `GNSS_SEM_FIX` legível, a volta do sinal no `status` (`gnss_fix` verdadeiro) com o `GNSS_RECUPERADO` e o aviso de posição antiga no dashboard |
 | CT94 | Aprovado | Sem Wi-Fi, a abertura e o fechamento do anel ficaram na fila, que chegou a 7 eventos; com a rede de volta, os 7 chegaram ao broker na ordem, com o `uptime_ms` original, e o `status` informou a fila vazia; conferido no LCD e no log do broker | Registrar o alerta no dashboard depois do reenvio |
 | CT95 | Aprovado | Com a senha errada, o broker recusou a conexão (`estado=4`) e nenhuma mensagem do dispositivo chegou a ele; o LCD mostrou "MQTT: sem sinal" e a fila subindo até 8 eventos, com a violação e o fechamento do anel; o dashboard manteve a conexão perdida e o lacre íntegro; com a senha correta, o dispositivo voltou a `online` | Conferir no broker o reenvio da fila depois da reconexão |
 | CT96 | Planejado | — | Executar na placa do grupo, registrar separadamente o tempo até o `offline` no tópico `online` e até a mudança do dashboard e gravar o LCD, o buzzer, o dashboard e o MQTT Explorer no mesmo vídeo |
@@ -3633,7 +3637,7 @@ A montagem física online demonstrou a detecção do lacre, a sinalização loca
 
 **Dashboard.** No CT98, quem abriu o painel depois de uma violação viu o lacre como violado na primeira atualização recebida, sem novo evento, pois o broker entregou o `status` retido. Esse resultado não garante disponibilidade permanente: no MQTT 3.1.1, mensagens retidas com QoS 0 podem ser descartadas pelo servidor, e QoS 0 não confirma a entrega ([OASIS, especificação MQTT 3.1.1, seções 3.3.1 e 4.3](https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html)). Quando o computador perde o acesso ao broker, o painel conserva a última telemetria e indica que ela é o último estado conhecido da placa, e volta ao normal com as próximas atualizações (CT99). O aviso geral de desconexão foi confirmado apenas no teste automatizado com broker simulado.
 
-**Posição.** Com o módulo ATGM336H-5N, o dispositivo obtém o fix poucos segundos depois de ligado e publica a última posição com a idade (CT92). Quando o sinal se perde, o LCD e o `status` mantêm a última posição e a idade cresce, em vez de a coordenada ser apagada (CT93); a volta do sinal no `status` e o aviso de posição antiga no dashboard ainda precisam ser registrados. Isso atende à necessidade de saber onde o equipamento foi visto pela última vez e há quanto tempo.
+**Posição.** Com o módulo ATGM336H-5N, o dispositivo obtém o fix poucos segundos depois de ligado e publica a última posição com a idade (CT92). Quando o sinal se perde, o LCD e o `status` mantêm a última posição e a idade cresce, em vez de a coordenada ser apagada (CT93); a volta do sinal no `status` e o aviso de posição antiga no dashboard ficam planejados para a placa v19. Isso atende à necessidade de saber onde o equipamento foi visto pela última vez e há quanto tempo.
 
 **Bateria.** Os testes automatizados cobrem o alerta abaixo de 20% e o rearme acima de 25%. Na versão final, a placa v17 não tem o divisor da bateria, então a tensão não é lida e os CT90 e CT91 não foram executados ([seção 3.4.5](#prototipo-final-testes)).
 
