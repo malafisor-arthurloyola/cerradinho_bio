@@ -45,6 +45,7 @@ Este manual orienta a montagem, a instalação, a configuração e a operação 
 | 10/12/2026 | 3.2 | Pablo Marchina | Seção 7 preenchida com as falhas observadas nos testes, separadas em comunicação, posição e alimentação, cada uma com a ação de recuperação e a forma de conferir o resultado. |
 | 14/12/2026 | 3.3 | Pablo Marchina | Manual candidato à versão final: histórico com autores, texto sem dependência de outros documentos, recarga como pendência e referências de vida útil na seção 6. |
 | 15/12/2026 | 4.0 | Pablo Marchina | Versão final para a placa v18 no case de MDF: componentes, montagem do case, instalação no equipamento, operação com o case e descarte do MDF. |
+| 16/12/2026 | 3.4 | Arthur Loyola | Entrada no painel com usuário e senha nas seções 3.2 e 5.4. |
 
 ---
 
@@ -162,7 +163,7 @@ O protótipo de bancada conecta-se a uma rede Wi-Fi de 2,4 GHz com acesso à int
 | Alternativa de desenvolvimento | EMQX 5.8.9 local com Docker, porta 1883 para o ESP32 e WebSocket sem TLS (WS) na porta 8083 para o painel, sem TLS e sem autenticação; não usar para dados reais. |
 | Interface do usuário | Painel GuaráTracking ou MQTT Explorer, ambos configurados com o mesmo `device_id` do ESP32. |
 
-Os comandos aceitos e as respostas do dispositivo estão na seção 5.4. A operação do painel em modo MQTT não substitui autenticação de usuário, serviço de aplicação ou histórico persistente; esses elementos ainda estão previstos.
+Os comandos aceitos e as respostas do dispositivo estão na seção 5.4. O login do painel identifica quem entra nele, mas o comando enviado ao dispositivo não leva essa identificação. Serviço de aplicação e histórico persistente ainda estão previstos.
 
 ---
 
@@ -444,6 +445,18 @@ Mantenha o terminal aberto e acesse `http://localhost:5173` ou o endereço infor
 
 *Figura 21 — Painel aberto no modo **Demonstração**, na visão do PCM. Todos os ativos e oficinas são fictícios. Fonte: captura do painel pelo grupo G01, 15/12/2026.*
 
+**Entrar com usuário e senha.** O painel ligado ao banco compartilhado pede usuário e senha antes de mostrar qualquer tela. Isso acontece no painel publicado e, no computador, quando o arquivo `.env.local` tem `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY`, fornecidas por quem administra o banco. Sem essas duas variáveis, o painel aberto com `npm run dev` entra direto, como descrito acima, e os dados ficam só no navegador.
+
+1. Em **Usuário**, digite `geraldo` (PCM), `clarice` (Fiscal) ou `izidio` (Logística), em minúsculas e sem acento.
+2. Em **Senha**, digite a senha recebida de quem administra o banco. Ela não está neste manual nem no projeto. O ícone de olho mostra o que foi digitado.
+3. Clique em **Entrar**. O painel abre na área da conta, e os botões no alto mostram só essa visão.
+4. Para trocar de pessoa, clique em **Sair** e entre com a outra conta.
+
+Se aparecer "Usuário ou senha incorretos", confira o que foi digitado. Se aparecer que a conta ainda não tem um papel, peça a liberação a quem administra o banco.
+
+![Tela de entrada do painel, com os campos Usuário e Senha, o botão Entrar e a mensagem de credencial recusada](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/ct105-acesso-recusado.png)
+
+*Figura 22 — Tela de entrada do painel, mostrando a recusa de um usuário que não existe. Fonte: captura do painel pelo grupo G01, 16/12/2026.*
 
 ### 3.3. Conectar o dashboard à ESP32 em bancada
 
@@ -505,7 +518,7 @@ Guarde o endereço, os usuários e as senhas fora dos arquivos do projeto. Se o 
 Copy-Item include/secrets.example.h include/secrets.h
 ```
 
-Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o local, ativo por padrão, e o do EMQX Cloud, comentado. Para a demonstração com o painel, comente o bloco local e ative o bloco do EMQX Cloud. A Figura 22 mostra o arquivo pronto no VS Code, e o trecho abaixo reúne as linhas que mudam. Ambos usam valores fictícios:
+Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o local, ativo por padrão, e o do EMQX Cloud, comentado. Para a demonstração com o painel, comente o bloco local e ative o bloco do EMQX Cloud. A Figura 23 mostra o arquivo pronto no VS Code, e o trecho abaixo reúne as linhas que mudam. Ambos usam valores fictícios:
 
 ```cpp
 #define TRACKER_WIFI_SSID "rede-de-teste"
@@ -525,7 +538,7 @@ Edite somente o `include/secrets.h`. O modelo traz dois blocos de broker: o loca
 
 ![Arquivo secrets.h aberto no VS Code com o Wi-Fi, o identificador do dispositivo e o bloco do EMQX Cloud ativos e o bloco do broker local comentado, todos com valores fictícios](../assets/manual-de-instrucoes/4-configuracao/secretsExemplo.png)
 
-*Figura 22 — Arquivo `include/secrets.h` preenchido para o EMQX Cloud: bloco do broker local comentado (linhas 14 a 18) e bloco do EMQX Cloud ativo (linhas 20 a 28). Todos os valores são fictícios. Fonte: elaboração do grupo G01 a partir do modelo `include/secrets.example.h`.*
+*Figura 23 — Arquivo `include/secrets.h` preenchido para o EMQX Cloud: bloco do broker local comentado (linhas 14 a 18) e bloco do EMQX Cloud ativo (linhas 20 a 28). Todos os valores são fictícios. Fonte: elaboração do grupo G01 a partir do modelo `include/secrets.example.h`.*
 
 A Tabela 5 explica cada parâmetro.
 
@@ -564,7 +577,7 @@ pio device monitor -b 115200
 
 Se houver mais de uma porta serial, acrescente `--upload-port COM5` à gravação e `--port COM5` ao monitor, trocando `COM5` pela porta anotada na seção 4.1. Feche o monitor antes de gravar de novo, porque ele ocupa a porta.
 
-Depois da gravação, confira no monitor serial as quatro mensagens destacadas na Figura 23, que aparecem nos primeiros segundos:
+Depois da gravação, confira no monitor serial as quatro mensagens destacadas na Figura 24, que aparecem nos primeiros segundos:
 
 1. `[mqtt] conectado a ...`: o broker aceitou a conexão.
 2. `[mqtt] assinatura de cmd enviada ao broker`: o dispositivo está pronto para receber comandos do painel.
@@ -573,7 +586,7 @@ Depois da gravação, confira no monitor serial as quatro mensagens destacadas n
 
 ![Monitor serial do PlatformIO com as mensagens de Wi-Fi conectado, MQTT conectado, assinatura de comandos enviada e status publicado](../assets/manual-de-instrucoes/4-configuracao/monitorSerialConectado.png)
 
-*Figura 23 — Trecho do monitor serial depois da gravação, com as quatro mensagens de conferência numeradas na ordem da lista acima. As linhas longas foram cortadas na borda direita. O endereço do broker foi substituído por um valor fictício. O registro é do ambiente `bancada-3botoes`, sem o anel do lacre; no `bancada-3botoes-anel`, as quatro mensagens de conferência são as mesmas. Fonte: registro do monitor serial do protótipo, feito pelo grupo G01 em 04/12/2026.*
+*Figura 24 — Trecho do monitor serial depois da gravação, com as quatro mensagens de conferência numeradas na ordem da lista acima. As linhas longas foram cortadas na borda direita. O endereço do broker foi substituído por um valor fictício. O registro é do ambiente `bancada-3botoes`, sem o anel do lacre; no `bancada-3botoes-anel`, as quatro mensagens de conferência são as mesmas. Fonte: registro do monitor serial do protótipo, feito pelo grupo G01 em 04/12/2026.*
 
 Se aparecer `[mqtt] falha na conexao`, confira host, porta, TLS, usuário e senha do broker. Se o Wi-Fi não conectar, confira o nome da rede, a senha e se a rede é de 2,4 GHz. Em ambos os casos, corrija o `include/secrets.h` e grave novamente.
 
@@ -605,11 +618,11 @@ O painel encontra o dispositivo pelo identificador dos tópicos. Para que a tele
 2. Use no painel o endpoint WSS do **mesmo** deployment do EMQX Cloud configurado no firmware. O endereço muda de `mqtts://...:8883` no ESP32 para `wss://...:8084/mqtt` no navegador.
 3. Reinicie o painel (`Ctrl+C` e `npm run dev`) depois de alterar o `.env.local`.
 4. No modo **Dispositivo real**, clique em **Ver dispositivo** para abrir a tela **Dispositivos** e escolha o identificador em **Selecionar equipamento / TAG**. A tela abre no primeiro dispositivo da lista, que pode não ser o seu.
-5. Confira se a área **Comunicação** mostra "Conectado ao broker" e se o **Último contato** é atualizado a cada nova mensagem `status`. A Figura 24 mostra a tela com o dispositivo conectado.
+5. Confira se a área **Comunicação** mostra "Conectado ao broker" e se o **Último contato** é atualizado a cada nova mensagem `status`. A Figura 25 mostra a tela com o dispositivo conectado.
 
 ![Tela Dispositivos do painel no modo Dispositivo real, com o identificador prototipo-exemplo, a área Comunicação conectada ao broker e o horário do último contato](../assets/manual-de-instrucoes/4-configuracao/painelDispositivoConectado.png)
 
-*Figura 24 — Tela **Dispositivos** no modo **Dispositivo real**, com o identificador `prototipo-exemplo` selecionado, a comunicação com o broker e o **Último contato**. A bateria aparece como "Sem leitura" porque a leitura está desativada no ambiente `bancada-3botoes`. Fonte: captura do painel pelo grupo G01, 04/12/2026.*
+*Figura 25 — Tela **Dispositivos** no modo **Dispositivo real**, com o identificador `prototipo-exemplo` selecionado, a comunicação com o broker e o **Último contato**. A bateria aparece como "Sem leitura" porque a leitura está desativada no ambiente `bancada-3botoes`. Fonte: captura do painel pelo grupo G01, 04/12/2026. Captura anterior ao login: hoje o painel pede usuário e senha e cada conta vê só o próprio perfil no topo, com o botão Sair.*
 
 Para usar mais de um ESP32 no mesmo broker, dê a cada placa um `MQTT_DEVICE_ID` e um `MQTT_CLIENT_ID` próprios. Para conferir as mensagens fora do painel, assine `guaratracking/<device_id>/#` no MQTT Explorer; o EMQX Cloud não permite assinar `#` sozinho.
 
@@ -633,18 +646,18 @@ Para cortar a energia, é preciso tirar a tampa do case e desligar a chave SW4. 
 
 ### 5.2. Telas do LCD
 
-Use os botões AVANÇAR e VOLTAR para trocar a tela do LCD. A Figura 25 mostra as seis telas na ordem do AVANÇAR, como apareceram no protótipo de bancada: depois da sexta, volta a primeira. A Tabela 7 explica como ler cada uma.
+Use os botões AVANÇAR e VOLTAR para trocar a tela do LCD. A Figura 26 mostra as seis telas na ordem do AVANÇAR, como apareceram no protótipo de bancada: depois da sexta, volta a primeira. A Tabela 7 explica como ler cada uma.
 
 ![Seis fotos do LCD numeradas na ordem do botão AVANÇAR: "NF da remessa / NF-000123", "Dia 6641/5 / ATRASO: 6636 dia", "Ultima posicao / sem fix ainda", "Bateria / sem sensor", "Lacre INTEGRO / fechado" e "MQTT: conectado / Fila: 0 eventos"](../assets/manual-de-instrucoes/5-operacao/telas-lcd.jpg)
 
-*Figura 25 — Telas do LCD na ordem do botão AVANÇAR. Os números da tela 2 são altos porque, no firmware de bancada, cada dia do ciclo dura 1 segundo. Fonte: quadros do vídeo do protótipo de bancada, gravado pelo grupo G01.*
+*Figura 26 — Telas do LCD na ordem do botão AVANÇAR. Os números da tela 2 são altos porque, no firmware de bancada, cada dia do ciclo dura 1 segundo. Fonte: quadros do vídeo do protótipo de bancada, gravado pelo grupo G01.*
 
 **Tabela 7 — Telas do LCD e como ler cada uma.**
 
 | Tela | O que mostra | Como ler |
 | :--- | :--- | :--- |
 | **1. NF da remessa** | Número da nota fiscal de saída registrada pelo painel. | "nao informada" até o registro da NF (seção 5.4). |
-| **2. Prazo** | Dia do ciclo de manutenção e prazo de retorno. | "Prazo: dia 2/5" indica o segundo dia de um prazo de 5. Quando o texto não cabe nas 16 colunas, aparece só "Dia 2/5", como na Figura 25. A segunda linha mostra quantos dias faltam, "vence hoje" ou "ATRASO: N dias"; com números grandes, a última letra pode ficar fora da tela. Antes de abrir o ciclo, aparece "sem ciclo ativo". |
+| **2. Prazo** | Dia do ciclo de manutenção e prazo de retorno. | "Prazo: dia 2/5" indica o segundo dia de um prazo de 5. Quando o texto não cabe nas 16 colunas, aparece só "Dia 2/5", como na Figura 26. A segunda linha mostra quantos dias faltam, "vence hoje" ou "ATRASO: N dias"; com números grandes, a última letra pode ficar fora da tela. Antes de abrir o ciclo, aparece "sem ciclo ativo". |
 | **3. Última posição** | Há quanto tempo o GNSS obteve a última posição válida. | "ha 12 s", "ha 3 min" ou "ha 2 h". As coordenadas aparecem só no painel. Antes da primeira posição, aparece "sem fix ainda"; para uma posição guardada antes de reiniciar, "salva, sem idade". |
 | **4. Bateria** | Nível das células. | "Bateria: 80%" com "normal" ou, abaixo de 20%, "BAIXA". Na placa v18 desta versão, sem o divisor montado, aparece "sem sensor" (seção 5.5). |
 | **5. Lacre** | Estado do anel do lacre. | "Lacre INTEGRO" e "fechado"; "Lacre VIOLADO" e "aberto sem autor"; ou "Lacre AUTORIZADO" com "pode ser aberto" ou "aberto p/ reparo" (seção 5.3). |
@@ -664,19 +677,19 @@ O dispositivo avisa a abertura do lacre no próprio equipamento, pelo LCD e pelo
 | **Retirada autorizada:** lacre aberto dentro da janela de autorização | O LCD mostra "Retirada autorizada". O buzzer não toca. | O evento "Retirada autorizada realizada" aparece, sem alerta. |
 | **Lacre fechado de novo** | O LCD mostra "Lacre fechado apos violacao" ou "Lacre fechado reaplicado". O buzzer para. | O cartão **Lacre** volta a "Íntegro". O alerta da violação continua em **Alertas** até ser tratado. |
 
-A Figura 26 mostra o LCD de um protótipo logo depois de uma violação. A Figura 27 mostra as mensagens do LCD em cada situação, e a Figura 28 mostra o alerta de violação na página **Alertas** do painel.
+A Figura 27 mostra o LCD de um protótipo logo depois de uma violação. A Figura 28 mostra as mensagens do LCD em cada situação, e a Figura 29 mostra o alerta de violação na página **Alertas** do painel.
 
 ![LCD do protótipo mostrando "VIOLACAO registrada"](../assets/manual-de-instrucoes/5-operacao/lcd-violacao.jpg)
 
-*Figura 26 — LCD do protótipo logo depois da abertura do lacre sem autorização. Fonte: foto do protótipo de bancada pelo grupo G01.*
+*Figura 27 — LCD do protótipo logo depois da abertura do lacre sem autorização. Fonte: foto do protótipo de bancada pelo grupo G01.*
 
 ![Três mensagens do LCD: VIOLACAO registrada, Retirada autorizada e Lacre fechado apos violacao](../assets/manual-de-instrucoes/5-operacao/mensagens-lacre-lcd.svg)
 
-*Figura 27 — Mensagens do LCD na violação, na retirada autorizada e no fechamento do anel. Fonte: ilustração do grupo G01 com os textos do firmware.*
+*Figura 28 — Mensagens do LCD na violação, na retirada autorizada e no fechamento do anel. Fonte: ilustração do grupo G01 com os textos do firmware.*
 
 ![Página Alertas do painel com o alerta Violação de lacre do Protótipo ESP32, em aberto, e o botão Ciente](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct89Dashboard.jpg)
 
-*Figura 28 — Alerta de violação do lacre na página **Alertas** do painel, com o botão **Ciente**, que inicia o tratamento. Fonte: captura do painel pelo grupo G01, 03/12/2026.*
+*Figura 29 — Alerta de violação do lacre na página **Alertas** do painel, com o botão **Ciente**, que inicia o tratamento. Fonte: captura do painel pelo grupo G01, 03/12/2026.*
 
 Sem conexão com o broker, o LCD e o buzzer funcionam da mesma forma. O evento fica guardado na fila do dispositivo e chega ao painel quando a conexão voltar.
 
@@ -691,12 +704,12 @@ Sem conexão com o broker, o LCD e o buzzer funcionam da mesma forma. O evento f
 ### 5.4. Acompanhamento pelo painel
 
 
-Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo de manutenção: abrir o ciclo, registrar as NFs, autorizar a retirada e encerrar o ciclo. Antes de começar, instale o painel e conecte-o à ESP32 conforme a [seção 3.3](#33-conectar-o-dashboard-à-esp32-em-bancada). A ESP32 precisa estar ligada e com a área **Comunicação** indicando "Conectado ao broker".
+Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo de manutenção: abrir o ciclo, registrar as NFs, autorizar a retirada e encerrar o ciclo. Antes de começar, instale o painel e conecte-o à ESP32 conforme a [seção 3.3](#33-conectar-o-dashboard-à-esp32-em-bancada). A ESP32 precisa estar ligada e com a área **Comunicação** indicando "Conectado ao broker". Se o painel pedir usuário e senha, entre como na [seção 3.2](#32-instalar-e-abrir-o-dashboard); cada conta vê só a própria área.
 
 **Consultar o estado do dispositivo**
 
 1. Com o modo **Dispositivo real** selecionado no alto da tela, clique em **Ver dispositivo**, abaixo da barra superior, para abrir a tela **Dispositivos**.
-2. Em **Selecionar equipamento / TAG**, escolha o identificador configurado na ESP32. A Figura 24, na seção 4.4, mostra essa tela com o dispositivo conectado.
+2. Em **Selecionar equipamento / TAG**, escolha o identificador configurado na ESP32. A Figura 25, na seção 4.4, mostra essa tela com o dispositivo conectado.
 3. Leia os cartões de estado:
    - **Lacre:** "Íntegro", "Retirada autorizada" ou "Violado".
    - **Bateria:** percentual informado pelo dispositivo e o aviso "Bateria baixa" abaixo de 20%. Na placa v18 desta versão, sem o divisor montado, o cartão mostra "Sem leitura".
@@ -712,11 +725,11 @@ Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo
 3. Para **Registrar NF de remessa**, preencha **Número anonimizado da NF** com até 15 caracteres, usando letras, dígitos, `-`, `.` ou `/`. O painel converte as letras para maiúsculas.
 4. Para **Autorizar retirada** e **Encerrar ciclo**, marque a caixa "Confirmo …" depois de conferir o identificador do dispositivo.
 5. Clique em **Enviar comando ao ESP32**. Enquanto o dispositivo não responde, o botão mostra "Aguardando resposta…" e não aceita outro comando.
-6. Acompanhe o registro que aparece abaixo do formulário. A sequência normal é "Criado", "Publicado no broker" e "Executado pelo ESP32". O LCD da placa também mostra uma mensagem curta, como "Ciclo iniciado" ou "Autorizacao ok". A Figura 29 mostra dois registros de **Encerrar ciclo**: o de baixo, recusado porque o lacre estava aberto, e o de cima, executado depois que o lacre foi fechado.
+6. Acompanhe o registro que aparece abaixo do formulário. A sequência normal é "Criado", "Publicado no broker" e "Executado pelo ESP32". O LCD da placa também mostra uma mensagem curta, como "Ciclo iniciado" ou "Autorizacao ok". A Figura 30 mostra dois registros de **Encerrar ciclo**: o de baixo, recusado porque o lacre estava aberto, e o de cima, executado depois que o lacre foi fechado.
 
 ![Central de comandos do painel com dois pedidos de Encerrar ciclo: um recusado pelo ESP32 com o motivo lacre_aberto e outro executado pelo ESP32, cada um com as etapas Criado, Publicado no broker e a resposta](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct87Dashboard.png)
 
-*Figura 29 — Registros da **Central de comandos**: o pedido mais recente aparece no alto. Fonte: captura do painel pelo grupo G01, 30/11/2026.*
+*Figura 30 — Registros da **Central de comandos**: o pedido mais recente aparece no alto. Fonte: captura do painel pelo grupo G01, 30/11/2026.*
 
 **Ordem dos comandos em um ciclo**
 
@@ -728,7 +741,7 @@ Pelo painel, você consulta o estado do dispositivo e envia os comandos do ciclo
 
 **Quando o comando não é executado**
 
-Se o registro mostrar "Recusado pelo ESP32", como no registro de baixo da Figura 29, leia o motivo exibido e corrija a situação antes de repetir:
+Se o registro mostrar "Recusado pelo ESP32", como no registro de baixo da Figura 30, leia o motivo exibido e corrija a situação antes de repetir:
 
 - `ciclo_ativo`: já existe um ciclo aberto. Encerre-o antes de abrir outro.
 - `sem_ciclo_ativo`: não há ciclo aberto. Use **Abrir ciclo** primeiro.
@@ -747,11 +760,11 @@ O tratamento dos alertas (**Ciente**, **Em tratamento** e **Resolvido**, com jus
 
 Algumas leituras do protótipo podem estar desatualizadas ou indisponíveis. Antes de tomar uma decisão pelo LCD ou pelo painel, confira os casos abaixo.
 
-**Posição sem sinal do GNSS.** O módulo GNSS precisa de visada do céu. Depois de ligar o dispositivo ao ar livre, a primeira posição pode levar de alguns segundos a vários minutos, conforme o módulo e o tempo que ele ficou desligado. Até lá, a tela **Última posição** mostra "sem fix ainda", e o painel não mostra coordenadas. Em local coberto, o sinal se perde: o dispositivo mantém a última posição válida e a idade cresce, como na Figura 30. No painel, o cartão **Última posição válida** mostra "GNSS sem fix" e avisa que a posição é antiga. Para recuperar o sinal, leve a antena para perto de uma janela ou ao ar livre, com a face cerâmica para cima e sem metal por cima, e aguarde a idade voltar a "ha 0 s". Mesmo com sinal, a posição é a última obtida, não a localização em tempo real, e a precisão do módulo ainda não foi medida.
+**Posição sem sinal do GNSS.** O módulo GNSS precisa de visada do céu. Depois de ligar o dispositivo ao ar livre, a primeira posição pode levar de alguns segundos a vários minutos, conforme o módulo e o tempo que ele ficou desligado. Até lá, a tela **Última posição** mostra "sem fix ainda", e o painel não mostra coordenadas. Em local coberto, o sinal se perde: o dispositivo mantém a última posição válida e a idade cresce, como na Figura 31. No painel, o cartão **Última posição válida** mostra "GNSS sem fix" e avisa que a posição é antiga. Para recuperar o sinal, leve a antena para perto de uma janela ou ao ar livre, com a face cerâmica para cima e sem metal por cima, e aguarde a idade voltar a "ha 0 s". Mesmo com sinal, a posição é a última obtida, não a localização em tempo real, e a precisão do módulo ainda não foi medida.
 
 ![LCD do protótipo sem sinal do GNSS, mostrando "Ultima posicao ha 21 s"](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct93Print1LcdPerdaSinal.png)
 
-*Figura 30 — LCD sem sinal do GNSS: a última posição é mantida, e a idade cresce. Fonte: foto do protótipo de bancada pelo grupo G01, 03/12/2026.*
+*Figura 31 — LCD sem sinal do GNSS: a última posição é mantida, e a idade cresce. Fonte: foto do protótipo de bancada pelo grupo G01, 03/12/2026.*
 
 **Bateria sem leitura.** Nesta versão, o divisor da bateria não foi montado, e o nível das células não é lido: a tela **Bateria** mostra "sem sensor", e o painel mostra "Sem leitura". Isso não indica bateria vazia. Para saber a carga, peça à pessoa técnica responsável que meça a tensão entre P+ e P− do BMS com o multímetro: as células devem estar entre 6,5 e 8,4 V (seção 2.5). "sensor com falha" só aparece no ambiente de ensaio da bateria (seção 4.3) e indica divisor desligado ou interrompido.
 

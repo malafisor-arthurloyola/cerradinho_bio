@@ -10,30 +10,33 @@
 
 ## 👨‍🎓 Integrantes
 
-<!-- PENDENTE: adicionar o link do LinkedIn de cada integrante no formato [Nome](https://www.linkedin.com/in/...). -->
-- Arthur Dantas Pereira Loyola
-- Bruno Fernandes Ramos
-- Guilherme Nunes Fernandes e Silva
-- Heloísa Noda Kadota
-- Luiz Gustavo Campos Cazelatto
-- Pablo Marchina
-- Rachel Durante Silvestre
+- [Arthur Dantas Pereira Loyola](https://www.linkedin.com/in/arthur-loyola/)
+- [Bruno Fernandes Ramos](https://www.linkedin.com/in/brunoframos/)
+- [Guilherme Nunes Fernandes e Silva](https://www.linkedin.com/in/guilhermenunesfernandesesilva/)
+- [Heloísa Noda Kadota](https://www.linkedin.com/in/heloisa-kadota/)
+- [Luiz Gustavo Campos Cazelatto](https://www.linkedin.com/in/luiz-cazelatto/)
+- [Pablo Marchina](https://www.linkedin.com/in/pablo-marchina/)
+- [Rachel Durante Silvestre](https://www.linkedin.com/in/racheldurantesilvestre/)
 
 ## 👩‍🏫 Professores
 
 ### Orientadora
 
-- Camila Naves Arantes
+- [Camila Naves Arantes](https://www.linkedin.com/in/camilanarantes/)
 
 ### Instrutores
 
-<!-- PENDENTE: listar os instrutores do módulo com o link do LinkedIn. -->
+- [Bruna Mayer](https://www.linkedin.com/in/bruna-mayer/)
+- [Egon Daxbacher](https://www.linkedin.com/in/egondaxbacher/)
+- [Fernando Pizzo](https://www.linkedin.com/in/fernandopizzo/)
+- [Laiza Ribeiro](https://www.linkedin.com/in/laizaribeiro/)
+- [Ovídio Netto](https://www.linkedin.com/in/ovidio-netto/)
 
 ## 📜 Descrição
 
 O GuaráTracking é uma solução IoT desenvolvida com a **CerradinhoBio** para acompanhar equipamentos enviados à manutenção externa. Cada ciclo de manutenção recebe um dispositivo reutilizável, fixado ao equipamento com um lacre e vinculado à nota fiscal de remessa, ao fornecedor, ao responsável e ao prazo previsto. O dispositivo informa periodicamente a última localização GNSS válida e registra eventos de lacre; o fluxo de manutenção prevê cálculo de dias fora, avisos de atraso e permanência (referência inicial de 150 dias) e histórico por ciclo quando a TAG é reutilizada. O projeto prevê uma API para consulta dos dados por ferramentas de BI. A proposta reduz consultas dispersas e cobranças manuais entre PCM, Fiscal e Logística.
 
-O protótipo evoluiu da simulação e da bancada offline para o ESP32 conectado por MQTT sobre TLS ao EMQX Cloud. O dashboard React recebe a telemetria por WebSocket. No Artefato 12, o CT89 registra a violação física do lacre e o alerta no dashboard. O CT87 registra a recusa de encerramento com lacre aberto e a aceitação depois de fechá-lo, com a NF de retorno registrada. O ambiente integrado do CT102 passou em computador. A demonstração física reúne os dois LEDs, as entradas, o LCD e o dashboard e ainda aguarda execução. [Artefato 12 — evidências por critério](document/documentacao.md#artefato-12-evidencias) · [CT87 — encerramento](document/documentacao.md#artefato-12-ct87) · [CT89 — violação do lacre](document/documentacao.md#artefato-12-ct89) · [CT102](document/documentacao.md#artefato-12-ct102).
+O dispositivo usa um ESP32 com receptor GNSS, LCD, botões, buzzer e um lacre em anel condutivo. Quando o anel é aberto sem autorização, o LCD mostra a violação e o buzzer toca em bipes intermitentes até o lacre ser fechado, por no máximo 30 segundos. O dispositivo publica o estado e os eventos do lacre por MQTT sobre TLS no EMQX Cloud, e o dashboard web, em React, recebe essa telemetria por WebSocket seguro, mostra o estado do lacre, a bateria e os alertas, e envia comandos ao dispositivo. Nos ensaios com a placa física, a violação do lacre durante um ciclo ativo chegou ao dashboard como alerta (CT89), e o encerramento de um ciclo com o lacre aberto foi recusado até o lacre ser fechado e a NF de retorno registrada (CT87). Os detalhes estão na [documentação do projeto](document/documentacao.md).
 
 Projeto no Wokwi: https://wokwi.com/projects/478276108359405569.
 
@@ -73,10 +76,54 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 - <b>platformio.ini</b>: ambientes de compilação para os circuitos simulados e as montagens físicas. O [guia do firmware](src/firmware/README.md) indica qual perfil corresponde à montagem.
 
+```
+├── .gitlab/         modelo dos cards do Kanban
+├── .kiro/           configurações do Kiro
+├── .vscode/         tarefas e extensões do VS Code
+├── assets/          imagens e vídeos da documentação
+├── chips/           chip GPS do Wokwi
+├── docker/          broker MQTT local (EMQX)
+├── document/        documentação, manual e outros/
+├── framekit/        requisitos no FrameKit
+├── include/         cabeçalhos do firmware
+├── scripts/         preparação, compilação e verificação
+├── skills/          instruções para agentes de IA
+├── src/
+│   ├── firmware/    código do ESP32
+│   └── frontend/    dashboard web
+├── tests/           testes em computador
+├── video/           vídeo de arquitetura
+├── AGENT.md
+├── platformio.ini
+└── README.md
+```
+
+## 💻 Tecnologias utilizadas
+
+| Parte | Tecnologia | Versão |
+| --- | --- | --- |
+| Firmware | C++ com framework Arduino, na plataforma Espressif32 | 6.12.0 |
+| Firmware | PlatformIO Core (compilação e gravação) | 6.2.0 |
+| Firmware | TinyGPSPlus (posição GNSS) | 1.0.3 |
+| Firmware | LiquidCrystal_I2C (LCD) | 1.1.4 |
+| Firmware | PubSubClient (MQTT) | 2.8 |
+| Dashboard | Node.js | 22.22.2 ou posterior na série 22 |
+| Dashboard | TypeScript | 5.8.3 |
+| Dashboard | React | 19.3.1 |
+| Dashboard | Vite | 6.4.6 |
+| Dashboard | MQTT.js (telemetria por WebSocket) | 5.16.1 |
+| Dashboard | MapLibre GL JS (mapa) | 5.24.1 |
+| Broker na nuvem | EMQX Cloud Serverless, com MQTT sobre TLS e WebSocket seguro | Serviço gerenciado |
+| Broker local | EMQX em Docker | 5.8.9 |
+| Simulação | Wokwi | Serviço web e extensão do VS Code |
+
+As versões do firmware estão fixadas no [`platformio.ini`](platformio.ini), as do dashboard no [`package-lock.json`](src/frontend/package-lock.json) e a do broker local no [`docker-compose.yml`](docker/emqx/docker-compose.yml).
+
 ## 🔧 Execução dos projetos
 
 - [Firmware do ESP32](src/firmware/README.md) — escolha da pinagem de bancada, configuração de Wi-Fi e MQTT, compilação e gravação.
 - [Dashboard web](src/frontend/README.md) — instalação a partir do clone, demonstração e conexão com a placa real.
+- [Manual de instruções](document/manual-de-instrucoes.md) — montagem, instalação, configuração, operação e descarte.
 - [Broker EMQX local](docker/emqx/README.md) — ambiente Docker para testes de desenvolvimento.
 
 Escolha o modo conforme o que deseja verificar:
@@ -89,8 +136,9 @@ Escolha o modo conforme o que deseja verificar:
 
 ### Ambiente
 
-- Placa `esp32dev`, framework Arduino, Espressif32 `6.12.0`, TinyGPSPlus `1.0.3` e LiquidCrystal_I2C `1.1.4` (LCD do protótipo V2).
-- VS Code com as extensões PlatformIO e Wokwi, Python 3.10+ para os scripts e uma [versão do Node.js compatível com o frontend](src/frontend/README.md#executar) para rodar o painel.
+- Placa `esp32dev`, framework Arduino, Espressif32 `6.12.0`, TinyGPSPlus `1.0.3`, LiquidCrystal_I2C `1.1.4` (LCD) e PubSubClient `2.8` (MQTT). O PlatformIO instala as bibliotecas na primeira compilação.
+- VS Code com as extensões PlatformIO IDE (PlatformIO Core `6.2.0`) e Wokwi, Python 3.10+ para os scripts e Node.js `22.22.2` ou posterior na série 22 para o painel. As [outras séries aceitas](src/frontend/README.md#executar) estão no guia do dashboard.
+- Arduino IDE 2.x, opcional, para verificar o [teste de ligações do circuito](src/firmware/prototipo_wokwi/README.md): placa ESP32 Dev Module, pacote `esp32` da Espressif `2.0.17`, sem bibliotecas adicionais.
 - Configure Wi-Fi e MQTT para o ESP32 em `include/secrets.h`, usando `include/secrets.example.h` como modelo. `include/config.local.h` é opcional para ajustar a rede da simulação. Ambos os arquivos de configuração pessoal são ignorados pelo Git.
 
 ### Compilação e verificação
@@ -118,7 +166,17 @@ No ambiente `demo`, a localização é coletada a cada 30 segundos e 1 s simula 
 
 ### Execução no ESP32 físico
 
-Siga o [guia do firmware](src/firmware/README.md) para escolher a montagem, configurar o broker, gravar a placa via USB e conferir a publicação de telemetria no monitor serial.
+1. Copie `include/secrets.example.h` para `include/secrets.h` e preencha a rede Wi-Fi de 2,4 GHz e o broker, conforme o [guia do firmware](src/firmware/README.md#configure-wi-fi-e-mqtt).
+2. Ligue a placa por um cabo USB de dados e, no terminal do PlatformIO, na raiz do repositório, compile, grave e abra o monitor serial. O exemplo usa a montagem de três botões; para outra montagem, troque o ambiente pelo indicado no [guia](src/firmware/README.md#escolha-o-ambiente-de-compilação).
+
+    ```powershell
+    pio run -e bancada-3botoes
+    pio run -e bancada-3botoes -t upload
+    pio device monitor -b 115200
+    ```
+
+3. Confira no monitor serial as mensagens `[mqtt] conectado` e `[mqtt] status publicado`.
+4. Abra o dashboard no modo **Dispositivo real**, com o mesmo identificador do dispositivo, para ver os dados chegando. Os passos estão no [roteiro da placa real](src/frontend/README.md#placa-real-no-emqx-cloud).
 
 ### Verificações locais
 
@@ -126,13 +184,30 @@ As verificações em computador, a auditoria da documentação e a compilação 
 
 ## 🗃 Histórico de lançamentos
 
+* 0.5.0 - 15/12/2026
+    * Sprint 5: arquitetura refinada da solução, protótipo final com a placa do grupo soldada, manual de instruções final e vídeo de demonstração.
+
+* 0.4.0 - 05/12/2026
+    * Sprint 4: arquitetura do protótipo, placa do grupo em KiCad, ESP32 físico conectado ao EMQX Cloud por MQTT sobre TLS, dashboard recebendo a telemetria por WebSocket seguro, lacre em anel condutivo, violação do lacre com alerta no dashboard (CT89) e recusa de encerramento com o lacre aberto (CT87).
+
+* 0.3.0 - 21/11/2026
+    * Sprint 3: metodologia RM-ODP, arquitetura da solução, protótipo com MQTT e I2C publicando o estado e os eventos do lacre num broker e recebendo comandos do dashboard, e primeira versão do dashboard web.
+
 * 0.2.0 - 05/11/2026
     * Sprint 2: jornadas atual e futura e storyboard de Geraldo, oito requisitos não funcionais, matriz de rastreabilidade atualizada, testes no Wokwi V2 e protótipo físico offline com ESP32, GPS, LCD e alerta de violação do lacre.
 
 * 0.1.0 - 24/10/2026
     * Sprint 1: entendimento do negócio (contexto da indústria, Cinco Forças de Porter, SWOT, Value Proposition Canvas, matriz de riscos, política de privacidade e BOM), personas, requisitos funcionais, regras de negócio, matriz de rastreabilidade e protótipo inicial no Wokwi com os casos de teste CT01–CT23 e CT35.
 
+## 📚 Referências
+
+- CERRADINHOBIO. *CerradinhoBio*. Disponível em: https://www.cerradinhobio.com.br/negocios-e-atividades/cerradinhobio/. Acesso em: 15 out. 2026.
+- ESPRESSIF SYSTEMS. *Sleep Modes — ESP32, ESP-IDF v4.4.3*. Disponível em: https://docs.espressif.com/projects/esp-idf/en/v4.4.3/esp32/api-reference/system/sleep_modes.html. Acesso em: 21 out. 2026.
+- INTERNATIONAL TELECOMMUNICATION UNION. *Information technology — Open Distributed Processing — Reference Model: Overview*. Recomendação ITU-T X.901 (08/1997). Genebra: ITU, 1997. Disponível em: https://www.itu.int/rec/T-REC-X.901-199708-I/en. Acesso em: 10 nov. 2026.
+- WOKWI. *Custom Chips API — Getting Started*. Disponível em: https://docs.wokwi.com/chips-api/getting-started. Acesso em: 21 out. 2026.
+
+A lista completa está na [seção 5 da documentação](document/documentacao.md#c5).
+
 ## 📋 Licença
 
-<!-- PENDENTE: aplicar a licença Creative Commons Attribution 4.0 International citando o Inteli e o grupo G01, conforme os critérios da disciplina, após aprovação do grupo. -->
-A definição da licença de redistribuição deste repositório deve ser aprovada pelos titulares do projeto. Nenhuma licença é presumida.
+<p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/"><span property="dct:title">GuaráTracking</span> by <span property="cc:attributionName">Inteli, <a href="https://www.linkedin.com/in/arthur-loyola/">Arthur Dantas Pereira Loyola</a>, <a href="https://www.linkedin.com/in/brunoframos/">Bruno Fernandes Ramos</a>, <a href="https://www.linkedin.com/in/guilhermenunesfernandesesilva/">Guilherme Nunes Fernandes e Silva</a>, <a href="https://www.linkedin.com/in/heloisa-kadota/">Heloísa Noda Kadota</a>, <a href="https://www.linkedin.com/in/luiz-cazelatto/">Luiz Gustavo Campos Cazelatto</a>, <a href="https://www.linkedin.com/in/pablo-marchina/">Pablo Marchina</a> e <a href="https://www.linkedin.com/in/racheldurantesilvestre/">Rachel Durante Silvestre</a> (Grupo G01)</span> is licensed under <a href="https://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">Creative Commons Attribution 4.0 International<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1" alt="CC"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1" alt="BY"></a></p>

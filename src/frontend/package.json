@@ -7,6 +7,7 @@
     "dev": "vite",
     "celular": "vite --mode celular --host --port 5180",
     "build": "tsc --noEmit && vite build",
+    "build:teste": "tsc --noEmit && vite build --mode teste",
     "preview": "vite preview",
     "test": "vitest run .vitest.test",
     "test:watch": "vitest .vitest.test",

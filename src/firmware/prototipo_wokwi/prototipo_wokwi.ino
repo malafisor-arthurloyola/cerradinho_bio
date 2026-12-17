@@ -1,10 +1,10 @@
 // Teste isolado de ligacao. O PlatformIO compila ../main.cpp como firmware principal.
 // Autorizacao e ciclo aparecem apenas no diagnostico; sem regras de negocio aqui.
-// O LCD I2C (GPIO21/22) e testado pelo firmware principal.
-const int BUZZER = 23;
-const int SW_LACRE = 27, SW_REDE = 18;
-const int BTN_AUTORIZAR = 33, BTN_CICLO = 14;
-const int BTN_AVANCAR = 25, BTN_VOLTAR = 26;
+// O LCD I2C (GPIO21/23) e testado pelo firmware principal.
+const int BUZZER = 12;
+const int SW_LACRE = 27, SW_REDE = 16;
+const int BTN_AUTORIZAR = 15, BTN_CICLO = 5;
+const int BTN_AVANCAR = 25, BTN_VOLTAR = 32;
 const int POT_BATERIA = 34;                    // ADC1
 unsigned long ultimaLeitura = 0;
 unsigned long caracteresGps = 0;
@@ -12,7 +12,7 @@ bool buzzerLigado = false;
 
 void setup() {
   Serial.begin(115200);
-  Serial2.begin(9600, SERIAL_8N1, 16, 17);
+  Serial2.begin(9600, SERIAL_8N1, 36, 17);
   pinMode(BUZZER, OUTPUT);
   pinMode(SW_LACRE, INPUT_PULLUP);
   pinMode(SW_REDE, INPUT_PULLUP);

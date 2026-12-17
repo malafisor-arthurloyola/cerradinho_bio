@@ -89,6 +89,20 @@
 #ifndef ECONOMY_CHECK_INTERVAL_S
 #define ECONOMY_CHECK_INTERVAL_S 0
 #endif
+// Intervalo por proximidade das cercas (card #269), so com viagem em andamento (comando `cercas`).
+// Os intervalos nunca passam do intervalo padrao acima. PENDENTE DE VALIDACAO (consumo nao medido).
+#ifndef ECONOMY_NEAR_INTERVAL_S
+#define ECONOMY_NEAR_INTERVAL_S 300
+#endif
+#ifndef ECONOMY_NEAR_MARGIN_M
+#define ECONOMY_NEAR_MARGIN_M 1000
+#endif
+#ifndef ECONOMY_TRANSIT_INTERVAL_S
+#define ECONOMY_TRANSIT_INTERVAL_S 3600
+#endif
+#ifndef ECONOMY_TRANSIT_HOLD_S
+#define ECONOMY_TRANSIT_HOLD_S 21600
+#endif
 // Limites da janela (PENDENTE DE VALIDACAO com o parceiro e no CT26/CT28).
 #ifndef ECONOMY_GNSS_TIMEOUT_S
 #define ECONOMY_GNSS_TIMEOUT_S 90
@@ -100,6 +114,15 @@
 // durante o sono e so o ESP32 dorme (o prototipo atual nao tem essa chave).
 #ifndef GNSS_POWER_PIN
 #define GNSS_POWER_PIN -1
+#endif
+
+// Modo normal: intervalo do `status` periodico e da leitura do GNSS no ciclo acelerado (DEMO_MODE=1).
+// O MODO DE TESTE (ambiente `teste-rapido`) usa 10000 nos dois.
+#ifndef MQTT_STATUS_INTERVAL_MS
+#define MQTT_STATUS_INTERVAL_MS 60000
+#endif
+#ifndef DEMO_SAMPLE_INTERVAL_MS
+#define DEMO_SAMPLE_INTERVAL_MS 30000
 #endif
 
 // Padrao: broker local (EMQX no Docker), porta 1883, sem TLS. MQTT_TLS 1 = EMQX Cloud (8883).
@@ -218,7 +241,7 @@ constexpr bool SealIsButton = SEAL_INPUT_ENABLED && SEAL_INPUT_BUTTON && !POWER_
 constexpr uint32_t GpsBaud = 9600;
 constexpr uint32_t ConsoleBaud = 115200;
 constexpr uint32_t WeekMs = 7UL * 24UL * 60UL * 60UL * 1000UL;
-constexpr uint32_t SampleIntervalMs = DEMO_MODE ? 30000UL : WeekMs;
+constexpr uint32_t SampleIntervalMs = DEMO_MODE ? DEMO_SAMPLE_INTERVAL_MS : WeekMs;
 constexpr uint32_t FixMaxAgeMs = 3000;
 constexpr uint32_t GpsWaitMs = 10000;
 constexpr uint32_t HeartbeatMs = 2000;
@@ -235,6 +258,10 @@ constexpr bool EconomyMode = POWER_MODE_ECONOMY;
 constexpr uint32_t EconomyIntervalS =
     ECONOMY_WAKE_INTERVAL_S > 0 ? ECONOMY_WAKE_INTERVAL_S : 86400UL / ECONOMY_WINDOWS_PER_DAY;
 constexpr uint32_t EconomyCheckIntervalS = ECONOMY_CHECK_INTERVAL_S;
+constexpr uint32_t EconomyNearIntervalS = ECONOMY_NEAR_INTERVAL_S;
+constexpr uint32_t EconomyNearMarginM = ECONOMY_NEAR_MARGIN_M;
+constexpr uint32_t EconomyTransitIntervalS = ECONOMY_TRANSIT_INTERVAL_S;
+constexpr uint32_t EconomyTransitHoldS = ECONOMY_TRANSIT_HOLD_S;
 constexpr uint32_t EconomyGnssTimeoutMs = ECONOMY_GNSS_TIMEOUT_S * 1000UL;
 constexpr uint32_t EconomyNetworkTimeoutMs = ECONOMY_NETWORK_TIMEOUT_S * 1000UL;
 constexpr uint32_t EconomyWifiAttemptMs = 15000;   // espera por tentativa de Wi-Fi
