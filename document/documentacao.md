@@ -1017,7 +1017,7 @@ A evolução online deverá acrescentar serviço de aplicação e persistência,
 
 A Figura 3.3.6-1 detalha a arquitetura da seção 3.3.5 com base nos ensaios online da montagem física de três botões. O ponto de vista de tecnologia associa as funções dessa arquitetura a componentes e interfaces concretos. O ESP32 adquire sinais, aplica as regras do ciclo e mantém o estado local. O EMQX distribui telemetria e comandos, e o painel web apresenta os dados ao operador e recebe suas ações. [[65, seção 9]](#ref-65) · [Diagrama da Sprint 3](../assets/3-desenvolvimento-resultados/3.3.5-arquitetura-solucao/arquiteturaSprint3.svg) · [Montagem física](../src/firmware/prototipo_3botoes/LIGACOES.md).
 
-**Escopo da versão da placa.** A arquitetura desta seção, a Figura 3.3.6-1 e o esquemático da Figura 3.3.6-3 correspondem à **placa v17**, a usinada e montada na Sprint 4. A **v18** (divisor da bateria na própria placa, sem o J5 e com o J12) é um adiantamento da Sprint 5: aparece neste texto apenas onde indicado. O protótipo físico usa a v17, e a arquitetura refinada segue para a v19 (seção 3.3.7). O bloco 15 da Figura 3.3.6-1 representa o divisor da bateria como foi projetado para o protótipo, ainda não montado na placa; a montagem entra com a v18 (R2, R3, C3 e J12), na Sprint 5, e por isso a v18 não altera o diagrama.
+**Escopo da versão da placa.** A arquitetura desta seção, a Figura 3.3.6-1 e o esquemático da Figura 3.3.6-3 correspondem à **placa v17**, a usinada e montada na Sprint 4. A **v18** (divisor da bateria na própria placa, sem o J5 e com o J12) é um adiantamento da Sprint 5: aparece neste texto apenas onde indicado. O protótipo final também usa a v17. A seção 3.3.7 apresenta a v19 como evolução projetada para uma próxima montagem. O bloco 15 da Figura 3.3.6-1 representa o divisor da bateria como foi projetado para o protótipo, ainda não montado na placa; a montagem entra com a v18 (R2, R3, C3 e J12), na Sprint 5, e por isso a v18 não altera o diagrama.
 
 **Cerca virtual fora da figura.** A cerca virtual do painel (decisão da etapa do ativo pela posição do GNSS, central de avisos e comando `alarme` para o buzzer) não consta na Figura 3.3.6-1 porque o código já está integrado ao painel, mas a funcionalidade ainda está em fase de testes de campo. A figura mostra apenas o que já foi verificado na bancada. Depois da aprovação e do ensaio, a cerca entra na arquitetura refinada da seção 3.3.7 (Sprint 5), junto com o serviço que guarda as cercas e os avisos.
 
@@ -1042,7 +1042,7 @@ Os identificadores da Tabela 3.3.6-1 correspondem aos blocos da figura. A tabela
 | 05 | Flash NVS com Preferences · armazenamento local | Persiste contexto do ciclo e do lacre, referência de posição e fila de até oito eventos de negócio. Mantém até 16 registros de diagnóstico em área própria. | Leitura e gravação na flash interna. O firmware recupera o contexto salvo ao reiniciar. |
 | 06 | LCD de caracteres 16×2 com adaptador I²C · display | Exibe seis telas com NF de remessa, prazo e dias fora, idade ou disponibilidade da última posição, bateria, lacre e conexão MQTT com fila. Também mostra mensagens de confirmação e violação. | SDA no GPIO21 e SCL no GPIO22, endereço `0x27`, 50 kHz, 5 V e GND comum. Apaga após 15 s de inatividade. O primeiro toque de navegação desperta o visor. |
 | 07 | Buzzer · atuador sonoro | Sinaliza violação do lacre com tom de 2.700 Hz, alternando 500 ms ligado e 500 ms desligado por até 30 s, ou até cessar a condição de alarme. | Saída PWM do periférico LEDC no GPIO13, com retorno ao GND. Também toca por 1 a 30 s quando o painel envia o comando `alarme` em `cmd`. A atuação se limita ao alarme local. |
-| 08 | Placa do grupo v17, projetada no KiCad · montagem e alimentação | Placa de uma face, de 96,1 × 74,1 mm, que recebe o ESP32 e os três botões e substitui as duas protoboards e os jumpers da montagem descrita na seção 1.1 do manual. Liga os módulos por conectores: J3 ao LCD (5 V, GND, GPIO21 e GPIO22), J4 ao GNSS (3,3 V, GND e TX do módulo no GPIO36), J5, removido na Sprint 4 (era o potenciômetro de teste da bateria, no GPIO34), J6 ao buzzer (GPIO13) e J7 ao lacre (GPIO27, com 1 kΩ e 100 nF). Prevê alimentação por duas células 18650 em série, proteção BMS 2S, chave geral e regulador LM2596 ajustado em 5,0 V. | Usinada, soldada e conferida pino a pino com multímetro. O J5 fica vazio e sem solda: a bateria é lida pelo divisor do bloco 15. O GNSS ligado ao J4 ainda não foi ensaiado. O cabo USB do ESP32 não deve ser ligado junto com as baterias, porque a placa não separa as duas fontes. Na montagem em protoboard do manual, o cabo USB é a única alimentação. [Projeto da placa](../src/firmware/placa_do_grupo/README.md). |
+| 08 | Placa do grupo v17, projetada no KiCad · montagem e alimentação | Placa de uma face, de 96,1 × 74,1 mm, que recebe o ESP32 e os três botões e substitui as duas protoboards e os jumpers da montagem descrita na seção 1.1 do manual. Liga os módulos por conectores: J3 ao LCD (5 V, GND, GPIO21 e GPIO22), J4 ao GNSS (3,3 V, GND e TX do módulo no GPIO36), J5, removido na Sprint 4 (era o potenciômetro de teste da bateria, no GPIO34), J6 ao buzzer (GPIO13) e J7 ao lacre (GPIO27, com 1 kΩ e 100 nF). Prevê alimentação por duas células 18650 em série, proteção BMS 2S, chave geral e regulador LM2596 ajustado em 5,0 V. | Usinada, soldada e conferida pino a pino com multímetro. O J5 fica vazio e sem solda. A v17 montada não lê a tensão da bateria; o bloco 15 descreve o divisor projetado. O GNSS ligado ao J4 ainda não foi ensaiado. O cabo USB do ESP32 não deve ser ligado junto com as baterias, porque a placa não separa as duas fontes. Na montagem em protoboard do manual, o cabo USB é a única alimentação. [Projeto da placa](../src/firmware/placa_do_grupo/README.md). |
 | 09 | Monitor Serial em computador · diagnóstico | Exibe registros JSON, amostras GNSS, detalhes da conexão e a indicação de atividade do ESP32, configurada para sair a cada 2 s em operação normal. | UART0 a 115.200 bit/s via conversor USB–serial da placa e cabo USB. Recurso de bancada. |
 | 10 | Ponto de acesso Wi-Fi de 2,4 GHz · conectividade | Dá ao ESP32 acesso à rede IP com internet durante os ensaios. | Enlace sem fio entre ESP32 e ponto de acesso. A internet conduz a sessão MQTT/TLS até o EMQX Cloud. |
 | 11 | EMQX Cloud Serverless · broker MQTT | Recebe publicações e encaminha as mensagens aos clientes conforme suas assinaturas. Mantém as últimas mensagens de `status` e `online` disponíveis para novos assinantes e publica `offline` em `online` pelo Last Will em caso de perda anormal da sessão. | MQTT sobre TLS na porta 8883 para o ESP32. MQTT sobre WebSocket seguro (WSS) na porta 8084 para o navegador. |
@@ -1182,7 +1182,7 @@ A placa de circuito, de uma face e com 96,1 × 74,1 mm, foi projetada no KiCad p
 
 **Bateria e lacre nesta montagem.** O conector J7 existe na placa e recebe o anel do lacre quando ele é usado. O J5, do potenciômetro, existe só na v17 e ficou vazio; a v18, adiantamento da Sprint 5, não o tem e traz o divisor da bateria no lugar:
 
-- **Bateria.** A tensão das células 18650 chega ao GPIO34 pelo divisor de 100 kΩ e 33 kΩ do bloco 15, lido com o ambiente `bancada-3botoes-bateria-real`. No firmware padrão (`bancada-3botoes`), o ADC não é lido: o LCD mostra "Bateria / sem sensor", o `status` publica `bateria_pct` nulo e o painel mostra "Sem leitura". O potenciômetro foi removido do projeto na Sprint 4, por não ter mais uso; os casos de teste que o usaram (CT12, CT13, CT23, CT51, CT55 e CT60) continuam válidos como registro da bancada e do simulador. Na v17 o divisor de 100 kΩ e 33 kΩ não está na placa e liga por fio no ensaio CT91. Na v18 ele já está na placa (R2 de 100 kΩ, R3 de 33 kΩ e C3 de 100 nF), e só o positivo depois da SW4 vem por um fio do J9 pino 1 ao J12, sem usar o 3,3 V. Sem esse fio, ou para ligar algo ao GPIO34, use `-e bancada-3botoes` ou o ambiente do ensaio, porque o `demo` e os demais ambientes também leem o pino.
+- **Bateria.** No circuito projetado, o divisor de 100 kΩ e 33 kΩ do bloco 15 leva a tensão das células 18650 ao GPIO34. O ambiente `bancada-3botoes-bateria-real` lê esse sinal quando o divisor está instalado. No firmware padrão (`bancada-3botoes`), o ADC não é lido: o LCD mostra "Bateria / sem sensor", o `status` publica `bateria_pct` nulo e o painel mostra "Sem leitura". O potenciômetro foi removido do projeto na Sprint 4, por não ter mais uso; os casos de teste que o usaram (CT12, CT13, CT23, CT51, CT55 e CT60) continuam válidos como registro da bancada e do simulador. Na v17 o divisor de 100 kΩ e 33 kΩ não está na placa e liga por fio no ensaio CT91. Na v18 ele já está na placa (R2 de 100 kΩ, R3 de 33 kΩ e C3 de 100 nF), e só o positivo depois da SW4 vem por um fio do J9 pino 1 ao J12, sem usar o 3,3 V. Sem esse fio, ou para ligar algo ao GPIO34, use `-e bancada-3botoes` ou o ambiente do ensaio, porque o `demo` e os demais ambientes também leem o pino.
 - **Lacre.** No firmware padrão, o lacre é simulado pelo comando MQTT `lacre` (bloco 13). Com o ambiente `bancada-3botoes-anel`, o J7 recebe o anel de fio do bloco 14, e o ESP32 passa a ler o lacre pelo GPIO27. O resistor de 1 kΩ e o capacitor de 100 nF do J7 formam um filtro contra ruído no fio, e o firmware ainda aplica debounce de 60 ms. O bloco do lacre e o do buzzer estão descritos em [Lacre e alarme](#lacre-e-alarme). Nos ambientes de economia, a entrada do lacre fica desativada.
 
 ![Esquemático da placa do grupo: ESP32 DevKitC no centro, conectores do LCD, GNSS, potenciômetro, buzzer e lacre à esquerda, botões e módulo 4G opcional à direita e a cadeia de alimentação no topo](../assets/3-desenvolvimento-resultados/3.3.6-arquitetura-prototipo/esquematicoPlacaV17.svg)
@@ -1275,15 +1275,15 @@ O modo de economia é uma configuração adicional do firmware. O ESP32 acorda p
 
 #### Visão geral
 
-A arquitetura desta seção é projetada para a placa **v19**, a evolução mais recente da placa do grupo: ela traz o divisor de tensão da bateria na própria placa, dispensa o J5 e afasta os furos do lacre. O protótipo físico foi montado com a v17.
+O protótipo final do GuaráTracking usa a **placa v17**, soldada e montada no case de MDF. A **v19** é uma evolução projetada para uma montagem futura. Ela incorpora o divisor da bateria introduzido na v18, elimina o conector J5 e aumenta o espaçamento entre os furos do lacre no J7. A [foto do protótipo](#prototipo-final-figuras) documenta a montagem com a v17.
 
-A Figura 3.3.7-1 resume o caminho da telemetria do dispositivo até o painel e o caminho de volta dos comandos. A Figura 3.3.7-2 detalha as interfaces entre os blocos. As duas figuras mostram o projeto da Sprint 5. Os blocos 01 a 15 mantêm a numeração da seção 3.3.6, e a Tabela 3.3.7-1 descreve os blocos acrescentados (16 a 22) e as atualizações dos blocos 08 e 12.
+A Figura 3.3.7-1 resume o caminho da telemetria do dispositivo até o painel e o caminho de volta dos comandos. A Figura 3.3.7-2 detalha as interfaces entre os blocos. A primeira figura ilustra o percurso da mensagem com o desenho da v18. A segunda identifica a v17 usada no protótipo e a evolução projetada da placa. Os blocos 01 a 15 mantêm a numeração da seção 3.3.6, e a Tabela 3.3.7-1 descreve os blocos acrescentados (16 a 22) e as atualizações dos blocos 08 e 12.
 
 ![Ilustração em traço técnico da arquitetura refinada: o case do GuaráTracking sobre a motobomba, o ponto de acesso Wi-Fi, o EMQX Cloud, dois computadores com o painel, o banco Supabase e o login, ligados por linhas tracejadas, com o caminho da mensagem em vermelho numerado de 1 a 8](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaRefinadaVisaoGeral.jpg)
 
-*Figura 3.3.7-1 — O caminho da mensagem na arquitetura refinada. Fonte: elaborada pelo grupo, com a placa desenhada a partir do arquivo KiCad da v18, base da v19, e o painel em capturas da aplicação.*
+*Figura 3.3.7-1 — Ilustração do caminho da mensagem na arquitetura refinada. O grupo usou o desenho KiCad da v18, versão intermediária do projeto da v19, e capturas do painel. O protótipo montado com a v17 aparece na Figura 3.4.5-1.*
 
-1. **GPS → ESP32.** O ATGM336H-5N envia frases NMEA pela UART2, a 9.600 bps. No perfil de bancada de três botões, o ESP32 tenta obter um fix a cada 30 s. A última posição válida fica na NVS, e o estado do lacre vem da entrada GPIO27 no perfil com anel. Na placa v19, o divisor leva também a tensão da bateria ao GPIO34.
+1. **GPS → ESP32.** O ATGM336H-5N envia frases NMEA pela UART2, a 9.600 bps. No perfil de bancada de três botões, o ESP32 tenta obter um fix a cada 30 s. A última posição válida fica na NVS, e o estado do lacre vem da entrada GPIO27 no perfil com anel.
 2. **Wi-Fi.** O `status` em JSON sai pela antena do case até o ponto de acesso, em 2,4 GHz.
 3. **EMQX Cloud.** MQTT sobre TLS, porta 8883, no tópico `guaratracking/<device_id>/status`.
 4. **Painel.** Assina o mesmo tópico por WebSocket seguro (porta 8084) e publica os comandos em `cmd`.
@@ -1294,27 +1294,27 @@ A Figura 3.3.7-1 resume o caminho da telemetria do dispositivo até o painel e o
 
 #### Diagrama de blocos
 
-![Diagrama de blocos da arquitetura refinada em quatro grupos: módulo IoT (GPS com antena, anel do lacre, bateria com BMS, LM2596 e divisor, botões, ESP32, LCD, buzzer, flash NVS, placa v19 e o protótipo com a v17), rede (ponto de acesso Wi-Fi e EMQX Cloud), aplicação (painel, cerca virtual, central de avisos, gestão do ativo, outro computador e MQTT Explorer) e dados (Supabase e o login), com as ligações rotuladas por interface e porta e o caminho da mensagem numerado de 1 a 8](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaRefinada.svg)
+![Diagrama de blocos da arquitetura refinada em quatro grupos: módulo IoT (GPS com antena, anel do lacre, bateria com BMS e LM2596, botões, ESP32, LCD, buzzer, flash NVS, protótipo com a v17 e projeto futuro da v19), rede (ponto de acesso Wi-Fi e EMQX Cloud), aplicação (painel, cerca virtual, central de avisos, gestão do ativo, outro computador e MQTT Explorer) e dados (Supabase e o login), com as ligações rotuladas por interface e porta e o caminho da mensagem numerado de 1 a 8](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaRefinada.svg)
 
-*Figura 3.3.7-2 — Diagrama de blocos da arquitetura refinada. Cada bloco traz o número, a categoria (sensor, microcontrolador, display, atuador, broker, interface, banco) e a função; cada ligação traz a interface ou o protocolo e a porta. Traço contínuo: ligação com fio ou interna; tracejado: sem fio ou pela internet; vermelho: o caminho da mensagem, na ordem de 1 a 8, explicada no quadro na base da figura. Blocos tracejados são previstos ou não usados: a placa v19, a soldar, e o MQTT Explorer, que só serve para diagnóstico. Fonte: [arquiteturaRefinada.svg](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaRefinada.svg), gerada por [arquiteturaRefinada.py](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaRefinada.py); versão textual em Mermaid: [arquiteturaSprint5.mmd](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaSprint5.mmd).*
+*Figura 3.3.7-2 — Diagrama de blocos da arquitetura refinada. Cada bloco traz o número, a categoria (sensor, microcontrolador, display, atuador, broker, interface, banco) e a função; cada ligação traz a interface ou o protocolo e a porta. Traço contínuo: ligação com fio ou interna; tracejado: sem fio ou pela internet; vermelho: o caminho da mensagem, na ordem de 1 a 8, explicada no quadro na base da figura. O bloco tracejado da v19 identifica uma evolução futura que ainda requer montagem e ensaios. O MQTT Explorer, também tracejado, é uma ferramenta de diagnóstico. Fonte: [arquiteturaRefinada.svg](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaRefinada.svg), gerada por [arquiteturaRefinada.py](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaRefinada.py); versão textual em Mermaid: [arquiteturaSprint5.mmd](../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/arquiteturaSprint5.mmd).*
 
 #### O que mudou nesta sprint
 
 As mudanças aparecem abaixo, com a imagem correspondente quando há, no mesmo traço da Figura 3.3.7-1.
 
-##### Placa v19, base da arquitetura
+##### Placa v17 utilizada e evolução projetada para a v19
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/placaV18Explodida.jpg" alt="Placa v18 em vista explodida: PCB, soquetes do ESP32, DevKitC e os módulos externos ligados por fios" width="820"></p>
 
 *Figura 3.3.7-3 — Placa v18 em vista explodida, com o ESP32 e os módulos externos. A v19 mantém este arranjo de módulos.*
 
-A **v19** é a placa para a qual a arquitetura foi projetada: traz o divisor na própria placa (R2 de 100 kΩ, R3 de 33 kΩ, C3 e o pad J12), não tem o J5 e afasta os furos do J7 para soldar o anel do lacre. Ela evolui da v18, que introduziu o divisor. A v18 e a v19 foram usinadas e ainda não foram soldadas; o protótipo físico foi montado com a **v17**, usinada, soldada e conferida pino a pino com multímetro na Sprint 4.
+A **v17** foi usinada, soldada e conferida pino a pino na Sprint 4. Na Sprint 5, o grupo montou essa placa no case. A **v18** introduziu o divisor na placa (R2 de 100 kΩ, R3 de 33 kΩ, C3 e pad J12) e retirou o J5. O projeto da **v19** manteve essas mudanças e afastou os furos do J7 para facilitar a soldagem do anel do lacre. As placas v18 e v19 foram usinadas. A soldagem, a integração no case e os ensaios da v19 são trabalho futuro.
 
 ##### O caminho do GPS na placa
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/caminhoGpsEsp32.jpg" alt="Lado do cobre da placa v18 com a trilha real do pino 3 do J4 até o GPIO36 destacada em vermelho" width="720"></p>
 
-*Figura 3.3.7-4 — A trilha real do TX do GPS (J4, pino 3) até o GPIO36 do ESP32, lida do arquivo KiCad.*
+*Figura 3.3.7-4 — Trilha do TX do GNSS, do pino 3 do J4 ao GPIO36 do ESP32, destacada no arquivo KiCad da v18.*
 
 ##### Energia e leitura da bateria
 
@@ -1322,7 +1322,7 @@ A **v19** é a placa para a qual a arquitetura foi projetada: traz o divisor na 
 
 *Figura 3.3.7-5 — Da bateria à placa: 2 × 18650, BMS 2S, chave SW4, LM2596 (5,0 V) e J10.*
 
-As duas células 18650 em série passam pelo BMS 2S e pela chave SW4 e chegam ao LM2596, que entrega 5,0 V à placa pelo J10. Na placa v19, o divisor de 100 kΩ e 33 kΩ leva a tensão do pack ao GPIO34 (ADC1), e o ambiente `bancada-3botoes-bateria-real` converte essa tensão em porcentagem. A conversão está coberta por teste de host.
+As duas células 18650 em série passam pelo BMS 2S e pela chave SW4 e chegam ao LM2596, que entrega 5,0 V à placa pelo J10. Esse circuito alimenta a v17 na montagem final. A medição da tensão do pack é uma melhoria prevista na v19: o divisor de 100 kΩ e 33 kΩ leva o sinal ao GPIO34 (ADC1) no circuito projetado. O ambiente `bancada-3botoes-bateria-real` converte esse sinal em porcentagem. A conversão foi verificada em teste de host; a montagem e a calibração com o pack ainda precisam de ensaio.
 
 <p align="center"><img src="../assets/3-desenvolvimento-resultados/3.3.7-arquitetura-refinada/placaV19Cobre.png" alt="Prévia do cobre da placa v19, com o conector J12, os resistores R2 e R3 e o capacitor C3 do divisor da bateria à esquerda" width="560"></p>
 
@@ -1380,7 +1380,7 @@ Para acompanhar a mesma arquitetura em movimento, o vídeo abaixo (2 min 13 s) s
 
 *Vídeo 3.3.7-1 — Percurso da mensagem na arquitetura refinada. Clique na imagem para assistir no Google Drive: [link do vídeo](https://drive.google.com/file/d/1pubXRcJf98uofbaO09UqBbOXXxuS8ybI/view?usp=sharing).*
 
-> **Nota (16/12/2026).** O vídeo mostra o projeto da solução e foi gravado antes de duas definições. O login, que ele cita como previsto, já está implementado: o painel pede usuário e senha, e o banco só entrega e grava dados para contas com papel (bloco 19, [CT105](#ct105)). A placa desenhada é a v18, base da v19; o protótipo físico foi montado com a v17.
+> **Nota (16/12/2026).** O vídeo mostra o projeto da solução e foi gravado antes de duas definições. O login, que ele cita como previsto, já está implementado: o painel pede usuário e senha, e o banco só entrega e grava dados para contas com papel (bloco 19, [CT105](#ct105)). O vídeo usa o desenho da v18, que serviu de base à v19 projetada. A montagem física do protótipo usa a v17.
 
 #### Blocos acrescentados e atualização do painel
 
@@ -1394,8 +1394,8 @@ Para acompanhar a mesma arquitetura em movimento, o vídeo abaixo (2 min 13 s) s
 | 18 | Supabase, PostgreSQL com Realtime | Guarda `ativos`, `cercas`, `avisos` e `oficinas` e propaga mudanças entre computadores. | HTTPS e WebSocket a partir do painel. Só contas com papel leem e gravam (políticas RLS); dados fictícios. |
 | 19 | Login e perfis | Autenticação por Supabase Auth e três papéis no painel (PCM, Fiscal e Logística). | Implementado (#273, CT105). Serviço de aplicação, permissões por operação e auditoria compartilhada no servidor seguem previstos. |
 | 08 | Placa v17 (protótipo físico) | A mesma da Sprint 4, agora dentro do case em MDF. | Usinada, soldada e conferida pino a pino. |
-| 20 | Placa v18 | Divisor da bateria na própria placa (R2, R3, C3 e J12); sem o J5. | Usinada; não soldada. |
-| 21 | Placa v19 (placa da arquitetura) | v18 com o J7 de furos afastados. | Usinada e conferida; a soldar. |
+| 20 | Placa v18 (versão intermediária) | Introduz o divisor de bateria (R2, R3, C3 e J12) e retira o J5. | Usinada e ainda sem solda. Serviu de base ao projeto da v19. |
+| 21 | Placa v19 (evolução futura) | Mantém o divisor da v18 e afasta os furos do J7 para a soldagem do anel do lacre. | Projeto documentado e placa usinada. Soldagem, integração no case e ensaios pendentes. |
 | 22 | Gestão do ativo no painel | Minha localização, aba Oficinas com remoção consistente com as cercas e encerramento forçado do ciclo (RN25), enviado como `ciclo_encerrar` com `valor` `forcado`. | Função do painel (bloco 12), numerada à parte por ser nova; ligada aos blocos 11 e 18. Testes automatizados no computador (CT104); sem ensaio com a placa. |
 
 #### Fluxo da cerca e do alarme
@@ -1406,7 +1406,7 @@ sequenceDiagram
     participant B as EMQX Cloud
     participant P as Painel (cerca virtual)
     participant D as Supabase
-    E->>B: status com posição, lacre e bateria (MQTT/TLS)
+    E->>B: status com posição e lacre (MQTT/TLS)
     B->>P: status (WSS 8084)
     P->>P: cruza o status com o envio cadastrado
     alt posição ausente ou sem fix atual (RN23)
@@ -1475,7 +1475,7 @@ O passo intermediário cobre a estrada: sem ele, o ativo sairia da usina e só d
 sequenceDiagram
     participant L as Logística (painel)
     participant B as EMQX Cloud
-    participant E as ESP32 (placa v19)
+    participant E as ESP32 (firmware no modo economia)
     L->>L: registra a coleta (viagem em andamento)
     L->>B: comando cercas retido em cmd (usina, oficina, viagem)
     Note over E: reiniciada no carregamento (ou na próxima janela)
@@ -1514,7 +1514,7 @@ O firmware tem ambientes de compilação (PlatformIO) que mudam a pinagem, o sen
 | `bancada-3botoes` (padrão) | Comando MQTT `lacre`, sem contato físico | Não lida (`bateria_pct` nulo) | Contínuo; GNSS a cada 30 s | Montagem de três botões; base do painel online (CT70–CT95) |
 | `bancada-3botoes-anel` | Anel de fio no GPIO27 (J7); o comando `lacre` é recusado | Não lida | Igual ao padrão | CT81, CT87 e CT89 |
 | `teste-rapido` (#269, !194), para a demonstração | Como o `bancada-3botoes-anel` | Não lida | Sempre ligada, sem deep sleep; envia o `status` e lê o GNSS a cada 10 s; sem regra de cercas | Compila; sem CT registrado |
-| `bancada-3botoes-bateria-real` | Como o padrão | Divisor 100 kΩ / 33 kΩ no GPIO34 | Igual ao padrão | Divisor na placa v19; conversão coberta em host |
+| `bancada-3botoes-bateria-real` | Como o padrão | Divisor 100 kΩ / 33 kΩ no GPIO34 | Igual ao padrão | Leitura projetada para a v19; conversão coberta em host |
 | `economia-3botoes` e `economia-3botoes-diario` | Simulado pelo painel; contato no GPIO27 previsto | Como o padrão | Deep sleep entre janelas (120 s no teste, uma por dia no diário) | Sem validação física nem consumo medido |
 | `economia-3botoes-cerca` (#269), ensaio do modo economia | Como o `economia-3botoes` | Como o padrão | Deep sleep com o intervalo da RN26 (10 min, 30 s perto da cerca, 2 min em trânsito) | Compila; sem ensaio na placa |
 
@@ -1541,7 +1541,7 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 | RF001–RF004, RF016–RF017, RF029 (cadastro, vínculo e histórico) | O banco (bloco 18) guarda ativos e oficinas compartilhados entre as personas; o ESP32 mantém contexto e recusas locais. O encerramento forçado (bloco 22, RN25) é a exceção à recusa do RF016. O motivo fica no histórico do painel. A placa emite `CICLO_ENCERRADO` com `forcado` quando executa o comando ([CT104](#ct104) em host). | O banco exige conta com papel, sem restrição de vínculo nem regra por perfil no servidor. O cadastro completo do equipamento e a preservação do histórico em um novo vínculo ainda precisam de verificação de ponta a ponta. |
 | RF020 (identidade do dispositivo) | O identificador da placa aparece nos tópicos MQTT e na tela Identificação do LCD. O painel usa esse identificador para associar o envio à TAG. | A identificação da TAG é demonstrável. O cadastro na plataforma com credencial própria por dispositivo permanece pendente. |
 | RF005, RF031 (posição e perda de fix) | GNSS ATGM336H-5N, validação local e referência na NVS; o painel mostra a última posição válida e a idade. | Precisão em campo não medida; ensaios CT92 e CT93 com evidência parcial. |
-| RF006, RF007, RF032 (lacre e sinalização local) | Anel de fio no J7, LCD e buzzer sinalizam a violação sem LED externo. | Anel ensaiado na bancada (CT81, CT87, CT89); sensor definitivo não existe. A v19 só afasta os furos do J7; foi usinada e conferida, mas não soldada. |
+| RF006, RF007, RF032 (lacre e sinalização local) | Anel de fio no J7, LCD e buzzer sinalizam a violação sem LED externo. | Anel ensaiado na bancada (CT81, CT87, CT89); sensor definitivo não existe. O espaçamento maior dos furos do J7 na v19 ainda precisa de ensaio após a montagem. |
 | RF008–RF010 (comunicação e fila) | Wi-Fi, MQTT/TLS e fila na NVS separam conexão, transporte e armazenamento. | Publicação com QoS 0 não confirma gravação remota. |
 | RF011–RF014, RF019, RF027 (periodicidade, prazo e bateria) | Temporizadores e regras de prazo no firmware. A RN26 implementa intervalos adaptativos no modo economia; o RF011 especifica, em separado, o padrão semanal configurável. A v19 prevê a leitura pelo divisor no GPIO34. | O padrão semanal tem evidência no Wokwi (CT02) e a RN26 tem teste em host ([CT104](#ct104)). A v17 montada não mede a bateria do pack. Conversão coberta em host, com calibração e ensaio na v19 pendentes. |
 | RF015, RF021–RF022, RF033–RF035 (interface e comandos) | Login e três papéis no painel (bloco 19, RF021); painel em MQTT por WebSocket (com Minha localização e lista das placas do broker); interface local com LCD de sete telas e botões. | Listagem e comandos têm evidência parcial em dados reais. No perfil de três botões, a operação de ciclo pelo painel não comprova os gestos locais originalmente especificados pelo RF035. As permissões por operação no servidor seguem previstas. |
@@ -1571,7 +1571,7 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 
 | Origem | Ponto levantado | Ajuste feito | Onde está |
 |---|---|---|---|
-| Feedback de grupo da Sprint 4 | Consolidar a representação da arquitetura após a atualização da placa. Elogio à distinção entre o que já foi implementado e o que é previsto. | A arquitetura passou a ter uma visão única, centrada na placa v19: a Figura 3.3.7-1 mostra o caminho da mensagem e a Figura 3.3.7-2 reúne todos os blocos (dispositivo, rede, painel, cerca, banco e alarme), com a numeração 01 a 15 da 3.3.6 mantida e os blocos novos a partir do 16. A distinção entre implementado e previsto continua nos blocos tracejados, na Tabela 3.3.7-1 e nas limitações. | 3.3.7, Figuras 3.3.7-1 e 3.3.7-2 e Tabela 3.3.7-1 |
+| Feedback de grupo da Sprint 4 | Consolidar a representação da arquitetura após a atualização da placa. Elogio à distinção entre o que já foi implementado e o que é previsto. | A Figura 3.3.7-1 mostra o caminho da mensagem e a Figura 3.3.7-2 reúne dispositivo, rede, painel, cerca, banco e alarme com a numeração da seção 3.3.6 preservada. O diagrama e a Tabela 3.3.7-1 identificam a v17 usada no protótipo e a v19 projetada como melhoria futura. | 3.3.7, Figuras 3.3.7-1 e 3.3.7-2 e Tabela 3.3.7-1 |
 | Orientação sobre a 3.3.5 (feedback ao grupo) | Elogio à fundamentação do RM-ODP, ao detalhamento e à ligação entre componentes e requisitos; demérito na objetividade da apresentação das diferentes configurações do dispositivo e dos fluxos de comunicação de cada uma. Elogio à distinção entre o implementado e o planejado. | Quadro único das configurações (Tabela 3.3.7-0), com lacre, bateria, ciclo de energia e situação, e fluxo de comunicação comum descrito uma vez. A distinção entre implementado e previsto foi mantida, com blocos tracejados. | 3.3.7, Tabela 3.3.7-0 e Figura 3.3.7-1 |
 | Professor (Sprint 2) | Manter pelo menos um LED no protótipo físico, além do LCD e do buzzer. | Foi acrescentado um LED vermelho de violação no V2 (GPIO13, 220 Ω), com LCD e buzzer. | Protótipo V2 (3.4.1 e 3.4.2) |
 | Grupo, com o acordo do professor (Sprint 4) | O grupo propôs dispensar os LEDs externos, que deixaram de fazer sentido no dispositivo, e o professor concordou. Isso substituiu a orientação anterior. | Removidos do dispositivo; o LCD informa conexão, bateria e lacre e o buzzer sinaliza a violação. | RF032 (3.3.1); 3.3.6, interface local |
@@ -1583,7 +1583,7 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 A arquitetura foi verificada em níveis diferentes, e cada um aponta o passo seguinte:
 
 - **Cerca virtual e alarme:** CT100 e CT101 foram executados em simulação. A [observação de campo de 07/12](#cerca-virtual-em-campo) registrou duas transições da cerca. O cenário da RN24 e a atuação física do buzzer por comando ainda precisam de ensaio.
-- **Placa:** o protótipo físico usa a v17, e a arquitetura é projetada para a v19, cuja montagem é a evolução prevista.
+- **Placa v19, trabalho futuro:** soldar e montar a placa, calibrar o divisor com o pack real e verificar o anel no novo J7 antes de validar a configuração em campo.
 - **Gestão do ativo e tela Identificação:** o encerramento forçado, a remoção de oficina e a tela têm testes automatizados no computador (CT104). O próximo passo é ensaiá-los na placa dentro do case, junto com o anel do lacre.
 - **Intervalo por proximidade (RN26):** coberto em testes no computador (CT104). Depende de Wi-Fi no trajeto e do reinício no carregamento, e o consumo ainda será medido. No modo economia, o alarme remoto só alcança a placa acordada.
 - **Acesso:** o login e as contas com papel controlam quem entra no painel e no banco (CT105). As permissões por operação e o serviço de aplicação são a próxima etapa.
@@ -3656,7 +3656,7 @@ Esta seção apresenta a versão final do protótipo do GuaráTracking: a placa 
 
 | Parte | Na seção 3.4.4 | Na versão final | Situação |
 |---|---|---|---|
-| Placa | v17 em bancada, com módulos ligados por cabos (Figura 3.4.4-26) | [Placa v17](../src/firmware/placa_do_grupo/README.md), a mesma da 3.4.4, agora dentro da case: lacre (J7, R1 de 1 kΩ e C1 de 100 nF), energia (J8, SW4, J9 e J10), J5 vazio e sem solda, e C2 e J11 reservados ao módulo 4G, que não foi instalado. A versão final do projeto da placa é a v19 (a v18, com o divisor da bateria, e os furos do J7 afastados); a v18 e a v19 foram usinadas, mas não foram soldadas | Montada e ligada pela bateria, sem o USB do computador (Figura 3.4.5-1). Sem o divisor, a placa não lê a tensão da bateria |
+| Placa | v17 em bancada, com módulos ligados por cabos (Figura 3.4.4-26) | [Placa v17](../src/firmware/placa_do_grupo/README.md), a mesma da 3.4.4, agora dentro da case: lacre (J7, R1 de 1 kΩ e C1 de 100 nF), energia (J8, SW4, J9 e J10), J5 vazio e sem solda, e C2 e J11 reservados ao módulo 4G, que não foi instalado. A v19 é a evolução projetada para uma próxima montagem: mantém o divisor da v18 e afasta os furos do J7. As duas versões foram usinadas e seguem sem solda | Montada e ligada pela bateria, sem o USB do computador (Figura 3.4.5-1). Sem o divisor, a placa não lê a tensão da bateria |
 | Microcontrolador | ESP32 DevKitC | ESP32 DevKitC com módulo ESP32-32U e antena Wi-Fi externa, que sai pela parede da case | Montado na v17 |
 | Alimentação | USB do computador | Duas células 18650 em série, proteção BMS 2S, chave SW4, regulador LM2596 (5,0 V medidos na saída, sem carga, no ensaio registrado no README da placa) e carregador IP2326 | Ligada na montagem: a placa funciona pela bateria (Figura 3.4.5-1). O teste da proteção BMS e as tensões medidas não foram registrados; a regulação sob carga e a autonomia não foram ensaiadas |
 | Lacre | Anel de fio no J7 da v17 (CT89) | Entrada do lacre no J7 da v17 (R1 e C1), para o anel de fio | Sem ensaio registrado na case |
@@ -3821,7 +3821,7 @@ A Tabela 4-1 relaciona cada objetivo específico da seção 1.1 aos testes das s
 - **Bateria.** Montar uma placa com o divisor da bateria, calibrar a leitura com as baterias reais, ensaiar a proteção BMS e a regulação sob carga e medir a autonomia.
 - **Prazo no dispositivo.** Enviar o prazo total do ciclo no `status`, para que o painel mostre o mesmo prazo e atraso do LCD (CT97).
 - **Histórico compartilhado.** Guardar o histórico do painel em um banco compartilhado, com o usuário de cada ação.
-- **Placa v19.** A versão final foi soldada na v17, que não tem o divisor da bateria. A v18 acrescenta o divisor, e a v19 também afasta os furos do conector J7 do lacre; as duas foram usinadas e não foram soldadas. A v19 pode receber a próxima montagem.
+- **Placa v19.** O protótipo final foi montado com a v17. Para a próxima versão, a v19 mantém o divisor da bateria introduzido na v18 e afasta os furos do J7. As duas placas foram usinadas. A montagem e os ensaios da v19 ficam como trabalho futuro.
 - **Case em acrílico.** A case da versão final é de MDF cortado a laser. A case definitiva pode ser feita em acrílico, mantendo o projeto em três andares.
 
 ## <a name="c5"></a>5. Referências
