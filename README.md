@@ -58,7 +58,7 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 - <b>.gitlab</b>: template dos cards do Kanban (`issue_templates/card-kanban.md`).
 
-- <b>.kiro</b> e <b>.vscode</b>: configurações do ambiente de desenvolvimento, incluindo tarefas e extensões do VS Code.
+- <b>.vscode</b>: configurações do ambiente de desenvolvimento, com tarefas e extensões do VS Code.
 
 - <b>assets</b>: imagens e arquivos de apoio da documentação, com uma pasta por seção da `documentacao.md` (`1-introducao`, `2-metodologia`, `3-desenvolvimento-resultados`, `4-conclusoes-recomendacoes`, `5-referencias`). Dentro da seção, cada subseção tem a sua pasta (ex.: `3-desenvolvimento-resultados/3.1.2-swot/`). Itens comuns, como os logos do Inteli e da CerradinhoBio, ficam na raiz de `assets`.
 
@@ -74,8 +74,6 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 - <b>scripts</b>: preparação do ambiente, compilação, verificação e exportação para o Wokwi.
 
-- <b>skills</b>: instruções para agentes de IA usadas pelo grupo.
-
 - <b>src</b>: código-fonte do [firmware do ESP32](src/firmware/README.md), incluindo os circuitos do Wokwi e a [placa do grupo](src/firmware/placa_do_grupo/README.md), e do [dashboard web](src/frontend/README.md), com modos de demonstração e MQTT.
 
 - <b>tests</b>: testes das regras e dos indicadores executados em computador, dublês das bibliotecas do Arduino e cenários do Wokwi.
@@ -84,13 +82,12 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 - <b>README.md</b>: guia e visão geral do projeto (este arquivo).
 
-- <b>AGENT.md</b>: convenções do repositório para pessoas e agentes de IA.
+- <b>CONTRIBUTING.md</b>: convenções do grupo para contribuir com o repositório (nomes, Git, cards e dados restritos).
 
 - <b>platformio.ini</b>: ambientes de compilação para os circuitos simulados e as montagens físicas. O [guia do firmware](src/firmware/README.md) indica qual perfil corresponde à montagem.
 
 ```
 ├── .gitlab/         modelo dos cards do Kanban
-├── .kiro/           configurações do Kiro
 ├── .vscode/         tarefas e extensões do VS Code
 ├── assets/          imagens e vídeos da documentação
 ├── chips/           chip GPS do Wokwi
@@ -99,13 +96,12 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 ├── framekit/        requisitos no FrameKit
 ├── include/         cabeçalhos do firmware
 ├── scripts/         preparação, compilação e verificação
-├── skills/          instruções para agentes de IA
 ├── src/
 │   ├── firmware/    código do ESP32
 │   └── frontend/    dashboard web
 ├── tests/           testes em computador
 ├── video/           vídeo de arquitetura
-├── AGENT.md
+├── CONTRIBUTING.md
 ├── platformio.ini
 └── README.md
 ```

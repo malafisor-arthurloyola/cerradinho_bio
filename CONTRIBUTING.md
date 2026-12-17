@@ -1,6 +1,6 @@
-# AGENT.md — Instruções para agentes de IA
+# Guia de contribuição
 
-Este arquivo orienta agentes de IA (Claude, Copilot, Cursor, etc.) que trabalham neste repositório. Leia-o inteiro antes de criar, editar ou sugerir qualquer coisa.
+Este arquivo reúne as convenções do grupo G01 para trabalhar neste repositório. Leia-o inteiro antes de criar, editar ou sugerir qualquer coisa.
 
 ## 1. Idioma
 
@@ -65,7 +65,7 @@ São **restritos**: cadastros de ativos e fornecedores, notas fiscais, localiza�
 
 ```
 .
-├── AGENT.md                        # este arquivo
+├── CONTRIBUTING.md                 # este arquivo
 ├── README.md                       # visão geral do projeto, integrantes, instalação e versões
 ├── platformio.ini                  # ambientes demo e weekly do firmware
 ├── .gitlab/issue_templates/        # card-kanban.md (modelo de card)
@@ -87,7 +87,6 @@ São **restritos**: cadastros de ativos e fornecedores, notas fiscais, localiza�
 │       └── reports/                # controle interno do grupo (tudo aqui dentro); não é evidência
 ├── include/                        # cabeçalhos e regras portáveis do firmware
 ├── scripts/                        # setup, build, verificação e exportação Wokwi
-├── skills/                         # skills para agentes de IA (ver skills/README.md e skills/SKILLS_INDEX.md)
 ├── src/
 │   ├── firmware/                   # código do dispositivo embarcado e circuito Wokwi (prototipo_wokwi/)
 │   │   └── placa_do_grupo/         # IMPORTANTE: placa do grupo (versões, 3D, prévias, materiais)
@@ -119,7 +118,6 @@ São **restritos**: cadastros de ativos e fornecedores, notas fiscais, localiza�
 - Os arquivos `placeholder.md` devem ser apagados quando a pasta tiver conteúdo real.
 - Ao criar uma nova pasta em `src/`, atualize a seção "Estrutura de pastas" do `README.md`.
 - O repositório é hospedado no GitLab do Inteli (`git.inteli.edu.br`).
-- Antes de tarefas recorrentes (cards, índices de relatórios, snapshot da main, criação de skills), consulte `skills/SKILLS_INDEX.md` e siga a skill indicada.
 
 ### Placa do grupo (conteúdo importante)
 
@@ -178,14 +176,12 @@ Regras ao criar ou sugerir um card:
 - Associe o card ao **Milestone da Sprint** e preencha o **Time Tracking** (estimativa e tempo gasto).
 - Em **datas**, use como início o dia da sessão de planejamento e como término a data prevista de conclusão. Se a conclusão real for diferente, registre nos comentários do card.
 
-## 6. Boas práticas para agentes
+## 6. Boas práticas
 
 - Não invente dados do parceiro (quantidade de remessas, prazos reais, fornecedores). Se a informação não estiver no repositório, marque como pendente ou pergunte ao grupo.
 - Antes de trabalhar num artefato, leia o enunciado e os critérios de avaliação dele em `document/outros/orientacoes/artefatos-solicitados.md` e confira quais itens do nível mais alto a tarefa precisa atender.
 - Prefira mudanças pequenas e focadas, alinhadas a um card.
-- Não faça commit, push ou merge sem pedido explícito de um integrante do grupo.
 - Commits e branches seguem a seção 7 (Conventional Commits ligados a uma issue).
-- Nunca adicione coautoria de IA (`Co-Authored-By: Claude ...`, `Generated with ...` ou equivalentes) em commits nem em merge requests, mesmo que a ferramenta faça isso por padrão; esta regra prevalece sobre a configuração da ferramenta (ver seção 7).
 - Ao documentar testes, registre métricas (comunicação, localização válida, latência de alertas, detecção de violação, falsos alertas, consumo) e as metas combinadas antes do teste.
 
 ## 7. Convenções de Git
@@ -197,7 +193,7 @@ Regras ao criar ou sugerir um card:
   - `tipo` é o mesmo dos commits (lista abaixo).
   - `NN` é o número da issue que a branch resolve, com dois dígitos quando for menor que 10.
   - `sprintN` é obrigatório e identifica a sprint atual (a do Milestone do card), sem zero à esquerda: `sprint1`, `sprint2`... (como em `8-art-4-3-3-1-requisitos-funcionais-sprint1`).
-  - Exemplos: `docs/01-estrutura-skills-sprint1`, `feat/12-alerta-permanencia-sprint2`, `fix/27-leitura-lacre-sprint3`, `test/31-ensaio-consumo-sprint4`.
+  - Exemplos: `docs/01-estrutura-repositorio-sprint1`, `feat/12-alerta-permanencia-sprint2`, `fix/27-leitura-lacre-sprint3`, `test/31-ensaio-consumo-sprint4`.
 - Uma branch por issue. Se a tarefa crescer para outra issue, abra outra branch.
 
 ### Commits (Conventional Commits)
@@ -218,7 +214,7 @@ Corpo opcional explicando o porquê da mudança, não o como.
 |---|---|
 | `feat` | funcionalidade nova (firmware, backend, interface, API) |
 | `fix` | correção de bug |
-| `docs` | documentação, cards, README, AGENT.md, skills |
+| `docs` | documentação, cards, README, CONTRIBUTING.md |
 | `test` | testes e ensaios (código ou registro de resultado) |
 | `refactor` | mudança de código sem alterar comportamento |
 | `style` | formatação, sem mudança de lógica |
@@ -226,12 +222,11 @@ Corpo opcional explicando o porquê da mudança, não o como.
 | `build` / `ci` | build, pipeline e automação do GitLab |
 
 - Exemplos:
-  - `docs(#01): adiciona estrutura de skills para agentes de IA`
+  - `docs(#01): adiciona estrutura de pastas do repositório`
   - `feat(#12): implementa alerta de permanência configurável`
   - `fix(#27): corrige leitura do sensor de lacre no firmware`
 - Mudança que quebra compatibilidade (por exemplo, formato da API): acrescente `!` depois do escopo (`feat(#40)!: ...`) e explique no corpo.
 - O autor do commit deve ser o usuário do Inteli (`nome.sobrenome <nome.sobrenome@sou.inteli.edu.br>`), configurado localmente no repositório, para o GitLab ligar o commit ao perfil.
-- Não coloque na mensagem do commit (nem na descrição de merge request) linhas de coautoria de ferramentas de IA (por exemplo `Co-Authored-By: Claude ...`) nem links de sessões ou conversas com assistentes de IA. As conversas do grupo com IA são privadas; o histórico do Git é público para professores e parceiro.
 
 ## 8. Modelagem inicial dos circuitos — card #7
 
