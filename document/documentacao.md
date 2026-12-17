@@ -3636,7 +3636,7 @@ A montagem física online demonstrou a detecção do lacre, a sinalização loca
 
 Esta seção apresenta a versão final do protótipo do GuaráTracking: a placa do grupo v17, a case em MDF, o firmware e o painel da Sprint 5, além da situação dos casos de teste nessa versão. Ela parte da seção 3.4.4. Os ensaios e as figuras de lá são citados pelo número e não se repetem aqui.
 
-**Pontos levantados pelos professores.** A seção 3.4.4 não recebeu apontamentos dos professores. A única pendência aberta nela, a dos dois LEDs informacionais do barema, ficou encerrada: o professor dispensou os LEDs externos na Sprint 4 (Tabela 3.3.7-4), e o dispositivo sinaliza a violação pelo LCD e pelo buzzer (RF032). Por isso, o ensaio físico integrado do CT102 fica como trabalho futuro e será feito sem os LEDs.
+**Pontos levantados pelos professores.** A seção 3.4.4 não recebeu apontamentos dos professores. A única pendência aberta nela, a dos dois LEDs informacionais do barema, ficou encerrada: o professor dispensou os LEDs externos na Sprint 4 (Tabela 3.3.7-4), e o dispositivo sinaliza a violação pelo LCD e pelo buzzer (RF032). Por isso, o ensaio físico integrado do CT102 fica como trabalho futuro e será feito sem os LEDs. A Tabela 3.3.7-4 reúne os pontos dos professores sobre as outras seções, com o ajuste feito em cada um.
 
 <a name="prototipo-final-mudancas"></a>
 
@@ -3653,8 +3653,8 @@ Esta seção apresenta a versão final do protótipo do GuaráTracking: a placa 
 | Botões | AVANÇAR e VOLTAR na placa ou na protoboard | AVANÇAR e VOLTAR trocados por botões de painel maiores, na tampa da case, ligados à placa por jumpers; ON/OFF (SW1) soldado na placa | Ligados na montagem da case |
 | Case | Prévia 3D, sem fabricação (3.4.3) | MDF de 3 mm cortado a laser, em três andares (células; placa e energia; LCD e botões na tampa), com sela para abraçadeiras (proposta A da 3.4.3) | Cortada e montada com a placa dentro (Figura 3.4.5-3). [Arquivos de corte e modelo 3D](outros/3-desenvolvimento-resultados/3.4.5-prototipo-final/case-mdf-v18/), desenhados sobre a v18, que tem as mesmas medidas da v17 |
 | LCD | Seis telas (CT97) | Sete telas: a nova mostra o nome da placa no broker e abre ao ligar | Verificado nos testes em computador |
-| Comandos no firmware | Comandos da 3.4.3 e `alarme` | `alarme` repetido pelo mesmo ativo e motivo em até 2 min responde `duplicado` sem reiniciar o buzzer; `ciclo_encerrar` com valor `forcado` fecha o ciclo mesmo com lacre aberto ou sem NF de retorno | Verificado nos testes em computador |
-| Painel | Telemetria, comandos e alertas em MQTT | Cerca virtual com troca automática da etapa (RF036, RN23), central de avisos e `alarme` para a placa (RF037, RN24), navegação por perfil, auditoria de evidências, localização do usuário no mapa e encerramento forçado do ciclo | Cerca e alarme aprovados em simulação (CT100 e CT101). Auditoria verificada com ESP32 físico |
+| Comandos no firmware | Comandos da 3.4.3 e `alarme` | `alarme` repetido pelo mesmo ativo e motivo em até 2 min responde `duplicado` sem reiniciar o buzzer; `ciclo_encerrar` com valor `forcado` fecha o ciclo mesmo com lacre aberto ou sem NF de retorno; `cercas` faz a placa, no modo economia, enviar com mais frequência perto da usina e da oficina (RN26) | Verificado nos testes em computador ([CT104](#ct104)) |
+| Painel | Telemetria, comandos e alertas em MQTT | Cerca virtual com troca automática da etapa (RF036, RN23), central de avisos e `alarme` para a placa (RF037, RN24), login com três perfis (RF021, RN15), navegação por perfil, auditoria de evidências, localização do usuário no mapa e encerramento forçado do ciclo | Cerca e alarme aprovados em simulação (CT100 e CT101). Acesso sem credencial recusado no [CT105](#ct105). Auditoria verificada com ESP32 físico |
 
 <a name="prototipo-final-figuras"></a>
 
@@ -3674,11 +3674,11 @@ A Figura 3.4.5-1 mostra a placa v17 fora da case, com todos os módulos ligados 
 
 *Figura 3.4.5-3 — Protótipo montado na case de MDF. Fonte: foto do grupo.*
 
-O painel da versão final é o mesmo da 3.4.4, mais as telas da Sprint 5. As Figuras 3.4.5-4 e 3.4.5-5 mostram a cerca virtual no teste de trajeto do painel, em Demonstração: um ativo com NF e outro sem NF percorrem o mesmo trajeto entre a cerca da usina e a cerca de uma oficina fictícia. O ativo com NF muda de etapa ao sair da usina e ao entrar na oficina. O ativo sem NF não muda de etapa e gera o alarme de saída sem NF. O mesmo teste aparece no [vídeo da Sprint Review de 04/12/2026](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct100CercaTrajetoSimulado.mp4) (CT100 e CT101).
+O painel da versão final é o mesmo da 3.4.4, mais as telas da Sprint 5. As Figuras 3.4.5-4 e 3.4.5-5 mostram a cerca virtual no teste de trajeto do painel, em Demonstração: um ativo com NF e outro sem NF percorrem o mesmo trajeto entre a cerca da usina e a cerca de uma oficina fictícia. O ativo com NF muda de etapa ao sair da usina e ao entrar na oficina. O ativo sem NF não muda de etapa e gera o alarme de saída sem NF. O [vídeo da Sprint Review de 04/12/2026](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct100CercaTrajetoSimulado.mp4) mostra o mesmo tipo de teste em outro trajeto, do Inteli à Poli USP (CT100 e CT101).
 
 ![Mapa do painel com a cerca da usina, a cerca da Oficina Alfa Motores e o trajeto entre elas; o ponto em vermelho perto da usina marca o alarme do ativo sem NF](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/painel-cerca-trajeto-mapa.png)
 
-*Figura 3.4.5-4 — Mapa "Onde estão" depois do teste de trajeto: cercas virtuais da usina e da oficina, trajeto percorrido e ponto do alarme na saída da usina. Dados reais. Fonte: captura do painel, 15/12/2026.*
+*Figura 3.4.5-4 — Mapa "Onde estão" depois do teste de trajeto: cercas virtuais da usina e da oficina, trajeto percorrido e ponto do alarme na saída da usina. Ativos, oficina e posições simulados pelo painel. Fonte: captura do painel, 15/12/2026.*
 
 ![Linha do tempo do teste de trajeto com cinco eventos: saída da usina e entrada na oficina do ativo com NF, alarme de saída sem NF e passagens pelas cercas sem mudança de etapa do ativo sem NF](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/painel-cerca-linha-do-tempo.png)
 
@@ -3735,8 +3735,10 @@ sequenceDiagram
 
 | Caso ou verificação | Requisitos | Situação | Resultado e evidência | Limite |
 |---|---|---|---|---|
-| Testes do firmware em computador | RF037, RN25 | Aprovados em 15/12/2026 | [`scripts/verify-host.sh`](../scripts/verify-host.sh) passou, incluindo a tela com o nome da placa, o encerramento forçado e o descarte do alarme repetido | Sem hardware: GPIO, Wi-Fi e MQTT são substitutos de teste |
+| Testes do firmware em computador | RF037, RN25 | Aprovados em 16/12/2026 | [`scripts/verify-host.sh`](../scripts/verify-host.sh) passou, incluindo a tela com o nome da placa, o encerramento forçado e o descarte do alarme repetido | Sem hardware: GPIO, Wi-Fi e MQTT são substitutos de teste |
 | [CT104](#ct104) — testes automatizados da Sprint 5 | RF011, RF016, RF036; RN11, RN23, RN25, RN26 | Aprovado em host em 15/12 e 16/12/2026 | Testes do painel e do firmware no computador: encerramento forçado, posição sem fix atual, confirmação da saída, remoção de oficina, tela de identificação e intervalo por proximidade | Sem a placa e sem medição de consumo |
+| [CT105](#ct105) — acesso sem credencial válida | RF021; RN15; RNF06.1 | Aprovado em 16/12/2026 | Sem conta válida, o painel mostra só o login e o banco não devolve linhas nem aceita gravação (Figura 3.4.5-8) | Não cobre o broker nem a permissão por operação |
+| Teste de guerrilha do painel ([registro](outros/reports/Sprint05/issue-271-teste-de-guerrilha.md)) | — | Não é caso de teste | Três participantes, um em cada perfil: 10 das 11 tarefas concluídas sem ajuda. Na outra, o participante confundiu o horário da posição com o do último sinal da TAG | Amostra pequena; parte das tarefas em Demonstração; commit testado não registrado |
 | Auditoria com ESP32 física (AUD-ESP32-MQTT) | — | Aprovado em 14/12/2026 | Registro de origem **ESP32 físico** cadastrado, mantido durante o reinício da placa e recuperado após recarregar o painel ([horários](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/auditoria-esp32/resultado-reconexao-esp32.txt) · Figura 3.4.5-6) | Persistência no mesmo navegador e endereço; sem identificação do usuário |
 | Paridade do painel entre Demonstração e MQTT | — | Executado em 08/12/2026 | As telas têm estrutura comum; os relatórios seguem indisponíveis no modo MQTT ([roteiro de reprodução](../src/frontend/README.md#paridade-do-dashboard-sem-hardware)) | Simulador MQTT e broker local, sem ESP32 física |
 | CT100 — cerca no trajeto | RF036; RN23 | Aprovado em simulação | O ativo com NF muda de etapa pelas cercas (Figuras 3.4.5-4 e 3.4.5-5) | Posições simuladas pelo painel; o GNSS não se moveu |
@@ -3746,7 +3748,7 @@ sequenceDiagram
 | CT90 e CT91 | RF009, RF019, RF027, RF034; RN10 | Não executados | A v17 não tem o divisor da bateria, então a placa não lê a tensão | A leitura e a calibração dependem de uma placa com o divisor |
 | [CT102](#artefato-12-ct102) | RF006, RF007, RF009, RF010, RF019, RF027, RF032, RF034; RN05, RN06, RN09, RN10 | Trabalho futuro | Aprovado em host. Os LEDs foram dispensados pelo professor (Tabela 3.3.7-4), e a lógica dos botões, do lacre, da reconexão e da bateria continua coberta pelos testes em computador | Ensaio físico integrado não executado nesta entrega |
 
-**O que esta seção não comprova.** A v17 foi montada na case e funciona pela bateria, mas não há ensaio registrado nessa montagem: o lacre pelo anel, a proteção BMS e a autonomia continuam sem medição física, e a placa não lê a tensão da bateria, porque a v17 não tem o divisor. No modo economia, o `alarme` enviado pelo painel não chega à placa enquanto ela dorme (seção 3.3.7). A cerca virtual e o alarme remoto têm resultado em simulação e uma observação em campo, sem ensaio de campo formal.
+**O que esta seção não comprova.** A v17 foi montada na case e funciona pela bateria, mas não há ensaio registrado nessa montagem: o lacre pelo anel, o disparo da proteção BMS, a regulação sob carga e a autonomia continuam sem ensaio físico, e a placa não lê a tensão da bateria, porque a v17 não tem o divisor. No modo economia, o `alarme` enviado pelo painel não chega à placa enquanto ela dorme (seção 3.3.7). A cerca virtual e o alarme remoto têm resultado em simulação e uma observação em campo, sem ensaio de campo formal.
 
 #### Cerca virtual em campo
 
@@ -3758,9 +3760,25 @@ sequenceDiagram
 
 **Objetivo.** Conferir no computador, sem placa, as regras que a Sprint 5 acrescentou: encerramento forçado (RN25), posição sem fix atual fora da cerca (RN23), confirmação da saída, remoção de oficina e intervalo por proximidade das cercas (RN26).
 
-**Resultado (15/12/2026, branch do !179).** `npm run test:domain` em `src/frontend`: 181 testes, 181 aprovados. `npm test`: 20 testes, 20 aprovados. Os testes de firmware no computador (`firmware_dashboard_cmd_tests.cpp` e `screen_controller_tests.cpp`) cobrem o comando `forcado` e a tela de identificação; não foram reexecutados nesta data.
+**Versão e ambiente.** `develop` no commit `9c4d3c9`, em Windows 11, com Node.js 24.15 e g++ 16.2, sem placa.
 
-**Intervalo por proximidade (16/12/2026, branch `feat/269-intervalo-perto-cerca-sprint5`).** `scripts/verify-host.sh`: os 15 grupos de testes em C e C++ passaram, entre eles `model_tests.c` (escolha entre perto, trânsito e longe e religamento) e `firmware_dashboard_cmd_tests.cpp` (comando `cercas`). No Windows usado, o script para no atalho `python3`; os 7 testes de `tests/audit` foram rodados à parte e passaram. `npm run test:domain`: 188 testes, 188 aprovados, incluindo `nearCommand.node.test.mjs` (montagem do comando, escolha da usina, fim da viagem e comparação da TAG). `npm test`: 20 testes, 20 aprovados.
+**Passos.**
+
+1. Em `src/frontend`, instalar as dependências com `npm ci` e rodar `npm run test:domain` e `npm test`.
+2. Na raiz do repositório, rodar [`scripts/verify-host.sh`](../scripts/verify-host.sh), que compila e executa os testes do firmware no computador.
+
+**Resultado esperado.** Todos os testes aprovados. Entre eles, o comando `forcado` encerra o ciclo mesmo com lacre aberto ou sem NF de retorno, a posição sem fix atual não muda a etapa, a tela de identificação mostra o nome da placa e o comando `cercas` escolhe o intervalo entre perto, em trânsito e longe.
+
+**Resultado (16/12/2026): aprovado.**
+
+| Conjunto | Aprovados |
+|---|---|
+| `npm run test:domain` (regras do painel, com `nearCommand.node.test.mjs`) | 189 de 189 testes |
+| `npm test` (componentes, MQTT e acesso) | 39 de 39 testes |
+| `scripts/verify-host.sh` (firmware, com `model_tests.c`, `screen_controller_tests.cpp` e `firmware_dashboard_cmd_tests.cpp`) | 15 de 15 grupos |
+| `tests/audit` | 7 de 7 testes |
+
+No Windows usado, o script para no atalho `python3` depois dos 15 grupos do firmware. Por isso, os testes de `tests/audit` foram rodados à parte, e a exportação do Wokwi, última etapa do script, não foi executada. Antes disso, os testes do painel passaram em 15/12/2026 (branch do !179) e os do painel e do firmware em 16/12/2026 (branch do #269).
 
 **Limite.** É verificação em host: não prova o encerramento forçado, a tela de identificação nem o intervalo por proximidade na placa, não mede consumo e não substitui um ensaio em campo.
 
@@ -3769,6 +3787,8 @@ sequenceDiagram
 #### CT105 — Acesso ao painel e ao banco sem credencial válida
 
 **Objetivo.** Conferir que, sem uma conta válida, o painel não mostra a carteira e o banco não entrega nem grava dados (RF021, RN15, RNF06.1).
+
+**Versão.** Código do !197, integrado à `develop` no commit `b8cd74c`. O commit exato de cada execução não foi registrado.
 
 **Passos.** Script Playwright contra o painel local ligado ao banco do grupo, com a migration de login aplicada: abrir `/`, `/fiscal`, `/logistica` e `/ativos` sem sessão; tentar entrar com um usuário que não existe; consultar e gravar nas tabelas `ativos`, `cercas`, `avisos` e `oficinas` pela API, sem sessão e com um token falsificado.
 
@@ -3800,9 +3820,9 @@ A Tabela 4-1 relaciona cada objetivo específico da seção 1.1 aos testes das s
 | Detectar a violação durante a remessa | CT71, CT81, CT89, CT98 | A abertura do anel gera violação crítica, LCD e buzzer locais e alerta no painel, que continua aberto até ser tratado; quem abre o painel depois vê o lacre violado | Na case, o anel ainda não foi ensaiado; o ESP32 reiniciou por subtensão ao tocar o buzzer no CT87 | Definir no PCM quem responde ao alerta de violação, em quanto tempo e qual o procedimento com a oficina |
 | Associar cada ciclo à nota fiscal | CT87, CT100, CT101 | O encerramento exige o lacre fechado e a NF de retorno; o ativo sem NF de remessa que sai da usina gera aviso de alta prioridade e o comando `alarme` | Saída sem NF e `alarme` aprovados em simulação; o buzzer não foi observado em campo | Validar com o Fiscal quem registra a NF de remessa no painel e em que momento, antes do piloto |
 | Distinguir permanência prolongada de atraso | CT97, paridade do painel | O painel separa a etapa "Em reparo" do prazo vencido com a oficina e mostra o calendário de prazos | O `status` não envia o prazo total do ciclo (CT97); os prazos foram vistos com dados de demonstração | Registrar em cada envio o prazo combinado com a oficina, para que o atraso seja calculado com prazos reais |
-| Reduzir a consulta e a cobrança manual | CT105, CT97; central de avisos sem caso de teste | O painel exige login e abre na área de cada perfil (CT105), e Geraldo, Clarice e Izidio veem só o que pede ação de cada um; o LCD mostra a situação no próprio equipamento | O ganho de tempo não foi medido | Medir no piloto o tempo para localizar um ativo e o número de cobranças manuais, antes e depois |
-| Preservar o histórico dos ciclos | CT86, CT87, AUD-ESP32-MQTT | O ciclo resiste a comandos inválidos e ao reinício da placa; a auditoria guardou a evidência da ESP32 física após o reinício e a recarga do painel | O histórico do painel fica no navegador; o login por perfil existe (CT105), mas a auditoria compartilhada, com o usuário de cada ação, continua planejada | Definir com a TI onde o histórico dos ciclos será guardado e quem pode consultá-lo, antes do uso por mais de uma pessoa |
-| Requisito: operar com bateria durante a remessa (RF019) | CT90, CT91 | A lógica do alerta abaixo de 20% e do rearme acima de 25% passou nos testes em computador | A v17, placa final, não tem o divisor da bateria, então a tensão não é lida; a proteção BMS, a regulação sob carga e a autonomia não foram ensaiadas | Informar a duração típica das remessas, para dimensionar a bateria e o intervalo de envio do `status` |
+| Reduzir a consulta e a cobrança manual | CT105, CT97 e teste de guerrilha; central de avisos sem caso de teste | O painel exige login e abre na área de cada perfil (CT105), e Geraldo, Clarice e Izidio veem só o que pede ação de cada um; no teste de guerrilha, 10 das 11 tarefas foram concluídas sem ajuda; o LCD mostra a situação no próprio equipamento | O teste teve só três participantes, e o ganho de tempo em relação ao processo atual não foi medido | Medir no piloto o tempo para localizar um ativo e o número de cobranças manuais, antes e depois |
+| Preservar o histórico dos ciclos | CT86, CT87, AUD-ESP32-MQTT | O ciclo resiste a comandos inválidos e ao reinício da placa; a auditoria guardou a evidência da ESP32 física após o reinício e a recarga do painel | O histórico de cada ativo é gravado no banco compartilhado (seção 3.3.7), só com dados fictícios. As evidências da auditoria ficam no navegador, e o registro compartilhado com o usuário de cada ação continua planejado | Definir com a TI onde o histórico dos ciclos será guardado e quem pode consultá-lo, antes do uso com dados reais |
+| Requisito: operar com bateria durante a remessa (RF019) | CT90, CT91 | A lógica do alerta abaixo de 20% e do rearme acima de 25% passou nos testes em computador | A v17, placa final, não tem o divisor da bateria, então a tensão não é lida; o disparo da proteção BMS, a regulação sob carga e a autonomia não foram ensaiados | Informar a duração típica das remessas, para dimensionar a bateria e o intervalo de envio do `status` |
 
 **Recomendação geral.** Antes de usar o GuaráTracking em remessas reais, a Cerradinho deve fazer um piloto curto com uma oficina próxima, com três medições: o tempo entre a abertura do lacre e o alerta no painel, a troca de etapa pelas cercas com o GNSS em movimento e a autonomia da bateria. Esses resultados confirmam ou corrigem os limites da Tabela 4-1 e definem se o protótipo pode seguir para um lote maior.
 
@@ -3810,7 +3830,8 @@ A Tabela 4-1 relaciona cada objetivo específico da seção 1.1 aos testes das s
 
 - **Bateria.** Montar uma placa com o divisor da bateria, calibrar a leitura com as baterias reais, ensaiar a proteção BMS e a regulação sob carga e medir a autonomia.
 - **Prazo no dispositivo.** Enviar o prazo total do ciclo no `status`, para que o painel mostre o mesmo prazo e atraso do LCD (CT97).
-- **Histórico compartilhado.** Guardar o histórico do painel em um banco compartilhado, com o usuário de cada ação.
+- **Auditoria compartilhada.** Guardar no banco também as evidências da auditoria, com o usuário de cada ação.
+- **Ajustes no painel.** Aplicar os ajustes sugeridos no teste de guerrilha: horário da última posição junto ao mapa, confirmação ao salvar a nota fiscal e nome da oficina na lista de coletas.
 - **Placa v19.** A versão final foi soldada na v17, que não tem o divisor da bateria. A v18 acrescenta o divisor, e a v19 também afasta os furos do conector J7 do lacre; as duas foram usinadas e não foram soldadas. A v19 pode receber a próxima montagem.
 - **Case em acrílico.** A case da versão final é de MDF cortado a laser. A case definitiva pode ser feita em acrílico, mantendo o projeto em três andares.
 
