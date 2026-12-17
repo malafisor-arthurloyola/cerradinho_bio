@@ -32,7 +32,7 @@ flowchart TB
         BTN["03 · Três botões<br/>Avançar, voltar e ON/OFF"]
         USB["08 · Placa v17 (protótipo físico)<br/>Soldada e montada no case<br/>18650 2S, BMS e LM2596 5 V"]
         ANEL["14 · Anel de fio do lacre<br/>GPIO27 ao GND · usado no CT87"]
-        BAT["15 · Bateria 18650 2S e divisor (placa v19)<br/>Pack 7,0 a 8,4 V → BMS 2S → SW4<br/>Divisor 100 kΩ / 33 kΩ · % e alerta abaixo de 20%"]
+        BAT["15 · Alimentação · bateria 18650 2S<br/>Pack → BMS 2S → SW4 → LM2596"]
         ESP["04 · ESP32 DevKitC V4<br/>Firmware Arduino<br/>Posição, ciclo, alertas e comandos<br/>Coleta GNSS a cada 30 s na bancada"]
         NVS["05 · Flash NVS / Preferences<br/>Contexto, posição e fila"]
         LCD["06 · LCD 16×2 / I²C 0x27<br/>NF, prazo, posição, bateria,<br/>lacre, MQTT/fila e nome da placa (7 telas)"]
@@ -76,12 +76,12 @@ flowchart TB
     ESP -->|"I²C · 50 kHz<br/>SDA21 / SCL22"| LCD
     ESP -->|"PWM · GPIO13<br/>2.700 Hz"| BUZ
     ESP -->|"UART0 via USB<br/>115.200 bit/s"| SERIAL
-    BAT -->|"J8 · BMS 2S → SW4 → LM2596<br/>Alimentação"| USB
-    BAT -->|"ADC1 · GPIO34 · 12 bits, 11 dB<br/>Tensão do pack ÷ 4,03"| ESP
+    BAT -->|"J8 → SW4 → J9 → LM2596<br/>5 V regulados em J10"| USB
+    BAT -.->|"Medição prevista na v19: J9 → J12<br/>Divisor 100 kΩ / 33 kΩ → GPIO34"| ESP
 
-    WEB -->|"Posição do status"| CERCA
+    WEB -->|"Posição com fix atual<br/>Somente painel motor"| CERCA
     CERCA -->|"Etapa do ativo e avisos"| AVISOS
-    CERCA ==>|"Comando alarme · 1 a 30 s<br/>cmd da placa do próprio ativo · WSS 8084"| BROKER
+    CERCA ==>|"Comando alarme · 1 a 30 s<br/>RF037 · cmd da placa em dados reais · WSS 8084"| BROKER
     WEB <-->|"HTTPS e WebSocket (Realtime)<br/>Carteira, cercas e avisos"| DB
     WEB -.->|"HTTPS: usuário e senha"| SERV
     WEB -->|"Ações do PCM"| GEST

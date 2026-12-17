@@ -50,20 +50,20 @@ block('oper',1260,40,300,70,'U','OPERADOR','Navegador web',['PCM, Fiscal, Logís
 # módulo IoT
 block('gps',60,210,290,84,'01 · 02','SENSOR · GNSS','ATGM336H-5N + antena',['latitude, longitude, fix','UART2 · 9.600 bps'])
 block('lacre',60,320,290,84,'14','SENSOR · LACRE','Anel de fio no J7',['GPIO27 · pull-up','1 kΩ + 100 nF'])
-block('bat',60,430,290,100,'15','ENERGIA · TENSÃO','2 × 18650 · BMS 2S',['LM2596 → 5,0 V','divisor 100 k / 33 k','GPIO34 (placa v19)'])
+block('bat',60,430,290,100,'15','ENERGIA · TENSÃO','2 × 18650 · BMS 2S',['LM2596 → 5,0 V em J10','medição prevista na v19:','J9 → J12 → divisor → GPIO34'])
 block('btn',60,556,290,66,'03','ENTRADA','Três botões',['GPIO25, 4 e 19 · pull-up'])
-block('esp',420,210,260,412,'04','MICROCONTROLADOR','ESP32 DevKitC V4',['firmware Arduino','','lê o GPS a cada 30 s','monta o status em JSON','guarda contexto e fila','executa os comandos','','src/firmware/main.cpp'],emph=True)
+block('esp',420,210,260,412,'04','MICROCONTROLADOR','ESP32 DevKitC V4',['firmware Arduino','','GPS a cada 30 s na bancada','monta o status em JSON','guarda contexto e fila','executa os comandos','','src/firmware/main.cpp'],emph=True)
 block('lcd',60,660,290,84,'06','DISPLAY','LCD 16×2 · I²C 0x27',['7 telas: NF, prazo, posição,','bateria, lacre, conexão, nome'])
 block('buz',60,770,290,66,'07','ATUADOR','Buzzer · PWM GPIO13',['violação ou alarme, até 30 s'])
 block('nvs',490,660,190,66,'05','MEMÓRIA','Flash NVS',['contexto, posição, fila'])
 block('v19',60,890,290,84,'20 · 21','EVOLUÇÃO','Placa v19 (da v18)',['divisor na placa e J7','afastado; a soldar'],dashed=True)
-block('v18',420,880,260,110,'08','PROTÓTIPO','Placa do grupo v17',['soldada e conferida,','montada no case MDF'])
+block('v17',420,880,260,110,'08','PROTÓTIPO','Placa do grupo v17',['soldada e conferida,','montada no case MDF'])
 # rede
 block('ap',790,210,280,70,'10','REDE','Ponto de acesso Wi-Fi',['2,4 GHz · TCP/IP'])
 block('mq',790,380,280,90,'11','BROKER MQTT','EMQX Cloud',['guaratracking/<id>/status','cmd · cmd/resposta · evento'],emph=True)
 # aplicação
 block('pn',1200,210,400,112,'12','INTERFACE DO USUÁRIO','Painel GuaráTracking',['React + TypeScript · MQTT.js','src/frontend/src/services/mqtt.ts','evidências no IndexedDB local'],emph=True)
-block('cerca',1200,350,400,84,'16','REGRA DE NEGÓCIO','Cerca virtual',['geofence.ts · 20 m e leituras seguidas','decidem a etapa (RN23)'])
+block('cerca',1200,350,400,84,'16','REGRA DE NEGÓCIO','Cerca virtual',['20 m e posição com fix atual (RN23)','3 leituras; 2 em dados reais'])
 block('av',1200,462,400,66,'17','AVISOS','Central de avisos',['por persona: PCM, Fiscal e Logística'])
 block('gest',1200,556,400,84,'22','GESTÃO','Gestão do ativo',['ficha, oficinas, Minha localização,','encerrar à força (RN25)'])
 block('outro',1200,680,400,66,'12′','OUTRO COMPUTADOR','Mesmo painel, outra persona',['recebe pelo broker e pelo Realtime'])
@@ -81,7 +81,7 @@ edge([(455,622),(455,803),pt('buz','r')],red=True)
 edge([(620,622),pt('nvs','t',0.68)])
 edge([pt('pessoa','l',0.6),(44,82),(44,589),pt('btn','l')])
 edge([(44,589),(44,702),pt('lcd','l')])
-edge([pt('v18','l'),pt('v19','r')],dashed=True)
+edge([pt('v17','l'),pt('v19','r')],dashed=True)
 # rede
 edge([(680,245),pt('ap','l')],'Wi-Fi 2,4 GHz',(735,226),dashed=True,red=True,num=2,npos=(735,245))
 edge([pt('ap','b'),pt('mq','t')],'MQTT/TLS · 8883',(940,335),dashed=True,red=True,num=3,npos=(930,315),lanchor='start')
@@ -103,7 +103,7 @@ edge([pt('oper','b',0.5),pt('pn','t',0.525)],'lê e age',(1450,160),lanchor='sta
 px,py=30,1040
 out.append(f'<rect x="{px}" y="{py}" width="2040" height="240" rx="8" fill="#fbfaf7" stroke="{INK}" stroke-width="1.2"/>')
 text(px+20,py+30,'O CAMINHO DA MENSAGEM (NÚMEROS EM VERMELHO)',13,RED,500,mono=True,ls=2)
-STEPS=[('GPS → ESP32','frases NMEA pela UART2 (9.600 bps);','o ESP32 valida o fix a cada 30 s'),
+STEPS=[('GPS → ESP32','frases NMEA pela UART2 (9.600 bps);','na bancada, tenta fix a cada 30 s'),
 ('Wi-Fi','o status em JSON sai pela antena','do case até o ponto de acesso'),
 ('EMQX Cloud','MQTT sobre TLS, porta 8883, no','tópico guaratracking/<id>/status'),
 ('Painel','assina o status por WSS 8084','e publica os comandos em cmd'),
