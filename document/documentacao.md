@@ -1570,7 +1570,15 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 
 #### Limitações
 
-Esta seção não declara validação física que não existe. A cerca virtual e o alarme foram verificados só em simulação no painel (CT100 e CT101), sem ensaio de campo formal. A placa soldada e montada no case é a v17; a arquitetura é projetada para a v19, ainda não soldada, e o anel do lacre não tem ensaio registrado no case. O painel tem login e o banco só atende contas com papel ([CT105](#ct105)), mas a separação por papel vale só na navegação, sem permissão por operação no banco, e o serviço de aplicação continua previsto. O encerramento forçado, a remoção de oficina e a tela Identificação só têm teste automatizado no computador (CT104), sem ensaio com a placa. O intervalo por proximidade (RN26) só tem cobertura em host (CT104): depende de Wi-Fi no trajeto, do reinício no carregamento e não tem o consumo medido; em economia, o alarme não chega à placa dormindo. A matriz de riscos do projeto (3.1.5) trata riscos de gestão e não mudou; falso alarme e posição velha são tratados como regra (RN23) e teste, não como risco de gestão. A Figura 3.3.6-1 continua representando a placa v17, da Sprint 4, como registro daquela etapa.
+A arquitetura foi verificada em níveis diferentes, e cada um aponta o passo seguinte:
+
+- **Cerca virtual e alarme:** verificados em simulação no painel (CT100 e CT101). O próximo passo é o ensaio de campo.
+- **Placa:** o protótipo físico usa a v17, e a arquitetura é projetada para a v19, cuja montagem é a evolução prevista.
+- **Gestão do ativo e tela Identificação:** o encerramento forçado, a remoção de oficina e a tela têm testes automatizados no computador (CT104). O próximo passo é ensaiá-los na placa dentro do case, junto com o anel do lacre.
+- **Intervalo por proximidade (RN26):** coberto em testes no computador (CT104). Depende de Wi-Fi no trajeto e do reinício no carregamento, e o consumo ainda será medido. No modo economia, o alarme remoto só alcança a placa acordada.
+- **Acesso:** o login e as contas com papel controlam quem entra no painel e no banco (CT105). As permissões por operação e o serviço de aplicação são a próxima etapa.
+
+A matriz de riscos do projeto (3.1.5) trata riscos de gestão e não mudou; falso alarme e posição velha são tratados como regra (RN23) e teste. A Figura 3.3.6-1 continua representando a placa v17, da Sprint 4, como registro daquela etapa.
 
 
 ## 3.4. Resultados	
