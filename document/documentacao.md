@@ -3676,6 +3676,8 @@ Esta seção apresenta a versão final do protótipo do GuaráTracking: a placa 
 
 #### Figuras da versão final
 
+O [vídeo de demonstração](https://youtu.be/FUAS-HSJmuE) (2 min 24 s, também no README) mostra o protótipo funcionando com o painel, da abertura do ciclo ao encerramento, passando pela violação do lacre. Os cadastros são fictícios, a posição no mapa é simulada e as cenas do painel foram gravadas antes do login por perfil.
+
 A Figura 3.4.5-1 mostra a placa v17 fora da case, com todos os módulos ligados e alimentada pela bateria, sem o cabo USB. A Figura 3.4.5-2 mostra a fiação da tampa durante a montagem, e a Figura 3.4.5-3, o protótipo fechado na case.
 
 ![Placa v17 vista de cima, ligada pela bateria e sem cabo USB: ESP32 com antena Wi-Fi externa, módulo GNSS, regulador LM2596, proteção BMS, carregador, suporte com as duas células 18650 e a tampa da case com o LCD e os botões VOLTAR e AVANÇAR ligados por jumpers](../assets/3-desenvolvimento-resultados/3.4.5-prototipo-final/placa-v17-montada.jpg)
@@ -3779,7 +3781,7 @@ A Tabela 3.4.5-3 reúne os dados de seis casos da 3.4.4. Os ensaios registrados 
 | [CT96](#artefato-12-ct96) | RF008, RF009, RF010, RF032; RN05, RN09 | Não executado; firmware previsto em 16/12/2026: `8cbb559` (`bancada-3botoes`) | Previsto: placa do grupo, ponto de acesso usado só pelo ESP32, EMQX Cloud, keep-alive de 30 s | Desligar e religar o ponto de acesso; enviar `lacre` aberto, repetido e fechado | `offline` pelo Last Will; LCD e dashboard com o mesmo estado, exceto na espera pelo Last Will; comando repetido recusado com `lacre_ja_aberto` | Não executado | — | Planejado para a placa v19: não executado na versão final, porque os imprevistos na montagem do protótipo final consumiram o prazo da Sprint 5, e o grupo priorizou concluir a montagem |
 | [CT100](#artefato-12-ct100) | RF036; RN23 | `26d862c`, inferido (painel) | Painel com posições simuladas, sem GNSS em movimento | Dois ativos, um com NF e outro sem NF, no trajeto simulado da usina (Inteli) à oficina (Poli USP) | O ativo com NF muda de etapa pelas cercas; o ativo sem NF gera aviso de alta prioridade | Como esperado, em simulação; o GNSS não se moveu | [Vídeo](../assets/3-desenvolvimento-resultados/3.4.4-prototipo-fisico-online/ct100CercaTrajetoSimulado.mp4) · [Google Drive](https://drive.google.com/file/d/11_raxUiK-zHPFgoytmqiQf-HJCQ2PMz0/view?usp=sharing) | Aprovado em simulação, sem ensaio de campo |
 
-**O que esta seção não comprova.** A v17 foi montada na case e funciona pela bateria, mas não há ensaio registrado nessa montagem: o lacre pelo anel, o disparo da proteção BMS, a regulação sob carga e a autonomia continuam sem ensaio físico, e a placa não lê a tensão da bateria, porque a v17 não tem o divisor. No modo economia, o `alarme` enviado pelo painel não chega à placa enquanto ela dorme (seção 3.3.7). A cerca virtual e o alarme remoto têm resultado em simulação e uma observação em campo, sem ensaio de campo formal.
+**O que esta seção não comprova.** A v17 foi montada na case e funciona pela bateria, mas não há ensaio registrado nessa montagem: o lacre pelo anel, o disparo da proteção BMS, a regulação sob carga e a autonomia continuam sem ensaio físico, e a placa não lê a tensão da bateria, porque a v17 não tem o divisor. No modo economia, o `alarme` enviado pelo painel não chega à placa enquanto ela dorme (seção 3.3.7). A cerca virtual e o alarme remoto têm resultado em simulação e uma observação em campo, sem ensaio de campo formal. O GuaráTracking não envia notificações por SMS nem por e-mail: os alertas aparecem na central de avisos do painel, no LCD e no buzzer do dispositivo. O aviso por e-mail ao responsável do ciclo (RF018) e o escalonamento por e-mail (RF030) continuam planejados.
 
 #### Cerca virtual em campo
 
@@ -3862,6 +3864,7 @@ A Tabela 4-1 relaciona cada objetivo específico da seção 1.1 aos testes das s
 - **Bateria.** Montar uma placa com o divisor da bateria, calibrar a leitura com as baterias reais, ensaiar a proteção BMS e a regulação sob carga e medir a autonomia.
 - **Prazo no dispositivo.** Enviar o prazo total do ciclo no `status`, para que o painel mostre o mesmo prazo e atraso do LCD (CT97).
 - **Auditoria compartilhada.** Guardar no banco também as evidências da auditoria, com o usuário de cada ação.
+- **Notificação por e-mail.** Enviar ao responsável do ciclo o aviso de cada alerta (RF018) e escalar por e-mail conforme os dias que faltam para o vencimento (RF030). Na versão final, os alertas ficam no painel, no LCD e no buzzer.
 - **Ajustes no painel.** Aplicar os ajustes sugeridos no teste de guerrilha: horário da última posição junto ao mapa, confirmação ao salvar a nota fiscal e nome da oficina na lista de coletas.
 - **Placa v19.** O protótipo final foi montado com a v17. Para a próxima versão, a v19 mantém o divisor da bateria introduzido na v18 e afasta os furos do J7. As duas placas foram usinadas. A montagem e os ensaios da v19 ficam como trabalho futuro.
 - **Case em acrílico.** A case da versão final é de MDF cortado a laser. A case definitiva pode ser feita em acrílico, mantendo o projeto em três andares.
