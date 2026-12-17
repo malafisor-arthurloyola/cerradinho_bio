@@ -1565,13 +1565,14 @@ As tabelas atualizam a justificativa da seção 3.3.5 com o que mudou. **Suporte
 
 #### Pontos levantados nas revisões e ajustes feitos
 
-**Pontos dos professores e do orientador.** O feedback de grupo da Sprint 4 e o comentário sobre a 3.3.5 estão nas duas primeiras linhas da tabela. Há também registros da Sprint 2 (validação da arquitetura do V2 pelo professor Ovídio e a orientação sobre o LED, depois substituída pela dispensa) e uma resposta sobre a ISO 25010. Nos registros de devolutivas consultados, não foram identificados pedidos de mudança específicos sobre a cerca virtual, o banco compartilhado ou o login.
+**Pontos dos professores e do orientador.** O feedback de grupo da Sprint 4, a devolutiva do Artefato 12 e o comentário sobre a 3.3.5 estão nas três primeiras linhas da tabela. Há também registros da Sprint 2 (validação da arquitetura do V2 pelo professor Ovídio e a orientação sobre o LED, depois substituída pela dispensa) e uma resposta sobre a ISO 25010. Nos registros de devolutivas consultados, não foram identificados pedidos de mudança específicos sobre a cerca virtual, o banco compartilhado ou o login.
 
 **Tabela 3.3.7-4 — Pontos levantados, ajuste feito e onde está.**
 
 | Origem | Ponto levantado | Ajuste feito | Onde está |
 |---|---|---|---|
 | Feedback de grupo da Sprint 4 | Consolidar a representação da arquitetura após a atualização da placa. Elogio à distinção entre o que já foi implementado e o que é previsto. | A Figura 3.3.7-1 mostra o caminho da mensagem e a Figura 3.3.7-2 reúne dispositivo, rede, painel, cerca, banco e alarme com a numeração da seção 3.3.6 preservada. O diagrama e a Tabela 3.3.7-1 identificam a v17 usada no protótipo e a v19 projetada como melhoria futura. | 3.3.7, Figuras 3.3.7-1 e 3.3.7-2 e Tabela 3.3.7-1 |
+| Devolutiva do Artefato 12 (Sprint 4) | Validar fisicamente a leitura da bateria (CT90 e CT91), comprovar o reenvio dos eventos após a reconexão (CT95 e CT102) e a estabilidade da alimentação ao acionar o buzzer (CT87). | Resposta ponto a ponto na 3.4.5: o CT94 comprova o reenvio após a queda do Wi-Fi; a leitura da bateria, o CT95 e o CT102 físicos e a alimentação sob carga ficam para a v19. | 3.4.5, Pontos levantados pelos professores |
 | Orientação sobre a 3.3.5 (feedback ao grupo) | Elogio à fundamentação do RM-ODP, ao detalhamento e à ligação entre componentes e requisitos; demérito na objetividade da apresentação das diferentes configurações do dispositivo e dos fluxos de comunicação de cada uma. Elogio à distinção entre o implementado e o planejado. | Quadro único das configurações (Tabela 3.3.7-0), com lacre, bateria, ciclo de energia e situação, e fluxo de comunicação comum descrito uma vez. A distinção entre implementado e previsto foi mantida, com blocos tracejados. | 3.3.7, Tabela 3.3.7-0 e Figura 3.3.7-1 |
 | Professor (Sprint 2) | Manter pelo menos um LED no protótipo físico, além do LCD e do buzzer. | Foi acrescentado um LED vermelho de violação no V2 (GPIO13, 220 Ω), com LCD e buzzer. | Protótipo V2 (3.4.1 e 3.4.2) |
 | Grupo, com o acordo do professor (Sprint 4) | O grupo propôs dispensar os LEDs externos, que deixaram de fazer sentido no dispositivo, e o professor concordou. Isso substituiu a orientação anterior. | Removidos do dispositivo; o LCD informa conexão, bateria e lacre e o buzzer sinaliza a violação. | RF032 (3.3.1); 3.3.6, interface local |
@@ -3652,7 +3653,13 @@ A montagem física online demonstrou a detecção do lacre, a sinalização loca
 
 Esta seção apresenta a versão final do protótipo do GuaráTracking: a placa do grupo v17, a case em MDF, o firmware e o painel da Sprint 5, além da situação dos casos de teste nessa versão. Ela parte da seção 3.4.4. Os ensaios e as figuras de lá são citados pelo número e não se repetem aqui.
 
-**Pontos levantados pelos professores.** A seção 3.4.4 não recebeu apontamentos dos professores. A única pendência aberta nela, a dos dois LEDs informacionais do barema, ficou encerrada: o professor dispensou os LEDs externos na Sprint 4 (Tabela 3.3.7-4), e o dispositivo sinaliza a violação pelo LCD e pelo buzzer (RF032). Por isso, o ensaio físico integrado do CT102 fica como trabalho futuro e será feito sem os LEDs. A Tabela 3.3.7-4 reúne os pontos dos professores sobre as outras seções, com o ajuste feito em cada um.
+**Pontos levantados pelos professores.** A devolutiva da seção 3.4.4 (Artefato 12) apontou três melhorias. A situação de cada uma na versão final é esta:
+
+- **Validação física da leitura da bateria (CT90 e CT91).** Não atendida nesta entrega. A v17, montada na case, não tem o divisor da bateria, então a placa não lê a tensão. Em 16/12/2026, as tensões foram medidas com multímetro em bancada, em valores aproximados (3,7 V por célula, 7,4 V na saída da proteção BMS e 5,0 V na saída do LM2596), o que confirma as tensões da cadeia de alimentação, mas não a leitura pelo ESP32. A v18 e a v19 já trazem o divisor e foram usinadas; a calibração e os CT90 e CT91 ficam para a montagem da v19.
+- **Reenvio dos eventos após a reconexão (CT95 e CT102).** Atendida em parte. O reenvio foi comprovado no broker com o ESP32 físico no [CT94](#artefato-12-ct94): depois da queda do Wi-Fi, os sete eventos guardados chegaram na ordem, com o `uptime_ms` original. No CT95, com a senha do broker corrigida, o `status` informou a fila vazia, mas o reenvio de cada evento não foi acompanhado no broker. O CT102 segue aprovado só em host. Os dois ficam para o ensaio integrado na v19.
+- **Estabilidade da alimentação ao acionar o buzzer (CT87).** Atendida em parte. No CT89, com o mesmo anel, o ESP32 não reiniciou. Na versão final, a placa deixou o USB do computador e passou a ser alimentada pelas células 18650 e pelo regulador LM2596 (Tabela 3.4.5-1), mas a regulação sob carga, com o buzzer tocando, ainda não foi medida.
+
+Os LEDs informacionais do barema também saíram: o professor dispensou os LEDs externos na Sprint 4 (Tabela 3.3.7-4), e o dispositivo sinaliza a violação pelo LCD e pelo buzzer (RF032). Por isso, o ensaio físico integrado do CT102 fica como trabalho futuro, sem os LEDs. A Tabela 3.3.7-4 reúne os pontos dos professores sobre as outras seções.
 
 <a name="prototipo-final-mudancas"></a>
 
@@ -3867,6 +3874,7 @@ A Tabela 4-1 relaciona cada objetivo específico da seção 1.1 aos testes das s
 - **Notificação por e-mail.** Enviar ao responsável do ciclo o aviso de cada alerta (RF018) e escalar por e-mail conforme os dias que faltam para o vencimento (RF030). Na versão final, os alertas ficam no painel, no LCD e no buzzer.
 - **Ajustes no painel.** Aplicar os ajustes sugeridos no teste de guerrilha: horário da última posição junto ao mapa, confirmação ao salvar a nota fiscal e nome da oficina na lista de coletas.
 - **Placa v19.** O protótipo final foi montado com a v17. Para a próxima versão, a v19 mantém o divisor da bateria introduzido na v18 e afasta os furos do J7. As duas placas foram usinadas. A montagem e os ensaios da v19 ficam como trabalho futuro.
+- **Ensaio integrado na placa.** Acompanhar no broker o reenvio da fila depois de corrigir a senha (CT95), executar o CT102 na placa e medir a tensão do ESP32 com o buzzer tocando pela bateria (CT87), como pediu a devolutiva da Sprint 4.
 - **Case em acrílico.** A case da versão final é de MDF cortado a laser. A case definitiva pode ser feita em acrílico, mantendo o projeto em três andares.
 
 ## <a name="c5"></a>5. Referências
