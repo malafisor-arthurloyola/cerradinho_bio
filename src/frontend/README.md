@@ -2,7 +2,7 @@
 
 Painel operacional de equipamentos remetidos à manutenção externa. A identidade segue o guia Guarátracking v2. A aplicação oferece dois modos separados: demonstração com dados sintéticos e integração MQTT por WebSocket com o protótipo.
 
-O painel opera sem backend, banco de dados, emissão de NF ou autenticação de usuários. A demonstração usa dados fictícios, e a integração MQTT mantém telemetria e comandos na sessão do navegador.
+O painel não tem backend próprio nem emite NF. A carteira, as cercas, os avisos e as oficinas ficam num banco Supabase, com login (veja [Acesso](#acesso)). A demonstração usa dados fictícios, e a integração MQTT mantém telemetria e comandos na sessão do navegador.
 
 ## Executar
 
@@ -15,6 +15,18 @@ npm run dev
 ```
 
 Abra `http://localhost:5173` ou a URL exibida pelo Vite. Em um clone sem configuração MQTT, o painel começa em **Demonstração**. Nesse modo, o Service Worker do MSW intercepta as chamadas à API de demonstração. O `postinstall` gera `public/mockServiceWorker.js`. Se os scripts de instalação estiverem desabilitados, execute `npx msw init public --save` em `src/frontend`. Use `localhost` ou HTTPS para permitir o Service Worker.
+
+## Acesso
+
+Com `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` preenchidas, o painel pede usuário e senha (Supabase Auth; o nome vira `nome@guaratracking.test`) antes de mostrar qualquer tela. Cada conta tem um papel e abre só a área dele, além das telas comuns de consulta:
+
+| Papel (`app_metadata.papel`) | Pessoa | Área |
+|---|---|---|
+| `pcm` | Geraldo | `/` e `/ativos/novo` |
+| `fiscal` | Clarice | `/fiscal` |
+| `logistica` | Izidio | `/logistica` |
+
+A separação por papel vale na navegação. No banco, as três contas leem e gravam as mesmas tabelas; sem papel, nenhuma linha é visível. A criação das contas está no [README do banco](supabase/README.md). Sem as variáveis do banco, o `npm run dev` abre direto, sem login, e um build publicado fica fechado.
 
 ## Configurar MQTT
 
@@ -78,6 +90,19 @@ npm run simulate:mqtt
 Esse modo exercita broker e dashboard. A aprovação do CT91 ainda exige o pack real, o divisor
 conferido com multímetro, o ESP32 e o LCD no mesmo ensaio gravado.
 
+### Simular o protótipo com o celular
+
+Sem a placa, o celular faz o papel dela: a página `simulador.html` lê o GPS do aparelho e publica no mesmo broker do painel.
+
+1. Em `src/frontend`, com o `.env.local` apontando para o broker, execute `npm run celular`. O terminal já mostra os endereços com `simulador.html` no fim, como `Network: https://192.168.0.10:5180/simulador.html`. Pode haver mais de um `Network` (um por placa de rede); use o da mesma rede Wi-Fi do celular.
+2. No celular, na mesma rede Wi-Fi, abra o endereço `Network` mostrado. Aceite o aviso de certificado (ele é gerado no próprio computador) e permita a localização. No Windows, permita o Node no aviso do firewall.
+3. Toque em **Ligar**. No painel, em **Dispositivo real**, o protótipo `celular-…` aparece em **Novo envio**.
+4. O LCD 16x2 no alto da página mostra o mesmo que o da placa. **Voltar** e **Avançar** percorrem as telas (NF, prazo, posição, bateria, lacre, conexão e nome), os comandos do painel e o botão do lacre mostram a mensagem curta, e a luz apaga após 15 s sem uso. O prazo fica sempre no dia 0, porque o simulador não conta os dias.
+5. Para testar a cerca sem caminhar, use os botões **Norte**, **Sul**, **Leste** e **Oeste**.
+6. Ao terminar, toque em **Desligar e remover**, para o simulador não ficar nos painéis da equipe.
+
+A página só existe no servidor de desenvolvimento e não entra no build.
+
 ## Verificações locais
 
 ```bash
@@ -89,7 +114,43 @@ npm run test:e2e          # desktop e mobile, após instalar
 npm run preview           # serve o build estático
 ```
 
-Para uma publicação estática de demonstração no Vercel, use o diretório raiz `src/frontend`, framework Vite, instalação `npm ci`, build `npm run build` e saída `dist`.
+Para uma publicação estática de demonstração no Vercel, use o diretório raiz `src/frontend`, framework Vite, instalação `npm ci`, build `npm run build` e saída `dist`. Cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` no projeto do Vercel; sem elas o painel publicado não abre.
+
+### Paridade do dashboard sem hardware
+
+O roteiro Playwright cobre o modo Demonstração e o MQTT com dados fictícios. Use um broker local isolado, sem mensagens retidas da TAG de teste. Consulte [o guia do EMQX local](../../docker/emqx/README.md) para subir o broker.
+
+Em `src/frontend`, instale as dependências e o Chromium do Playwright. Configure o WebSocket do broker e a TAG fictícia antes de compilar. As variáveis abaixo são exemplos em PowerShell para o broker local nas portas padrão.
+
+```powershell
+npm ci
+npx playwright install chromium
+$env:VITE_DATA_SOURCE = 'demo'
+$env:VITE_MQTT_SOURCE = 'simulator'
+$env:VITE_MQTT_URL = 'ws://127.0.0.1:8083/mqtt'
+$env:VITE_MQTT_DEVICE_ID = 'prototipo-244'
+$env:VITE_SEM_LOGIN = '1'   # sem login e sem banco
+npm run build:teste         # o `npm run build` normal ignora a variável e exige login
+$env:PARIDADE_CENARIO = 'demo'
+npx playwright test --config playwright.paridade.config.ts
+$env:PARIDADE_CENARIO = 'mqtt-vazio'
+npx playwright test --config playwright.paridade.config.ts
+```
+
+Depois do cenário vazio, inicie o simulador em outro terminal, no mesmo diretório, com a mesma TAG e o endereço TCP do broker.
+
+```powershell
+$env:MQTT_URL = 'mqtt://127.0.0.1:1883'
+$env:MQTT_DEVICE_ID = 'prototipo-244'
+npm run simulate:mqtt
+```
+
+No terminal de testes, execute o cenário com telemetria. Se a porta 5173 estiver ocupada, defina `PARIDADE_PORTA` com uma porta livre. Para repetir o cenário vazio, recomece com um broker isolado sem mensagens retidas dessa TAG.
+
+```powershell
+$env:PARIDADE_CENARIO = 'mqtt-normal'
+npx playwright test --config playwright.paridade.config.ts
+```
 
 ## Telas
 

@@ -63,7 +63,7 @@ A CerradinhoBio publica uma política institucional de privacidade em seu [site 
 | Finalidades, dados e bases legais | Inventário e parecer para cada finalidade | Jurídico/encarregado | 10 dias úteis antes do piloto real | Não confirmada |
 | Fornecedores, infraestrutura, transferências | Provedor, contratos, região e controles | TI + Jurídico | Antes da contratação | Não confirmada |
 | Retenção, backup, eliminação | Tabela de prazos e responsáveis | Dados + Jurídico | 10 dias úteis antes do piloto real | Não confirmada |
-| Segurança implementada | Testes de autenticação, TLS, perfis e incidentes | TI/Software | Antes de inserir dado real | Não implementada neste protótipo |
+| Segurança implementada | Testes de autenticação, TLS, perfis e incidentes | TI/Software | Antes de inserir dado real | Parcial no protótipo: login no painel e banco restrito a contas com papel. Permissões por operação, resposta a incidentes e aceite de TI pendentes |
 | Canal do titular e encarregado | Confirmação institucional atualizada | Projeto + parceiro | 10 dias úteis antes do piloto real | Não confirmada |
 
 **Regra de bloqueio:** sem aprovação dos seis itens, nenhuma pessoa da equipe deve inserir dados pessoais reais no dispositivo, plataforma, repositório ou demonstração.

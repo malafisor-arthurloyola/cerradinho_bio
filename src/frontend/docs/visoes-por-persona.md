@@ -44,7 +44,7 @@ No modo MQTT (!138, card #158):
 - As ações do cadastro (Novo envio, NF, compartilhar) não gravam nada no modo MQTT: a carteira é só leitura do broker.
 - Teste automatizado: `tests/mqttPortfolio.node.test.mjs` (dois dispositivos, nenhum ativo do seed, lacre e histórico de cada um).
 
-**Relação com o banco compartilhado (#223, outro MR).** No modo demonstração, a carteira (ativos, avisos e oficinas) e as cercas virtuais passam a ser guardadas no Supabase, com Realtime e RLS aberta de protótipo (dados fictícios), para PCM e Logística em computadores diferentes verem os mesmos ativos. A chave publishable fica só em `.env.local`, nunca no repositório. O motor de cercas (`geofence.ts`, margem de 20 m e 3 leituras seguidas) muda a etapa do ativo pela posição, e as cercas de oficina ficam ligadas a uma oficina do cadastro. Nada disso está nesta branch. Quando os dois MRs forem integrados, o modo MQTT continua com o broker como fonte da carteira (sem sincronizar com o Supabase), e a posição de cada dispositivo pode alimentar o motor de cercas. O `store.tsx` é alterado pelos dois MRs e vai pedir uma resolução de conflito na integração.
+**Relação com o banco compartilhado (#223, outro MR).** No modo demonstração, a carteira (ativos, avisos e oficinas) e as cercas virtuais passam a ser guardadas no Supabase, com Realtime (dados fictícios; desde o login, só contas com papel leem e gravam), para PCM e Logística em computadores diferentes verem os mesmos ativos. A chave publishable fica só em `.env.local`, nunca no repositório. O motor de cercas (`geofence.ts`, margem de 20 m e 3 leituras seguidas) muda a etapa do ativo pela posição, e as cercas de oficina ficam ligadas a uma oficina do cadastro. Nada disso está nesta branch. Quando os dois MRs forem integrados, o modo MQTT continua com o broker como fonte da carteira (sem sincronizar com o Supabase), e a posição de cada dispositivo pode alimentar o motor de cercas. O `store.tsx` é alterado pelos dois MRs e vai pedir uma resolução de conflito na integração.
 
 ## 4. Benchmark
 
@@ -69,5 +69,5 @@ No modo MQTT (!138, card #158):
 - A carteira de 70 ativos, as oficinas, os contatos e as NFs são fictícios e gerados de forma determinística (`src/portfolio/seed.ts`). As alterações ficam no navegador.
 - O ICMS em risco é estimado em 12% do valor da NF. É ilustrativo e não é cálculo fiscal.
 - O GuaráTracking não emite NF-e: só guarda o vínculo. Os campos da seção do Fiscal precisam ser validados com a Clarice real.
-- A troca de visão não é controle de acesso: autenticação e perfis (RF021) continuam pendentes.
+- Com o banco configurado, o painel pede login e cada conta abre só a área do seu papel (ver o [README](../README.md#acesso)). Sem banco, em desenvolvimento, a troca de visão não é controle de acesso.
 - O e-mail usa `mailto:` com texto pronto. O envio automático e o escalonamento (RF018 e RF030) dependem de backend.

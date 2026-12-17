@@ -109,4 +109,23 @@ describe('Comandos enviados no mesmo milissegundo para placas diferentes', () =>
     await vi.advanceTimersByTimeAsync(500);
     expect(await pa).toBe('enviado');
   });
+
+  it('encerramento forçado: manda ciclo_encerrar "forcado" à placa do ativo e só dá ok com a resposta dela', async () => {
+    const {sendForcedClose} = await import('../src/portfolio/deviceCommand');
+    broker.published.length = 0;
+    const p = sendForcedClose({id: 'DEVICE-PLACA-A', tag: 'placa-a'});
+    for (let i = 0; i < 200 && !broker.published.some(m => m.topic === 'guaratracking/placa-a/cmd'); i++) await new Promise(r => setImmediate(r));
+    const cmd = JSON.parse(broker.published.find(m => m.topic === 'guaratracking/placa-a/cmd')!.text) as {id: string; acao: string; valor: string};
+    expect([cmd.acao, cmd.valor]).toEqual(['ciclo_encerrar', 'forcado']);
+    broker.deliver('guaratracking/placa-a/cmd/resposta', {id: cmd.id, acao: 'ciclo_encerrar', ok: true, forcado: true});
+    await vi.advanceTimersByTimeAsync(500);
+    expect((await p).state).toBe('ok');
+    // sem ciclo na placa: recusa, e o painel não deve tratar como encerrado
+    const q = sendForcedClose({id: 'DEVICE-PLACA-A', tag: 'placa-a'});
+    for (let i = 0; i < 200 && broker.published.filter(m => m.topic === 'guaratracking/placa-a/cmd').length < 2; i++) await new Promise(r => setImmediate(r));
+    const cmd2 = JSON.parse(broker.published.filter(m => m.topic === 'guaratracking/placa-a/cmd')[1].text) as {id: string};
+    broker.deliver('guaratracking/placa-a/cmd/resposta', {id: cmd2.id, acao: 'ciclo_encerrar', ok: false, erro: 'sem_ciclo_ativo'});
+    await vi.advanceTimersByTimeAsync(500);
+    expect((await q).state).toBe('recusado');
+  });
 });

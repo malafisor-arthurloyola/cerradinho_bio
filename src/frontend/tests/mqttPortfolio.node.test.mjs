@@ -213,6 +213,21 @@ test('NF de retorno lançada no painel mantém o ciclo encerrado mesmo se a plac
   assert.equal(merge(device('prototipo-001'), envio({ createdAt: '2026-12-04T13:00:00Z' })).stage, 'aguardando_nf');
 });
 
+test('encerramento forçado no painel: a placa ainda com ciclo ativo não reabre o ativo', async () => {
+  const { withEnvio } = await import('../src/portfolio/mqttPortfolio.ts');
+  const placa = portfolioFromSnapshot({ ...snapshot, assets: [device('prototipo-001', { nf: 'NF-1' })] }).assets[0];
+  assert.equal(placa.stage, 'aguardando_coleta');
+  const forcado = { ...placa, stage: 'encerrado', closedAt: '2026-12-14T14:00:00Z', forcedCloseAt: '2026-12-14T14:00:00Z', history: [{ at: '2026-12-14T14:00:00Z', who: 'Geraldo (PCM)', text: 'Ciclo encerrado à força no painel. Motivo: teste' }] };
+  const r = withEnvio(placa, forcado);
+  assert.equal(r.stage, 'encerrado');
+  assert.ok(r.history.some(h => h.text.includes('encerrado à força')));
+});
+
+test('a placa conectada vem como online; a de mensagem antiga guardada no broker, não', () => {
+  const p = portfolioFromSnapshot({ ...snapshot, assets: [device('a', { connection: 'connected' }), device('b', { connection: 'disconnected' }), device('c', { connection: 'unknown' })] });
+  assert.deepEqual(p.assets.map(a => a.online), [true, false, false]);
+});
+
 test('antes do primeiro status da placa o envio guardado continua como está', () => {
   // O gateway entrega a placa configurada como espaço reservado, com `closedAt` de agora, até o primeiro status.
   const r = envio({ stage: 'oficina', arrivedSupplierAt: '2026-12-04T10:00:30Z' });
@@ -232,5 +247,34 @@ test('ciclo encerrado mantém oficina, prazo e retorno, com a placa já sem cicl
     const a = merge(idle, r);
     assert.deepEqual([a.stage, a.supplierId, a.dueAt, a.arrivedPlantAt], ['encerrado', 'SUP-1', dates.dueAt, dates.arrivedPlantAt]);
   }
+});
+
+// Encerramento forçado: no modo dados reais o painel grava o ativo encerrado em state.envios (store.tsx).
+// O withEnvio aplica esse encerramento antes da checagem; a confirmação tem de olhar o status CRU do broker (raw).
+// Monta o incoming do broker (status cru) e o envio salvo com forcedCloseAt.
+const mergeForced = (brokerOver) => {
+  const forced = { ...envio(), stage: 'encerrado', closedAt: '2026-12-15T14:00:00Z', forcedCloseAt: '2026-12-15T14:00:00Z' };
+  const base = portfolioFromSnapshot({ asOf: '2026-12-15T14:05:00Z', assets: [device('prototipo-001', brokerOver)], alerts: [], events: [] });
+  return mergeFromBroker({ ...base, assets: [], envios: { 'DEVICE-PROTOTIPO-001': forced } }, base).assets[0];
+};
+
+test('encerramento forçado (envio salvo): a pendência persiste com status antigo que ainda mostra o ciclo ativo', () => {
+  // raw do broker ainda com ciclo ativo e um lastContact qualquer: um status antigo não confirma o fechamento.
+  const a = mergeForced({ cycleId: 'Ciclo 1', closedAt: null, lastContact: '2026-12-15T13:50:00Z' });
+  assert.equal(a.stage, 'encerrado');
+  assert.equal(a.forcedCloseAt, '2026-12-15T14:00:00Z', 'o selo de pendência é preservado');
+});
+
+test('encerramento forçado (envio salvo): status novo do broker com ciclo ativo ainda não confirma', () => {
+  // Mesmo com lastContact mais recente que o encerramento, se o ciclo segue ativo no status cru, a pendência fica.
+  const a = mergeForced({ cycleId: 'Ciclo 1', closedAt: null, lastContact: '2026-12-15T14:04:00Z' });
+  assert.equal(a.stage, 'encerrado');
+  assert.equal(a.forcedCloseAt, '2026-12-15T14:00:00Z');
+});
+
+test('encerramento forçado (envio salvo): quando o status cru vem encerrado, a pendência é limpa', () => {
+  const a = mergeForced({ cycleId: 'Sem ciclo', closedAt: '2026-12-15T14:03:00Z' });
+  assert.equal(a.stage, 'encerrado');
+  assert.equal(a.forcedCloseAt, undefined, 'a placa confirmou o encerramento; sem pendência');
 });
 

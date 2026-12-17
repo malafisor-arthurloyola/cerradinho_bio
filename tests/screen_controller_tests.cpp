@@ -6,7 +6,7 @@
 static ScreenController::Line top, bottom;
 
 static StatusView baseView() {
-  return StatusView{"", true, 0, 5, false, false, 0, 80, false, false, SealView::Intact, false, true, 0};
+  return StatusView{"", true, 0, 5, false, false, 0, 80, false, false, SealView::Intact, false, true, 0, "prototipo-001"};
 }
 
 static void expect(const ScreenController &screens, const StatusView &view, uint32_t now,
@@ -34,9 +34,12 @@ int main() {
   for (uint8_t i = 0; i < ScreenCount; ++i) screens.next();
   assert(screens.current() == Screen::Invoice);
   screens.previous();
+  assert(screens.current() == Screen::Identification);  // a identificacao e a ultima da volta
+  screens.previous();
   assert(screens.current() == Screen::Connection);
   screens.previous();
   assert(screens.current() == Screen::Seal);
+  screens.next();
   screens.next();
   screens.next();
 
@@ -124,5 +127,19 @@ int main() {
   view.linkUp = true;
   view.queued = 0;
 
-  std::puts("PASS: classe Telas, navegacao circular, NF, prazo/atraso, posicao, bateria, lacre e 3 s");
+  // ---- identificacao: nome da placa ----
+  screens.show(Screen::Identification);
+  view.deviceId = "prototipo-001";
+  expect(screens, view, 0, "prototipo-001", "Conectada");
+  view.linkUp = false;
+  expect(screens, view, 0, "prototipo-001", "Sem sinal");
+  view.deviceId = "prototipo-001-arthur";  // 20 caracteres: quebra no ultimo hifen que cabe
+  expect(screens, view, 0, "prototipo-001-", "arthur");
+  view.deviceId = "prototipo-001-guilherme";
+  expect(screens, view, 0, "prototipo-001-", "guilherme");
+  view.deviceId = "placasemhifenmuitolonga";  // sem hifen: corta em 16
+  expect(screens, view, 0, "placasemhifenmui", "tolonga");
+  view.linkUp = true;
+
+  std::puts("PASS: classe Telas, navegacao circular, NF, prazo/atraso, posicao, bateria, lacre, identificacao e 3 s");
 }

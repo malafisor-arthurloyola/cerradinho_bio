@@ -76,6 +76,28 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 - <b>platformio.ini</b>: ambientes de compilação para os circuitos simulados e as montagens físicas. O [guia do firmware](src/firmware/README.md) indica qual perfil corresponde à montagem.
 
+```
+├── .gitlab/         modelo dos cards do Kanban
+├── .kiro/           configurações do Kiro
+├── .vscode/         tarefas e extensões do VS Code
+├── assets/          imagens e vídeos da documentação
+├── chips/           chip GPS do Wokwi
+├── docker/          broker MQTT local (EMQX)
+├── document/        documentação, manual e outros/
+├── framekit/        requisitos no FrameKit
+├── include/         cabeçalhos do firmware
+├── scripts/         preparação, compilação e verificação
+├── skills/          instruções para agentes de IA
+├── src/
+│   ├── firmware/    código do ESP32
+│   └── frontend/    dashboard web
+├── tests/           testes em computador
+├── video/           vídeo de arquitetura
+├── AGENT.md
+├── platformio.ini
+└── README.md
+```
+
 ## 💻 Tecnologias utilizadas
 
 | Parte | Tecnologia | Versão |
@@ -101,6 +123,7 @@ As versões do firmware estão fixadas no [`platformio.ini`](platformio.ini), as
 
 - [Firmware do ESP32](src/firmware/README.md) — escolha da pinagem de bancada, configuração de Wi-Fi e MQTT, compilação e gravação.
 - [Dashboard web](src/frontend/README.md) — instalação a partir do clone, demonstração e conexão com a placa real.
+- [Manual de instruções](document/manual-de-instrucoes.md) — montagem, instalação, configuração, operação e descarte.
 - [Broker EMQX local](docker/emqx/README.md) — ambiente Docker para testes de desenvolvimento.
 
 Escolha o modo conforme o que deseja verificar:

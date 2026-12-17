@@ -184,6 +184,9 @@ function applyPosition(message: Json, receivedAt: string, retained = false) {
 function receiveStatus(message: Json, packet: Packet, receivedAt: string) {
   updateCommonState(message, receivedAt);
   applyPosition(message, receivedAt, Boolean((packet as {retain?: boolean}).retain));
+  // Modo economia (#269): o status diz de quanto em quanto tempo a placa volta e a zona em relação às cercas.
+  asset().janelaS = message.modo === 'economia' ? asNumber(message.janela_s) ?? undefined : undefined;
+  asset().zona = typeof message.zona === 'string' ? message.zona : undefined;
   const reportedAt = validIso(message.reported_at);
   if (!(packet as {retain?: boolean}).retain) asset().lastContact = receivedAt;
   else if (!asset().lastContact && reportedAt) asset().lastContact = reportedAt;
@@ -299,6 +302,14 @@ class MqttGateway {
     await this.connect();
     if (!this.client?.connected) return;
     this.client.publish(`guaratracking/${deviceId || mqttRuntime.deviceId}/cmd`, JSON.stringify({ id: makeCommandId('pos', Date.now(), ++commandSeq), acao: 'posicao' }), { qos: 0, retain: false });
+  }
+
+  /** Publica no `cmd` um comando retido, lido pela placa quando ela acordar (comando `cercas`, #269). */
+  async publishRetained(deviceId: string, text: string) {
+    if (isObserver) return;
+    await this.connect();
+    if (!this.client?.connected) throw new Error('Dashboard desconectado do broker MQTT.');
+    await new Promise<void>((resolve, reject) => this.client!.publish(`guaratracking/${deviceId}/cmd`, text, { qos: 1, retain: true }, error => (error ? reject(error) : resolve())));
   }
 
   isConnected() {
@@ -500,6 +511,7 @@ export const mqttApi = {
   snapshot: () => gateway.getSnapshot(),
   isConnected: () => gateway.isConnected(),
   requestPosition: (deviceId?: string) => gateway.requestPosition(deviceId),
+  publishRetained: (deviceId: string, text: string) => gateway.publishRetained(deviceId, text),
   takePositionReplies: () => positionReplies.splice(0),
   updateAlert: async (id: string, status: AlertStatus, reason: string) => gateway.updateAlert(id, status, reason),
   registerAsset: async (_input: Record<string, string>) => { throw new Error('Cadastro de ativos depende do backend e não é enviado ao ESP32.'); },

@@ -297,6 +297,21 @@ int main() {
   assert(!cycleActive && contains(Serial.output, "\"type\":\"CICLO_ENCERRADO\""));
   hold(Config::CycleButtonPin, Config::LongPressMs + 200);
   assert(cycleActive && contains(Serial.output, "\"type\":\"CICLO_INICIADO\""));
+
+  // ---- encerramento forcado pelo painel: fecha mesmo com lacre aberto e sem NF de retorno ----
+  expectOk("{\"acao\":\"lacre\",\"valor\":\"aberto\"}", "", "lacre");
+  Serial.output.clear();
+  {
+    const std::string forced = cmd("{\"id\":\"cf1\",\"acao\":\"ciclo_encerrar\",\"valor\":\"forcado\"}");
+    assert(contains(forced, "\"ok\":true") && contains(forced, "\"forcado\":true"));
+  }
+  run(5);
+  assert(!cycleActive && contains(Serial.output, "\"type\":\"CICLO_ENCERRADO\"") && contains(Serial.output, "\"forcado\":true"));
+  assert(std::strcmp(shownTop, "Ciclo encerrado") == 0 && std::strcmp(shownBottom, "forcado: painel") == 0);
+  expectError("{\"acao\":\"ciclo_encerrar\",\"valor\":\"forcado\"}", "sem_ciclo_ativo");
+  expectOk("{\"acao\":\"lacre\",\"valor\":\"fechado\"}", "", "lacre");
+  expectOk("{\"id\":\"v2\",\"acao\":\"vincular\"}", "v2", "vincular");  // volta ao ciclo ativo para os casos seguintes
+  assert(cycleActive);
   // ---- `posicao` (pedir posicao na hora): atual, historica ou ausente; nunca coordenada zero ----
   haveLatest = false; havePrevious = false;
   std::string out = cmd("{\"id\":\"p1\",\"acao\":\"posicao\"}");
@@ -308,6 +323,31 @@ int main() {
   latestLat = -22.9; latestLon = -47.1; haveLatest = true; latestAt = fakeMs - 5000;
   out = cmd("{\"acao\":\"posicao\"}");
   assert(contains(out, "\"posicao\":\"atual\",\"latitude\":-22.900000,\"longitude\":-47.100000,\"idade_s\":5"));
+  // ---- `cercas` (#269): fora do modo economia o comando e aceito e ignorado, sem gravar ----
+  out = cmd("{\"id\":\"g1\",\"acao\":\"cercas\",\"usina\":\"-23.555700,-46.729300,500\",\"viagem\":true}");
+  assert(contains(out, "\"ok\":true") && contains(out, "\"ignorado\":\"fora_do_modo_economia\""));
+  assert(!nearActive(&nearConfig) && FakeNVS::bytes.count("cercas") == 0);
+  // Na economia: grava circulos e viagem na NVS; erro nao altera o que ja estava.
+  const auto near = [](const char *json) { return applyNearCommand(json, std::strlen(json)); };
+  assert(near("{\"acao\":\"cercas\",\"usina\":\"-23.555700,-46.729300,500\"}") == nullptr);
+  assert(!nearConfig.trip);  // sem `viagem` e sem valor anterior, nenhuma viagem comeca
+  assert(near("{\"acao\":\"cercas\",\"usina\":\"-23.555700,-46.729300,500\","
+              "\"oficina\":\"-23.556600,-46.730900,300\",\"viagem\":true}") == nullptr);
+  assert(nearActive(&nearConfig) && nearConfig.circle[1].radiusM == 300.0 && nearState.zone == ZONE_NEAR);
+  assert(near("{\"acao\":\"cercas\",\"usina\":\"-23.555700,-46.729300,500\"}") == nullptr);
+  assert(nearConfig.trip && nearConfig.count == 1);  // sem `viagem`, mantem a anterior
+  assert(std::strcmp(near("{\"acao\":\"cercas\",\"usina\":\"-23.5,-46.7\"}"), "cerca_invalida") == 0);
+  assert(std::strcmp(near("{\"acao\":\"cercas\",\"viagem\":\"talvez\"}"), "viagem_invalida") == 0);
+  assert(nearConfig.count == 1 && nearConfig.trip);
+  nearConfig = {};
+  restoreNearConfig();
+  assert(nearConfig.count == 1 && nearConfig.trip);
+  FakeNVS::failNextWrite = true;
+  assert(std::strcmp(near("{\"acao\":\"cercas\",\"viagem\":false}"), "persistencia_falhou") == 0);
+  assert(nearConfig.trip);
+  restoreNearConfig();
+  assert(near("{\"acao\":\"cercas\",\"usina\":\"-23.555700,-46.729300,500\",\"viagem\":false}") == nullptr);
+  assert(!nearActive(&nearConfig) && nearState.zone == ZONE_FAR);
   std::puts("PASS: comandos do dashboard (cmd) e leitor de JSON");
   return 0;
 }
